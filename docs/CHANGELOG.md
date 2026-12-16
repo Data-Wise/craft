@@ -44,6 +44,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   installed and lists generic checks to do by hand. The memory-folder lookup in Steps 1.11
   and 1.12 encoded the project path with `_`, but Claude Code uses `-` (as Step 1.10.5
   already did), so memory capture and the audit never found the project's memory.
+  Step 1.7 now honors `SKIP_CLAUDE_MD_SYNC` (it ran `--fix` before Step 1.10 could check it), and the
+  memory lookups in Steps 1.11 and 1.12 match the project's exact folder instead of a substring (Step 1.11's
+  `find -maxdepth 2` was also too shallow to see it), so a
+  project and a similarly named worktree cannot select each other's index.
   Covered by `tests/test_finish_portability.py`.
 - `merge_candidates` passes every collector field through; it previously rebuilt
   each item from four named fields and silently dropped any later evidence.

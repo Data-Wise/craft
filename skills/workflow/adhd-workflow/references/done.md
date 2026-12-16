@@ -171,8 +171,11 @@ if [ -f utils/claude_md_sync.py ]; then
     # Run staleness check (detect + report only; --dry-run writes nothing)
     PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
 
-    # If stale counts found, auto-fix (a bare run only reports; --fix applies)
-    PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+    # If stale counts found, auto-fix (a bare run only reports; --fix applies).
+    # SKIP_CLAUDE_MD_SYNC=1 keeps this step report-only, same as Step 1.10.
+    if [ -z "$SKIP_CLAUDE_MD_SYNC" ]; then
+        PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+    fi
 else
     echo "CLAUDE.md sync not applicable: no utils/claude_md_sync.py in this repo (check CLAUDE.md claims by hand)."
 fi
@@ -466,11 +469,13 @@ After any memory writes (or even if none were made), quickly compare file count 
 ```bash
 # Derive memory dir from CWD (same logic as session-facet.sh)
 cwd_encoded=$(pwd | sed 's|[^a-zA-Z0-9]|-|g')
-memory_base="$HOME/.claude/projects"
-memory_dir=$(find "$memory_base" -maxdepth 2 -name "MEMORY.md" 2>/dev/null \
-    | grep -m1 "$cwd_encoded" | xargs dirname 2>/dev/null)
+# Exact folder only: never match by substring, or a project and a similarly
+# named worktree (proj, proj-wt) can pick each other's memory.
+candidate="$HOME/.claude/projects/$cwd_encoded/memory"
+memory_dir=""
+[ -f "$candidate/MEMORY.md" ] && memory_dir="$candidate"
 
-if [ -n "$memory_dir" ] && [ -f "$memory_dir/MEMORY.md" ]; then
+if [ -n "$memory_dir" ]; then
     file_count=$(find "$memory_dir" -name "*.md" ! -name "MEMORY.md" 2>/dev/null | wc -l | tr -d ' ')
     index_count=$(grep -c '^\- \[' "$memory_dir/MEMORY.md" 2>/dev/null || echo 0)
     count_delta=$((file_count - index_count))
@@ -496,14 +501,11 @@ cwd = pathlib.Path.cwd()
 cwd_encoded = re.sub(r'[^a-zA-Z0-9]', '-', str(cwd))
 memory_base = pathlib.Path.home() / '.claude/projects'
 
-# Find the matching memory dir (fuzzy match on trailing CWD segment)
-memory_dir = None
-for candidate in memory_base.glob('*/memory'):
-    if candidate.parent.name.endswith(cwd_encoded[-30:]) or cwd_encoded[-30:] in candidate.parent.name:
-        memory_dir = candidate
-        break
+# Exact folder only. A suffix or substring match can select another project's
+# index (proj vs proj-wt), and this step may rebuild the index it selects.
+memory_dir = memory_base / cwd_encoded / 'memory'
 
-if not memory_dir or not (memory_dir / 'MEMORY.md').exists():
+if not (memory_dir / 'MEMORY.md').exists():
     exit(0)  # No memory dir for this project — skip silently
 ```
 
