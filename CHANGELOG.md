@@ -40,6 +40,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `repo-triage` no longer offers to delete work it cannot prove landed (two findings from the
+  adversarial review of #374). `is_squash_merged` confirmed a `git cherry` match against history
+  only, so a squash merge that was later reverted read as landed and the only copy of the work got
+  a `git branch -D`; it now also requires that merging the branch into base changes nothing (a
+  conflict reads `NOT_MERGED`, a git older than 2.38 reads `UNKNOWN`). The printed delete command
+  was bound to the branch name only, so a tip moved after the scan was deleted unreviewed;
+  `branch_cleanup_dry_run` now records `tip`, `revalidate_verdicts` treats a moved tip as changed
+  evidence, a `DELETE-SAFE` item without a valid `tip` reads `UNKNOWN`, and each delete line starts
+  with a guard that runs it only while the branch still points at the inspected tip.
 - `merge_candidates` passes every collector field through; it previously rebuilt
   each item from four named fields and silently dropped any later evidence.
 - `is_squash_merged` no longer returns a false SAFE for a large unmerged branch under

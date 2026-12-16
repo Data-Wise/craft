@@ -63,6 +63,9 @@ merge_candidates() {
 #   DELETE-SAFE        needs a free worktree (worktree_status none) and no open PR, and
 #                      either the tip is an ancestor of base (an unavailable open-PR
 #                      check does not block this path: nothing unmerged is at stake),
+#                      A DELETE-SAFE verdict also needs `tip`, the full object id that
+#                      was inspected; without it the delete cannot be bound to what
+#                      was reviewed, so the branch reads UNKNOWN.
 #                      OR a merged PR's head equals the tip AND its merge commit is in
 #                      base AND the content is still present (merge_evidence
 #                      merged/squash-merged, or remote_copy yes), with every PR field
@@ -128,6 +131,9 @@ verdict_candidates() {
           { verdict: "KEEP", evidence: "live worktree" }
         elif $o.pr_open == "yes" then
           { verdict: "KEEP", evidence: "open PR" }
+        elif $del == true and (($o.tip | type) != "string" or ($o.tip | test("^[0-9a-f]{40,64}$") | not)) then
+          { verdict: "UNKNOWN",
+            evidence: "no tip recorded: a delete command cannot be bound to the inspected tip" }
         elif $del == true then
           (if $del_anc == true then
              { verdict: "DELETE-SAFE",
@@ -180,11 +186,14 @@ verdict_command_blocks() {
       "KEEP": "leave alone",
       "UNKNOWN": "no command is offered; fix the failed lookup and re-run"
     };
+    # A delete runs only while the branch still points at the inspected tip: a session
+    # that advanced it after the scan makes the guard fail instead of losing new commits.
+    def guard: "[ \"$(git rev-parse --verify --quiet " + (("refs/heads/" + .branch) | @sh) + ")\" = " + .tip + " ] && ";   # .tip is validated hex, so it needs no quoting
     def cmd:
       if .verdict == "DELETE-SAFE" then
         (if .ancestor_result == "ancestor"
-         then "git branch -d " + (.branch | @sh)
-         else "git branch -D " + (.branch | @sh) end)
+         then guard + "git branch -d " + (.branch | @sh)
+         else guard + "git branch -D " + (.branch | @sh) end)
       elif .verdict == "BACKUP-THEN-DECIDE" then
         (if .upstream_status == "ahead"
          then "git push origin " + (.branch | @sh)
@@ -197,7 +206,8 @@ verdict_command_blocks() {
         | ( ["## \($v) (\($items | length)) — \(title[$v])"]
             + [ $items[] | "  \(.branch)    \(.evidence)" ]
             + ( if $v == "DELETE-SAFE" then
-                  [ "# run yourself (local branches only; remote deletes are never printed):" ]
+                  [ "# run yourself (local branches only; remote deletes are never printed):",
+                    "# each line deletes only if the branch still points at the tip that was inspected" ]
                   + (if any($items[]; .ancestor_result != "ancestor")
                      then [ "# -D is for squash-merged branches: git cannot see them as merged, so -d would refuse" ]
                      else [] end)
@@ -232,7 +242,7 @@ revalidate_verdicts() {
   [[ -f "$new_file" ]] || new_file="$empty_tmp"
 
   jq -c --slurpfile old <(jq -c -s '.' "$old_file" 2>/dev/null || echo '[]') '
-    def fields: ["merge_evidence", "ancestor_result", "pr_open", "pr_head_match",
+    def fields: ["tip", "merge_evidence", "ancestor_result", "pr_open", "pr_head_match",
                  "pr_merge_in_base", "upstream_status", "worktree_status", "owner_hint",
                  "remote_copy"];
     . as $n

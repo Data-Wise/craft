@@ -9,6 +9,12 @@
 #
 # Detection strategy (two-pass):
 #   1. git cherry (fast path): exact patch-ID match, reliable for single-commit squashes.
+#      A cherry match only proves the patch was applied to base at some point; a later
+#      revert removes the work while the match stays. So a match is confirmed against the
+#      current base tree: merging <branch> into <base> must change nothing
+#      (git merge-tree --write-tree, git >= 2.38). A conflict (base edited the same
+#      lines afterwards) reads NOT_MERGED, the safe direction; a git that cannot run
+#      the check, or unrelated histories, read UNKNOWN.
 #   2. tree diff fallback: if cherry says NOT_MERGED, compare tip trees. When a
 #      multi-commit squash is performed, both tips have identical content even though
 #      cherry can't see it. Conservative: if base has advanced past the squash,
@@ -37,7 +43,16 @@ is_squash_merged() {
   # Pure-bash match, no pipe: `echo | grep -q` takes SIGPIPE once grep matches early,
   # which under pipefail flips a large unmerged result to a false SAFE (#375).
   if [[ "$cherry_out" != "+"* && "$cherry_out" != *$'\n+'* ]]; then
-    echo "SAFE"
+    local merged_tree rc base_tree
+    merged_tree=$(git merge-tree --write-tree "$base" "$branch" 2>/dev/null) && rc=0 || rc=$?
+    if [[ "$rc" == "1" ]]; then echo "NOT_MERGED"; return; fi
+    [[ "$rc" == "0" ]] || { echo "UNKNOWN"; return; }
+    base_tree=$(git rev-parse "${base}^{tree}" 2>/dev/null) || { echo "UNKNOWN"; return; }
+    if [[ "${merged_tree%%$'\n'*}" == "$base_tree" ]]; then
+      echo "SAFE"
+    else
+      echo "NOT_MERGED"
+    fi
     return
   fi
   # Fallback: tree comparison handles multi-commit squash merges.
@@ -241,7 +256,8 @@ _pr_evidence() {
 # `git branch -D`/`-d`. Evidence only: it emits no verdict.
 #
 # Output contract (every field is always present; no empty strings):
-#   {"branch": <name>, "merge_evidence": "merged"|"squash-merged"|"not-merged"|"unknown",
+#   {"branch": <name>, "tip": <full object id of the inspected tip, or "unknown">,
+#    "merge_evidence": "merged"|"squash-merged"|"not-merged"|"unknown",
 #    "ancestor_result": "ancestor"|"not-ancestor"|"unknown" ("unknown" on any
 #    `merge-base --is-ancestor` exit other than 0/1),
 #    "pr_state": "merged"|"unknown" (best-effort; "unknown" when `gh` is unavailable,
@@ -309,8 +325,8 @@ branch_cleanup_dry_run() {
       --arg ps "$pr_state" --arg po "$pr_open" --arg phm "$pr_head_match" \
       --arg pmb "$pr_merge_in_base" --arg us "$upstream_status" \
       --arg ws "$worktree_status" --arg oh "$owner_hint" --arg rc "$remote_copy" \
-      --arg sd "$scoped_diff_result" \
-      '{branch: $branch, merge_evidence: $me, ancestor_result: $ar, pr_state: $ps,
+      --arg sd "$scoped_diff_result" --arg tp "${tip:-unknown}" \
+      '{branch: $branch, tip: $tp, merge_evidence: $me, ancestor_result: $ar, pr_state: $ps,
         pr_open: $po, pr_head_match: $phm, pr_merge_in_base: $pmb,
         upstream_status: $us, remote_copy: $rc, worktree_status: $ws, owner_hint: $oh,
         scoped_diff_result: $sd}'

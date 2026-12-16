@@ -59,7 +59,7 @@ branch_cleanup_dry_run dev > /tmp/repo-triage-branches.jsonl    # SECOND
 
 Both are collection-only (no `git worktree remove`, no `git branch -D`).
 `branch_cleanup_dry_run` emits evidence only — merge evidence plus typed PR,
-ancestry, upstream, worktree and owner fields (`pr_open`, `pr_head_match`,
+ancestry, upstream, worktree and owner fields, plus the inspected `tip` object id (`pr_open`, `pr_head_match`,
 `pr_merge_in_base`, `upstream_status`, `remote_copy`, `worktree_status`, `owner_hint`; the full
 enum list is in its header comment in `lib/git-utils.sh`). Apply the same
 skip-and-continue discipline as Step 1 to any per-item collection error: a
@@ -86,7 +86,7 @@ header comment, from `docs/specs/GRILL-branch-triage-verdicts-2026-10-31.md`):
 
 | Verdict | Meaning |
 |---|---|
-| `DELETE-SAFE` | Landed: the tip is an ancestor of base, or a merged PR's head equals the tip, its merge commit is in base, and the content is still present. PR evidence alone is not enough (a reverted PR has it too). |
+| `DELETE-SAFE` | Landed: the tip is an ancestor of base, or a merged PR's head equals the tip, its merge commit is in base, and the content is still present. PR evidence alone is not enough (a reverted PR has it too), and a squash-merge match counts only while merging the branch into base still changes nothing. A `DELETE-SAFE` item also needs the recorded `tip`; the printed delete command is guarded so it runs only while the branch still points at that tip. |
 | `BACKUP-THEN-DECIDE` | Not landed and the tip exists only locally: `upstream_status` is none or ahead AND no remote-tracking ref holds the tip (`remote_copy` no, as of the last fetch). |
 | `KEEP` | A live worktree, an open PR, a tool-owned branch not verified landed, or unmerged but pushed. |
 | `UNKNOWN` | A field is absent or invalid, or a lookup the outcome depends on failed (e.g. `gh` down on a branch that might be landed). A lookup that does not affect the outcome does not force it: an ancestor branch stays `DELETE-SAFE`, a live worktree stays `KEEP`. Never offers a delete. |

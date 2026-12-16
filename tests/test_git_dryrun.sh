@@ -133,8 +133,11 @@ run_test "branch_cleanup_merge_evidence_squash" "squash-merged" "$MERGE_EVIDENCE
 SCOPED_DIFF=$(echo "$LINE1" | jq -r '.scoped_diff_result')
 run_test "branch_cleanup_scoped_diff_clean" "clean" "$SCOPED_DIFF"
 
+# finding 2: the collector records the inspected tip so a delete can be bound to it.
+run_test "branch_cleanup_records_tip" "$(git -C "$REPO1" rev-parse feature/sq-test)" "$(echo "$LINE1" | jq -r '.tip')"
+
 KEYS=$(echo "$LINE1" | jq -S -c 'keys')
-run_test "branch_cleanup_output_shape" '["ancestor_result","branch","merge_evidence","owner_hint","pr_head_match","pr_merge_in_base","pr_open","pr_state","remote_copy","scoped_diff_result","upstream_status","worktree_status"]' "$KEYS"
+run_test "branch_cleanup_output_shape" '["ancestor_result","branch","merge_evidence","owner_hint","pr_head_match","pr_merge_in_base","pr_open","pr_state","remote_copy","scoped_diff_result","tip","upstream_status","worktree_status"]' "$KEYS"
 
 # ============================================================================
 # Group 2: branch_cleanup_dry_run — active/unmerged branch NOT flagged

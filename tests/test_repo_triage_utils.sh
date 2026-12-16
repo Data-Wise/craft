@@ -199,7 +199,8 @@ run_test "moot_falls_back_to_defer" "defer" "$MOOT_BUCKET"
 echo ""
 echo -e "${T_BLUE}--- Group 7: verdict_candidates ---${T_NC}"
 
-BASE_EV='{"type":"branch","branch":"feature/t","merge_evidence":"not-merged","ancestor_result":"not-ancestor","pr_state":"unknown","pr_open":"no","pr_head_match":"none","pr_merge_in_base":"na","upstream_status":"present","remote_copy":"yes","worktree_status":"none","owner_hint":"none","scoped_diff_result":"has-diff"}'
+TIP_FIXTURE=1111111111111111111111111111111111111111
+BASE_EV='{"type":"branch","branch":"feature/t","merge_evidence":"not-merged","ancestor_result":"not-ancestor","pr_state":"unknown","pr_open":"no","pr_head_match":"none","pr_merge_in_base":"na","upstream_status":"present","remote_copy":"yes","worktree_status":"none","owner_hint":"none","scoped_diff_result":"has-diff","tip":"1111111111111111111111111111111111111111"}'
 
 verdict_of() { # <jq filter producing the object under test> -> "VERDICT"
     echo "$BASE_EV" | jq -c "$1" | verdict_candidates | jq -r '.verdict'
@@ -247,6 +248,18 @@ run_test "backup_beats_tool_keep"              "BACKUP-THEN-DECIDE" "$(v '{"upst
 run_test "live_worktree_beats_unrelated_unknown" "KEEP"             "$(v '{"worktree_status":"live","pr_open":"unknown"}')"
 run_test "unknown_beats_delete_safe"           "UNKNOWN"            "$(v "$OV_WUNK")"
 run_test "open_pr_beats_backup"                "KEEP"               "$(v '{"pr_open":"yes","upstream_status":"none","remote_copy":"no"}')"
+
+# --- finding 2: a delete is bound to the tip that was inspected ---
+run_test "delete_safe_without_tip_is_unknown"      "UNKNOWN" "$(verdict_of ". + {${ANC}} | del(.tip)")"
+OV_TIPUNK="{${ANC},\"tip\":\"unknown\"}"   # plain assignments: bash 3.2 brace-expands these inside $(...)
+OV_TIPSHORT="{${ANC},\"tip\":\"abc\"}"
+run_test "delete_safe_with_unknown_tip_is_unknown" "UNKNOWN" "$(v "$OV_TIPUNK")"
+run_test "delete_safe_with_short_tip_is_unknown"   "UNKNOWN" "$(v "$OV_TIPSHORT")"
+run_test "no_tip_evidence_says_so"                 "1" \
+    "$(echo "$BASE_EV" | jq -c ". + {${ANC}} | del(.tip)" | verdict_candidates | jq -r '.evidence' | grep -c 'no tip recorded')"
+# A missing tip must not change verdicts that never offer a delete.
+run_test "keep_without_tip_stays_keep"             "KEEP"               "$(verdict_of 'del(.tip)')"
+run_test "backup_without_tip_stays_backup"         "BACKUP-THEN-DECIDE" "$(verdict_of 'del(.tip) | . + {"upstream_status":"none","remote_copy":"no"}')"
 
 # --- the two KEEP flavors are told apart by evidence ---
 run_test "tool_keep_evidence" "tool-owned" \
@@ -317,7 +330,7 @@ all_combos() {
                    remote_copy:["yes","no","unknown"]};
         [vals | to_entries[] | .key as $k | .value | map({($k): .})]
         | reduce .[] as $set ([{}]; [ .[] as $acc | $set[] | $acc + . ])
-        | to_entries[] | .key as $i | .value + {type:"branch", branch:("b" + ($i | tostring))}'
+        | to_entries[] | .key as $i | .value + {type:"branch", branch:("b" + ($i | tostring)), tip:"1111111111111111111111111111111111111111"}'
 }
 EXPECTED_COMBOS=$(( 4 * 3 * 3 * 4 * 4 * 4 * 3 * 3 * 3 ))   # product of the enum sizes in all_combos
 INV=$(all_combos \
@@ -366,7 +379,8 @@ ITEMS8=$( {
 } | verdict_candidates )
 BLOCKS8=$(echo "$ITEMS8" | verdict_command_blocks)
 
-CMDS8=$(echo "$BLOCKS8" | grep '^git ' | tr '\n' '|')
+# Delete lines carry a guard before `git branch` (finding 2); strip it to compare the commands.
+CMDS8=$(echo "$BLOCKS8" | grep -E 'git (branch|push) ' | sed -E 's/^\[ .* \] && //' | tr '\n' '|')
 run_test "blocks_emit_exactly_the_expected_commands" \
     "git branch -d 'feature/a'|git branch -D 'feature/b'|git push -u origin 'feature/c'|git push origin 'feature/d'|" "$CMDS8"
 for hdr in "DELETE-SAFE (2)" "BACKUP-THEN-DECIDE (2)" "KEEP (2)" "UNKNOWN (1)"; do
@@ -374,7 +388,7 @@ for hdr in "DELETE-SAFE (2)" "BACKUP-THEN-DECIDE (2)" "KEEP (2)" "UNKNOWN (1)"; 
 done
 # KEEP and UNKNOWN branches are listed with evidence but never get a command.
 run_test "keep_and_unknown_get_no_command" "0" \
-    "$(echo "$BLOCKS8" | grep '^git ' | grep -cE "feature/(e|f|g)" | tr -d ' ')"
+    "$(echo "$BLOCKS8" | grep -E 'git (branch|push) ' | grep -cE "feature/(e|f|g)" | tr -d ' ')"
 run_test "unknown_block_says_no_command_offered" "1" \
     "$(echo "$BLOCKS8" | grep -c 'no command is offered' | tr -d ' ')"
 run_test "listing_cites_evidence" "1" \
@@ -382,13 +396,43 @@ run_test "listing_cites_evidence" "1" \
 run_test "no_remote_delete_ever" "0" "$(echo "$BLOCKS8" | grep -cE -- '--delete|push [^ ]+ :' | tr -d ' ')"
 run_test "empty_input_prints_nothing" "" "$(printf '' | verdict_command_blocks)"
 run_test "all_keep_input_has_no_git_lines" "0" \
-    "$( { mk_item feature/x '{}'; mk_item feature/y '{"worktree_status":"live"}'; } | verdict_candidates | verdict_command_blocks | grep -c '^git ' | tr -d ' ')"
+    "$( { mk_item feature/x '{}'; mk_item feature/y '{"worktree_status":"live"}'; } | verdict_candidates | verdict_command_blocks | grep -cE 'git (branch|push) ' | tr -d ' ')"
+
+# --- finding 2: the printed delete only runs while the branch still points at the inspected tip ---
+GUARD_LINE=$(echo "$ITEMS8" | verdict_command_blocks | grep "git branch -d 'feature/a'")
+run_test "delete_line_names_the_inspected_tip"   "1" "$(echo "$GUARD_LINE" | grep -cF "= ${TIP_FIXTURE}")"
+run_test "delete_line_is_guarded_by_rev_parse"   "1" "$(echo "$GUARD_LINE" | grep -c "git rev-parse")"
+
+# Executed against a real repository: the guard must delete at the inspected tip and refuse once the tip moved.
+GUARD_REPO=$(mktemp -d "${TMPDIR:-/tmp}/rt-guard.XXXXXX"); CLEANUP_FILES+=("$GUARD_REPO/.keep")
+(
+    cd "$GUARD_REPO" && git init -q -b dev && git config user.email t@t && git config user.name T
+    echo a > a && git add a && git commit -q -m one
+    git branch feature/g
+) >/dev/null 2>&1
+G_TIP=$(git -C "$GUARD_REPO" rev-parse feature/g)
+guard_cmd() { # <tip> -> the printed delete line for feature/g bound to that tip
+    mk_item feature/g '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
+        | jq -c --arg t "$1" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git branch -D '
+}
+# Tip moved after the scan: the old command must not delete the new commit.
+git -C "$GUARD_REPO" checkout -q feature/g
+( cd "$GUARD_REPO" && echo b >> a && git commit -q -am two )
+git -C "$GUARD_REPO" checkout -q dev
+( cd "$GUARD_REPO" && eval "$(guard_cmd "$G_TIP")" ) >/dev/null 2>&1
+run_test "guarded_delete_refuses_after_tip_moved" "1" \
+    "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/g >/dev/null && echo 1 || echo 0)"
+# Positive control: at the inspected tip the same command deletes.
+G_TIP2=$(git -C "$GUARD_REPO" rev-parse feature/g)
+( cd "$GUARD_REPO" && eval "$(guard_cmd "$G_TIP2")" ) >/dev/null 2>&1
+run_test "guarded_delete_runs_at_inspected_tip" "0" \
+    "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/g >/dev/null && echo 1 || echo 0)"
 
 # Shell-safety: branch names with quotes, spaces and command substitution stay one
 # literal word. Round-trip each quoted token through eval printf to prove it.
 for name in "feat/it's x" 'feat/$(echo PWNED)' 'feat/`id`' 'feat/a;b'; do
-    LINE=$( { mk_item "$name" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates | verdict_command_blocks | grep '^git branch -d ')
-    TOKEN=${LINE#git branch -d }
+    LINE=$( { mk_item "$name" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates | verdict_command_blocks | grep 'git branch -d ')
+    TOKEN=${LINE##*git branch -d }
     run_test "quoting_roundtrip_${name//[^a-z]/_}" "$name" "$(eval "printf '%s' $TOKEN")"
 done
 
@@ -397,7 +441,7 @@ ALLV=$(mktemp "${TMPDIR:-/tmp}/rt-all.XXXXXX"); CLEANUP_FILES+=("$ALLV")
 all_combos \
   | verdict_candidates > "$ALLV"
 DEL_ITEMS=$(jq -c 'select(.verdict == "DELETE-SAFE")' "$ALLV" | wc -l | tr -d ' ')
-DEL_CMDS=$(verdict_command_blocks < "$ALLV" | grep -cE '^git branch -[dD] ' | tr -d ' ')
+DEL_CMDS=$(verdict_command_blocks < "$ALLV" | grep -cE 'git branch -[dD] ' | tr -d ' ')
 run_test "delete_commands_equal_delete_safe_items" "$DEL_ITEMS" "$DEL_CMDS"
 assert_true "exhaustive_set_has_delete_safe_items" "$( [[ "$DEL_ITEMS" -gt 0 ]] && echo 1 || echo 0)"
 run_test "exhaustive_never_remote_delete" "0" "$(verdict_command_blocks < "$ALLV" | grep -cE -- '--delete|push [^ ]+ :' | tr -d ' ')"
@@ -438,6 +482,11 @@ run_test "reval_planted_control_upstream_change" "UNKNOWN" "$(revalidate_verdict
 { mk_item "feature/rc" '{"ancestor_result":"ancestor","merge_evidence":"merged","remote_copy":"yes"}'; } | verdict_candidates > "$OLD9"
 { mk_item "feature/rc" '{"ancestor_result":"ancestor","merge_evidence":"merged","remote_copy":"no"}'; } | verdict_candidates > "$NEW9"
 run_test "reval_remote_copy_change_downgrades" "changed since scan: remote_copy" \
+    "$(revalidate_verdicts "$OLD9" "$NEW9" | jq -r '.evidence')"
+# finding 2: a moved tip between scans is a changed evidence field, even when every categorical field is equal.
+{ mk_item "feature/tip" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates > "$OLD9"
+{ mk_item "feature/tip" '{"ancestor_result":"ancestor","merge_evidence":"merged","tip":"2222222222222222222222222222222222222222"}'; } | verdict_candidates > "$NEW9"
+run_test "reval_tip_change_downgrades" "changed since scan: tip" \
     "$(revalidate_verdicts "$OLD9" "$NEW9" | jq -r '.evidence')"
 # Nothing to compare against: never carry a verdict over on trust.
 run_test "reval_missing_old_file_all_unknown"   "UNKNOWN" \

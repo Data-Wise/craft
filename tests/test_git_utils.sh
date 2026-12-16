@@ -192,6 +192,63 @@ result=$(cd "$REPO_PART" && is_squash_merged dev "feature/partial")
 run_test "partial_squash_second_unmerged_NOT_MERGED" "NOT_MERGED" "$result"
 
 # ============================================================================
+# Group 5: a squash merge that was later reverted is NOT merged (finding 1)
+# git cherry sees the squash commit's patch in base history even after a revert
+# removed it, so the cherry fast path alone said SAFE for work that is gone.
+# ============================================================================
+
+echo ""
+echo -e "${T_BLUE}--- Group 5: reverted squash merge ---${T_NC}"
+
+REPO_REV=$(make_repo)
+git -C "$REPO_REV" checkout dev --quiet
+git -C "$REPO_REV" checkout -b "feature/rev" --quiet
+add_commit "$REPO_REV" "feat: only copy of this work" "rev.txt"
+git -C "$REPO_REV" checkout dev --quiet
+git -C "$REPO_REV" merge --squash "feature/rev" --quiet
+git -C "$REPO_REV" commit -m "squash: feature/rev" --quiet
+result=$(cd "$REPO_REV" && is_squash_merged dev "feature/rev")
+run_test "squash_before_revert_SAFE_control" "SAFE" "$result"
+git -C "$REPO_REV" revert --no-edit HEAD --quiet >/dev/null 2>&1
+result=$(cd "$REPO_REV" && is_squash_merged dev "feature/rev")
+run_test "reverted_squash_is_NOT_MERGED" "NOT_MERGED" "$result"
+
+# Through the verdict: a merged PR whose merge commit is in base, no remote copy.
+# Before the fix this produced DELETE-SAFE and a `git branch -D` for the only copy.
+# shellcheck source=../lib/repo-triage-utils.sh
+source "${SCRIPT_DIR}/../lib/repo-triage-utils.sh"
+REV_EVIDENCE=$(cd "$REPO_REV" && normalize_merge_evidence "$(is_squash_merged dev feature/rev)")
+REV_TIP=$(git -C "$REPO_REV" rev-parse feature/rev)
+REV_VERDICT=$(jq -cn --arg me "$REV_EVIDENCE" --arg tip "$REV_TIP" \
+    '{type:"branch", branch:"feature/rev", merge_evidence:$me, ancestor_result:"not-ancestor",
+      pr_state:"merged", pr_open:"no", pr_head_match:"match", pr_merge_in_base:"yes",
+      upstream_status:"none", remote_copy:"no", worktree_status:"none", owner_hint:"none",
+      scoped_diff_result:"has-diff", tip:$tip}' | verdict_candidates | jq -r '.verdict')
+run_test "reverted_squash_verdict_is_not_delete_safe" "BACKUP-THEN-DECIDE" "$REV_VERDICT"
+
+# Controls: later unrelated work on base must not hide a genuine squash merge.
+REPO_ADV=$(make_repo)
+git -C "$REPO_ADV" checkout dev --quiet
+git -C "$REPO_ADV" checkout -b "feature/adv" --quiet
+add_commit "$REPO_ADV" "feat: adv work" "adv.txt"
+git -C "$REPO_ADV" checkout dev --quiet
+git -C "$REPO_ADV" merge --squash "feature/adv" --quiet
+git -C "$REPO_ADV" commit -m "squash: adv" --quiet
+add_commit "$REPO_ADV" "chore: later unrelated change" "other.txt"
+result=$(cd "$REPO_ADV" && is_squash_merged dev "feature/adv")
+run_test "squash_then_unrelated_base_work_SAFE" "SAFE" "$result"
+
+# A regular merge commit followed by a revert of the merge is still an ancestor: git itself calls it merged.
+REPO_MC=$(make_repo)
+git -C "$REPO_MC" checkout dev --quiet
+git -C "$REPO_MC" checkout -b "feature/mc" --quiet
+add_commit "$REPO_MC" "feat: mc work" "mc.txt"
+git -C "$REPO_MC" checkout dev --quiet
+git -C "$REPO_MC" merge --no-ff -m "merge mc" "feature/mc" --quiet >/dev/null 2>&1
+result=$(cd "$REPO_MC" && is_squash_merged dev "feature/mc")
+run_test "regular_merge_commit_SAFE" "SAFE" "$result"
+
+# ============================================================================
 # Summary
 # ============================================================================
 
