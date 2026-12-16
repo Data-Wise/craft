@@ -199,7 +199,8 @@ run_test "moot_falls_back_to_defer" "defer" "$MOOT_BUCKET"
 echo ""
 echo -e "${T_BLUE}--- Group 7: verdict_candidates ---${T_NC}"
 
-BASE_EV='{"type":"branch","branch":"feature/t","merge_evidence":"not-merged","ancestor_result":"not-ancestor","pr_state":"unknown","pr_open":"no","pr_head_match":"none","pr_merge_in_base":"na","upstream_status":"present","remote_copy":"yes","worktree_status":"none","owner_hint":"none","scoped_diff_result":"has-diff"}'
+TIP_FIXTURE=1111111111111111111111111111111111111111
+BASE_EV='{"type":"branch","branch":"feature/t","merge_evidence":"not-merged","ancestor_result":"not-ancestor","pr_state":"unknown","pr_open":"no","pr_head_match":"none","pr_merge_in_base":"na","upstream_status":"present","remote_copy":"yes","worktree_status":"none","owner_hint":"none","scoped_diff_result":"has-diff","tip":"1111111111111111111111111111111111111111"}'
 
 verdict_of() { # <jq filter producing the object under test> -> "VERDICT"
     echo "$BASE_EV" | jq -c "$1" | verdict_candidates | jq -r '.verdict'
@@ -221,7 +222,11 @@ REVERTED='{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"no
 run_test "reverted_pr_no_remote_is_backup"     "BACKUP-THEN-DECIDE" "$(v "$REVERTED")"
 run_test "reverted_pr_ahead_is_backup"         "BACKUP-THEN-DECIDE" "$(v '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"not-merged","upstream_status":"ahead","remote_copy":"no"}')"
 # ... unless a durable remote ref holds the tip (decision 7's second proof).
-run_test "reverted_pr_remote_holds_tip_delete_safe" "DELETE-SAFE"   "$(v '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"not-merged","upstream_status":"none","remote_copy":"yes"}')"
+# ... a remote-tracking ref is cached state: it can outlive a deleted remote branch, so it never
+# authorizes a delete. The branch is kept and the user decides.
+run_test "reverted_pr_remote_tracking_ref_is_keep_not_delete" "KEEP"    "$(v '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"not-merged","upstream_status":"none","remote_copy":"yes"}')"
+run_test "reverted_pr_remote_ref_evidence_never_offers_delete" "0" \
+    "$(echo "$BASE_EV" | jq -c '. + {"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"not-merged","upstream_status":"none","remote_copy":"yes"}' | verdict_candidates | verdict_command_blocks | grep -c 'update-ref')"
 # PR merged into a non-base branch: the merge commit is not in base.
 run_test "pr_merged_elsewhere_not_delete_safe" "BACKUP-THEN-DECIDE" "$(v '{"pr_head_match":"match","pr_merge_in_base":"no","merge_evidence":"squash-merged","upstream_status":"none","remote_copy":"no"}')"
 run_test "pr_head_mismatch_not_delete_safe"    "BACKUP-THEN-DECIDE" "$(v '{"pr_head_match":"mismatch","merge_evidence":"squash-merged","upstream_status":"none","remote_copy":"no"}')"
@@ -247,6 +252,18 @@ run_test "backup_beats_tool_keep"              "BACKUP-THEN-DECIDE" "$(v '{"upst
 run_test "live_worktree_beats_unrelated_unknown" "KEEP"             "$(v '{"worktree_status":"live","pr_open":"unknown"}')"
 run_test "unknown_beats_delete_safe"           "UNKNOWN"            "$(v "$OV_WUNK")"
 run_test "open_pr_beats_backup"                "KEEP"               "$(v '{"pr_open":"yes","upstream_status":"none","remote_copy":"no"}')"
+
+# --- finding 2: a delete is bound to the tip that was inspected ---
+run_test "delete_safe_without_tip_is_unknown"      "UNKNOWN" "$(verdict_of ". + {${ANC}} | del(.tip)")"
+OV_TIPUNK="{${ANC},\"tip\":\"unknown\"}"   # plain assignments: bash 3.2 brace-expands these inside $(...)
+OV_TIPSHORT="{${ANC},\"tip\":\"abc\"}"
+run_test "delete_safe_with_unknown_tip_is_unknown" "UNKNOWN" "$(v "$OV_TIPUNK")"
+run_test "delete_safe_with_short_tip_is_unknown"   "UNKNOWN" "$(v "$OV_TIPSHORT")"
+run_test "no_tip_evidence_says_so"                 "1" \
+    "$(echo "$BASE_EV" | jq -c ". + {${ANC}} | del(.tip)" | verdict_candidates | jq -r '.evidence' | grep -c 'no tip recorded')"
+# A missing tip must not change verdicts that never offer a delete.
+run_test "keep_without_tip_stays_keep"             "KEEP"               "$(verdict_of 'del(.tip)')"
+run_test "backup_without_tip_stays_backup"         "BACKUP-THEN-DECIDE" "$(verdict_of 'del(.tip) | . + {"upstream_status":"none","remote_copy":"no"}')"
 
 # --- the two KEEP flavors are told apart by evidence ---
 run_test "tool_keep_evidence" "tool-owned" \
@@ -277,13 +294,19 @@ run_test "gh_down_ancestor_branch_still_delete_safe"   "DELETE-SAFE"        "$(v
 run_test "gh_down_ancestor_evidence_notes_pr_check"    "1" \
     "$(echo "$BASE_EV" | jq -c ". + $OFF_ANC" | verdict_candidates | jq -r '.evidence' | grep -c 'open-PR check unavailable')"
 run_test "gh_down_unpushed_unmerged_is_backup"         "BACKUP-THEN-DECIDE" "$(v "$OFF_UNPUSHED")"
-run_test "gh_down_pushed_unmerged_stays_unknown"       "UNKNOWN"            "$(v "$OFF_PUSHED")"
+# With the content unproven (not-merged) no PR fact can make this deletable, so the failed PR lookups
+# no longer matter and the pushed branch is simply kept (a remote ref used to leave the outcome open).
+run_test "gh_down_pushed_unmerged_is_keep"             "KEEP"               "$(v "$OFF_PUSHED")"
+OFF_PUSHED_SQ="{${GH_DOWN},\"merge_evidence\":\"squash-merged\"}"
+run_test "gh_down_pushed_squash_evidence_stays_unknown" "UNKNOWN"           "$(v "$OFF_PUSHED_SQ")"
 run_test "gh_down_live_worktree_is_keep"               "KEEP"               "$(v "$OFF_LIVE")"
 # Fields the delete/backup decision depends on still force UNKNOWN.
 run_test "ancestor_unknown_is_unknown"                 "UNKNOWN"            "$(v '{"ancestor_result":"unknown"}')"
 run_test "upstream_unknown_unlanded_is_unknown"        "UNKNOWN"            "$(v '{"upstream_status":"unknown","remote_copy":"no"}')"
 run_test "remote_copy_unknown_unpushed_is_unknown"     "UNKNOWN"            "$(v '{"upstream_status":"none","remote_copy":"unknown"}')"
-run_test "pr_path_unknown_merge_in_base_is_unknown"    "UNKNOWN"            "$(v '{"pr_head_match":"match","pr_merge_in_base":"unknown"}')"
+run_test "pr_path_unknown_merge_in_base_is_unknown"    "UNKNOWN"            "$(v '{"pr_head_match":"match","pr_merge_in_base":"unknown","merge_evidence":"squash-merged"}')"
+# Content not proven: the unknown merge-in-base cannot change the outcome, so it does not force UNKNOWN.
+run_test "pr_unknown_merge_in_base_without_content_proof_is_keep" "KEEP"    "$(v '{"pr_head_match":"match","pr_merge_in_base":"unknown"}')"
 run_test "pr_path_unknown_pr_open_is_unknown"          "UNKNOWN" \
     "$(v '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged","pr_open":"unknown"}')"
 # Fields that do not affect the outcome must not force UNKNOWN.
@@ -317,7 +340,7 @@ all_combos() {
                    remote_copy:["yes","no","unknown"]};
         [vals | to_entries[] | .key as $k | .value | map({($k): .})]
         | reduce .[] as $set ([{}]; [ .[] as $acc | $set[] | $acc + . ])
-        | to_entries[] | .key as $i | .value + {type:"branch", branch:("b" + ($i | tostring))}'
+        | to_entries[] | .key as $i | .value + {type:"branch", branch:("b" + ($i | tostring)), tip:"1111111111111111111111111111111111111111"}'
 }
 EXPECTED_COMBOS=$(( 4 * 3 * 3 * 4 * 4 * 4 * 3 * 3 * 3 ))   # product of the enum sizes in all_combos
 INV=$(all_combos \
@@ -330,7 +353,7 @@ INV=$(all_combos \
     def deletable: .worktree_status == "none" and .pr_open != "yes"
         and ( .ancestor_result == "ancestor"
               or ( .pr_head_match == "match" and .pr_merge_in_base == "yes" and .pr_open == "no"
-                   and ((.merge_evidence | IN("squash-merged","merged")) or .remote_copy == "yes") ) );
+                   and (.merge_evidence | IN("squash-merged","merged")) ) );
     { total: length,
       delete_safe_without_proof: [ .[] | select(.verdict == "DELETE-SAFE") | select((deletable) | not) ] | length,
       missed_delete_safe:        [ .[] | select(deletable and .verdict != "DELETE-SAFE") ] | length,
@@ -366,15 +389,16 @@ ITEMS8=$( {
 } | verdict_candidates )
 BLOCKS8=$(echo "$ITEMS8" | verdict_command_blocks)
 
-CMDS8=$(echo "$BLOCKS8" | grep '^git ' | tr '\n' '|')
+# A delete line is a worktree check plus one `git update-ref -d <ref> <tip>`; reduce it to the ref to compare.
+CMDS8=$(echo "$BLOCKS8" | grep -E 'git (update-ref|push) ' | sed -E "s/^.*git update-ref -d '([^']*)'.*$/delete \1/" | tr '\n' '|')
 run_test "blocks_emit_exactly_the_expected_commands" \
-    "git branch -d 'feature/a'|git branch -D 'feature/b'|git push -u origin 'feature/c'|git push origin 'feature/d'|" "$CMDS8"
+    "delete refs/heads/feature/a|delete refs/heads/feature/b|git push -u origin 'refs/heads/feature/c:refs/heads/feature/c'|git push origin 'refs/heads/feature/d:refs/heads/feature/d'|" "$CMDS8"
 for hdr in "DELETE-SAFE (2)" "BACKUP-THEN-DECIDE (2)" "KEEP (2)" "UNKNOWN (1)"; do
     run_test "blocks_header_${hdr%% *}" "1" "$(echo "$BLOCKS8" | grep -cF "$hdr" | tr -d ' ')"
 done
 # KEEP and UNKNOWN branches are listed with evidence but never get a command.
 run_test "keep_and_unknown_get_no_command" "0" \
-    "$(echo "$BLOCKS8" | grep '^git ' | grep -cE "feature/(e|f|g)" | tr -d ' ')"
+    "$(echo "$BLOCKS8" | grep -E 'git (update-ref|push) ' | grep -cE "feature/(e|f|g)" | tr -d ' ')"
 run_test "unknown_block_says_no_command_offered" "1" \
     "$(echo "$BLOCKS8" | grep -c 'no command is offered' | tr -d ' ')"
 run_test "listing_cites_evidence" "1" \
@@ -382,14 +406,115 @@ run_test "listing_cites_evidence" "1" \
 run_test "no_remote_delete_ever" "0" "$(echo "$BLOCKS8" | grep -cE -- '--delete|push [^ ]+ :' | tr -d ' ')"
 run_test "empty_input_prints_nothing" "" "$(printf '' | verdict_command_blocks)"
 run_test "all_keep_input_has_no_git_lines" "0" \
-    "$( { mk_item feature/x '{}'; mk_item feature/y '{"worktree_status":"live"}'; } | verdict_candidates | verdict_command_blocks | grep -c '^git ' | tr -d ' ')"
+    "$( { mk_item feature/x '{}'; mk_item feature/y '{"worktree_status":"live"}'; } | verdict_candidates | verdict_command_blocks | grep -cE 'git (update-ref|push) ' | tr -d ' ')"
+
+# --- finding 2: the printed delete only runs while the branch still points at the inspected tip ---
+GUARD_LINE=$(echo "$ITEMS8" | verdict_command_blocks | grep "update-ref -d 'refs/heads/feature/a'")
+run_test "delete_line_names_the_inspected_tip"   "1" "$(echo "$GUARD_LINE" | grep -cF " ${TIP_FIXTURE}")"
+# The tip check and the delete are one git operation (update-ref compares under the ref lock),
+# so no separate check-then-act remains for a concurrent update to slip between.
+run_test "delete_line_has_no_separate_tip_check" "0" "$(echo "$GUARD_LINE" | grep -c 'rev-parse')"
+run_test "delete_line_refuses_checked_out_branch" "1" "$(echo "$GUARD_LINE" | grep -c 'git worktree list')"
+
+# Executed against a real repository: the guard must delete at the inspected tip and refuse once the tip moved.
+GUARD_REPO=$(mktemp -d "${TMPDIR:-/tmp}/rt-guard.XXXXXX"); CLEANUP_FILES+=("$GUARD_REPO/.keep")
+(
+    cd "$GUARD_REPO" && git init -q -b dev && git config user.email t@t && git config user.name T
+    echo a > a && git add a && git commit -q -m one
+    git branch feature/g
+) >/dev/null 2>&1
+G_TIP=$(git -C "$GUARD_REPO" rev-parse feature/g)
+guard_cmd() { # <tip> -> the printed delete line for feature/g bound to that tip
+    mk_item feature/g '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
+        | jq -c --arg t "$1" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d '
+}
+# Tip moved after the scan: the old command must not delete the new commit.
+git -C "$GUARD_REPO" checkout -q feature/g
+( cd "$GUARD_REPO" && echo b >> a && git commit -q -am two )
+git -C "$GUARD_REPO" checkout -q dev
+( cd "$GUARD_REPO" && eval "$(guard_cmd "$G_TIP")" ) >/dev/null 2>&1
+run_test "guarded_delete_refuses_after_tip_moved" "1" \
+    "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/g >/dev/null && echo 1 || echo 0)"
+# Positive control: at the inspected tip the same command deletes.
+G_TIP2=$(git -C "$GUARD_REPO" rev-parse feature/g)
+( cd "$GUARD_REPO" && eval "$(guard_cmd "$G_TIP2")" ) >/dev/null 2>&1
+run_test "guarded_delete_runs_at_inspected_tip" "0" \
+    "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/g >/dev/null && echo 1 || echo 0)"
+
+# Concurrent update between the tip check and the delete: a shim advances the branch the moment
+# the delete command starts. git's own compare-and-delete must refuse, leaving the new commit.
+git -C "$GUARD_REPO" branch feature/r
+R_TIP=$(git -C "$GUARD_REPO" rev-parse feature/r)
+REAL_GIT=$(command -v git)
+SHIM_DIR=$(mktemp -d "${TMPDIR:-/tmp}/rt-shim.XXXXXX"); CLEANUP_FILES+=("$SHIM_DIR/git")
+cat > "$SHIM_DIR/git" <<SHIM
+#!/bin/bash
+if [[ "\$1" == update-ref && "\$2" == -d ]]; then
+    c=\$("$REAL_GIT" commit-tree -p "$R_TIP" -m raced "$R_TIP^{tree}")
+    "$REAL_GIT" update-ref refs/heads/feature/r "\$c"
+fi
+exec "$REAL_GIT" "\$@"
+SHIM
+chmod +x "$SHIM_DIR/git"
+RACE_LINE=$(mk_item feature/r '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
+    | jq -c --arg t "$R_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
+( cd "$GUARD_REPO" && PATH="$SHIM_DIR:$PATH" eval "$RACE_LINE" ) >/dev/null 2>&1
+run_test "delete_refuses_when_tip_moves_during_the_delete" "1" \
+    "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/r >/dev/null && echo 1 || echo 0)"
+run_test "raced_commit_is_not_lost" "1" \
+    "$([[ "$(git -C "$GUARD_REPO" rev-parse feature/r)" != "$R_TIP" ]] && echo 1 || echo 0)"
+
+# A branch checked out in a worktree is never deleted, even at the inspected tip (what git branch -D enforced).
+git -C "$GUARD_REPO" branch feature/w
+W_TIP=$(git -C "$GUARD_REPO" rev-parse feature/w)
+WT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/rt-wt.XXXXXX"); CLEANUP_FILES+=("$WT_DIR/.keep")
+git -C "$GUARD_REPO" worktree add -q "$WT_DIR/wt" feature/w >/dev/null 2>&1
+W_LINE=$(mk_item feature/w '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
+    | jq -c --arg t "$W_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
+( cd "$GUARD_REPO" && eval "$W_LINE" ) >/dev/null 2>&1
+run_test "delete_refuses_a_branch_checked_out_in_a_worktree" "1" \
+    "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/w >/dev/null && echo 1 || echo 0)"
+
+# The branch's own config section goes with it, as it did with git branch -D.
+git -C "$GUARD_REPO" branch feature/c
+git -C "$GUARD_REPO" config branch.feature/c.remote origin
+C_TIP=$(git -C "$GUARD_REPO" rev-parse feature/c)
+C_LINE=$(mk_item feature/c '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
+    | jq -c --arg t "$C_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
+( cd "$GUARD_REPO" && eval "$C_LINE" ) >/dev/null 2>&1
+run_test "delete_removes_the_branch_config_section" "" \
+    "$(git -C "$GUARD_REPO" config --get-regexp '^branch\.feature/c\.' 2>/dev/null)"
+run_test "delete_removed_the_branch_itself" "0" \
+    "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/c >/dev/null && echo 1 || echo 0)"
+
+# --- finding 1: a backup command must never be read as a force push ---
+# Git accepts a branch named +topic, and `git push origin +topic` means "force-push topic".
+PUSH_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/rt-push.XXXXXX"); CLEANUP_FILES+=("$PUSH_ROOT/.keep")
+git init -q --bare "$PUSH_ROOT/remote.git"
+(
+    cd "$PUSH_ROOT" && git init -q -b dev work && cd work && git config user.email t@t && git config user.name T
+    echo base > f && git add f && git commit -q -m base
+    git remote add origin "$PUSH_ROOT/remote.git"
+    git checkout -q -b x && echo remote-only >> f && git commit -q -am remote-side
+    git push -q origin x:topic && git checkout -q dev && git branch -q -D x
+    git branch topic && git checkout -q topic && echo local >> f && git commit -q -am local-topic
+    git checkout -q dev && git branch '+topic' && git checkout -q '+topic' && echo plus >> f && git commit -q -am plus-topic
+    git checkout -q dev
+) >/dev/null 2>&1
+REMOTE_TOPIC_BEFORE=$(git -C "$PUSH_ROOT/remote.git" rev-parse refs/heads/topic)
+P_LINE=$(mk_item '+topic' '{"upstream_status":"none","remote_copy":"no"}' | verdict_candidates | verdict_command_blocks | grep 'git push ')
+( cd "$PUSH_ROOT/work" && eval "$P_LINE" ) >/dev/null 2>&1
+run_test "backup_push_does_not_overwrite_the_other_branch" "$REMOTE_TOPIC_BEFORE" \
+    "$(git -C "$PUSH_ROOT/remote.git" rev-parse refs/heads/topic)"
+run_test "backup_push_creates_the_named_branch" "$(git -C "$PUSH_ROOT/work" rev-parse refs/heads/+topic)" \
+    "$(git -C "$PUSH_ROOT/remote.git" rev-parse 'refs/heads/+topic' 2>/dev/null)"
 
 # Shell-safety: branch names with quotes, spaces and command substitution stay one
 # literal word. Round-trip each quoted token through eval printf to prove it.
 for name in "feat/it's x" 'feat/$(echo PWNED)' 'feat/`id`' 'feat/a;b'; do
-    LINE=$( { mk_item "$name" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates | verdict_command_blocks | grep '^git branch -d ')
-    TOKEN=${LINE#git branch -d }
-    run_test "quoting_roundtrip_${name//[^a-z]/_}" "$name" "$(eval "printf '%s' $TOKEN")"
+    LINE=$( { mk_item "$name" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
+    TOKEN=${LINE##*git update-ref -d }; TOKEN=${TOKEN%% ${TIP_FIXTURE}*}
+    run_test "quoting_roundtrip_${name//[^a-z]/_}" "refs/heads/$name" "$(eval "printf '%s' $TOKEN")"
 done
 
 # Exhaustive: delete commands appear exactly once per DELETE-SAFE item, never otherwise.
@@ -397,7 +522,7 @@ ALLV=$(mktemp "${TMPDIR:-/tmp}/rt-all.XXXXXX"); CLEANUP_FILES+=("$ALLV")
 all_combos \
   | verdict_candidates > "$ALLV"
 DEL_ITEMS=$(jq -c 'select(.verdict == "DELETE-SAFE")' "$ALLV" | wc -l | tr -d ' ')
-DEL_CMDS=$(verdict_command_blocks < "$ALLV" | grep -cE '^git branch -[dD] ' | tr -d ' ')
+DEL_CMDS=$(verdict_command_blocks < "$ALLV" | grep -cE 'git update-ref -d ' | tr -d ' ')
 run_test "delete_commands_equal_delete_safe_items" "$DEL_ITEMS" "$DEL_CMDS"
 assert_true "exhaustive_set_has_delete_safe_items" "$( [[ "$DEL_ITEMS" -gt 0 ]] && echo 1 || echo 0)"
 run_test "exhaustive_never_remote_delete" "0" "$(verdict_command_blocks < "$ALLV" | grep -cE -- '--delete|push [^ ]+ :' | tr -d ' ')"
@@ -438,6 +563,11 @@ run_test "reval_planted_control_upstream_change" "UNKNOWN" "$(revalidate_verdict
 { mk_item "feature/rc" '{"ancestor_result":"ancestor","merge_evidence":"merged","remote_copy":"yes"}'; } | verdict_candidates > "$OLD9"
 { mk_item "feature/rc" '{"ancestor_result":"ancestor","merge_evidence":"merged","remote_copy":"no"}'; } | verdict_candidates > "$NEW9"
 run_test "reval_remote_copy_change_downgrades" "changed since scan: remote_copy" \
+    "$(revalidate_verdicts "$OLD9" "$NEW9" | jq -r '.evidence')"
+# finding 2: a moved tip between scans is a changed evidence field, even when every categorical field is equal.
+{ mk_item "feature/tip" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates > "$OLD9"
+{ mk_item "feature/tip" '{"ancestor_result":"ancestor","merge_evidence":"merged","tip":"2222222222222222222222222222222222222222"}'; } | verdict_candidates > "$NEW9"
+run_test "reval_tip_change_downgrades" "changed since scan: tip" \
     "$(revalidate_verdicts "$OLD9" "$NEW9" | jq -r '.evidence')"
 # Nothing to compare against: never carry a verdict over on trust.
 run_test "reval_missing_old_file_all_unknown"   "UNKNOWN" \

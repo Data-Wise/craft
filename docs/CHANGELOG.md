@@ -38,6 +38,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `repo-triage` no longer offers to delete work it cannot prove landed (two findings from the
+  adversarial review of #374). `is_squash_merged` confirmed a `git cherry` match against history
+  only, so a squash merge that was later reverted read as landed and the only copy of the work got
+  a `git branch -D`; it now also requires that merging the branch into base changes nothing (a
+  conflict reads `NOT_MERGED`, a git older than 2.38 reads `UNKNOWN`). The printed delete command
+  was bound to the branch name only, so a tip moved after the scan was deleted unreviewed;
+  `branch_cleanup_dry_run` now records `tip`, `revalidate_verdicts` treats a moved tip as changed
+  evidence, a `DELETE-SAFE` item without a valid `tip` reads `UNKNOWN`, and the printed delete is a
+  single `git update-ref -d refs/heads/<branch> <tip>` (git compares the tip and deletes under the ref
+  lock, so even a move a moment before the delete is refused) behind a check that no worktree has the
+  branch checked out, followed by removing the branch's config section.
+  Three more findings from the same review: a backup push now uses fully qualified
+  `refs/heads/<branch>:refs/heads/<branch>` (a branch named `+topic` was read as a forced push of
+  `topic`); a remote-tracking ref no longer counts as content proof for a reverted PR (it is cached and
+  can outlive a deleted remote branch, so that branch reads `KEEP`; recorded as Decision 18 of the
+  verdicts spec); and `branch_cleanup_dry_run` and `worktree_clean_dry_run` match merged branch names
+  literally, so a merged `release-1` no longer makes `release.1` read as merged.
 - `/craft:finish` (`done.md`) now works outside the craft repo. Steps 1.7 and 1.10 run
   `utils/claude_md_sync.py` only where it exists and otherwise say "not applicable"
   instead of failing silently; Step 1.6 no longer sources a detector library that is not

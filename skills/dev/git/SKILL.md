@@ -96,7 +96,7 @@ Remove merged feature branches that no longer have work in progress.
 
 1. Detect merged branches using a two-pass approach:
    - **Pass 1 — `git branch --merged`**: catches normal fast-forward and merge-commit merges.
-   - **Pass 2 — `is_squash_merged` (from `lib/git-utils.sh`)**: catches squash-merged branches that `--merged` misses. Uses `git cherry` (exact patch-ID match) with a tree-diff fallback for multi-commit squashes.
+   - **Pass 2 — `is_squash_merged` (from `lib/git-utils.sh`)**: catches squash-merged branches that `--merged` misses. Uses `git cherry` (exact patch-ID match), confirmed against the current base tree so a squash that was later reverted is not treated as landed, with a tree-diff fallback for multi-commit squashes.
 2. Skip protected branches and the current branch.
 3. Skip branches with uncommitted changes or unpushed commits.
 4. **ORCHESTRATE check:** warn if any `ORCHESTRATE-*.md` files remain on `dev` — they're working artifacts and should have been deleted by the `worktree finish` step.
@@ -107,7 +107,7 @@ Remove merged feature branches that no longer have work in progress.
 **`--dry-run` / structured collection mode:** `branch_cleanup_dry_run [base]` (in `lib/git-utils.sh`) performs the same two-pass detection above but only *collects* — it never runs `git branch -D`. It emits one JSON object per line (JSONL), one per candidate branch:
 
 ```jsonc
-{"branch": "feature/foo", "merge_evidence": "squash-merged", "ancestor_result": "ancestor", "pr_state": "merged", "pr_open": "no", "pr_head_match": "match", "pr_merge_in_base": "yes", "upstream_status": "present", "remote_copy": "yes", "worktree_status": "none", "owner_hint": "none", "scoped_diff_result": "clean"}
+{"branch": "feature/foo", "tip": "<40-hex object id>", "merge_evidence": "squash-merged", "ancestor_result": "ancestor", "pr_state": "merged", "pr_open": "no", "pr_head_match": "match", "pr_merge_in_base": "yes", "upstream_status": "present", "remote_copy": "yes", "worktree_status": "none", "owner_hint": "none", "scoped_diff_result": "clean"}
 ```
 
 `branch` is the join key consumers use to pair a branch candidate with its Operation 5 worktree candidate (see below). `pr_state` is best-effort — `"unknown"` when `gh` is unavailable or no merged PR is found; absence of PR evidence never blocks a candidate that already has `merge_evidence`/`ancestor_result` support in this operation's own interactive flow.
