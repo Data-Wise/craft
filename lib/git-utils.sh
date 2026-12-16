@@ -94,7 +94,7 @@ worktree_clean_dry_run() {
     [[ -z "$wbranch" ]] && continue
 
     local evidence
-    if echo "$merged_list" | grep -qx "$wbranch"; then
+    if echo "$merged_list" | grep -Fxq -- "$wbranch"; then
       evidence="merged"
     else
       evidence=$(normalize_merge_evidence "$(is_squash_merged "$base" "$wbranch")")
@@ -291,7 +291,7 @@ branch_cleanup_dry_run() {
     [[ "$branch" == "$base" || "$branch" == "main" || "$branch" == "$current" ]] && continue
 
     local merge_evidence
-    if echo "$merged_list" | grep -qx "$branch"; then
+    if echo "$merged_list" | grep -Fxq -- "$branch"; then
       merge_evidence="merged"
     else
       merge_evidence=$(normalize_merge_evidence "$(is_squash_merged "$base" "$branch")")

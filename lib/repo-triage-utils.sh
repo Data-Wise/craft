@@ -68,8 +68,11 @@ merge_candidates() {
 #                      was reviewed, so the branch reads UNKNOWN.
 #                      OR a merged PR's head equals the tip AND its merge commit is in
 #                      base AND the content is still present (merge_evidence
-#                      merged/squash-merged, or remote_copy yes), with every PR field
-#                      known. PR evidence alone is not enough: a reverted PR has it too.
+#                      merged/squash-merged), with every PR field known. PR evidence
+#                      alone is not enough: a reverted PR has it too. A remote-tracking
+#                      ref is NOT a substitute for content proof: it is cached state and
+#                      can outlive a deleted remote branch, so a reverted PR whose tip
+#                      still has one reads KEEP, and the user decides.
 #   BACKUP-THEN-DECIDE not landed, upstream_status is none or ahead, AND no
 #                      remote-tracking ref holds the tip (remote_copy is no), so
 #                      the tip's only copy is local. A remote copy under another
@@ -113,8 +116,7 @@ verdict_candidates() {
     | t3($o.pr_open; ["no"]; ["yes"]) as $nopr
     | and3(and3(t3($o.pr_head_match; ["match"]; ["mismatch", "none"]);
                 t3($o.pr_merge_in_base; ["yes"]; ["no", "na"]));
-           or3(t3($o.merge_evidence; ["squash-merged", "merged"]; ["not-merged"]);
-               t3($o.remote_copy; ["yes"]; ["no"]))) as $pr_proven
+           t3($o.merge_evidence; ["squash-merged", "merged"]; ["not-merged"])) as $pr_proven
     | and3($anc; $free) as $del_anc
     | and3($pr_proven; and3($free; $nopr)) as $del_pr
     | or3($del_anc; $del_pr) as $del
@@ -139,12 +141,9 @@ verdict_candidates() {
              { verdict: "DELETE-SAFE",
                evidence: ("tip is an ancestor of base"
                           + (if $o.pr_open == "unknown" then " (open-PR check unavailable)" else "" end)) }
-           elif ($o.merge_evidence | IN("squash-merged", "merged")) then
-             { verdict: "DELETE-SAFE",
-               evidence: ("merged PR head equals tip, merge commit in base, content present (" + $o.merge_evidence + ")") }
            else
              { verdict: "DELETE-SAFE",
-               evidence: "merged PR head equals tip, merge commit in base, a remote holds the tip (as of last fetch)" }
+               evidence: ("merged PR head equals tip, merge commit in base, content present (" + $o.merge_evidence + ")") }
            end)
         elif $del == null then
           { verdict: "UNKNOWN", evidence: $failed }
@@ -171,9 +170,14 @@ verdict_candidates() {
 # class (DELETE-SAFE, BACKUP-THEN-DECIDE, KEEP, UNKNOWN; empty classes are
 # omitted): a header with the count, one line per branch with its evidence, and,
 # for the two actionable classes only, the commands for the user to run.
-#   DELETE-SAFE        git branch -d (ancestor) or -D (squash-merged: git cannot
-#                      see it as merged, so -d would refuse)
-#   BACKUP-THEN-DECIDE git push [-u] origin <branch>
+#   DELETE-SAFE        one `git update-ref -d refs/heads/<branch> <tip>`: git compares the
+#                      expected tip and deletes under the ref lock, so a branch that moved
+#                      since the scan is kept. Unlike a plain branch delete it does not look
+#                      at worktrees or the branch config, so the line checks that no worktree
+#                      has the branch checked out and removes its config section afterwards.
+#   BACKUP-THEN-DECIDE git push [-u] origin refs/heads/<branch>:refs/heads/<branch>
+#                      (fully qualified: a branch named +topic would otherwise read as a
+#                      forced push of topic)
 # KEEP and UNKNOWN never get a command. No remote branch is ever deleted.
 # Branch names go through jq's @sh, so quotes, spaces and `$(...)` stay one literal word.
 # This only prints text; running anything stays with the user's confirm.
@@ -186,18 +190,20 @@ verdict_command_blocks() {
       "KEEP": "leave alone",
       "UNKNOWN": "no command is offered; fix the failed lookup and re-run"
     };
-    # A delete runs only while the branch still points at the inspected tip: a session
-    # that advanced it after the scan makes the guard fail instead of losing new commits.
-    def guard: "[ \"$(git rev-parse --verify --quiet " + (("refs/heads/" + .branch) | @sh) + ")\" = " + .tip + " ] && ";   # .tip is validated hex, so it needs no quoting
+    # update-ref -d <ref> <tip> is one compare-and-delete: if another session advanced the
+    # branch after the scan (even a moment before this runs), git refuses and nothing is lost.
+    # .tip is validated hex, so it needs no quoting.
+    def del_cmd:
+      "! git worktree list --porcelain | grep -qxF -- " + (("branch refs/heads/" + .branch) | @sh)
+      + " && git update-ref -d " + (("refs/heads/" + .branch) | @sh) + " " + .tip
+      + " && { git config --remove-section " + (("branch." + .branch) | @sh) + " 2>/dev/null || :; }";
+    def refspec: ("refs/heads/" + .branch) as $r | ($r + ":" + $r) | @sh;
     def cmd:
-      if .verdict == "DELETE-SAFE" then
-        (if .ancestor_result == "ancestor"
-         then guard + "git branch -d " + (.branch | @sh)
-         else guard + "git branch -D " + (.branch | @sh) end)
+      if .verdict == "DELETE-SAFE" then del_cmd
       elif .verdict == "BACKUP-THEN-DECIDE" then
         (if .upstream_status == "ahead"
-         then "git push origin " + (.branch | @sh)
-         else "git push -u origin " + (.branch | @sh) end)
+         then "git push origin " + refspec
+         else "git push -u origin " + refspec end)
       else empty end;
     . as $all
     | [ order[] as $v
@@ -207,10 +213,8 @@ verdict_command_blocks() {
             + [ $items[] | "  \(.branch)    \(.evidence)" ]
             + ( if $v == "DELETE-SAFE" then
                   [ "# run yourself (local branches only; remote deletes are never printed):",
-                    "# each line deletes only if the branch still points at the tip that was inspected" ]
-                  + (if any($items[]; .ancestor_result != "ancestor")
-                     then [ "# -D is for squash-merged branches: git cannot see them as merged, so -d would refuse" ]
-                     else [] end)
+                    "# each line deletes only if the branch still points at the tip that was inspected",
+                    "# and is not checked out in any worktree" ]
                   + [ $items[] | cmd ]
                 elif $v == "BACKUP-THEN-DECIDE" then
                   [ "# back up first, then decide:" ] + [ $items[] | cmd ]

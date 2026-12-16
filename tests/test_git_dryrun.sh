@@ -494,6 +494,36 @@ SQ375=$(sq375_run)
 run_test "is_squash_merged_large_unmerged_never_safe" "NOT_MERGED " "$SQ375"
 
 # ============================================================================
+# Group: branch names are matched literally, not as regular expressions (review finding)
+# A merged `release-1` must not make an unmerged `release.1` read as merged.
+# ============================================================================
+
+echo ""
+echo -e "${T_BLUE}--- Group: exact branch-name matching ---${T_NC}"
+
+REPO_RX=$(make_repo)
+git -C "$REPO_RX" checkout -q dev
+git -C "$REPO_RX" checkout -q -b release.1
+add_commit "$REPO_RX" "feat: only on release.1" "dot.txt"
+git -C "$REPO_RX" checkout -q dev
+git -C "$REPO_RX" checkout -q -b release-1
+add_commit "$REPO_RX" "feat: merged release-1" "dash.txt"
+git -C "$REPO_RX" checkout -q dev
+git -C "$REPO_RX" merge --no-ff -q -m "merge release-1" release-1 >/dev/null 2>&1
+git -C "$REPO_RX" checkout -q main
+OUT_RX=$(cd "$REPO_RX" && branch_cleanup_dry_run dev)
+run_test "regex_control_release_dash_1_is_merged" "merged" \
+    "$(echo "$OUT_RX" | jq -r 'select(.branch == "release-1") | .merge_evidence')"
+run_test "release_dot_1_is_not_merged_by_regex_collision" "not-merged" \
+    "$(echo "$OUT_RX" | jq -r 'select(.branch == "release.1") | .merge_evidence')"
+
+git -C "$REPO_RX" worktree add -q "${REPO_RX}-wt" release.1 >/dev/null 2>&1
+WT_OUT_RX=$(cd "$REPO_RX" && worktree_clean_dry_run dev)
+run_test "worktree_release_dot_1_is_not_merged_by_regex_collision" "not-merged" \
+    "$(echo "$WT_OUT_RX" | jq -r 'select(.branch == "release.1") | .is_merged_evidence')"
+rm -rf "${REPO_RX}-wt"
+
+# ============================================================================
 # Summary
 # ============================================================================
 
