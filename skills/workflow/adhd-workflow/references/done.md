@@ -105,16 +105,24 @@ If implementing specs found, offer archival in summary (Step 2).
 
 ### Step 1.6: Check Documentation Health
 
-Run documentation detectors to identify gaps and staleness:
+Run documentation detectors to identify gaps and staleness. The detector library
+is optional and is not part of this plugin; when it is missing, do the generic checks
+below by hand instead of reporting a clean result:
 
 ```bash
-# Source detection library
 WORKFLOW_LIB="$HOME/.claude/commands/workflow/lib"
-source "$WORKFLOW_LIB/run-all-detectors.sh"
-
-# Run all detectors (returns formatted output)
-doc_warnings=$(run_all_detectors)
+if [ -f "$WORKFLOW_LIB/run-all-detectors.sh" ]; then
+    source "$WORKFLOW_LIB/run-all-detectors.sh"
+    doc_warnings=$(run_all_detectors)
+else
+    echo "Detector library not installed ($WORKFLOW_LIB/run-all-detectors.sh); run the generic checks by hand."
+fi
 ```
+
+**Generic checks (any repo, when the library is missing):** the project's own
+claims in `CLAUDE.md` still match the files they name; relative links in tracked
+`.md`/`.qmd` files resolve; a generated README matches its source; the changelog
+covers the commits since the last tag. Report only what you actually ran.
 
 **What gets checked:**
 
@@ -158,11 +166,19 @@ doc_warnings=$(run_all_detectors)
 Run the sync pipeline to detect and fix stale counts in CLAUDE.md:
 
 ```bash
-# Run staleness check (detect + report only; --dry-run writes nothing)
-PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
+# Only the craft repo ships utils/claude_md_sync.py; elsewhere there is nothing to run.
+if [ -f utils/claude_md_sync.py ]; then
+    # Run staleness check (detect + report only; --dry-run writes nothing)
+    PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
 
-# If stale counts found, auto-fix (a bare run only reports; --fix applies)
-PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+    # If stale counts found, auto-fix (a bare run only reports; --fix applies).
+    # SKIP_CLAUDE_MD_SYNC=1 keeps this step report-only, same as Step 1.10.
+    if [ -z "$SKIP_CLAUDE_MD_SYNC" ]; then
+        PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+    fi
+else
+    echo "CLAUDE.md sync not applicable: no utils/claude_md_sync.py in this repo (check CLAUDE.md claims by hand)."
+fi
 ```
 
 **What gets checked:**
@@ -267,9 +283,13 @@ Automatically sync CLAUDE.md counts and version before committing:
 
 ```bash
 # Guard: skip if SKIP_CLAUDE_MD_SYNC is set
-if [ -z "$SKIP_CLAUDE_MD_SYNC" ]; then
+if [ -n "$SKIP_CLAUDE_MD_SYNC" ]; then
+    :
+elif [ -f utils/claude_md_sync.py ]; then
     # Run sync pipeline (fix mode — updates counts in-place)
     PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+else
+    echo "CLAUDE.md auto-sync not applicable: no utils/claude_md_sync.py in this repo."
 fi
 ```
 
@@ -389,7 +409,7 @@ Scan the session for learnings worth persisting to MEMORY.md:
 
 ```bash
 # Read existing MEMORY.md Key Learnings section
-memory_file="$HOME/.claude/projects/$(pwd | sed 's|/|_|g')/memory/MEMORY.md"
+memory_file="$HOME/.claude/projects/$(pwd | sed 's|[^a-zA-Z0-9]|-|g')/memory/MEMORY.md"
 if [ -f "$memory_file" ]; then
     existing_headings=$(grep '^### ' "$memory_file" | tr '[:upper:]' '[:lower:]')
 fi
@@ -448,12 +468,14 @@ After any memory writes (or even if none were made), quickly compare file count 
 
 ```bash
 # Derive memory dir from CWD (same logic as session-facet.sh)
-cwd_encoded=$(pwd | sed 's|^/||' | sed 's|/|_|g')
-memory_base="$HOME/.claude/projects"
-memory_dir=$(find "$memory_base" -maxdepth 2 -name "MEMORY.md" 2>/dev/null \
-    | grep -m1 "$cwd_encoded" | xargs dirname 2>/dev/null)
+cwd_encoded=$(pwd | sed 's|[^a-zA-Z0-9]|-|g')
+# Exact folder only: never match by substring, or a project and a similarly
+# named worktree (proj, proj-wt) can pick each other's memory.
+candidate="$HOME/.claude/projects/$cwd_encoded/memory"
+memory_dir=""
+[ -f "$candidate/MEMORY.md" ] && memory_dir="$candidate"
 
-if [ -n "$memory_dir" ] && [ -f "$memory_dir/MEMORY.md" ]; then
+if [ -n "$memory_dir" ]; then
     file_count=$(find "$memory_dir" -name "*.md" ! -name "MEMORY.md" 2>/dev/null | wc -l | tr -d ' ')
     index_count=$(grep -c '^\- \[' "$memory_dir/MEMORY.md" 2>/dev/null || echo 0)
     count_delta=$((file_count - index_count))
@@ -476,17 +498,14 @@ import pathlib, subprocess, re
 
 # Derive project key from CWD (mirrors session-facet.sh logic)
 cwd = pathlib.Path.cwd()
-cwd_encoded = str(cwd).lstrip('/').replace('/', '_')
+cwd_encoded = re.sub(r'[^a-zA-Z0-9]', '-', str(cwd))
 memory_base = pathlib.Path.home() / '.claude/projects'
 
-# Find the matching memory dir (fuzzy match on trailing CWD segment)
-memory_dir = None
-for candidate in memory_base.glob('*/memory'):
-    if candidate.parent.name.endswith(cwd_encoded[-30:]) or cwd_encoded[-30:] in candidate.parent.name:
-        memory_dir = candidate
-        break
+# Exact folder only. A suffix or substring match can select another project's
+# index (proj vs proj-wt), and this step may rebuild the index it selects.
+memory_dir = memory_base / cwd_encoded / 'memory'
 
-if not memory_dir or not (memory_dir / 'MEMORY.md').exists():
+if not (memory_dir / 'MEMORY.md').exists():
     exit(0)  # No memory dir for this project — skip silently
 ```
 
