@@ -105,16 +105,24 @@ If implementing specs found, offer archival in summary (Step 2).
 
 ### Step 1.6: Check Documentation Health
 
-Run documentation detectors to identify gaps and staleness:
+Run documentation detectors to identify gaps and staleness. The detector library
+is optional and is not part of this plugin; when it is missing, do the generic checks
+below by hand instead of reporting a clean result:
 
 ```bash
-# Source detection library
 WORKFLOW_LIB="$HOME/.claude/commands/workflow/lib"
-source "$WORKFLOW_LIB/run-all-detectors.sh"
-
-# Run all detectors (returns formatted output)
-doc_warnings=$(run_all_detectors)
+if [ -f "$WORKFLOW_LIB/run-all-detectors.sh" ]; then
+    source "$WORKFLOW_LIB/run-all-detectors.sh"
+    doc_warnings=$(run_all_detectors)
+else
+    echo "Detector library not installed ($WORKFLOW_LIB/run-all-detectors.sh); run the generic checks by hand."
+fi
 ```
+
+**Generic checks (any repo, when the library is missing):** the project's own
+claims in `CLAUDE.md` still match the files they name; relative links in tracked
+`.md`/`.qmd` files resolve; a generated README matches its source; the changelog
+covers the commits since the last tag. Report only what you actually ran.
 
 **What gets checked:**
 
@@ -158,11 +166,16 @@ doc_warnings=$(run_all_detectors)
 Run the sync pipeline to detect and fix stale counts in CLAUDE.md:
 
 ```bash
-# Run staleness check (detect + report only; --dry-run writes nothing)
-PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
+# Only the craft repo ships utils/claude_md_sync.py; elsewhere there is nothing to run.
+if [ -f utils/claude_md_sync.py ]; then
+    # Run staleness check (detect + report only; --dry-run writes nothing)
+    PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
 
-# If stale counts found, auto-fix (a bare run only reports; --fix applies)
-PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+    # If stale counts found, auto-fix (a bare run only reports; --fix applies)
+    PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+else
+    echo "CLAUDE.md sync not applicable: no utils/claude_md_sync.py in this repo (check CLAUDE.md claims by hand)."
+fi
 ```
 
 **What gets checked:**
@@ -267,9 +280,13 @@ Automatically sync CLAUDE.md counts and version before committing:
 
 ```bash
 # Guard: skip if SKIP_CLAUDE_MD_SYNC is set
-if [ -z "$SKIP_CLAUDE_MD_SYNC" ]; then
+if [ -n "$SKIP_CLAUDE_MD_SYNC" ]; then
+    :
+elif [ -f utils/claude_md_sync.py ]; then
     # Run sync pipeline (fix mode — updates counts in-place)
     PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+else
+    echo "CLAUDE.md auto-sync not applicable: no utils/claude_md_sync.py in this repo."
 fi
 ```
 
@@ -389,7 +406,7 @@ Scan the session for learnings worth persisting to MEMORY.md:
 
 ```bash
 # Read existing MEMORY.md Key Learnings section
-memory_file="$HOME/.claude/projects/$(pwd | sed 's|/|_|g')/memory/MEMORY.md"
+memory_file="$HOME/.claude/projects/$(pwd | sed 's|[^a-zA-Z0-9]|-|g')/memory/MEMORY.md"
 if [ -f "$memory_file" ]; then
     existing_headings=$(grep '^### ' "$memory_file" | tr '[:upper:]' '[:lower:]')
 fi
@@ -448,7 +465,7 @@ After any memory writes (or even if none were made), quickly compare file count 
 
 ```bash
 # Derive memory dir from CWD (same logic as session-facet.sh)
-cwd_encoded=$(pwd | sed 's|^/||' | sed 's|/|_|g')
+cwd_encoded=$(pwd | sed 's|[^a-zA-Z0-9]|-|g')
 memory_base="$HOME/.claude/projects"
 memory_dir=$(find "$memory_base" -maxdepth 2 -name "MEMORY.md" 2>/dev/null \
     | grep -m1 "$cwd_encoded" | xargs dirname 2>/dev/null)
@@ -476,7 +493,7 @@ import pathlib, subprocess, re
 
 # Derive project key from CWD (mirrors session-facet.sh logic)
 cwd = pathlib.Path.cwd()
-cwd_encoded = str(cwd).lstrip('/').replace('/', '_')
+cwd_encoded = re.sub(r'[^a-zA-Z0-9]', '-', str(cwd))
 memory_base = pathlib.Path.home() / '.claude/projects'
 
 # Find the matching memory dir (fuzzy match on trailing CWD segment)
