@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `/craft:finish` checks `CLAUDE.md`, `AGENTS.md` and memory, and updates `.STATUS` and the
+  roadmap, in whichever repo it runs. A new report-only script,
+  `skills/workflow/adhd-workflow/scripts/project_files_check.py`, finds the mechanical
+  faults. Versions, counts and moved paths are fixed directly; anything else is asked once.
+  `SKIP_PROJECT_FILES_CHECK=1` turns it off.
 - `repo-triage` branch verdicts (#374): `verdict_candidates` derives a report-only
   `DELETE-SAFE`, `BACKUP-THEN-DECIDE`, `KEEP` or `UNKNOWN` verdict, with an evidence
   string, for every branch. `verdict_command_blocks` prints one block per class
@@ -26,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `/craft:finish` memory audit: follows `CLAUDE_CONFIG_DIR`, no longer offers to put notes from an
+  indexed `ARCHIVE*.md` back into the index, and asks together with the other project files.
 - `repo-triage` offers only `DELETE-SAFE` branches for deletion. This is stricter
   than before: a squash-merged branch with no merged-PR evidence is no longer
   offered. A merged PR alone is not enough either; its merge commit must be in

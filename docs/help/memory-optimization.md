@@ -7,11 +7,11 @@
 
 ## What it does
 
-The memory optimize step audits `~/.claude/projects/<project-hash>/memory/` for four classes of issues:
+The memory optimize step audits the project's memory folder for four classes of issues:
 
 | Issue class | Definition | Action |
 |-------------|-----------|--------|
-| **Orphan** | `.md` file in dir but not referenced in `MEMORY.md` | Listed; optionally added to index |
+| **Orphan** | `.md` file in dir but not referenced in `MEMORY.md` or in an `ARCHIVE*.md` it links | Listed; optionally added to index |
 | **Ghost** | `MEMORY.md` entry whose linked file doesn't exist | Listed; removed on rebuild |
 | **Stale** | `metadata.type: project` file not edited in > 90 days | Flagged for manual review |
 | **Duplicate suspect** | Two files whose `description:` values share > 80% word overlap (Jaccard) | Flagged for manual review |
@@ -20,13 +20,14 @@ The memory optimize step audits `~/.claude/projects/<project-hash>/memory/` for 
 
 ## Index rebuild
 
-When you choose **Option A (Rebuild)**, the step:
+When you accept the index fixes in the one project-files question after the summary, the step:
 
 1. Reads all `.md` files in the memory dir (excluding `MEMORY.md` itself)
 2. Reads `MEMORY.md` and builds a map of linked filenames
 3. Computes orphans and ghosts
 4. Writes a new `MEMORY.md` to a temp file with:
    - All valid existing entries (sorted: `feedback` → `user` → `project` → `reference`)
+   - Headings and the link to an `ARCHIVE*.md` kept; archived entries are not pulled back
    - Ghost entries removed
    - Orphan files added (auto-generated one-line entries from their `description:` frontmatter)
 5. Validates the new entry count (must not diverge by more than 3 from expected)
@@ -63,10 +64,10 @@ Files missing any of these fields are flagged during the audit. They are NOT aut
 The memory directory path is derived from the current working directory:
 
 ```
-~/.claude/projects/<CWD-hash>/memory/
+${CLAUDE_CONFIG_DIR:-~/.claude}/projects/<CWD-hash>/memory/
 ```
 
-The step uses a fuzzy match on the trailing 30 characters of the encoded CWD path (the same logic used by `session-facet.sh`). If no matching directory is found, the step skips silently.
+The step uses the exact folder of the working directory, or else of the repo's root; never a similar name. If neither exists, it skips silently.
 
 ---
 
@@ -80,7 +81,7 @@ SKIP_MEMORY_OPTIMIZE=1 /done    # skip for this session only
 
 ## Triggers
 
-Step 1.12 runs unconditionally after Step 1.11 (Memory Capture) unless opted out. If the Step 1.11 orphan pre-check detects a count delta > 2, a warning is surfaced and Step 1.12 is explicitly flagged as the resolution.
+Step 1.12 runs unconditionally after Step 1.11 (Memory Capture) unless opted out.
 
 ---
 

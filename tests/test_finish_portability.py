@@ -135,46 +135,29 @@ def _overlapping_memory_home(tmp_path):
     return work, tmp_path / "home"
 
 
-def test_step_1_11_does_not_pick_a_similarly_named_project(tmp_path):
-    work, home = _overlapping_memory_home(tmp_path)
-    block = next(b for b in _bash_blocks(_section("Step 1.11")) if "cwd_encoded=" in b)
-    r = _run(block + '\necho "memory_dir=[$memory_dir]"', work, home)
-    assert "memory_dir=[]" in r.stdout, f"picked another project: {r.stdout!r}"
+def _run_step_1_12(work, home):
+    block = next(b for b in _bash_blocks(_section("Step 1.12")) if "project_files_check.py" in b)
+    r = _run(block, work, home, {"FINISH_DIR": os.path.dirname(os.path.dirname(DONE))})
+    assert r.returncode == 0, r.stderr
+    return r.stdout
 
 
 def test_step_1_12_does_not_pick_a_similarly_named_project(tmp_path):
     work, home = _overlapping_memory_home(tmp_path)
-    block = next(b for b in re.findall(r"```python\n(.*?)```", _section("Step 1.12"), flags=re.S)
-                 if "cwd_encoded" in b)
-    r = subprocess.run(["python3", "-I", "-c", block + "\nprint('SELECTED', memory_dir)"],
-                       cwd=work, env={"PATH": os.environ["PATH"], "HOME": str(home)},
-                       capture_output=True, text=True)
-    assert "SELECTED" not in r.stdout, f"picked another project: {r.stdout!r}"
+    assert _run_step_1_12(work, home) == "", "picked another project"
 
 
 def test_step_1_12_selects_the_exact_project_folder(tmp_path):
-    """Positive control: the exact folder must still be found."""
+    """Positive control: the exact folder must still be found (its index has a ghost)."""
     work = os.path.join(os.path.realpath(tmp_path), "x", "proj")
     os.makedirs(work)
     mem = tmp_path / "home" / ".claude" / "projects" / re.sub(r"[^a-zA-Z0-9]", "-", work) / "memory"
     mem.mkdir(parents=True)
     (mem / "MEMORY.md").write_text("- [a](a.md) - hook\n")
-    block = next(b for b in re.findall(r"```python\n(.*?)```", _section("Step 1.12"), flags=re.S)
-                 if "cwd_encoded" in b)
-    r = subprocess.run(["python3", "-I", "-c", block + "\nprint('SELECTED', memory_dir)"],
-                       cwd=work, env={"PATH": os.environ["PATH"], "HOME": str(tmp_path / "home")},
-                       capture_output=True, text=True)
-    assert f"SELECTED {mem}" in r.stdout, r.stdout + r.stderr
+    assert f"memory folder: {mem}" in _run_step_1_12(work, tmp_path / "home")
 
 
-def test_step_1_11_finds_the_exact_project_folder(tmp_path):
-    """Positive control. The old `find -maxdepth 2` was too shallow to see
-    <projects>/<folder>/memory/MEMORY.md, so this step never found any memory."""
-    work = os.path.join(os.path.realpath(tmp_path), "x", "proj")
-    os.makedirs(work)
-    mem = tmp_path / "home" / ".claude" / "projects" / re.sub(r"[^a-zA-Z0-9]", "-", work) / "memory"
-    mem.mkdir(parents=True)
-    (mem / "MEMORY.md").write_text("- [a](a.md) - hook\n")
-    block = next(b for b in _bash_blocks(_section("Step 1.11")) if "cwd_encoded=" in b)
-    r = _run(block + '\necho "memory_dir=[$memory_dir]"', work, tmp_path / "home")
-    assert f"memory_dir=[{mem}]" in r.stdout, r.stdout + r.stderr
+def test_memory_steps_follow_the_active_profile(tmp_path):
+    line = next(l for l in _section("Step 1.11").splitlines() if l.startswith("memory_file="))
+    r = _run(f'{line}\necho "$memory_file"', tmp_path, tmp_path, {"CLAUDE_CONFIG_DIR": "/p"})
+    assert r.stdout.startswith("/p/projects/")
