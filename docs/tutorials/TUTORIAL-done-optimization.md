@@ -51,21 +51,19 @@ After memory capture, the audit runs:
   Ghosts:  1  (index entries pointing to missing files)
   Stale:   2  (type=project, >90 days since last edit)
   Dupes:   0  suspected pairs
-
-  A) Rebuild index + remove ghosts  (Recommended if orphans > 0)
-  B) Report only
-  C) Skip
 ```
 
 **No output = clean.** The step is silent when 0 issues are found.
 
-### 4. Choose an action for the memory audit
+### 4. Accept or leave the memory fixes
 
-| Option | Effect |
+The audit does not ask by itself. After the summary, one question lists every change to the
+project files that needs your yes, the memory index among them:
+
+| Choice | Effect |
 |--------|--------|
-| **A) Rebuild** | Writes a new MEMORY.md (sorted by type: feedback → user → project → reference). Removes ghost entries. Adds orphaned files to the index using their `description:` frontmatter. **Never deletes files.** |
-| **B) Report only** | Shows the list without changing anything. You can fix manually. |
-| **C) Skip** | Skips the interactive prompt entirely this session. |
+| **Accept the index fixes** | Writes a new MEMORY.md (sorted by type: feedback → user → project → reference). Removes ghost entries. Adds orphaned files to the index using their `description:` frontmatter. Archived entries stay in their `ARCHIVE*.md`. **Never deletes files.** |
+| **Leave them out** | Nothing changes. You can fix the list by hand. |
 
 ### 5. Index rebuild safety
 
@@ -87,7 +85,7 @@ SKIP_MEMORY_OPTIMIZE=1 /done    # skip memory audit
 ## Common questions
 
 **Why do I have orphaned memory files?**  
-Orphans happen when you write a memory file but forget to add it to `MEMORY.md`, or when `MEMORY.md` is synced between sessions and the new files haven't been indexed yet. The rebuild (Option A) fixes this automatically.
+Orphans happen when you write a memory file but forget to add it to `MEMORY.md`, or when `MEMORY.md` is synced between sessions and the new files haven't been indexed yet. Accepting the index fixes adds them.
 
 **Why does the settings drift check exist?**  
 The global `~/.claude/settings.json` accumulates allowlist entries as you add permissions across projects. These don't automatically propagate to project-level settings files. The check surfaces the gap so you can decide whether to sync them.

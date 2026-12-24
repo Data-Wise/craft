@@ -202,7 +202,8 @@ Set `SKIP_GIT_SYNC=1` to skip auto-commit and push while keeping all other `/don
 |----------|-------|---------|
 | `SKIP_DOC_CHECK` | Documentation health check | Runs |
 | `SKIP_DOC_DRIFT` | Doc drift detection | Runs |
-| `SKIP_CLAUDE_MD_SYNC` | CLAUDE.md count sync | Runs |
+| `SKIP_PROJECT_FILES_CHECK` | All project-file checks and the roadmap update | Runs |
+| `SKIP_CLAUDE_MD_SYNC` | CLAUDE.md and AGENTS.md check and count sync | Runs |
 | `SKIP_MEMORY_UPDATE` | Memory capture | Runs |
 | `SKIP_INSIGHTS` | Insights facet write | Runs |
 | `SKIP_WORKTREE_STATUS` | Worktree status display | Runs |

@@ -21,8 +21,8 @@ slash shim).
   - [Step 1: Gather Session Activity](#step-1-gather-session-activity)
   - [Step 1.5: Check for Completed Specs](#step-15-check-for-completed-specs)
   - [Step 1.6: Check Documentation Health](#step-16-check-documentation-health)
-  - [Step 1.7: CLAUDE.md Staleness Check](#step-17-claudemd-staleness-check)
-  - [Step 1.8: .STATUS Auto-Refresh](#step-18-status-auto-refresh)
+  - [Step 1.7: CLAUDE.md and AGENTS.md Check](#step-17-claudemd-and-agentsmd-check)
+  - [Step 1.8: .STATUS and Roadmap](#step-18-status-and-roadmap)
   - [Step 1.9: Doc Drift Detection](#step-19-doc-drift-detection)
   - [Step 1.10: CLAUDE.md Auto-Sync](#step-110-claudemd-auto-sync)
   - [Step 1.10.5: Claude Settings Sync](#step-1105-claude-settings-sync)
@@ -49,7 +49,7 @@ slash shim).
 The "end session" procedure:
 
 - Captures what was accomplished (before forgetting)
-- Updates the `.STATUS` file automatically
+- Checks `CLAUDE.md`, `AGENTS.md` and memory, and updates `.STATUS` and the roadmap
 - Suggests a git commit with a generated message
 - Preserves context for the next session
 
@@ -58,6 +58,31 @@ The "end session" procedure:
 ---
 
 ## When invoked
+
+### Rules for project files
+
+These hold for every step that reads or changes `CLAUDE.md`, `AGENTS.md`, memory,
+`.STATUS` or the roadmap, in any repo:
+
+- **Only this repo and its own memory folder.** Never another repo, and never the
+  global `CLAUDE.md` or `AGENTS.md`, also when a file in the repo is a link to one.
+- **Only files that exist.** Never create one here. Exception: `.STATUS`, if the user
+  accepts the offer under [Special Cases](#no-status-file-exists).
+- **Steps 1.7, 1.8, 1.10 and 1.12 collect; Step 3 changes.** So "Cancel" leaves the
+  files as they are.
+- **Fix without asking: mechanical facts.** A version the manifest proves, a count the
+  files themselves prove, a path whose new place
+  git history shows (`git log --follow --name-status -- <new path>`).
+- **Ask first: everything else.** Changed wording, removed lines, merged or deleted
+  memory notes. Collect them and ask once (Step 3), never one by one.
+- **On `main`: report only.** Change no tracked file there.
+- **One fact, one place.** Project state goes in `.STATUS`, conventions in `CLAUDE.md`,
+  lasting lessons in memory, plans in the roadmap; elsewhere point to it.
+- **No change, no edit.** Never bump a date on a file where nothing else changed.
+- **Quiet when current.** No output for a clean file, otherwise one line per file.
+
+`SKIP_PROJECT_FILES_CHECK=1` skips the checker in all three steps, with the checks by
+hand and the roadmap update. The older `SKIP_*` switches still work.
 
 ### Step 1: Gather Session Activity
 
@@ -161,23 +186,15 @@ covers the commits since the last tag. Report only what you actually ran.
 - Actionable suggestions
 - Optional - can skip with environment variable: `SKIP_DOC_CHECK=1`
 
-### Step 1.7: CLAUDE.md Staleness Check
+### Step 1.7: CLAUDE.md and AGENTS.md Check
 
-Run the sync pipeline to detect and fix stale counts in CLAUDE.md:
+**In craft only**, run the sync pipeline to detect stale counts in CLAUDE.md:
 
 ```bash
 # Only the craft repo ships utils/claude_md_sync.py; elsewhere there is nothing to run.
 if [ -f utils/claude_md_sync.py ]; then
     # Run staleness check (detect + report only; --dry-run writes nothing)
     PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
-
-    # If stale counts found, auto-fix (a bare run only reports; --fix applies).
-    # SKIP_CLAUDE_MD_SYNC=1 keeps this step report-only, same as Step 1.10.
-    if [ -z "$SKIP_CLAUDE_MD_SYNC" ]; then
-        PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
-    fi
-else
-    echo "CLAUDE.md sync not applicable: no utils/claude_md_sync.py in this repo (check CLAUDE.md claims by hand)."
 fi
 ```
 
@@ -199,18 +216,45 @@ fi
   Agents:   8 ✅ (matches)
   Specs:    30 ✅ (matches)
   Tests:    ~1575 ⚠️ (CLAUDE.md says ~1504, actual ~1575)
-
-Auto-fixing stale counts...
-  ✅ Updated test count: ~1504 → ~1575
 ```
 
 **Behavior:**
 
 - Runs silently if all counts match (no output unless stale)
-- Auto-fixes stale counts in-place (no user prompt needed)
-- Reports fixes in session summary (Step 2)
+- Writes nothing: Step 3 applies the fix (Step 1.10), without asking
+- Reports stale counts in session summary (Step 2)
 
-### Step 1.8: .STATUS Auto-Refresh
+**In every repo**, check `CLAUDE.md`, `.claude/CLAUDE.md` and `AGENTS.md`:
+
+```bash
+# FINISH_DIR: absolute path of the adhd-workflow skill folder, i.e. the parent of the
+# references/ folder this file was read from.
+if [ -f "$FINISH_DIR/scripts/project_files_check.py" ]; then
+    python3 "$FINISH_DIR/scripts/project_files_check.py" instructions
+else
+    echo "project_files_check.py not found: do these checks by hand."
+fi
+```
+
+It reports links and paths that do not exist, `make` targets and `npm` scripts that do
+not exist, versions that differ from the manifest, and versions or counts on which
+`CLAUDE.md` and `AGENTS.md` differ. Findings are candidates: read the line first. A path
+named as removed, or made by a build, is not a fault. Two counts that differ may count
+different things, and neither proves the other wrong: ask before changing one. "Same name" is a hint, not proof
+that the file moved.
+
+Then judge what no script can, against what changed this session:
+
+1. **Statements this session made untrue**: a renamed command, a retired hook, a
+   changed workflow step.
+2. **Contradictions between `CLAUDE.md` and `AGENTS.md`**: the same rule stated two ways,
+   such as a different integration branch or test command. Differences that exist
+   because the readers differ (Claude or Codex paths, tools, product names) are
+   intended: leave them.
+
+`SKIP_CLAUDE_MD_SYNC=1` skips this check too.
+
+### Step 1.8: .STATUS and Roadmap
 
 Update `.STATUS` with current session data:
 
@@ -235,7 +279,31 @@ today=$(date +%Y-%m-%d)
 2. Branch status table → current branch and status
 3. `🎯 Next Action` → derived from session context (prompted in Step 2)
 
-**Note:** Full .STATUS rewrite happens in Step 3 (Option A). This step only refreshes the timestamp and branch metadata.
+**Note:** These are written in Step 3 (Option A), in the file's own format: many repos
+keep dated sections and have no `last_session` field or status table. Do not add them.
+
+**Check the version in `.STATUS` and the roadmap** (`ROADMAP.md` in the root, `docs/` or
+`docs/specs/`):
+
+```bash
+# FINISH_DIR: absolute path of the adhd-workflow skill folder, i.e. the parent of the
+# references/ folder this file was read from.
+if [ -f "$FINISH_DIR/scripts/project_files_check.py" ]; then
+    python3 "$FINISH_DIR/scripts/project_files_check.py" status roadmap
+else
+    echo "project_files_check.py not found: do these checks by hand."
+fi
+```
+
+It reports a `version:` that differs from the manifest, a last release that a roadmap
+listing releases does not mention, and open items that match a recent commit. Compare the
+other open items with this session's work yourself. Then plan these roadmap updates:
+
+1. **Items finished this session**: mark them the way the file marks others (`[x]`, ✅,
+   or moved to its "Done" section). Only with evidence: a merged PR, a commit, a passing
+   test. Partly done stays open.
+2. **Released versions**: add the missing one in the file's own table or list.
+3. **Reordering or moving items**: only if this session's work decided it, and ask first.
 
 ### Step 1.9: Doc Drift Detection
 
@@ -277,19 +345,18 @@ done
 
 ### Step 1.10: CLAUDE.md Auto-Sync
 
-Automatically sync CLAUDE.md counts and version before committing:
+Sync CLAUDE.md counts and version before committing. **Run this block in Step 3, Option A
+(item 1), not here**, so that "Cancel" changes nothing. On `main` it does nothing:
 
 **Opt-out:** Set `SKIP_CLAUDE_MD_SYNC=1` to skip this step.
 
 ```bash
-# Guard: skip if SKIP_CLAUDE_MD_SYNC is set
-if [ -n "$SKIP_CLAUDE_MD_SYNC" ]; then
+# Guard: skip if SKIP_CLAUDE_MD_SYNC is set, and on main
+if [ -n "$SKIP_CLAUDE_MD_SYNC" ] || [ "$(git branch --show-current 2>/dev/null)" = main ]; then
     :
 elif [ -f utils/claude_md_sync.py ]; then
     # Run sync pipeline (fix mode — updates counts in-place)
     PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
-else
-    echo "CLAUDE.md auto-sync not applicable: no utils/claude_md_sync.py in this repo."
 fi
 ```
 
@@ -305,7 +372,7 @@ fi
 
 - Runs silently if all counts already match (zero output)
 - If counts were updated: include CLAUDE.md in the session commit (Step 3.5), NOT as a separate commit
-- Reports synced items in the Step 2 interactive summary under "SYNCED" section
+- Step 2's summary lists the counts Step 1.7 found under "SYNCED"
 
 **Display in Step 2 summary (only if changes made):**
 
@@ -336,7 +403,7 @@ Detect drift between global and project-level Claude settings, and flag rules fi
 
 ```python
 # Example detection logic (Python for portability)
-import json, pathlib, re, time
+import json, os, pathlib, re, time
 
 global_settings = pathlib.Path.home() / '.claude/settings.json'
 project_settings = pathlib.Path('.claude/settings.json')
@@ -360,7 +427,8 @@ now = time.time()
 threshold = now - STALE_DAYS * 86400
 
 memory_slug = re.sub(r'[^a-zA-Z0-9]', '-', str(pathlib.Path.cwd()))
-memory_dir = pathlib.Path.home() / '.claude/projects' / memory_slug / 'memory'
+config_dir = pathlib.Path(os.environ.get('CLAUDE_CONFIG_DIR') or pathlib.Path.home() / '.claude')
+memory_dir = config_dir / 'projects' / memory_slug / 'memory'
 remember_dir = pathlib.Path('.remember')
 
 candidates = []
@@ -409,7 +477,7 @@ Scan the session for learnings worth persisting to MEMORY.md:
 
 ```bash
 # Read existing MEMORY.md Key Learnings section
-memory_file="$HOME/.claude/projects/$(pwd | sed 's|[^a-zA-Z0-9]|-|g')/memory/MEMORY.md"
+memory_file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(pwd | sed 's|[^a-zA-Z0-9]|-|g')/memory/MEMORY.md"
 if [ -f "$memory_file" ]; then
     existing_headings=$(grep '^### ' "$memory_file" | tr '[:upper:]' '[:lower:]')
 fi
@@ -462,57 +530,33 @@ fi
 
 **If no learnings detected:** Skip silently (zero output, zero overhead).
 
-**Orphan pre-check (always runs, even if no learnings captured):**
-
-After any memory writes (or even if none were made), quickly compare file count vs. index entry count. If significantly out of sync, flag it so Step 1.12 runs its audit:
-
-```bash
-# Derive memory dir from CWD (same logic as session-facet.sh)
-cwd_encoded=$(pwd | sed 's|[^a-zA-Z0-9]|-|g')
-# Exact folder only: never match by substring, or a project and a similarly
-# named worktree (proj, proj-wt) can pick each other's memory.
-candidate="$HOME/.claude/projects/$cwd_encoded/memory"
-memory_dir=""
-[ -f "$candidate/MEMORY.md" ] && memory_dir="$candidate"
-
-if [ -n "$memory_dir" ]; then
-    file_count=$(find "$memory_dir" -name "*.md" ! -name "MEMORY.md" 2>/dev/null | wc -l | tr -d ' ')
-    index_count=$(grep -c '^\- \[' "$memory_dir/MEMORY.md" 2>/dev/null || echo 0)
-    count_delta=$((file_count - index_count))
-    if [ "$count_delta" -gt 2 ] || [ "$count_delta" -lt -2 ]; then
-        echo "⚠️  Memory index drift: $file_count files vs $index_count index entries → Step 1.12 will audit"
-    fi
-fi
-```
-
 ### Step 1.12: Memory Optimize
 
-Audit and optionally rebuild the memory index for this project. Triggered automatically if Step 1.11 orphan pre-check detected drift; also runs unconditionally unless opted out.
+Audit and optionally rebuild the memory index for this project. Runs every time, also when Step 1.11 saved nothing, unless opted out.
 
 **Opt-out:** Set `SKIP_MEMORY_OPTIMIZE=1` to skip this step.
 
-**Resolve the memory directory:**
+**Run the audit** (read-only; silent when all is well or the project has no memory):
 
-```python
-import pathlib, subprocess, re
-
-# Derive project key from CWD (mirrors session-facet.sh logic)
-cwd = pathlib.Path.cwd()
-cwd_encoded = re.sub(r'[^a-zA-Z0-9]', '-', str(cwd))
-memory_base = pathlib.Path.home() / '.claude/projects'
-
-# Exact folder only. A suffix or substring match can select another project's
-# index (proj vs proj-wt), and this step may rebuild the index it selects.
-memory_dir = memory_base / cwd_encoded / 'memory'
-
-if not (memory_dir / 'MEMORY.md').exists():
-    exit(0)  # No memory dir for this project — skip silently
+```bash
+# FINISH_DIR: absolute path of the adhd-workflow skill folder, i.e. the parent of the
+# references/ folder this file was read from.
+if [ -f "$FINISH_DIR/scripts/project_files_check.py" ]; then
+    python3 "$FINISH_DIR/scripts/project_files_check.py" memory
+else
+    echo "project_files_check.py not found: do these checks by hand."
+fi
 ```
+
+It uses the active profile's folder (`CLAUDE_CONFIG_DIR`, otherwise `~/.claude`), only
+under this project's exact name (in a linked worktree without memory, the main checkout's), and prints the folder first when it finds something.
+Use that path as `memory_dir` below.
 
 **Audit checks:**
 
 1. **Index audit** — Compare filenames in dir vs. link targets in MEMORY.md
-   - Orphaned files (in dir, not referenced in index) → list them
+   - Orphaned files (in dir, not referenced in index) → list them. Notes listed in an
+     indexed `ARCHIVE*.md` were moved there on purpose and are not orphans
    - Ghost entries (referenced in index, file missing) → list them
 
 2. **Frontmatter validation** — Every `.md` must have `name:`, `description:`, `metadata.type:` fields
@@ -533,17 +577,18 @@ if not (memory_dir / 'MEMORY.md').exists():
   Stale:   N  (type=project, >90 days since last edit)
   Dupes:   N  suspected pairs
 
-  A) Rebuild index + remove ghosts  (Recommended if orphans > 0)
-  B) Report only
-  C) Skip
 ```
+
+Do not ask here: fixes to the index are part of the one question in Step 3.
 
 **If no issues found (0 orphans, 0 ghosts, 0 stale, 0 dupes):** Skip silently.
 
-**Index rebuild (Option A only):**
+**Index rebuild (only after the yes in Step 3):**
 
-- Write updated MEMORY.md to a temp file first; validate it has expected entry count; then atomic rename
+- Write updated MEMORY.md to a temp file first; validate it has exactly the expected entry count; then atomic rename
 - Sort entries by type: `feedback` → `user` → `project` → `reference`
+- Keep headings, notes between entries and the link to an `ARCHIVE*.md`; never pull
+  archived entries back into the index
 - Remove ghost entries (missing files)
 - Add orphan files to index: auto-generate one-line entry from frontmatter `description:` field
 - Never auto-delete orphan files — only index them
@@ -556,8 +601,8 @@ import tempfile, os, shutil
 tmp = memory_dir / 'MEMORY.md.tmp'
 tmp.write_text(rebuilt_content)
 # Validate entry count before committing
-entry_count_after = rebuilt_content.count('\n- [')
-if abs(entry_count_after - expected_entries) > 3:
+entry_count_after = ('\n' + rebuilt_content).count('\n- [')
+if entry_count_after != expected_entries:
     tmp.unlink()
     raise RuntimeError(f"Entry count sanity check failed: {entry_count_after} vs expected {expected_entries}")
 shutil.move(str(tmp), str(memory_dir / 'MEMORY.md'))
@@ -715,6 +760,11 @@ Present findings and ask user to confirm/edit:
 │ SYNCED: [if CLAUDE.md counts changed — omit if no changes]  │
 │    • CLAUDE.md: commands 106→107, tests 109→112             │
 │                                                             │
+│ 🩺 PROJECT FILES: [one line per file — omit if all current] │
+│    • CLAUDE.md: 1 fix (version), 1 to ask (dead link)       │
+│    • AGENTS.md: 1 to ask (test command differs)             │
+│    • docs/ROADMAP.md: 1 item finished, v1.4.0 to add        │
+│                                                             │
 │ ⚙️  SETTINGS: [if drift found — omit if none]               │
 │    • 3 allowlist entries in global missing from project     │
 │    • 2 rules files modified since last session              │
@@ -725,7 +775,7 @@ Present findings and ask user to confirm/edit:
 │                                                               │
 │ 🧹 MEMORY AUDIT: [if issues found — omit if clean]           │
 │    • 3 orphans, 1 ghost, 2 stale, 0 duplicate suspects      │
-│    → Interactive rebuild prompt follows this summary        │
+│    → Fixes are part of the one question after this summary  │
 │                                                               │
 │ ⚠️  FRICTION: [if 3+ events — omit if fewer]                  │
 │    • wrong_approach (2), buggy_code (1), tool_limitation (1) │
@@ -785,17 +835,38 @@ Present findings and ask user to confirm/edit:
    - Add completion timestamp
    - Link to commit/PR if available
 
-1. **Update .STATUS file** (if exists)
+1. **Update the project files** (unless on `main`; see
+   [Rules for project files](#rules-for-project-files))
+
+   Apply the mechanical fixes, in craft with the block of Step 1.10. If anything needs a yes, ask once, naming each change
+   with its file and line:
+
+   ```
+   AskUserQuestion:
+     question: "Make these changes to the project files?"
+     header: "Files"
+     multiSelect: true
+     options: one per change, or one per file when there are more than four;
+              the description quotes the old and the new text
+   ```
+
+   Then update the roadmap as planned in Step 1.8. With no answer (headless), leave
+   these changes out and list them.
+
+2. **Update .STATUS file** (if exists)
 
    ```
    Move current "🎯 Next Action" → "✅ Just Completed"
    Add session accomplishments to "✅ Just Completed"
-   Update "🔄 Current Work" with in-progress items
+   Update "🔄 Current Work" with in-progress items and what is still open
    Prompt for new "🎯 Next Action" (what's next?)
    Update timestamp
    ```
 
-2. **Generate commit message**
+   A `.STATUS` without these headings keeps its own format: record what was done, what
+   is next and what is open the way its latest entries do.
+
+3. **Generate commit message**
 
    ```
    Suggest commit based on changes:
@@ -810,7 +881,7 @@ Present findings and ask user to confirm/edit:
    Next: [from updated .STATUS]"
    ```
 
-3. **Present next steps**
+4. **Present next steps**
 
    ```
    ┌─────────────────────────────────────────────────────────────┐
@@ -859,7 +930,9 @@ if [ "$current_branch" = "main" ]; then
 fi
 
 # Stage specific changed files (from Step 1 detection)
-git add <list-of-changed-files> .STATUS
+# List .STATUS and the project files only if this session changed them;
+# memory lives outside the repo and is never staged.
+git add <list-of-changed-files>
 
 # If behind remote, attempt rebase first
 behind=$(git rev-list --count HEAD..origin/$current_branch 2>/dev/null || echo 0)
@@ -925,7 +998,7 @@ Then proceed with update as in Option A.
 
 #### Option C: Skip .STATUS, Just Commit
 
-Only generate commit message suggestion, don't update .STATUS.
+Only generate commit message suggestion, don't update .STATUS or the other project files.
 
 #### Option D: Cancel
 

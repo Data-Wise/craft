@@ -46,21 +46,22 @@ def test_step_1_7_skips_when_repo_has_no_sync_script(tmp_path):
     block = _bash_blocks(_section("Step 1.7"))[0]
     r = _run(block, tmp_path, tmp_path)
     assert r.returncode == 0, r.stderr
-    assert "not applicable" in r.stdout, "must say the sync script does not apply here"
+    assert r.stdout == "", "quiet where the sync script does not apply"
 
 
 def test_step_1_10_skips_when_repo_has_no_sync_script(tmp_path):
     block = _bash_blocks(_section("Step 1.10:"))[0]
     r = _run(block, tmp_path, tmp_path)
     assert r.returncode == 0, r.stderr
-    assert "not applicable" in r.stdout
+    assert r.stdout == ""
 
 
 def test_step_1_7_still_runs_the_script_inside_craft():
     """Positive control: where the script exists, the guard must not hide it."""
     block = _bash_blocks(_section("Step 1.7"))[0]
     assert "[ -f utils/claude_md_sync.py ]" in block
-    assert "--dry-run" in block and "--fix" in block
+    assert "--dry-run" in block
+    assert "--fix" in _bash_blocks(_section("Step 1.10:"))[0]
 
 
 def test_memory_folder_encoding_matches_claude_code(tmp_path):
@@ -98,19 +99,22 @@ def _fake_repo_with_mutating_sync(tmp_path):
     return repo
 
 
-def test_step_1_7_honors_skip_claude_md_sync(tmp_path):
-    """SKIP_CLAUDE_MD_SYNC must stop every mutating call, not only Step 1.10's."""
+def test_step_1_7_writes_nothing(tmp_path):
+    """Steps collect and Step 3 changes, so "Cancel" and main leave CLAUDE.md alone."""
     repo = _fake_repo_with_mutating_sync(tmp_path)
     block = _bash_blocks(_section("Step 1.7"))[0]
-    r = _run(block, repo, tmp_path, {"SKIP_CLAUDE_MD_SYNC": "1"})
+    r = _run(block, repo, tmp_path)
     assert r.returncode == 0, r.stderr
-    assert (repo / "CLAUDE.md").read_text() == "original\n", "opt-out was bypassed"
+    assert (repo / "CLAUDE.md").read_text() == "original\n"
 
 
-def test_step_1_7_still_fixes_without_opt_out(tmp_path):
-    """Positive control: the guard must not disable the fix when no opt-out is set."""
+def test_step_1_10_fixes_on_a_branch_but_not_on_main(tmp_path):
     repo = _fake_repo_with_mutating_sync(tmp_path)
-    block = _bash_blocks(_section("Step 1.7"))[0]
+    block = _bash_blocks(_section("Step 1.10:"))[0]
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo, check=True)
+    _run(block, repo, tmp_path)
+    assert (repo / "CLAUDE.md").read_text() == "original\n"
+    subprocess.run(["git", "checkout", "-q", "-b", "dev"], cwd=repo, check=True)
     r = _run(block, repo, tmp_path)
     assert r.returncode == 0, r.stderr
     assert (repo / "CLAUDE.md").read_text() == "MUTATED\n"
@@ -135,46 +139,29 @@ def _overlapping_memory_home(tmp_path):
     return work, tmp_path / "home"
 
 
-def test_step_1_11_does_not_pick_a_similarly_named_project(tmp_path):
-    work, home = _overlapping_memory_home(tmp_path)
-    block = next(b for b in _bash_blocks(_section("Step 1.11")) if "cwd_encoded=" in b)
-    r = _run(block + '\necho "memory_dir=[$memory_dir]"', work, home)
-    assert "memory_dir=[]" in r.stdout, f"picked another project: {r.stdout!r}"
+def _run_step_1_12(work, home):
+    block = next(b for b in _bash_blocks(_section("Step 1.12")) if "project_files_check.py" in b)
+    r = _run(block, work, home, {"FINISH_DIR": os.path.dirname(os.path.dirname(DONE))})
+    assert r.returncode == 0, r.stderr
+    return r.stdout
 
 
 def test_step_1_12_does_not_pick_a_similarly_named_project(tmp_path):
     work, home = _overlapping_memory_home(tmp_path)
-    block = next(b for b in re.findall(r"```python\n(.*?)```", _section("Step 1.12"), flags=re.S)
-                 if "cwd_encoded" in b)
-    r = subprocess.run(["python3", "-I", "-c", block + "\nprint('SELECTED', memory_dir)"],
-                       cwd=work, env={"PATH": os.environ["PATH"], "HOME": str(home)},
-                       capture_output=True, text=True)
-    assert "SELECTED" not in r.stdout, f"picked another project: {r.stdout!r}"
+    assert _run_step_1_12(work, home) == "", "picked another project"
 
 
 def test_step_1_12_selects_the_exact_project_folder(tmp_path):
-    """Positive control: the exact folder must still be found."""
+    """Positive control: the exact folder must still be found (its index has a ghost)."""
     work = os.path.join(os.path.realpath(tmp_path), "x", "proj")
     os.makedirs(work)
     mem = tmp_path / "home" / ".claude" / "projects" / re.sub(r"[^a-zA-Z0-9]", "-", work) / "memory"
     mem.mkdir(parents=True)
     (mem / "MEMORY.md").write_text("- [a](a.md) - hook\n")
-    block = next(b for b in re.findall(r"```python\n(.*?)```", _section("Step 1.12"), flags=re.S)
-                 if "cwd_encoded" in b)
-    r = subprocess.run(["python3", "-I", "-c", block + "\nprint('SELECTED', memory_dir)"],
-                       cwd=work, env={"PATH": os.environ["PATH"], "HOME": str(tmp_path / "home")},
-                       capture_output=True, text=True)
-    assert f"SELECTED {mem}" in r.stdout, r.stdout + r.stderr
+    assert f"memory folder: {mem}" in _run_step_1_12(work, tmp_path / "home")
 
 
-def test_step_1_11_finds_the_exact_project_folder(tmp_path):
-    """Positive control. The old `find -maxdepth 2` was too shallow to see
-    <projects>/<folder>/memory/MEMORY.md, so this step never found any memory."""
-    work = os.path.join(os.path.realpath(tmp_path), "x", "proj")
-    os.makedirs(work)
-    mem = tmp_path / "home" / ".claude" / "projects" / re.sub(r"[^a-zA-Z0-9]", "-", work) / "memory"
-    mem.mkdir(parents=True)
-    (mem / "MEMORY.md").write_text("- [a](a.md) - hook\n")
-    block = next(b for b in _bash_blocks(_section("Step 1.11")) if "cwd_encoded=" in b)
-    r = _run(block + '\necho "memory_dir=[$memory_dir]"', work, tmp_path / "home")
-    assert f"memory_dir=[{mem}]" in r.stdout, r.stdout + r.stderr
+def test_memory_steps_follow_the_active_profile(tmp_path):
+    line = next(l for l in _section("Step 1.11").splitlines() if l.startswith("memory_file="))
+    r = _run(f'{line}\necho "$memory_file"', tmp_path, tmp_path, {"CLAUDE_CONFIG_DIR": "/p"})
+    assert r.stdout.startswith("/p/projects/")

@@ -1367,6 +1367,8 @@ flowchart LR
 #   Memory capture: saves learnings to MEMORY.md (SKIP_MEMORY_UPDATE=1)
 #   Insights capture: writes facet JSON for friction analysis (SKIP_INSIGHTS=1)
 #   SKIP_GIT_SYNC=1 / SKIP_CLAUDE_MD_SYNC=1 to opt out
+# Project files, in any repo: checks CLAUDE.md, AGENTS.md and memory, updates
+#   .STATUS and the roadmap (SKIP_PROJECT_FILES_CHECK=1)
 ```
 
 **Scaffold defaults (v2.52.0):** emits a tier-inferred test plan + Documentation section by default.
