@@ -23,12 +23,16 @@ INSTRUCTIONS = ("CLAUDE.md", ".claude/CLAUDE.md", "AGENTS.md")
 ROADMAPS = ("ROADMAP.md", "docs/ROADMAP.md", "docs/specs/ROADMAP.md")
 SESSION = "4 hours ago"  # the same window as Step 1 of done.md
 STALE_DAYS = 90
-VERSION = r"\d+(?:\.\d+)+(?:[-+]\w+(?:\.\w+)*)?"
-# Only a line that starts with "Version" is a claim about this project.
+# Repeats are bounded where a match can start anywhere, or long lines take minutes.
+VERSION = r"\d{1,9}(?:\.\d{1,9})+(?:[-+]\w+(?:\.\w+)*)?"
+# A claim about this project starts the line: "Version: 1.2.3", a table cell or
+# "Current version 1.2.3". "Version 1.2.3" alone is history or another product.
 VERSION_CLAIM = re.compile(
-    r"^[\s>*_|#-]*(?:current\s+|plugin\s+|package\s+)?version[\s*_:|]*v?(" + VERSION + ")", re.I)
-LINK = re.compile(r"\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+[\"'][^)]*)?\s*\)")
-COUNT = re.compile(r"(\d+)\*{0,2}\s+(commands|skills|agents|hooks|tests)\b", re.I)
+    r"^[\s>*_|#-]*(?:(?:current|plugin|package)\s+version|version(?=[\s*_]*[:|]))[\s*_:|]*"
+    r"v?(" + VERSION + ")", re.I)
+DATED_HEADING = re.compile(r"\s*#.*\d{4}-\d\d-\d\d")
+LINK = re.compile(r"\]\(\s{0,9}(<[^>]{0,500}>|[^)\s]{1,500})(?:\s{1,9}[\"'][^)]{0,300})?\s{0,9}\)")
+COUNT = re.compile(r"(?<!\d)(\d{1,9})\*{0,2}\s{1,9}(commands|skills|agents|hooks|tests)\b", re.I)
 RUN = r"(?:^|&&|;)\s*(?:\$\s+)?"
 MAKE = re.compile(RUN + r"make\s+([A-Za-z][\w.-]*)(?=\s|$)")
 NPM = re.compile(RUN + r"npm\s+run\s+([A-Za-z][\w:.-]*)(?=\s|$)")
@@ -67,6 +71,8 @@ def manifest_versions(root):
         found.append((name, load_json(root / name).get("version")))
     project = re.search(r"^\[project\]\s*$(.*?)(?=^\[|\Z)", read(root / "pyproject.toml") or "",
                         re.M | re.S)
+    if project and re.search(r"^dynamic\s*=\s*\[[^\]]*[\"']version[\"']", project.group(1), re.M):
+        return []  # set at build time; another manifest here is for something else
     line = re.search(r"^version\s*=\s*[\"']([^\"']+)", project.group(1), re.M) if project else None
     found.append(("pyproject.toml", line and line.group(1)))
     line = re.search(r"^Version:\s*(\S+)", read(root / "DESCRIPTION") or "", re.M)
@@ -74,8 +80,13 @@ def manifest_versions(root):
     return [(f, v) for f, v in found if isinstance(v, str) and v != "0.0.0"]
 
 
+def short(version):
+    """2.1.0 -> 2.1, which many files write for the same release."""
+    return re.sub(r"^(\d+\.\d+)\.0$", r"\1", version)
+
+
 def wrong_version(claim, manifests):
-    if manifests and claim not in [v for _, v in manifests]:
+    if manifests and short(claim) not in [short(v) for _, v in manifests]:
         return f"version {claim}, but {manifests[0][0]} says {manifests[0][1]}"
     return None
 
@@ -99,18 +110,21 @@ def make_targets(root):
 
 def parse(text):
     """(prose, spans, shell): prose lines without code and comments, inline code as
-    (line number, text), and lines of shell blocks as (line number, text)."""
-    prose, shell, fence, lang = [], [], None, ""
+    (line number, text), and lines of shell blocks as (line number, text), without
+    those after a "cd": they run in another folder."""
+    prose, shell, fence, lang, moved = [], [], None, "", False
     for number, line in enumerate(text.splitlines(), 1):
         mark = re.match(r"\s*(`{3,}|~{3,})\s*(\w*)", line)
         if fence:
             if mark and mark.group(1).startswith(fence) and not mark.group(2):
                 fence = None
             elif lang in ("bash", "sh", "shell", "zsh", "console"):
-                shell.append((number, line))
+                moved = moved or bool(re.match(r"\s*(?:\$\s+)?cd\s", line))
+                if not moved:
+                    shell.append((number, line))
             prose.append("")
         elif mark:
-            fence, lang = mark.group(1), mark.group(2).lower()
+            fence, lang, moved = mark.group(1), mark.group(2).lower(), False
             prose.append("")
         else:
             prose.append(line)
@@ -133,8 +147,9 @@ def path_tokens(code):
     """Words of an inline code span that name a file in a folder, literally."""
     for word in code.split():
         word = re.sub(r"(:\d+(-\d+)?|#.*)$", "", word.strip("\"'(),;")).rstrip(".:")
-        if re.fullmatch(r"\.?[\w@+-][\w@+.-]*(/[\w@+.-]+)+/?", word) and "..." not in word:
-            yield word
+        if re.fullmatch(r"\.?[\w@+-][\w@+.-]*(/[\w@+.-]+)+/?", word) and "..." not in word \
+                and not re.search(r"X\.Y|YYYY", word) and re.search(r"/$|\.\w+$", word):
+            yield word  # without an extension or a last slash it may be a branch
 
 
 # ── sections ─────────────────────────────────────────────────────────────────
@@ -163,7 +178,7 @@ def check_instructions(root):
                 if target and not (path.parent / target).exists():
                     found.append((number, f"link target missing: {target}"))
             m = VERSION_CLAIM.match(line)
-            if m:
+            if m and not DATED_HEADING.match(line):
                 versions.add(m.group(1))
                 wrong = wrong_version(m.group(1), manifests)
                 if wrong:
@@ -198,7 +213,7 @@ def check_instructions(root):
                 continue
             versions, counts = claims[name]
             head = f"{name} and AGENTS.md differ: "
-            if versions and agents[0] and not versions & agents[0]:
+            if versions and agents[0] and not {short(v) for v in versions} & {short(v) for v in agents[0]}:
                 out.append(f"{head}version {'/'.join(sorted(versions))} "
                            f"against {'/'.join(sorted(agents[0]))}")
             for noun in sorted(set(counts) & set(agents[1])):
@@ -211,7 +226,9 @@ def check_instructions(root):
 def memory_folder(root):
     base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     # Exact names only: a partial match could pick another project (proj, proj-wt).
-    for place in (os.getcwd(), str(root)):
+    # A linked worktree may have none of its own: then use the main checkout's.
+    main_checkout = git(root, "worktree", "list", "--porcelain").partition("\n")[0]
+    for place in (os.getcwd(), str(root), main_checkout.replace("worktree ", "", 1)):
         folder = base / re.sub(r"[^a-zA-Z0-9]", "-", place) / "memory"
         if (folder / "MEMORY.md").is_file():
             return folder
@@ -225,8 +242,12 @@ def check_memory(root):
     out, stale, words = [], [], {}
 
     def links(name):
-        return [unquote(t) for t in re.findall(r"\]\(([^)#]+\.md)\)", read(folder / name) or "")
-                if "://" not in t]
+        found = []
+        for t in re.findall(r"\]\(([^)\n]{1,500})\)", read(folder / name) or ""):
+            t = re.sub(r"\s+[\"'].*$", "", t).strip("<> ").split("#")[0]
+            if t.endswith(".md") and "://" not in t:
+                found.append(os.path.normpath(unquote(t)))
+        return found
 
     index = links("MEMORY.md")
     # Notes moved to an indexed ARCHIVE*.md were taken out of the index on purpose.
@@ -282,7 +303,7 @@ def check_roadmap(root):
             continue
 
         def mentions(tag):
-            return re.search(rf"(?<![\d.]){re.escape(tag)}(?!\.?\d)", text)
+            return re.search(rf"(?<![\d.]){re.escape(short(tag))}(?:\.0)?(?!\.?\d)", text)
 
         # Only a roadmap that lists releases is expected to list the last one.
         if tags and not mentions(tags[-1]) and any(mentions(t) for t in tags):

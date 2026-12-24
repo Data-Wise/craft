@@ -46,21 +46,22 @@ def test_step_1_7_skips_when_repo_has_no_sync_script(tmp_path):
     block = _bash_blocks(_section("Step 1.7"))[0]
     r = _run(block, tmp_path, tmp_path)
     assert r.returncode == 0, r.stderr
-    assert "not applicable" in r.stdout, "must say the sync script does not apply here"
+    assert r.stdout == "", "quiet where the sync script does not apply"
 
 
 def test_step_1_10_skips_when_repo_has_no_sync_script(tmp_path):
     block = _bash_blocks(_section("Step 1.10:"))[0]
     r = _run(block, tmp_path, tmp_path)
     assert r.returncode == 0, r.stderr
-    assert "not applicable" in r.stdout
+    assert r.stdout == ""
 
 
 def test_step_1_7_still_runs_the_script_inside_craft():
     """Positive control: where the script exists, the guard must not hide it."""
     block = _bash_blocks(_section("Step 1.7"))[0]
     assert "[ -f utils/claude_md_sync.py ]" in block
-    assert "--dry-run" in block and "--fix" in block
+    assert "--dry-run" in block
+    assert "--fix" in _bash_blocks(_section("Step 1.10:"))[0]
 
 
 def test_memory_folder_encoding_matches_claude_code(tmp_path):
@@ -98,19 +99,22 @@ def _fake_repo_with_mutating_sync(tmp_path):
     return repo
 
 
-def test_step_1_7_honors_skip_claude_md_sync(tmp_path):
-    """SKIP_CLAUDE_MD_SYNC must stop every mutating call, not only Step 1.10's."""
+def test_step_1_7_writes_nothing(tmp_path):
+    """Steps collect and Step 3 changes, so "Cancel" and main leave CLAUDE.md alone."""
     repo = _fake_repo_with_mutating_sync(tmp_path)
     block = _bash_blocks(_section("Step 1.7"))[0]
-    r = _run(block, repo, tmp_path, {"SKIP_CLAUDE_MD_SYNC": "1"})
+    r = _run(block, repo, tmp_path)
     assert r.returncode == 0, r.stderr
-    assert (repo / "CLAUDE.md").read_text() == "original\n", "opt-out was bypassed"
+    assert (repo / "CLAUDE.md").read_text() == "original\n"
 
 
-def test_step_1_7_still_fixes_without_opt_out(tmp_path):
-    """Positive control: the guard must not disable the fix when no opt-out is set."""
+def test_step_1_10_fixes_on_a_branch_but_not_on_main(tmp_path):
     repo = _fake_repo_with_mutating_sync(tmp_path)
-    block = _bash_blocks(_section("Step 1.7"))[0]
+    block = _bash_blocks(_section("Step 1.10:"))[0]
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo, check=True)
+    _run(block, repo, tmp_path)
+    assert (repo / "CLAUDE.md").read_text() == "original\n"
+    subprocess.run(["git", "checkout", "-q", "-b", "dev"], cwd=repo, check=True)
     r = _run(block, repo, tmp_path)
     assert r.returncode == 0, r.stderr
     assert (repo / "CLAUDE.md").read_text() == "MUTATED\n"

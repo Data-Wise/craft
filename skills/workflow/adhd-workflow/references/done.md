@@ -68,9 +68,10 @@ These hold for every step that reads or changes `CLAUDE.md`, `AGENTS.md`, memory
   global `CLAUDE.md` or `AGENTS.md`, also when a file in the repo is a link to one.
 - **Only files that exist.** Never create one here. Exception: `.STATUS`, if the user
   accepts the offer under [Special Cases](#no-status-file-exists).
-- **Steps 1.7, 1.8 and 1.12 collect; Step 3 changes.** So "Cancel" leaves the files as
-  they are. (Craft's own count sync in Steps 1.7 and 1.10 still writes at once.)
-- **Fix without asking: mechanical facts.** Versions, counts, a path whose new place
+- **Steps 1.7, 1.8, 1.10 and 1.12 collect; Step 3 changes.** So "Cancel" leaves the
+  files as they are.
+- **Fix without asking: mechanical facts.** A version the manifest proves, a count the
+  files themselves prove, a path whose new place
   git history shows (`git log --follow --name-status -- <new path>`).
 - **Ask first: everything else.** Changed wording, removed lines, merged or deleted
   memory notes. Collect them and ask once (Step 3), never one by one.
@@ -187,21 +188,13 @@ covers the commits since the last tag. Report only what you actually ran.
 
 ### Step 1.7: CLAUDE.md and AGENTS.md Check
 
-**In craft only**, run the sync pipeline to detect and fix stale counts in CLAUDE.md:
+**In craft only**, run the sync pipeline to detect stale counts in CLAUDE.md:
 
 ```bash
 # Only the craft repo ships utils/claude_md_sync.py; elsewhere there is nothing to run.
 if [ -f utils/claude_md_sync.py ]; then
     # Run staleness check (detect + report only; --dry-run writes nothing)
     PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
-
-    # If stale counts found, auto-fix (a bare run only reports; --fix applies).
-    # SKIP_CLAUDE_MD_SYNC=1 keeps this step report-only, same as Step 1.10.
-    if [ -z "$SKIP_CLAUDE_MD_SYNC" ]; then
-        PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
-    fi
-else
-    echo "CLAUDE.md sync not applicable: no utils/claude_md_sync.py in this repo (check CLAUDE.md claims by hand)."
 fi
 ```
 
@@ -223,16 +216,13 @@ fi
   Agents:   8 ✅ (matches)
   Specs:    30 ✅ (matches)
   Tests:    ~1575 ⚠️ (CLAUDE.md says ~1504, actual ~1575)
-
-Auto-fixing stale counts...
-  ✅ Updated test count: ~1504 → ~1575
 ```
 
 **Behavior:**
 
 - Runs silently if all counts match (no output unless stale)
-- Auto-fixes stale counts in-place (no user prompt needed)
-- Reports fixes in session summary (Step 2)
+- Writes nothing: Step 3 applies the fix (Step 1.10), without asking
+- Reports stale counts in session summary (Step 2)
 
 **In every repo**, check `CLAUDE.md`, `.claude/CLAUDE.md` and `AGENTS.md`:
 
@@ -249,7 +239,8 @@ fi
 It reports links and paths that do not exist, `make` targets and `npm` scripts that do
 not exist, versions that differ from the manifest, and versions or counts on which
 `CLAUDE.md` and `AGENTS.md` differ. Findings are candidates: read the line first. A path
-named as removed, or made by a build, is not a fault. "Same name" is a hint, not proof
+named as removed, or made by a build, is not a fault. Two counts that differ may count
+different things, and neither proves the other wrong: ask before changing one. "Same name" is a hint, not proof
 that the file moved.
 
 Then judge what no script can, against what changed this session:
@@ -354,19 +345,18 @@ done
 
 ### Step 1.10: CLAUDE.md Auto-Sync
 
-Automatically sync CLAUDE.md counts and version before committing:
+Sync CLAUDE.md counts and version before committing. **Run this block in Step 3, Option A
+(item 1), not here**, so that "Cancel" changes nothing. On `main` it does nothing:
 
 **Opt-out:** Set `SKIP_CLAUDE_MD_SYNC=1` to skip this step.
 
 ```bash
-# Guard: skip if SKIP_CLAUDE_MD_SYNC is set
-if [ -n "$SKIP_CLAUDE_MD_SYNC" ]; then
+# Guard: skip if SKIP_CLAUDE_MD_SYNC is set, and on main
+if [ -n "$SKIP_CLAUDE_MD_SYNC" ] || [ "$(git branch --show-current 2>/dev/null)" = main ]; then
     :
 elif [ -f utils/claude_md_sync.py ]; then
     # Run sync pipeline (fix mode — updates counts in-place)
     PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
-else
-    echo "CLAUDE.md auto-sync not applicable: no utils/claude_md_sync.py in this repo."
 fi
 ```
 
@@ -382,7 +372,7 @@ fi
 
 - Runs silently if all counts already match (zero output)
 - If counts were updated: include CLAUDE.md in the session commit (Step 3.5), NOT as a separate commit
-- Reports synced items in the Step 2 interactive summary under "SYNCED" section
+- Step 2's summary lists the counts Step 1.7 found under "SYNCED"
 
 **Display in Step 2 summary (only if changes made):**
 
@@ -559,7 +549,7 @@ fi
 ```
 
 It uses the active profile's folder (`CLAUDE_CONFIG_DIR`, otherwise `~/.claude`), only
-under this project's exact name, and prints the folder first when it finds something.
+under this project's exact name (in a linked worktree without memory, the main checkout's), and prints the folder first when it finds something.
 Use that path as `memory_dir` below.
 
 **Audit checks:**
@@ -595,7 +585,7 @@ Do not ask here: fixes to the index are part of the one question in Step 3.
 
 **Index rebuild (only after the yes in Step 3):**
 
-- Write updated MEMORY.md to a temp file first; validate it has expected entry count; then atomic rename
+- Write updated MEMORY.md to a temp file first; validate it has exactly the expected entry count; then atomic rename
 - Sort entries by type: `feedback` → `user` → `project` → `reference`
 - Keep headings, notes between entries and the link to an `ARCHIVE*.md`; never pull
   archived entries back into the index
@@ -611,8 +601,8 @@ import tempfile, os, shutil
 tmp = memory_dir / 'MEMORY.md.tmp'
 tmp.write_text(rebuilt_content)
 # Validate entry count before committing
-entry_count_after = rebuilt_content.count('\n- [')
-if abs(entry_count_after - expected_entries) > 3:
+entry_count_after = ('\n' + rebuilt_content).count('\n- [')
+if entry_count_after != expected_entries:
     tmp.unlink()
     raise RuntimeError(f"Entry count sanity check failed: {entry_count_after} vs expected {expected_entries}")
 shutil.move(str(tmp), str(memory_dir / 'MEMORY.md'))
@@ -848,7 +838,7 @@ Present findings and ask user to confirm/edit:
 1. **Update the project files** (unless on `main`; see
    [Rules for project files](#rules-for-project-files))
 
-   Apply the mechanical fixes. If anything needs a yes, ask once, naming each change
+   Apply the mechanical fixes, in craft with the block of Step 1.10. If anything needs a yes, ask once, naming each change
    with its file and line:
 
    ```

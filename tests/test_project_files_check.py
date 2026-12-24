@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -293,6 +294,72 @@ def test_old_commits_do_not_count_as_this_session(repo):
     old = {"GIT_AUTHOR_DATE": "2020-01-01T00:00:00Z", "GIT_COMMITTER_DATE": "2020-01-01T00:00:00Z"}
     _commit(repo, "feat(parser): add citation export", env=old)
     assert _check(repo, "roadmap") == ""
+
+
+# ── review findings: false alarms and slow input ──────────────────────────────
+
+def test_history_and_other_products_are_not_version_claims(repo):
+    _write(repo, {"package.json": '{"version": "2.1.0"}',
+                  "CLAUDE.md": "## Version 1.2.0 (2025-01-01)\n## Version: 1.3.0 (2025-02-01)\n"
+                               "Version 3.9 or newer of Python\n"})
+    assert _check(repo, "instructions") == ""
+
+
+@pytest.mark.parametrize("line", ["Version: 1.0.0", "**Version**: v1.0.0", "| Version | 1.0.0 |",
+                                  "- **Current Version:** v1.0.0", "Current version 1.0.0"])
+def test_version_claims(repo, line):
+    _write(repo, {"package.json": '{"version": "2.1.0"}', "CLAUDE.md": line + "\n"})
+    assert "version 1.0.0, but" in _check(repo, "instructions")
+
+
+def test_dynamic_version_is_not_guessed_from_another_manifest(repo):
+    _write(repo, {"pyproject.toml": '[project]\nname = "p"\ndynamic = [\n  "version",\n]\n',
+                  "package.json": '{"version": "1.0.0"}', "CLAUDE.md": "Version: 3.4.1\n"})
+    assert _check(repo, "instructions") == ""
+
+
+def test_short_version_equals_the_one_with_zero(repo):
+    _write(repo, {"package.json": '{"version": "2.1.0"}', "CLAUDE.md": "Version: 2.1\n",
+                  "ROADMAP.md": "| v2.0 | shipped |\n| v2.1 | shipped |\n"})
+    _commit(repo)
+    _git(repo, "tag", "v2.0.0")
+    _git(repo, "tag", "v2.1.0")
+    assert _check(repo) == ""
+    _write(repo, {"ROADMAP.md": "| v2.0 | shipped |\n| v2.1.1 | planned |\n"})
+    assert "released version 2.1.0 is not mentioned" in _check(repo, "roadmap")
+
+
+def test_linked_worktree_uses_the_memory_of_the_main_checkout(repo):
+    _commit(repo)
+    _memory(repo, {"MEMORY.md": "- [G](ghost.md) - x\n"})
+    tree = repo.parent / "tree"
+    _git(repo, "worktree", "add", "-q", str(tree))
+    assert "ghost.md" in _check(tree, "memory")
+
+
+def test_index_links_in_other_spellings(repo):
+    _memory(repo, {"MEMORY.md": "- [A](./a.md) - x\n- [B](b.md \"t\") - x\n- [C](<c.md>) - x\n",
+                   **{f"{n}.md": _note(n, n) for n in "abc"}})
+    assert _check(repo, "memory") == ""
+
+
+def test_commands_after_cd_run_elsewhere(repo):
+    _write(repo, {"package.json": '{"scripts": {"build": "x"}}',
+                  "CLAUDE.md": "```bash\ncd web\nnpm run dev\n```\n\n```bash\nnpm run gone\n```\n"})
+    assert _check(repo, "instructions") == "CLAUDE.md:7: npm script missing: gone\n"
+
+
+def test_branches_and_placeholders_are_not_paths(repo):
+    _write(repo, {"docs/a.md": "", "CLAUDE.md": "`docs/update-readme` `docs/WHATS-vX.Y.Z.md` "
+                                                "`docs/SPEC-YYYY-MM-DD.md` `docs/gone/`\n"})
+    assert _check(repo, "instructions") == "CLAUDE.md:1: path missing: docs/gone/\n"
+
+
+def test_long_lines_are_fast(repo):
+    _write(repo, {"CLAUDE.md": "](a" * 30000 + "\n" + "1" * 40000 + "\n"})
+    start = time.monotonic()
+    _check(repo, "instructions")
+    assert time.monotonic() - start < 10
 
 
 # ── switches and robustness ──────────────────────────────────────────────────
