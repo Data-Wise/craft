@@ -165,3 +165,17 @@ def test_memory_steps_follow_the_active_profile(tmp_path):
     line = next(l for l in _section("Step 1.11").splitlines() if l.startswith("memory_file="))
     r = _run(f'{line}\necho "$memory_file"', tmp_path, tmp_path, {"CLAUDE_CONFIG_DIR": "/p"})
     assert r.stdout.startswith("/p/projects/")
+
+
+def test_step_1_reports_stashes_only_when_there_are_some(tmp_path):
+    block = next(b for b in _bash_blocks(_section("Step 1:")) if "stash_count" in b)
+    assert _run(block, tmp_path, tmp_path).stdout == "", "quiet outside a git repo"
+
+    setup = ("git init -q . && git config user.email t@example.com && git config user.name t"
+             " && echo a > f && git add f && git commit -qm init")
+    assert _run(setup, tmp_path, tmp_path).returncode == 0
+    r = _run(block, tmp_path, tmp_path)
+    assert (r.returncode, r.stdout) == (0, ""), "quiet without stashes"
+
+    assert _run("echo b > f && git stash push -q", tmp_path, tmp_path).returncode == 0
+    assert _run(block, tmp_path, tmp_path).stdout.startswith("1 stash")

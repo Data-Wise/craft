@@ -109,6 +109,18 @@ Analyze what happened this session:
    - Read current "🎯 Next Action"
    - Check "🔴 Blockers"
 
+4. **Stashes** (none of the checks above show them)
+
+   ```bash
+   stash_count=$(git stash list 2>/dev/null | wc -l | tr -d ' ')
+   if [ "$stash_count" -gt 0 ]; then
+       echo "$stash_count stash(es) on this machine only"
+   fi
+   ```
+
+   Show the count in the Step 2 summary. Worktrees share one stash list, so a stash may
+   belong to another branch or session: report it, never pop or drop it.
+
 ### Step 1.5: Check for Completed Specs
 
 Check if any specs were being implemented this session:
@@ -751,6 +763,9 @@ Present findings and ask user to confirm/edit:
 │                                                             │
 │ 🔄 IN PROGRESS:                                             │
 │    • [Uncommitted changes detected]                         │
+│                                                             │
+│ 📦 STASHES: [if any, omit if none]                          │
+│    • 2 stashes on this machine only (git stash list)        │
 │                                                             │
 │ ⚠️  DOCUMENTATION WARNINGS: [if any detected]               │
 │    • 🔴 CLAUDE.md outdated (3 features since last update)   │
