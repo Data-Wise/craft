@@ -4,19 +4,32 @@
 # Follows GitHub's documented pattern:
 # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions
 #
-# `gh pr merge --auto` only completes once all required status checks pass, so
-# this gates on CI without polling — GitHub holds the merge until checks are green.
+# `gh pr merge --auto` holds a merge only for REQUIRED status checks, and `dev`
+# has none, so it merged within seconds, before CI had finished. The last step
+# therefore waits for CI on this exact commit and then merges only that commit.
+# If CI fails or does not finish in time, the step fails and the PR stays open;
+# after re-running CI, re-run this workflow too.
+#
+# The wait logic stays inline: a script file would need a checkout, which would
+# run the PR's own code with a write token. Tests: tests/test_dependabot_auto_merge.py
 name: Dependabot auto-merge
 
 on: pull_request
 
+# A newer commit on the PR replaces the wait for the older one.
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 permissions:
+  actions: read # read the CI runs of the PR's commit
   contents: write
   pull-requests: write
 
 jobs:
   dependabot:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     # Only act on PRs opened by Dependabot.
     if: ${{ github.actor == 'dependabot[bot]' }}
     steps:
@@ -26,7 +39,7 @@ jobs:
         with:
           github-token: "${{ secrets.GITHUB_TOKEN }}"
 
-      - name: Enable auto-merge for dev patch/minor bumps
+      - name: Wait for CI, then merge dev patch/minor bumps
         # dependency-type is 'direct:development' for a devDependency (grouped or not);
         # update-type reflects the HIGHEST bump in a group, so a group containing any
         # major bump reports 'semver-major' and is excluded here — safe by construction.
@@ -34,7 +47,47 @@ jobs:
           steps.metadata.outputs.dependency-type == 'direct:development' &&
           (steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
            steps.metadata.outputs.update-type == 'version-update:semver-minor')
-        run: gh pr merge --auto --squash "$PR_URL"
+        shell: bash
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WAIT_SECONDS: 1800
+          POLL_SECONDS: 20
+        run: |
+          # Craft CI must have run and passed. Every other workflow that ran on this
+          # commit (such as Craft MCP CI for mcp/ bumps) must have finished without failing.
+          verdict='
+            [.workflow_runs[] | select(.path != ".github/workflows/dependabot-auto-merge.yml")]
+            | group_by(.path) | map(max_by(.run_number))
+            | if any(.[]; .status == "completed"
+                       and (.conclusion | IN("success", "skipped", "neutral") | not)) then "failed"
+              elif any(.[]; .status != "completed") then "waiting"
+              elif any(.[]; .path == ".github/workflows/ci.yml" and .conclusion == "success") then "passed"
+              else "waiting" end'
+
+          deadline=$((SECONDS + WAIT_SECONDS))
+          while :; do
+            # An API error counts as "still waiting", never as a pass.
+            state=$(gh api "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100" \
+              | jq -r "$verdict") || state=waiting
+            case "$state" in
+              passed) break ;;
+              failed) echo "::error::CI failed on $HEAD_SHA, not merging"; exit 1 ;;
+            esac
+            if ((SECONDS >= deadline)); then
+              echo "::error::CI did not pass on $HEAD_SHA within $WAIT_SECONDS seconds, not merging"
+              exit 1
+            fi
+            echo "CI on $HEAD_SHA has not finished yet"
+            sleep "$POLL_SECONDS"
+          done
+
+          # Retry: another Dependabot PR may be merging into dev at the same moment.
+          for _ in 1 2 3; do
+            gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR_URL" && exit 0
+            sleep "$POLL_SECONDS"
+          done
+          echo "::error::CI passed on $HEAD_SHA, but the merge failed"
+          exit 1

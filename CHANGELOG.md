@@ -47,6 +47,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Dependabot PRs are merged only after CI passed on their exact commit. `gh pr merge --auto` waits
+  only for required checks, and `dev` has none, so patch and minor devDependency bumps were merged
+  within seconds, before CI had finished. The workflow now waits for Craft CI and every other
+  workflow that ran on the commit, and leaves the PR open if one fails or does not finish in time.
+- 35 branch-guard tests ran only on a push to `dev` and were skipped on every pull request, where CI
+  has no branch checked out. They now use a throwaway clone on `dev` and run everywhere.
+- The test suite runs `command-audit.sh` and `docs-staleness-check.sh` once per set of arguments on
+  the real tree and shares the result, instead of 14 runs for the same 4 outputs.
 - `repo-triage` no longer offers to delete work it cannot prove landed (two findings from the
   adversarial review of #374). `is_squash_merged` confirmed a `git cherry` match against history
   only, so a squash merge that was later reverted read as landed and the only copy of the work got
