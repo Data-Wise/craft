@@ -169,17 +169,19 @@ Pull and push with conflict-handling guidance.
 
 **Steps:**
 
-1. `git fetch <remote> --quiet` to refresh remote-tracking refs — divergence in step 2 is only accurate against a freshly-fetched ref, never a cached one.
-2. Detect divergence: ahead/behind counts against upstream.
-3. Fast-forward pull if behind only.
-4. If both ahead and behind: prompt for `rebase` vs `merge` (default rebase for feature branches, merge for `dev`/`main`).
-5. Push after pull; report any non-fast-forward rejections instead of force-pushing.
+1. `git fetch <remote> --quiet` to refresh remote-tracking refs — divergence in step 3 is only accurate against a freshly-fetched ref, never a cached one.
+2. Check for an upstream: `git rev-parse --abbrev-ref '@{upstream}'`. If it fails on a branch, report `No upstream: not linked to an existing remote branch` instead of leaving ahead/behind blank, and skip steps 3-6. Do not say "never pushed": the branch may have been pushed without `-u`, or its remote branch deleted after a merge. If its PR has not merged, offer `git push -u <remote> <branch>`.
+3. Detect divergence: ahead/behind counts against upstream.
+4. Fast-forward pull if behind only.
+5. If both ahead and behind: prompt for `rebase` vs `merge` (default rebase for feature branches, merge for `dev`/`main`).
+6. Push after pull; report any non-fast-forward rejections instead of force-pushing.
+7. Always check for stashes: `git stash list`. If there are any, report the count. Sync never pushes them, so they exist only on this machine. All worktrees of a repo share one list, so a stash may come from another branch or session: report it, never pop or drop it.
 
 **Never** force-push to protected branches (`main`, `dev`). For feature branches, prefer `--force-with-lease` over `--force`.
 
 ### 7. Git Activity Recap
 
-Lightweight summary: today's commits, this week's commits, branch ahead/behind, unpushed work, open PRs (`gh pr list --author @me`).
+Lightweight summary: today's commits, this week's commits, branch ahead/behind, unpushed work, open PRs (`gh pr list --author @me`). In every mode, also report the stash count when it is not zero, and `No upstream` instead of a blank ahead/behind (same checks as Operation 6, steps 2 and 7).
 
 **Fetch first:** run `git fetch <remote> --quiet` before computing ahead/behind and unpushed-commit counts, same reason as Operations 3 and 6 — a stale local `<remote>/<branch>` ref reports a stale sync state with no staleness signal.
 
