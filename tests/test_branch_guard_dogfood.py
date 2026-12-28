@@ -2,7 +2,9 @@
 """
 Dogfooding Tests: Branch Guard Hook
 =====================================
-Tests branch-guard.sh against the REAL craft repo — not temp repos.
+Tests branch-guard.sh against the REAL craft repo. Tests that need the dev
+branch use a throwaway clone of it on a local dev branch, so they run on every
+branch and on the detached HEAD of a pull request checkout.
 Validates hook registration, config format, extension coverage,
 real payload handling, error formatting, and performance.
 
@@ -12,7 +14,9 @@ Run with: python3 tests/test_branch_guard_dogfood.py
 import json
 import re
 import os
+import shutil
 import subprocess
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -29,6 +33,29 @@ HOOK_PATH = os.path.expanduser("~/.claude/hooks/branch-guard.sh")
 SETTINGS_PATH = os.path.expanduser("~/.claude/settings.json")
 CRAFT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INSTALL_SCRIPT = os.path.join(CRAFT_ROOT, "scripts", "install-branch-guard.sh")
+
+# Throwaway clone of craft on a branch named dev, made in setUpModule.
+DEV_REPO = ""
+
+
+def setUpModule():
+    """Clone craft and put the clone on dev, whatever is checked out here."""
+    global DEV_REPO
+    if not os.path.isfile(HOOK_PATH):
+        return  # every class below skips
+    tmp = os.path.realpath(tempfile.mkdtemp(prefix="craft-guard-dev-"))
+    DEV_REPO = os.path.join(tmp, "craft")
+    for cmd in (
+        ["git", "clone", "--quiet", CRAFT_ROOT, DEV_REPO],
+        ["git", "-C", DEV_REPO, "checkout", "--quiet", "-B", "dev"],
+    ):
+        subprocess.run(cmd, check=True, capture_output=True, text=True)
+
+
+def tearDownModule():
+    # not addModuleCleanup: pytest does not run those
+    if DEV_REPO:
+        shutil.rmtree(os.path.dirname(DEV_REPO), ignore_errors=True)
 
 
 def _run_hook(json_payload: dict, timeout: int = 10) -> subprocess.CompletedProcess:
@@ -63,7 +90,7 @@ def _classify(json_payload: dict, timeout: int = 10) -> str:
 # A still-[CONFIRM] action on dev, for tests of the prompt machinery itself
 # (message format, bypass marker, dry-run marker, timing).
 def _git_clean_payload() -> dict:
-    return {"tool_name": "Bash", "tool_input": {"command": "git clean -fd"}, "cwd": CRAFT_ROOT}
+    return {"tool_name": "Bash", "tool_input": {"command": "git clean -fd"}, "cwd": DEV_REPO}
 
 
 NEW_CODE_NOTE = re.compile(r"^ALLOW: New \.\w+ file on", re.MULTILINE)
@@ -174,12 +201,11 @@ class TestHookInstallation(unittest.TestCase):
 # ============================================================================
 @unittest.skipUnless(os.path.isfile(HOOK_PATH), f"Hook not found: {HOOK_PATH}")
 class TestCraftRepoDogfood(unittest.TestCase):
-    """Test branch-guard against the actual craft repo on its current branch."""
+    """Test branch-guard against craft's own files, on dev unless a test says otherwise."""
 
     @classmethod
     def setUpClass(cls):
-        cls.branch = _get_current_branch()
-        cls.cwd = CRAFT_ROOT
+        cls.cwd = DEV_REPO
 
     def _payload(self, tool_name: str, **tool_input) -> dict:
         return {
@@ -189,7 +215,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         }
 
     # --- dev branch tests ---
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_edit_existing_allowed(self):
         """Editing an existing file on dev is allowed (block-new-code permits this)."""
         result = _run_hook(self._payload(
@@ -199,7 +224,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         ))
         self.assertEqual(result.returncode, 0, "Edit existing file on dev should be allowed")
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_write_new_md_allowed(self):
         """Writing a new .md file on dev is allowed."""
         result = _run_hook(self._payload(
@@ -209,7 +233,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         ))
         self.assertEqual(result.returncode, 0, "New .md on dev should be allowed")
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_write_new_py_noted(self):
         """Writing a new .py file on dev is noted, not blocked (cc-config f29ca7e)."""
         payload = self._payload(
@@ -221,7 +244,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         self.assertEqual(result.returncode, 0, "New .py on dev is a note, not a block")
         self.assertIn("ALLOW: New .py file on dev", _classify(payload))
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_write_new_sh_noted(self):
         """Writing a new .sh file on dev is noted, not blocked (cc-config f29ca7e)."""
         payload = self._payload(
@@ -233,18 +255,15 @@ class TestCraftRepoDogfood(unittest.TestCase):
         self.assertEqual(result.returncode, 0, "New .sh on dev is a note, not a block")
         self.assertIn("ALLOW: New .sh file on dev", _classify(payload))
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_write_existing_py_allowed(self):
         """Overwriting an existing .py file on dev is allowed (fixup)."""
         existing = os.path.join(self.cwd, "utils", "complexity_scorer.py")
-        if not os.path.isfile(existing):
-            self.skipTest("Expected file not found")
+        self.assertTrue(os.path.isfile(existing), f"Expected file not found: {existing}")
         result = _run_hook(self._payload(
             "Write", file_path=existing, content="# updated\n",
         ))
         self.assertEqual(result.returncode, 0, "Overwrite existing .py on dev should be allowed")
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_write_status_file_allowed(self):
         """Writing .STATUS (dot-prefixed, extension-less) on dev is allowed."""
         result = _run_hook(self._payload(
@@ -254,7 +273,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         ))
         self.assertEqual(result.returncode, 0, ".STATUS should be allowed on dev")
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_write_test_file_allowed(self):
         """Writing new files in tests/ directory on dev is allowed."""
         result = _run_hook(self._payload(
@@ -264,7 +282,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         ))
         self.assertEqual(result.returncode, 0, "New test file on dev should be allowed")
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_bash_git_status_allowed(self):
         """Read-only git commands on dev are allowed."""
         result = _run_hook(self._payload(
@@ -272,7 +289,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         ))
         self.assertEqual(result.returncode, 0, "git status on dev should be allowed")
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_bash_force_push_blocked(self):
         """Force push on dev is blocked."""
         result = _run_hook(self._payload(
@@ -290,6 +306,7 @@ class TestCraftRepoDogfood(unittest.TestCase):
     )
     def test_feature_write_new_py_allowed(self):
         """Writing new .py on a feature branch is always allowed."""
+        self.cwd = CRAFT_ROOT  # the real checkout, which is on the feature branch
         result = _run_hook(self._payload(
             "Write",
             file_path=os.path.join(self.cwd, "utils", "brand_new.py"),
@@ -298,7 +315,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         self.assertEqual(result.returncode, 0, "New .py on feature branch should be allowed")
 
     # --- regression: fd-duplication redirect false-positive (2026-07-26) ---
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_bash_commit_with_2gt1_and_quoted_arrow_not_blocked(self):
         """A `2>&1` redirect plus a literal ' -> ' inside an already-quoted
         commit message must NOT be misdetected as file creation.
@@ -321,7 +337,6 @@ class TestCraftRepoDogfood(unittest.TestCase):
         )
         self.assertNotIn("BRANCH GUARD", result.stderr)
 
-    @unittest.skipUnless(_get_current_branch() == "dev", "Not on dev branch")
     def test_dev_bash_1gt2_redirect_not_blocked(self):
         """Same fd-duplication false-positive, `1>&2` variant."""
         result = _run_hook(self._payload(
@@ -470,13 +485,12 @@ class TestRealPayloadFormats(unittest.TestCase):
 # Group 4: Extension Classification (Craft's own file types)
 # ============================================================================
 @unittest.skipUnless(os.path.isfile(HOOK_PATH), f"Hook not found: {HOOK_PATH}")
-@unittest.skipUnless(_get_current_branch() == "dev", "Extension tests need dev branch")
 class TestExtensionClassification(unittest.TestCase):
     """Verify code vs non-code classification for craft's actual file extensions."""
 
     @classmethod
     def setUpClass(cls):
-        cls.cwd = CRAFT_ROOT
+        cls.cwd = DEV_REPO
 
     def _write_new_file(self, filename: str) -> subprocess.CompletedProcess:
         """Attempt to write a new file that doesn't exist."""
@@ -555,17 +569,16 @@ class TestExtensionClassification(unittest.TestCase):
 # Group 5: Error Message Formatting
 # ============================================================================
 @unittest.skipUnless(os.path.isfile(HOOK_PATH), f"Hook not found: {HOOK_PATH}")
-@unittest.skipUnless(_get_current_branch() == "dev", "Error format tests need dev branch")
 class TestErrorFormatting(unittest.TestCase):
     """Verify error messages use box-drawing and include actionable guidance."""
 
     @classmethod
     def setUpClass(cls):
-        cls.cwd = CRAFT_ROOT
+        cls.cwd = DEV_REPO
 
     def setUp(self):
         # Clear session counter before each test to ensure full verbosity
-        session_file = os.path.join(CRAFT_ROOT, ".claude", "guard-session-counts")
+        session_file = os.path.join(DEV_REPO, ".claude", "guard-session-counts")
         if os.path.isfile(session_file):
             os.remove(session_file)
 
@@ -591,8 +604,7 @@ class TestErrorFormatting(unittest.TestCase):
     def test_error_shows_branch_name(self):
         """Error shows which branch triggered the block."""
         msg = self._trigger_block()
-        branch = _get_current_branch()
-        self.assertIn(branch, msg, "Error should show the branch name")
+        self.assertRegex(msg, r"\bdev\b", "Error should show the branch name")
 
     def test_error_shows_protection_level(self):
         """Error shows the protection level (smart mode on dev)."""
@@ -636,10 +648,6 @@ class TestPerformance(unittest.TestCase):
 
     def test_block_decision_under_200ms(self):
         """Block decisions should also be fast."""
-        branch = _get_current_branch()
-        if branch not in ("dev", "main", "master"):
-            self.skipTest("Need protected branch for block timing")
-
         payload = _git_clean_payload()
         times = []
         for _ in range(5):
@@ -661,12 +669,11 @@ class TestPerformance(unittest.TestCase):
 # Group 7: Bypass Marker Dogfooding
 # ============================================================================
 @unittest.skipUnless(os.path.isfile(HOOK_PATH), f"Hook not found: {HOOK_PATH}")
-@unittest.skipUnless(_get_current_branch() == "dev", "Bypass tests need dev branch")
 class TestBypassDogfood(unittest.TestCase):
-    """Test bypass marker in the actual craft repo (creates and cleans up)."""
+    """Test bypass marker in the dev clone (creates and cleans up)."""
 
     def setUp(self):
-        self.marker = os.path.join(CRAFT_ROOT, ".claude", "allow-dev-edit")
+        self.marker = os.path.join(DEV_REPO, ".claude", "allow-dev-edit")
         self.marker_existed = os.path.isfile(self.marker)
 
     def tearDown(self):
@@ -704,12 +711,11 @@ class TestBypassDogfood(unittest.TestCase):
 # Group 8: Dry-Run Mode Dogfooding
 # ============================================================================
 @unittest.skipUnless(os.path.isfile(HOOK_PATH), f"Hook not found: {HOOK_PATH}")
-@unittest.skipUnless(_get_current_branch() == "dev", "Dry-run tests need dev branch")
 class TestDryRunDogfood(unittest.TestCase):
-    """Test dry-run mode in the actual craft repo."""
+    """Test dry-run mode in the dev clone."""
 
     def setUp(self):
-        self.dryrun_marker = os.path.join(CRAFT_ROOT, ".claude", "branch-guard-dryrun")
+        self.dryrun_marker = os.path.join(DEV_REPO, ".claude", "branch-guard-dryrun")
         self.existed = os.path.isfile(self.dryrun_marker)
 
     def tearDown(self):
@@ -722,7 +728,7 @@ class TestDryRunDogfood(unittest.TestCase):
     def test_dryrun_logs_but_allows(self):
         """Dry-run mode logs the block but exits 0 (allow)."""
         # Ensure no bypass marker exists
-        bypass = os.path.join(CRAFT_ROOT, ".claude", "allow-dev-edit")
+        bypass = os.path.join(DEV_REPO, ".claude", "allow-dev-edit")
         bypass_existed = os.path.isfile(bypass)
         if bypass_existed:
             os.remove(bypass)
