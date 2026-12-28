@@ -6,6 +6,7 @@ Adds project root AND tests/ directory to sys.path so test files can:
 """
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -44,6 +45,47 @@ def scripts_dir(craft_root: Path) -> Path:
 
 
 # ---------------------------------------------------------------------------
+# Shared runs of slow read-only scripts on the real tree (several seconds each)
+#
+# Each runs once per session and returns the raw CompletedProcess, so every test
+# keeps its own assertions. Never add a flag here that changes files.
+# ---------------------------------------------------------------------------
+
+def _run_repo_script(name: str, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["bash", os.path.join(_project_root, "scripts", name), *args],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        cwd=_project_root,
+    )
+
+
+@pytest.fixture(scope="session")
+def command_audit_run() -> subprocess.CompletedProcess:
+    """command-audit.sh with no arguments."""
+    return _run_repo_script("command-audit.sh")
+
+
+@pytest.fixture(scope="session")
+def command_audit_json_run() -> subprocess.CompletedProcess:
+    """command-audit.sh --format json."""
+    return _run_repo_script("command-audit.sh", "--format", "json")
+
+
+@pytest.fixture(scope="session")
+def docs_staleness_run() -> subprocess.CompletedProcess:
+    """docs-staleness-check.sh with no arguments (dry run)."""
+    return _run_repo_script("docs-staleness-check.sh")
+
+
+@pytest.fixture(scope="session")
+def docs_staleness_json_run() -> subprocess.CompletedProcess:
+    """docs-staleness-check.sh --json."""
+    return _run_repo_script("docs-staleness-check.sh", "--json")
+
+
+# ---------------------------------------------------------------------------
 # Temp directory fixtures
 # ---------------------------------------------------------------------------
 
@@ -79,8 +121,6 @@ def temp_git_repo(tmp_path: Path) -> Path:
 
     Ready for branch creation, commits, and hook testing.
     """
-    import subprocess
-
     repo_dir = tmp_path / "test-repo"
     repo_dir.mkdir()
     env = {

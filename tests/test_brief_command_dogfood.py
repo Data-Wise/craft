@@ -86,8 +86,8 @@ class TestValidateCountsAfterBrief:
 class TestDocsStaleness:
     """docs-staleness-check.sh should not flag brief.md as a missing help page (it's a new command)."""
 
-    def test_staleness_check_runs(self):
-        result = _run("docs-staleness-check.sh", timeout=60)
+    def test_staleness_check_runs(self, docs_staleness_run):
+        result = docs_staleness_run
         # Non-zero is fine — other docs may be stale; we just verify it runs
         assert result.returncode in (0, 1), (
             f"docs-staleness-check.sh crashed unexpectedly:\n{result.stderr}"
