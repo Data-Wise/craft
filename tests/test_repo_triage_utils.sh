@@ -573,6 +573,19 @@ for runner in "${RUNNERS[@]}"; do
     run_test "line_on_alias_keeps_its_target_${tag}" "kept" "$(after_line "$runner" feature/target "$(review_line alias)")"
 done
 
+# Pasted at a bash prompt, `!!` or `!1` inside double quotes becomes an old command, even
+# within single quotes there. The in-use check must still see the real branch name.
+git -C "$REVIEW_REPO" worktree add -q "$REVIEW_WT/bang" -b 'wip!!' dev >/dev/null 2>&1
+git -C "$REVIEW_REPO" branch 'idle!!' dev >/dev/null 2>&1
+at_prompt() { # <branch> <line> -> kept | deleted, entered after another command
+    (cd "$REVIEW_REPO" && printf 'set -o history\nset -H\necho before\n%s\n' "$2" | /bin/bash --norc) >/dev/null 2>&1
+    git -C "$REVIEW_REPO" rev-parse --verify -q "refs/heads/$1" >/dev/null && echo kept || echo deleted
+}
+run_test "prompt_fixture_expands_history" "before xecho before" \
+    "$(printf 'set -o history\nset -H\necho before\necho "$(echo '"'x!!'"')"\n' | /bin/bash --norc 2>/dev/null | tr '\n' ' ' | sed 's/ $//')"
+run_test "prompt_keeps_checked_out_bang_branch" "kept" "$(at_prompt 'wip!!' "$(review_line 'wip!!')")"
+run_test "prompt_deletes_idle_bang_branch" "deleted" "$(at_prompt 'idle!!' "$(review_line 'idle!!')")"
+
 # The file helpers run in the user's shell as well: zsh has no RETURN trap.
 if command -v zsh >/dev/null 2>&1; then
     ZB=$(make_tmpfile); ZW=$(make_tmpfile)

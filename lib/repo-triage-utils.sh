@@ -199,12 +199,14 @@ verdict_command_blocks() {
     # The names in use are read into $u first: a failed read stops the chain, and the
     # count must be exactly 0, so a grep that fails refuses too. Not `grep -q`: under pipefail
     # its early exit turns a match into a failure, which the old line read as "not found".
+    # No name may stand inside double quotes: at a bash prompt, history expansion would
+    # replace a `!!` or `!1` in it, and the check would then look for another name.
     def del_cmd:
       "( u=$(git worktree list --porcelain && find -H \"$(git rev-parse --git-common-dir)\" -maxdepth 4"
       + " \\( -path \"*/rebase-*/head-name\" -o -path \"*/rebase-merge/update-refs\" -o -name BISECT_START \\)"
       + " -type f -exec awk 1 {} +)"
-      + " && [ \"$(printf \"%s\\n\" \"$u\" | grep -cixF -e " + (("branch refs/heads/" + .branch) | @sh)
-      + " -e " + (("refs/heads/" + .branch) | @sh) + " -e " + (.branch | @sh) + ")\" = 0 ]"
+      + " && n=$(printf \"%s\\n\" \"$u\" | grep -cixF -e " + (("branch refs/heads/" + .branch) | @sh)
+      + " -e " + (("refs/heads/" + .branch) | @sh) + " -e " + (.branch | @sh) + " || :) && [ \"$n\" = 0 ]"
       + " && git update-ref --no-deref -d " + (("refs/heads/" + .branch) | @sh) + " " + .tip
       + " && { git config --remove-section " + (("branch." + .branch) | @sh) + " 2>/dev/null || :; } )";
     def refspec: ("refs/heads/" + .branch) as $r | ($r + ":" + $r) | @sh;
