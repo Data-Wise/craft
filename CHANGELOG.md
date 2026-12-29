@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.9.0] - 2026-12-29
+
 ### Added
 
 - `/craft:restore`, `/craft:finish` and git sync now report leftover stashes, which exist only on one

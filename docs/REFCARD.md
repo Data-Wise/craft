@@ -4,11 +4,11 @@
 ┌─────────────────────────────────────────────────────────────┐
 │  CRAFT PLUGIN QUICK REFERENCE                               │
 ├─────────────────────────────────────────────────────────────┤
-│  Version: 4.8.2 (released 2026-10-31)                       │
+│  Version: 4.9.0 (released 2026-12-29)                       │
 │  Commands: 48 | Agents: 2 | Skills: 41                      │
 │  Tests: python3 -m pytest tests/                            │
 │  Docs: https://data-wise.github.io/craft/                   │
-│  v4.8.2: restore guidance + dependency checks             │
+│  v4.9.0: nested skills load + safer branch cleanup          │
 └─────────────────────────────────────────────────────────────┘
 ```
 

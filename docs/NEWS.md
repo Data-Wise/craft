@@ -4,6 +4,31 @@ Release announcements and notable changes for the Craft plugin.
 
 ---
 
+## v4.9.0 — nested skills load, safer branch cleanup
+
+**Released:** 2026-12-29 · **Type:** Minor
+
+### Highlights
+
+- **Nested skills now load** — Claude Code looks only in `skills/<name>/`, and 28 of craft's 41
+  sit one folder deeper, so commands such as `/craft:restore` could not load the skills they rely on.
+  `plugin.json` now lists them.
+- **Leftover stashes are reported** — `/craft:restore`, `/craft:finish` and git sync list stashes,
+  which exist only on one machine. Restore and git sync also say `No upstream` for a branch that is
+  not linked to a remote branch.
+- **`/craft:finish` works in any repo** — it also checks `CLAUDE.md`, `AGENTS.md` and memory, and
+  updates `.STATUS` and the roadmap.
+- **Safer branch triage** — every branch gets a verdict with its evidence, and a delete is offered
+  only when the work is proven to be in the base branch and the branch has not moved since the scan.
+- **Commands work outside the craft repo** — `repo-triage`, `brainstorm`, `finish`, `grill`, `refine`,
+  `code:command-audit` and `code:skill-standards` now find their own files in any repo.
+- **Stricter CI** — Dependabot PRs merge only after CI passed on their exact commit, and 35
+  branch-guard tests now also run on pull requests.
+
+See [CHANGELOG](CHANGELOG.md) for the full list.
+
+---
+
 ## v4.8.2 — MCP SDK patch
 
 **Released:** 2026-10-31 · **Type:** Patch
