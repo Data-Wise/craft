@@ -18,7 +18,8 @@
 #      (git merge-tree --write-tree, git >= 2.38). A conflict (base edited the same
 #      lines afterwards) reads NOT_MERGED, the safe direction; a git that cannot run
 #      the check, or unrelated histories, read UNKNOWN.
-#   2. tree diff fallback: if cherry says NOT_MERGED, compare tip trees. When a
+#   2. tree fallback: if cherry says NOT_MERGED, compare the ids of the tip trees, never the
+#      text of `git diff`, which diff settings and attributes can leave empty. When a
 #      multi-commit squash is performed, both tips have identical content even though
 #      cherry can't see it. Conservative: if base has advanced past the squash,
 #      the trees diverge and this correctly returns NOT_MERGED (safe false-negative).
@@ -59,12 +60,60 @@ is_squash_merged() {
     return
   fi
   # Fallback: tree comparison handles multi-commit squash merges.
-  local diff_out
-  diff_out=$(git diff "${base}..${branch}" 2>/dev/null) || { echo "NOT_MERGED"; return; }
-  if [[ -z "$diff_out" ]]; then
-    echo "SAFE"
+  case "$(_tree_diff "$base" "$branch")" in
+    clean) echo "SAFE" ;;
+    has-diff) echo "NOT_MERGED" ;;
+    *) echo "UNKNOWN" ;;
+  esac
+}
+
+# _tree_diff <commit> <commit>
+# "clean" if both commits hold the same files, "has-diff" if not, "unknown" if either
+# cannot be read.
+_tree_diff() {
+  local a b
+  [[ -n "${1:-}" && -n "${2:-}" ]] || { echo "unknown"; return; } # "^{tree}" alone means nothing
+  a=$(git rev-parse --verify --quiet "${1}^{tree}" 2>/dev/null) || { echo "unknown"; return; }
+  b=$(git rev-parse --verify --quiet "${2}^{tree}" 2>/dev/null) || { echo "unknown"; return; }
+  [[ -n "$a" && -n "$b" ]] || { echo "unknown"; return; }
+  if [[ "$a" == "$b" ]]; then echo "clean"; else echo "has-diff"; fi
+}
+
+# _base_ref <base>
+# Prints the full ref of the branch that <base> names, or nothing. It tries the exact refs
+# itself, because git's own lookup prefers a tag to a branch with the same name, and gives
+# up on `dev` when some branch is called refs/heads/dev.
+_base_ref() {
+  local ref=""
+  case "$1" in
+    refs/*) ref="$1" ;;
+    heads/* | remotes/*) ref="refs/$1" ;;
+  esac
+  if [[ -z "$ref" ]] || ! git show-ref --verify --quiet "$ref" 2>/dev/null; then
+    if git show-ref --verify --quiet "refs/heads/$1" 2>/dev/null; then
+      ref="refs/heads/$1"
+    elif git show-ref --verify --quiet "refs/remotes/$1" 2>/dev/null; then
+      ref="refs/remotes/$1"
+    else # HEAD, @{upstream}, a remote's name; a range or `dev^!` can print one side only
+      [[ "$1" != *..* && "$1" != *^* ]] || return 1
+      ref=$(git rev-parse --symbolic-full-name "$1" 2>/dev/null) || return 1
+      [[ "$ref" == refs/* && "$ref" != *$'\n'* ]] || return 1
+    fi
+  fi
+  git symbolic-ref --quiet "$ref" 2>/dev/null || printf '%s\n' "$ref" # an alias: its target
+}
+
+# _landed_evidence <ancestry-state> <base-commit> <tip>
+# Prints merged, squash-merged, not-merged or unknown. Takes object ids, not names: a tag
+# with a branch's name, or a branch named like an object id, would be read as something
+# else. An empty id is "unknown", because is_squash_merged replaces it with a default.
+_landed_evidence() {
+  if [[ "$1" == "ancestor" ]]; then
+    echo "merged"
+  elif [[ -n "$2" && -n "$3" ]]; then
+    normalize_merge_evidence "$(is_squash_merged "$2" "$3")"
   else
-    echo "NOT_MERGED"
+    echo "unknown"
   fi
 }
 
@@ -84,10 +133,11 @@ worktree_clean_dry_run() {
   local base="${1:-dev}"
   local main_worktree
   main_worktree=$(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{print substr($0, 10); exit}')
-  local merged_list
-  merged_list=$(git branch --merged "$base" 2>/dev/null | sed 's/^[* ]*//')
+  local base_ref base_commit
+  base_ref=$(_base_ref "$base") || base_ref=""
+  base_commit=$(git rev-parse --verify --quiet "${base_ref:-$base}^{commit}" 2>/dev/null) || base_commit=""
 
-  local evidence
+  local evidence tip
   git worktree list --porcelain 2>/dev/null | awk '
     function emit() { if (path != "" && branch != "") print branch"\t"locked"\t"path }
     /^worktree / { emit(); path=substr($0, 10); branch=""; locked="unlocked" }
@@ -97,11 +147,8 @@ worktree_clean_dry_run() {
   ' | while IFS=$'\t' read -r wbranch wlocked wpath; do # path last: it may hold a tab
     [[ "$wpath" == "$main_worktree" ]] && continue
 
-    if echo "$merged_list" | grep -Fxq -- "$wbranch"; then
-      evidence="merged"
-    else
-      evidence=$(normalize_merge_evidence "$(is_squash_merged "$base" "$wbranch")")
-    fi
+    tip=$(git rev-parse --verify --quiet "refs/heads/${wbranch}^{commit}" 2>/dev/null) || tip=""
+    evidence=$(_landed_evidence "$(_ancestry_state "$tip" "$base_commit")" "$base_commit" "$tip")
 
     jq -cn --arg path "$wpath" --arg branch "$wbranch" \
       --arg ev "$evidence" --arg lock "$wlocked" \
@@ -216,16 +263,17 @@ _owner_hint() {
   echo "none"
 }
 
-# Largest PR list requested per branch. A result this long may be truncated, so
-# it is reported as "unknown" rather than trusted.
+# Largest PR list requested per branch. A result this long may be truncated, so what is
+# missing from it proves nothing; an open PR that is in it still counts.
 _PR_LOOKUP_LIMIT=100
 
 # _pr_evidence <branch> <tip-sha> <base>
 # Echoes four space-separated words: pr_state pr_open pr_head_match pr_merge_in_base.
 # One `gh` call covers open and merged PRs. Fork PRs (isCrossRepository) are
 # ignored: a same-named branch in a fork says nothing about this branch.
-# Any lookup failure, a non-array reply, or a list at the request limit yields
-# "unknown" for all four, never "none"/"no".
+# Any lookup failure or a non-array reply yields "unknown" for all four, never
+# "none"/"no". So does a list at the request limit, except that pr_open is "yes" when
+# the list shows a same-repo open PR.
 _pr_evidence() {
   local branch="$1" tip="$2" base="$3"
   local unknown="unknown unknown unknown unknown"
@@ -237,7 +285,14 @@ _pr_evidence() {
     --json number,state,headRefOid,mergeCommit,isCrossRepository 2>/dev/null) || { echo "$unknown"; return; }
   count=$(jq -e 'if type == "array" then length else error("not an array") end' <<<"$prs" 2>/dev/null) \
     || { echo "$unknown"; return; }
-  (( count < _PR_LOOKUP_LIMIT )) || { echo "$unknown"; return; }
+  if (( count >= _PR_LOOKUP_LIMIT )); then
+    if jq -e 'any(.[]; .state == "OPEN" and ((.isCrossRepository // false) | not))' <<<"$prs" >/dev/null 2>&1; then
+      echo "unknown yes unknown unknown"
+    else
+      echo "$unknown"
+    fi
+    return
+  fi
 
   # `|` is a non-whitespace separator, so empty fields survive `read`. A merged
   # PR with no merge commit is encoded "-" so the oid list is never empty.
@@ -305,69 +360,68 @@ _pr_evidence() {
 #    being bisected in a worktree; see _worktree_status),
 #    "owner_hint": "tool"|"none"|"unknown" (branch-name prefix list, advisory),
 #    "scoped_diff_result": "clean"|"has-diff"|"unknown"
-#    ("unknown" when `git diff` itself fails — e.g. a broken ref — never
-#    treated as equivalent to a clean diff)}
+#    (see _tree_diff; "unknown" when a commit cannot be read — e.g. a broken ref —
+#    never treated as equivalent to a clean diff)}
 #
-# Skips the base branch (also when base is given as an alias or a remote-tracking name), `main`, `master`, the current branch, and aliases (symbolic
-# refs such as `develop` -> `dev`): an alias has no commits of its own, and deleting
-# through one would delete the branch it points to.
+# Skips the base branch (also when base is given as an alias or a remote-tracking name),
+# the long-lived branches `main`, `master`, `dev`, `develop` and `draft` (with base `main`, a
+# released `dev` is fully merged), the current branch, and aliases (symbolic refs such as `develop` ->
+# `dev`): an alias has no commits of its own, and deleting through one would delete the
+# branch it points to.
+#
+# <base> must name a branch. For a commit, a tag or an expression such as `dev~0` or a range it prints
+# nothing, says why on stderr and returns 1: it could not tell which branch is the base,
+# and would list that branch itself as landed. A base that does not exist reads "unknown".
 branch_cleanup_dry_run() {
   local base="${1:-dev}"
   local current
   current=$(git branch --show-current 2>/dev/null)
-  local merged_list
-  merged_list=$(git branch --merged "$base" 2>/dev/null | sed 's/^[* ]*//')
 
   local merge_evidence ancestor_result tip pr_state pr_open pr_head_match pr_merge_in_base
-  local diff_out scoped_diff_result upstream_status worktree_status owner_hint remote_copy
-  local ref_line branch base_name local_names remote remote_prefix
+  local scoped_diff_result upstream_status worktree_status owner_hint remote_copy
+  local ref_line branch base_ref base_commit base_name local_names remote remote_prefix
   # The local branch that base really names: `develop` -> dev, `origin/dev` -> dev.
-  base_name=$(git rev-parse --symbolic-full-name "$base" 2>/dev/null) || base_name=""
-  case "$base_name" in
-    refs/heads/*) base_name="${base_name#refs/heads/}" ;;
+  base_ref=$(_base_ref "$base") || base_ref=""
+  base_commit=$(git rev-parse --verify --quiet "${base_ref:-$base}^{commit}" 2>/dev/null) || base_commit=""
+  case "$base_ref" in
+    refs/heads/*) base_name="${base_ref#refs/heads/}" ;;
     refs/remotes/*/*)
-      base_name="${base_name#refs/remotes/}"
+      base_name="${base_ref#refs/remotes/}"
       remote_prefix="${base_name%%/*}"
       while IFS= read -r remote; do # a remote name may contain a slash: the longest one wins
         [[ "$base_name" == "$remote"/* && ${#remote} -gt ${#remote_prefix} ]] && remote_prefix="$remote"
       done <<<"$(git remote 2>/dev/null)"
       base_name="${base_name#"$remote_prefix"/}"
       ;;
-    *) base_name="$base" ;;
+    *)
+      if [[ -n "$base_commit" ]] || ! git check-ref-format "refs/heads/$base" 2>/dev/null; then
+        printf '%s\n' "branch_cleanup_dry_run: $base is not a branch, so nothing was checked. Give a branch name such as dev or origin/dev." >&2
+        return 1
+      fi
+      base_name="$base"
+      ;;
   esac
   # On a Mac, DEV also opens the branch dev. Only without an exact match, or a different
   # branch (dev and Dev) would be hidden.
-  local_names=$(git for-each-ref --format='%(refname:short)' refs/heads/ 2>/dev/null) || local_names=""
+  # Full names: the short name of a branch that shares its name with a tag is heads/<name>.
+  local_names=$(git for-each-ref --format='%(refname)' refs/heads/ 2>/dev/null | sed 's|^refs/heads/||') || local_names=""
   if ! grep -Fxq -- "$base_name" <<<"$local_names"; then
     base_name=$(grep -Fix -- "$base_name" <<<"$local_names") || base_name=""
     base_name="${base_name%%$'\n'*}"
   fi
-  git for-each-ref --format='%(symref)|%(refname:short)' refs/heads/ 2>/dev/null | while IFS= read -r ref_line; do
+  git for-each-ref --format='%(symref)|%(refname)' refs/heads/ 2>/dev/null | while IFS= read -r ref_line; do
     [[ "$ref_line" == "|"* ]] || continue # an alias: the symref target comes first
-    branch="${ref_line#|}"
-    [[ "$branch" == "$base_name" || "$branch" == "main" || "$branch" == "master" || "$branch" == "$current" ]] && continue
+    branch="${ref_line#|refs/heads/}"
+    case "$branch" in main | master | dev | develop | draft) continue ;; esac
+    [[ "$branch" == "$base_name" || "$branch" == "$current" ]] && continue
 
-    if echo "$merged_list" | grep -Fxq -- "$branch"; then
-      merge_evidence="merged"
-    else
-      merge_evidence=$(normalize_merge_evidence "$(is_squash_merged "$base" "$branch")")
-    fi
-
-    ancestor_result=$(_ancestry_state "$branch" "$base")
-
+    # Read the tip once and judge that commit: every field then describes the same tip.
     tip=$(git rev-parse --verify --quiet "refs/heads/${branch}^{commit}" 2>/dev/null) || tip=""
-    read -r pr_state pr_open pr_head_match pr_merge_in_base <<<"$(_pr_evidence "$branch" "$tip" "$base")"
+    ancestor_result=$(_ancestry_state "$tip" "$base_commit")
+    merge_evidence=$(_landed_evidence "$ancestor_result" "$base_commit" "$tip")
+    read -r pr_state pr_open pr_head_match pr_merge_in_base <<<"$(_pr_evidence "$branch" "$tip" "$base_commit")"
 
-    if diff_out=$(git diff "${base}..${branch}" 2>/dev/null); then
-      if [[ -z "$diff_out" ]]; then
-        scoped_diff_result="clean"
-      else
-        scoped_diff_result="has-diff"
-      fi
-    else
-      scoped_diff_result="unknown"
-    fi
-
+    scoped_diff_result=$(_tree_diff "$base_commit" "$tip")
     remote_copy=$(_remote_copy "$tip")
     upstream_status=$(_upstream_status "$branch")
     worktree_status=$(_worktree_status "$branch")

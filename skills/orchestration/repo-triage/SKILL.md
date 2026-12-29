@@ -33,7 +33,8 @@ path. Three values to settle first, and use in every step:
 
 - `<dir>`: a new folder from `mktemp -d`, so that two runs never mix their files.
 - `<base>`: the repo's integration branch, the branch its feature branches merge into
-  (often `dev`, otherwise `main`).
+  (often `dev`, otherwise `main`). It must be a branch name (`dev`, `origin/dev`), never a
+  commit, a tag or an expression such as `dev~0`.
 - `<owner/name>`: from `gh repo view --json nameWithOwner -q .nameWithOwner`. If that fails or
   prints nothing, skip the issue steps and say so. Never run them with an empty name.
 
@@ -73,8 +74,11 @@ bash -c 'source "$1/lib/git-utils.sh" &&
 ' _ "${CLAUDE_PLUGIN_ROOT}" "<base>" "<dir>"
 ```
 
+If this command fails, report the reason it prints and skip the branch steps: an empty
+`branches.jsonl` then means "not checked", never "nothing to clean up".
+
 Both are collection-only (no `git worktree remove`, no `git branch -D`).
-Never listed as branches: `<base>`, `main`, `master`, the current branch, and a name
+Never listed as branches: `<base>`, `main`, `master`, `dev`, `develop`, `draft`, the current branch, and a name
 that is only an alias (a symbolic ref) of another branch.
 `branch_cleanup_dry_run` emits evidence only — merge evidence plus typed PR,
 ancestry, upstream, worktree and owner fields, plus the inspected `tip` object id (`pr_open`, `pr_head_match`,
@@ -83,6 +87,8 @@ enum list is in its header comment in `lib/git-utils.sh`). Apply the same
 skip-and-continue discipline as Step 1 to any per-item collection error: a
 failed lookup (e.g. `gh pr list`) reads `unknown` in the affected fields — never
 `none`/`no` — and that branch's verdict becomes `UNKNOWN` when the outcome depends on the failed field; it is not dropped.
+A PR list of 100 or more may be cut off, so its PR fields read `unknown`, except that an open PR
+it does show still reads `pr_open: yes` and keeps the branch.
 
 ### Step 3 — Merge + confirm UX
 

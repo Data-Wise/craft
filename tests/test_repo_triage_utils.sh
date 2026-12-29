@@ -408,6 +408,41 @@ run_test "empty_input_prints_nothing" "" "$(printf '' | verdict_command_blocks)"
 run_test "all_keep_input_has_no_git_lines" "0" \
     "$( { mk_item feature/x '{}'; mk_item feature/y '{"worktree_status":"live"}'; } | verdict_candidates | verdict_command_blocks | grep -cE 'git (update-ref|push) ' | tr -d ' ')"
 
+# --- 4.9.0 release review: the whole report is pasted, not only its command lines ---
+# A name may hold shell syntax. An interactive zsh reads `#` as a word and runs what follows a
+# `;`, so a comment sign alone protects only bash. `zsh -c` would hide that: feed the prompt.
+PASTE_DIR=$(mktemp -d "${TMPDIR:-/tmp}/rt-paste.XXXXXX"); CLEANUP_FILES+=("$PASTE_DIR/.keep")
+git init -q "$PASTE_DIR"
+PASTE_REPORT=$( {
+    mk_item 'x;echo>ran-a;#' '{"ancestor_result":"ancestor","merge_evidence":"merged"}'
+    mk_item 'x;echo>ran-b;#' '{"upstream_status":"none","remote_copy":"no"}'
+    mk_item 'x;echo>ran-c;#' '{}'
+    mk_item 'x$(echo>ran-d)' '{"ancestor_result":"unknown"}'
+    mk_item "x'y;echo>ran-e;#" '{}'
+} | verdict_candidates | verdict_command_blocks)
+paste10() { # <shell> <text> -> files that the pasted text made
+    (cd "$PASTE_DIR" && printf '%s\n' "$2" | env HISTFILE=/dev/null HOME="$PASTE_DIR" $1) >/dev/null 2>&1
+    (cd "$PASTE_DIR" && ls | grep '^ran-' | tr '\n' ' ')
+    find "$PASTE_DIR" -maxdepth 1 -name 'ran-*' -exec rm -f {} +
+}
+PASTE_SHELLS=("/bin/bash --norc -i"); command -v zsh >/dev/null 2>&1 && PASTE_SHELLS+=("zsh -fi")
+for sh in "${PASTE_SHELLS[@]}"; do
+    run_test "control_pasted_text_is_run_${sh%% *}" "ran-a " "$(paste10 "$sh" 'x;echo>ran-a;#')"
+    run_test "pasted_report_runs_no_name_${sh%% *}" "" "$(paste10 "$sh" "$PASTE_REPORT")"
+done
+run_test "description_lines_are_comments" "0" \
+    "$(echo "$PASTE_REPORT" | grep -vE '^(#|$|\( u=|git push )' | wc -l | tr -d ' ')"
+# Checked on the text as well, because a machine without zsh skips the zsh paste above.
+run_test "description_lines_quote_the_name" "1" "$(echo "$PASTE_REPORT" | grep -cF "# 'x;echo>ran-c;#'    " | tr -d ' ')"
+run_test "description_lines_hold_no_bare_name" "0" "$(echo "$PASTE_REPORT" | grep -cE '^# x' | tr -d ' ')"
+# The fixed evidence texts too: zsh would run the words after a `;` in them.
+PLAIN10=$( {
+    mk_item feature/k '{"upstream_status":"none","remote_copy":"yes"}'
+    mk_item feature/l '{"upstream_status":"none","remote_copy":"no","pr_head_match":"match","pr_merge_in_base":"no"}'
+} | verdict_candidates | verdict_command_blocks)
+run_test "control_evidence_texts_are_shown" "2" "$(echo "$PLAIN10" | grep -cE 'remote-tracking ref holds|merged PR found' | tr -d ' ')"
+run_test "comment_lines_hold_no_semicolon" "0" "$(echo "$PLAIN10" | grep '^#' | grep -c ';' | tr -d ' ')"
+
 # --- finding 2: the printed delete only runs while the branch still points at the inspected tip ---
 GUARD_LINE=$(echo "$ITEMS8" | verdict_command_blocks | grep "update-ref --no-deref -d 'refs/heads/feature/a'")
 run_test "delete_line_names_the_inspected_tip"   "1" "$(echo "$GUARD_LINE" | grep -cF " ${TIP_FIXTURE}")"
