@@ -389,8 +389,8 @@ ITEMS8=$( {
 } | verdict_candidates )
 BLOCKS8=$(echo "$ITEMS8" | verdict_command_blocks)
 
-# A delete line is a worktree check plus one `git update-ref -d <ref> <tip>`; reduce it to the ref to compare.
-CMDS8=$(echo "$BLOCKS8" | grep -E 'git (update-ref|push) ' | sed -E "s/^.*git update-ref -d '([^']*)'.*$/delete \1/" | tr '\n' '|')
+# A delete line is a worktree check plus one `git update-ref --no-deref -d <ref> <tip>`; reduce it to the ref to compare.
+CMDS8=$(echo "$BLOCKS8" | grep -E 'git (update-ref|push) ' | sed -E "s/^.*git update-ref --no-deref -d '([^']*)'.*$/delete \1/" | tr '\n' '|')
 run_test "blocks_emit_exactly_the_expected_commands" \
     "delete refs/heads/feature/a|delete refs/heads/feature/b|git push -u origin 'refs/heads/feature/c:refs/heads/feature/c'|git push origin 'refs/heads/feature/d:refs/heads/feature/d'|" "$CMDS8"
 for hdr in "DELETE-SAFE (2)" "BACKUP-THEN-DECIDE (2)" "KEEP (2)" "UNKNOWN (1)"; do
@@ -409,11 +409,11 @@ run_test "all_keep_input_has_no_git_lines" "0" \
     "$( { mk_item feature/x '{}'; mk_item feature/y '{"worktree_status":"live"}'; } | verdict_candidates | verdict_command_blocks | grep -cE 'git (update-ref|push) ' | tr -d ' ')"
 
 # --- finding 2: the printed delete only runs while the branch still points at the inspected tip ---
-GUARD_LINE=$(echo "$ITEMS8" | verdict_command_blocks | grep "update-ref -d 'refs/heads/feature/a'")
+GUARD_LINE=$(echo "$ITEMS8" | verdict_command_blocks | grep "update-ref --no-deref -d 'refs/heads/feature/a'")
 run_test "delete_line_names_the_inspected_tip"   "1" "$(echo "$GUARD_LINE" | grep -cF " ${TIP_FIXTURE}")"
 # The tip check and the delete are one git operation (update-ref compares under the ref lock),
 # so no separate check-then-act remains for a concurrent update to slip between.
-run_test "delete_line_has_no_separate_tip_check" "0" "$(echo "$GUARD_LINE" | grep -c 'rev-parse')"
+run_test "delete_line_has_no_separate_tip_check" "0" "$(echo "$GUARD_LINE" | grep -cE 'rev-parse[^)]*(refs/heads|feature)' | tr -d ' ')"
 run_test "delete_line_refuses_checked_out_branch" "1" "$(echo "$GUARD_LINE" | grep -c 'git worktree list')"
 
 # Executed against a real repository: the guard must delete at the inspected tip and refuse once the tip moved.
@@ -426,7 +426,7 @@ GUARD_REPO=$(mktemp -d "${TMPDIR:-/tmp}/rt-guard.XXXXXX"); CLEANUP_FILES+=("$GUA
 G_TIP=$(git -C "$GUARD_REPO" rev-parse feature/g)
 guard_cmd() { # <tip> -> the printed delete line for feature/g bound to that tip
     mk_item feature/g '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
-        | jq -c --arg t "$1" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d '
+        | jq -c --arg t "$1" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref --no-deref -d '
 }
 # Tip moved after the scan: the old command must not delete the new commit.
 git -C "$GUARD_REPO" checkout -q feature/g
@@ -449,7 +449,8 @@ REAL_GIT=$(command -v git)
 SHIM_DIR=$(mktemp -d "${TMPDIR:-/tmp}/rt-shim.XXXXXX"); CLEANUP_FILES+=("$SHIM_DIR/git")
 cat > "$SHIM_DIR/git" <<SHIM
 #!/bin/bash
-if [[ "\$1" == update-ref && "\$2" == -d ]]; then
+if [[ "\$1" == update-ref && "\$2" == --no-deref && "\$3" == -d ]]; then
+    : > "$SHIM_DIR/fired"
     c=\$("$REAL_GIT" commit-tree -p "$R_TIP" -m raced "$R_TIP^{tree}")
     "$REAL_GIT" update-ref refs/heads/feature/r "\$c"
 fi
@@ -457,8 +458,9 @@ exec "$REAL_GIT" "\$@"
 SHIM
 chmod +x "$SHIM_DIR/git"
 RACE_LINE=$(mk_item feature/r '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
-    | jq -c --arg t "$R_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
+    | jq -c --arg t "$R_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref --no-deref -d ')
 ( cd "$GUARD_REPO" && PATH="$SHIM_DIR:$PATH" eval "$RACE_LINE" ) >/dev/null 2>&1
+run_test "race_shim_fired" "yes" "$([[ -e "$SHIM_DIR/fired" ]] && echo yes || echo no)"
 run_test "delete_refuses_when_tip_moves_during_the_delete" "1" \
     "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/r >/dev/null && echo 1 || echo 0)"
 run_test "raced_commit_is_not_lost" "1" \
@@ -470,7 +472,7 @@ W_TIP=$(git -C "$GUARD_REPO" rev-parse feature/w)
 WT_DIR=$(mktemp -d "${TMPDIR:-/tmp}/rt-wt.XXXXXX"); CLEANUP_FILES+=("$WT_DIR/.keep")
 git -C "$GUARD_REPO" worktree add -q "$WT_DIR/wt" feature/w >/dev/null 2>&1
 W_LINE=$(mk_item feature/w '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
-    | jq -c --arg t "$W_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
+    | jq -c --arg t "$W_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref --no-deref -d ')
 ( cd "$GUARD_REPO" && eval "$W_LINE" ) >/dev/null 2>&1
 run_test "delete_refuses_a_branch_checked_out_in_a_worktree" "1" \
     "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/w >/dev/null && echo 1 || echo 0)"
@@ -480,12 +482,109 @@ git -C "$GUARD_REPO" branch feature/c
 git -C "$GUARD_REPO" config branch.feature/c.remote origin
 C_TIP=$(git -C "$GUARD_REPO" rev-parse feature/c)
 C_LINE=$(mk_item feature/c '{"pr_head_match":"match","pr_merge_in_base":"yes","merge_evidence":"squash-merged"}' \
-    | jq -c --arg t "$C_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
+    | jq -c --arg t "$C_TIP" '. + {tip: $t}' | verdict_candidates | verdict_command_blocks | grep 'git update-ref --no-deref -d ')
 ( cd "$GUARD_REPO" && eval "$C_LINE" ) >/dev/null 2>&1
 run_test "delete_removes_the_branch_config_section" "" \
     "$(git -C "$GUARD_REPO" config --get-regexp '^branch\.feature/c\.' 2>/dev/null)"
 run_test "delete_removed_the_branch_itself" "0" \
     "$(git -C "$GUARD_REPO" rev-parse --verify -q refs/heads/feature/c >/dev/null && echo 1 || echo 0)"
+
+# --- 4.9.0 release review: the printed line itself, run the ways a user would run it ---
+# <shell args> are the shells a line can be pasted into; pipefail is on in many scripts and rc files.
+RUNNERS=("/bin/bash" "/bin/bash -o pipefail")
+if command -v zsh >/dev/null 2>&1; then RUNNERS+=("zsh -f" "zsh -f -o pipefail"); else echo "  (zsh not installed: zsh checks skipped)"; fi
+
+REVIEW_REPO=$(mktemp -d "${TMPDIR:-/tmp}/rt-review.XXXXXX"); CLEANUP_FILES+=("$REVIEW_REPO/.keep")
+REVIEW_WT=$(mktemp -d "${TMPDIR:-/tmp}/rt-review-wt.XXXXXX"); CLEANUP_FILES+=("$REVIEW_WT/.keep")
+(
+    cd "$REVIEW_REPO" && git init -q -b dev && git config user.email t@t && git config user.name T
+    echo a > a && git add a && git commit -q -m one && git commit -q --allow-empty -m two
+    git checkout -q -b feature/lower && echo lower > a && git commit -q -am lower
+    git checkout -q -b feature/upper && echo upper > b && git add b && git commit -q -m upper
+    git checkout -q dev && echo dev > a && git commit -q -am dev-side
+    git branch feature/bisected; git branch feature/target
+    git symbolic-ref refs/heads/alias refs/heads/feature/target
+    git worktree add -q "$REVIEW_WT/rebase dir" feature/upper
+    git -C "$REVIEW_WT/rebase dir" rebase --update-refs dev
+    git worktree add -q "$REVIEW_WT/bisect" feature/bisected
+    git -C "$REVIEW_WT/bisect" bisect start; git -C "$REVIEW_WT/bisect" checkout -q --detach
+    git worktree add -q "$REVIEW_WT/used" -b feature/used
+) >/dev/null 2>&1
+review_line() { # <branch> [tip] -> the printed delete line, as if the scan had judged it safe
+    local tip="${2:-$(git -C "$REVIEW_REPO" rev-parse "refs/heads/$1")}"
+    jq -cn --arg b "$1" --arg t "$tip" '{branch: $b, verdict: "DELETE-SAFE", tip: $t, evidence: "x"}' \
+        | verdict_command_blocks | grep 'git update-ref --no-deref -d '
+}
+after_line() { # <runner> <branch to look at> <line> [PATH prefix] -> kept | deleted
+    (cd "$REVIEW_REPO" && PATH="${4:+$4:}$PATH" $1 -c "$3") >/dev/null 2>&1
+    git -C "$REVIEW_REPO" rev-parse --verify -q "refs/heads/$2" >/dev/null && echo kept || echo deleted
+}
+LIST_SHIM=$(mktemp -d "${TMPDIR:-/tmp}/rt-shim.XXXXXX"); CLEANUP_FILES+=("$LIST_SHIM/git")
+cat > "$LIST_SHIM/git" <<SHIM
+#!/bin/bash
+if [[ "\$1" == worktree ]]; then exit 1; fi
+exec "$REAL_GIT" "\$@"
+SHIM
+# A long listing whose first entry is the branch: an early-exiting reader leaves the writer
+# with SIGPIPE, which pipefail turns into "not found".
+LONG_SHIM=$(mktemp -d "${TMPDIR:-/tmp}/rt-shim.XXXXXX"); CLEANUP_FILES+=("$LONG_SHIM/git")
+cat > "$LONG_SHIM/git" <<SHIM
+#!/bin/bash
+if [[ "\$1" == worktree ]]; then
+    printf 'worktree /w/used\nHEAD 0\nbranch refs/heads/feature/idle\n\n'
+    for ((i = 0; i < 5000; i++)); do printf 'worktree /w/%s\nHEAD 0\nbranch refs/heads/other/%s\n\n' "\$i" "\$i"; done
+    exit 0
+fi
+exec "$REAL_GIT" "\$@"
+SHIM
+FAIL_SHIM=$(mktemp -d "${TMPDIR:-/tmp}/rt-shim.XXXXXX"); CLEANUP_FILES+=("$FAIL_SHIM/grep" "$FAIL_SHIM/find")
+printf '#!/bin/bash\nexit 2\n' > "$FAIL_SHIM/grep"
+FIND_SHIM=$(mktemp -d "${TMPDIR:-/tmp}/rt-shim.XXXXXX"); CLEANUP_FILES+=("$FIND_SHIM/find")
+printf '#!/bin/bash\nexit 1\n' > "$FIND_SHIM/find"
+chmod +x "$LIST_SHIM/git" "$LONG_SHIM/git" "$FAIL_SHIM/grep" "$FIND_SHIM/find"
+
+LINK_REPO=$(mktemp -d "${TMPDIR:-/tmp}/rt-link.XXXXXX"); CLEANUP_FILES+=("$LINK_REPO/.git")
+ln -s "$REVIEW_REPO/.git" "$LINK_REPO/.git"
+run_test "review_fixture_busy_branches_are_not_checked_out" "0" \
+    "$(git -C "$REVIEW_REPO" worktree list --porcelain | grep -cE 'refs/heads/feature/(upper|lower|bisected)$' | tr -d ' ')"
+for runner in "${RUNNERS[@]}"; do
+    tag=$(echo "$runner" | tr -c 'a-z\n' '_')
+    git -C "$REVIEW_REPO" branch -f feature/idle dev >/dev/null 2>&1
+    IDLE=$(review_line feature/idle)
+    run_test "line_keeps_checked_out_${tag}"       "kept" "$(after_line "$runner" feature/used "$(review_line feature/used)")"
+    run_test "line_keeps_rebased_${tag}"           "kept" "$(after_line "$runner" feature/upper "$(review_line feature/upper)")"
+    run_test "line_keeps_update_refs_${tag}"       "kept" "$(after_line "$runner" feature/lower "$(review_line feature/lower)")"
+    run_test "line_keeps_bisected_${tag}"          "kept" "$(after_line "$runner" feature/bisected "$(review_line feature/bisected)")"
+    run_test "line_keeps_with_symlinked_git_${tag}" "kept" "$( (cd "$LINK_REPO" && $runner -c "$(review_line feature/bisected)") >/dev/null 2>&1
+        git -C "$REVIEW_REPO" rev-parse -q --verify refs/heads/feature/bisected >/dev/null && echo kept || echo deleted)"
+    run_test "line_keeps_when_list_fails_${tag}"   "kept" "$(after_line "$runner" feature/idle "$IDLE" "$LIST_SHIM")"
+    run_test "line_keeps_when_find_fails_${tag}"   "kept" "$(after_line "$runner" feature/idle "$IDLE" "$FIND_SHIM")"
+    run_test "line_keeps_when_grep_fails_${tag}"   "kept" "$(after_line "$runner" feature/idle "$IDLE" "$FAIL_SHIM")"
+    run_test "line_keeps_with_long_listing_${tag}" "kept" "$(after_line "$runner" feature/idle "$IDLE" "$LONG_SHIM")"
+    # The other spelling of a checked-out branch: the ref is made here so that Linux has it too.
+    git -C "$REVIEW_REPO" rev-parse -q --verify refs/heads/feature/USED >/dev/null \
+        || git -C "$REVIEW_REPO" update-ref refs/heads/feature/USED dev
+    run_test "line_keeps_case_variant_${tag}"      "kept" "$(after_line "$runner" feature/USED "$(review_line feature/USED)")"
+    run_test "line_keeps_moved_tip_${tag}"         "kept" \
+        "$(after_line "$runner" feature/idle "$(review_line feature/idle "$(git -C "$REVIEW_REPO" rev-parse dev~1)")")"
+    # Positive control: the same line, with nothing in the way, deletes.
+    run_test "line_deletes_idle_branch_${tag}"     "deleted" "$(after_line "$runner" feature/idle "$IDLE")"
+    git -C "$REVIEW_REPO" symbolic-ref refs/heads/alias refs/heads/feature/target
+    run_test "line_on_alias_keeps_its_target_${tag}" "kept" "$(after_line "$runner" feature/target "$(review_line alias)")"
+done
+
+# The file helpers run in the user's shell as well: zsh has no RETURN trap.
+if command -v zsh >/dev/null 2>&1; then
+    ZB=$(make_tmpfile); ZW=$(make_tmpfile)
+    { mk_item feature/a '{}'; mk_item feature/b '{}'; } | jq -c 'del(.type)' > "$ZB"
+    echo '{"path":"/w/a","branch":"feature/a","is_merged_evidence":"merged","lock_status":"unlocked"}' > "$ZW"
+    LIB_RT="${SCRIPT_DIR}/../lib/repo-triage-utils.sh"
+    for args in "merge_candidates $ZB $ZW" "merge_candidates $ZB /nonexistent" "revalidate_verdicts $ZB $ZB" "revalidate_verdicts /nonexistent $ZB"; do
+        want=$(bash -c "source '$LIB_RT'; $args" 2>&1)
+        run_test "zsh_equals_bash_${args%% *}_$([[ "$args" == *nonexistent* ]] && echo missing_file || echo both_files)" \
+            "$want" "$(zsh -f -c "source '$LIB_RT'; $args" 2>&1)"
+    done
+fi
 
 # --- finding 1: a backup command must never be read as a force push ---
 # Git accepts a branch named +topic, and `git push origin +topic` means "force-push topic".
@@ -512,8 +611,8 @@ run_test "backup_push_creates_the_named_branch" "$(git -C "$PUSH_ROOT/work" rev-
 # Shell-safety: branch names with quotes, spaces and command substitution stay one
 # literal word. Round-trip each quoted token through eval printf to prove it.
 for name in "feat/it's x" 'feat/$(echo PWNED)' 'feat/`id`' 'feat/a;b'; do
-    LINE=$( { mk_item "$name" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates | verdict_command_blocks | grep 'git update-ref -d ')
-    TOKEN=${LINE##*git update-ref -d }; TOKEN=${TOKEN%% ${TIP_FIXTURE}*}
+    LINE=$( { mk_item "$name" '{"ancestor_result":"ancestor","merge_evidence":"merged"}'; } | verdict_candidates | verdict_command_blocks | grep 'git update-ref --no-deref -d ')
+    TOKEN=${LINE##*git update-ref --no-deref -d }; TOKEN=${TOKEN%% ${TIP_FIXTURE}*}
     run_test "quoting_roundtrip_${name//[^a-z]/_}" "refs/heads/$name" "$(eval "printf '%s' $TOKEN")"
 done
 
@@ -522,7 +621,7 @@ ALLV=$(mktemp "${TMPDIR:-/tmp}/rt-all.XXXXXX"); CLEANUP_FILES+=("$ALLV")
 all_combos \
   | verdict_candidates > "$ALLV"
 DEL_ITEMS=$(jq -c 'select(.verdict == "DELETE-SAFE")' "$ALLV" | wc -l | tr -d ' ')
-DEL_CMDS=$(verdict_command_blocks < "$ALLV" | grep -cE 'git update-ref -d ' | tr -d ' ')
+DEL_CMDS=$(verdict_command_blocks < "$ALLV" | grep -cE 'git update-ref --no-deref -d ' | tr -d ' ')
 run_test "delete_commands_equal_delete_safe_items" "$DEL_ITEMS" "$DEL_CMDS"
 assert_true "exhaustive_set_has_delete_safe_items" "$( [[ "$DEL_ITEMS" -gt 0 ]] && echo 1 || echo 0)"
 run_test "exhaustive_never_remote_delete" "0" "$(verdict_command_blocks < "$ALLV" | grep -cE -- '--delete|push [^ ]+ :' | tr -d ' ')"

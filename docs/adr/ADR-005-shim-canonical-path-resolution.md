@@ -21,6 +21,12 @@
 > session cwd. The standing-pattern requirement (Decision item 2) still applies to any future
 > shim conversion.
 
+> **Correction (2026-12-28):** the `:-.` fallback is withdrawn. Claude Code replaces only the exact
+> text `${CLAUDE_PLUGIN_ROOT}` in commands, skills and agents. `${CLAUDE_PLUGIN_ROOT:-.}` is left as
+> it is, and the variable is not set in the Bash tool, so the path pointed into the user's own repo:
+> the failure that Consequences below warned about. The six shims now use `${CLAUDE_PLUGIN_ROOT}/…`,
+> and `tests/test_plugin_root_paths.py` keeps the fallback out. Read every `:-.` below as history.
+
 > **Note:** ADR-002's own numbering note (line 7) states ADR-001 was "reserved... not yet written" at the time it was drafted (2026-06-23). That is now stale: `docs/adr/ADR-001-workflow-branch-guard.md` exists, Accepted, dated 2026-06-24, issue #171. `docs/adr/` currently runs ADR-001 through ADR-004; this is ADR-005. (A one-line correction to ADR-002's note is included in Consequences below, since this ADR is the first to touch that file again.)
 
 ---

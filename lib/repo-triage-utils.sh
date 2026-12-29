@@ -1,6 +1,7 @@
 #!/bin/bash
 # lib/repo-triage-utils.sh — merge/bucket helpers for the repo-triage skill.
 # Requires jq. Pure JSON transforms — no git calls, no mutation, no network.
+# Sourced into the user's own shell too, so it must work in bash 3.2 and in zsh.
 # Consumes JSONL emitted by lib/git-utils.sh's worktree_clean_dry_run() /
 # branch_cleanup_dry_run() and by utils/repo_triage_classify.py.
 
@@ -18,12 +19,9 @@
 merge_candidates() {
   local branch_file="$1"
   local worktree_file="$2"
-  local empty_tmp
-  empty_tmp=$(mktemp)
-  trap 'rm -f "$empty_tmp"' RETURN
 
-  [[ -f "$branch_file" ]] || branch_file="$empty_tmp"
-  [[ -f "$worktree_file" ]] || worktree_file="$empty_tmp"
+  [[ -f "$branch_file" ]] || branch_file="/dev/null"
+  [[ -f "$worktree_file" ]] || worktree_file="/dev/null"
 
   jq -c --slurpfile worktrees <(jq -c -s '.' "$worktree_file" 2>/dev/null || echo '[]') '
     . as $b
@@ -170,11 +168,16 @@ verdict_candidates() {
 # class (DELETE-SAFE, BACKUP-THEN-DECIDE, KEEP, UNKNOWN; empty classes are
 # omitted): a header with the count, one line per branch with its evidence, and,
 # for the two actionable classes only, the commands for the user to run.
-#   DELETE-SAFE        one `git update-ref -d refs/heads/<branch> <tip>`: git compares the
-#                      expected tip and deletes under the ref lock, so a branch that moved
-#                      since the scan is kept. Unlike a plain branch delete it does not look
-#                      at worktrees or the branch config, so the line checks that no worktree
-#                      has the branch checked out and removes its config section afterwards.
+#   DELETE-SAFE        one `git update-ref --no-deref -d refs/heads/<branch> <tip>`: git
+#                      compares the expected tip and deletes under the ref lock, so a branch
+#                      that moved since the scan is kept. --no-deref: without it, deleting an
+#                      alias (symbolic ref) deletes the branch it points to. Unlike a plain
+#                      branch delete, update-ref does not look at worktrees or the branch
+#                      config, so the line first checks that no worktree has the branch
+#                      checked out, in a rebase or in a bisect (the files that
+#                      _branches_in_progress in lib/git-utils.sh reads), and removes the
+#                      config section afterwards. If either check cannot run, nothing is
+#                      deleted. Each line is one subshell, so it leaves no variables behind.
 #   BACKUP-THEN-DECIDE git push [-u] origin refs/heads/<branch>:refs/heads/<branch>
 #                      (fully qualified: a branch named +topic would otherwise read as a
 #                      forced push of topic)
@@ -193,10 +196,17 @@ verdict_command_blocks() {
     # update-ref -d <ref> <tip> is one compare-and-delete: if another session advanced the
     # branch after the scan (even a moment before this runs), git refuses and nothing is lost.
     # .tip is validated hex, so it needs no quoting.
+    # The names in use are read into $u first: a failed read stops the chain, and the
+    # count must be exactly 0, so a grep that fails refuses too. Not `grep -q`: under pipefail
+    # its early exit turns a match into a failure, which the old line read as "not found".
     def del_cmd:
-      "! git worktree list --porcelain | grep -qxF -- " + (("branch refs/heads/" + .branch) | @sh)
-      + " && git update-ref -d " + (("refs/heads/" + .branch) | @sh) + " " + .tip
-      + " && { git config --remove-section " + (("branch." + .branch) | @sh) + " 2>/dev/null || :; }";
+      "( u=$(git worktree list --porcelain && find -H \"$(git rev-parse --git-common-dir)\" -maxdepth 4"
+      + " \\( -path \"*/rebase-*/head-name\" -o -path \"*/rebase-merge/update-refs\" -o -name BISECT_START \\)"
+      + " -type f -exec awk 1 {} +)"
+      + " && [ \"$(printf \"%s\\n\" \"$u\" | grep -cixF -e " + (("branch refs/heads/" + .branch) | @sh)
+      + " -e " + (("refs/heads/" + .branch) | @sh) + " -e " + (.branch | @sh) + ")\" = 0 ]"
+      + " && git update-ref --no-deref -d " + (("refs/heads/" + .branch) | @sh) + " " + .tip
+      + " && { git config --remove-section " + (("branch." + .branch) | @sh) + " 2>/dev/null || :; } )";
     def refspec: ("refs/heads/" + .branch) as $r | ($r + ":" + $r) | @sh;
     def cmd:
       if .verdict == "DELETE-SAFE" then del_cmd
@@ -214,7 +224,7 @@ verdict_command_blocks() {
             + ( if $v == "DELETE-SAFE" then
                   [ "# run yourself (local branches only; remote deletes are never printed):",
                     "# each line deletes only if the branch still points at the tip that was inspected",
-                    "# and is not checked out in any worktree" ]
+                    "# and is not checked out, being rebased or being bisected in any worktree" ]
                   + [ $items[] | cmd ]
                 elif $v == "BACKUP-THEN-DECIDE" then
                   [ "# back up first, then decide:" ] + [ $items[] | cmd ]
@@ -238,12 +248,9 @@ verdict_command_blocks() {
 revalidate_verdicts() {
   local old_file="$1"
   local new_file="$2"
-  local empty_tmp
-  empty_tmp=$(mktemp)
-  trap 'rm -f "$empty_tmp"' RETURN
 
-  [[ -f "$old_file" ]] || old_file="$empty_tmp"
-  [[ -f "$new_file" ]] || new_file="$empty_tmp"
+  [[ -f "$old_file" ]] || old_file="/dev/null"
+  [[ -f "$new_file" ]] || new_file="/dev/null"
 
   jq -c --slurpfile old <(jq -c -s '.' "$old_file" 2>/dev/null || echo '[]') '
     def fields: ["tip", "merge_evidence", "ancestor_result", "pr_open", "pr_head_match",

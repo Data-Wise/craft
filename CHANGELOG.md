@@ -70,15 +70,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   was bound to the branch name only, so a tip moved after the scan was deleted unreviewed;
   `branch_cleanup_dry_run` now records `tip`, `revalidate_verdicts` treats a moved tip as changed
   evidence, a `DELETE-SAFE` item without a valid `tip` reads `UNKNOWN`, and the printed delete is a
-  single `git update-ref -d refs/heads/<branch> <tip>` (git compares the tip and deletes under the ref
+  single `git update-ref --no-deref -d refs/heads/<branch> <tip>` (git compares the tip and deletes under the ref
   lock, so even a move a moment before the delete is refused) behind a check that no worktree has the
-  branch checked out, followed by removing the branch's config section.
+  branch checked out or is rebasing or bisecting it, followed by removing the branch's config section.
   Three more findings from the same review: a backup push now uses fully qualified
   `refs/heads/<branch>:refs/heads/<branch>` (a branch named `+topic` was read as a forced push of
   `topic`); a remote-tracking ref no longer counts as content proof for a reverted PR (it is cached and
   can outlive a deleted remote branch, so that branch reads `KEEP`; recorded as Decision 18 of the
   verdicts spec); and `branch_cleanup_dry_run` and `worktree_clean_dry_run` match merged branch names
   literally, so a merged `release-1` no longer makes `release.1` read as merged.
+- `repo-triage` works in any repo. Its commands were written for the craft repo itself (`source lib/…`,
+  `python3 utils/…`, a fixed `Data-Wise/craft`, shared `/tmp` files); they now use the plugin's own
+  folder, the current repo and a temporary folder, and run the same in bash and zsh.
+- `repo-triage` issue checks no longer guess when the repo's file list cannot be read. `gh api -f` sent
+  the lookup as a POST, so it always failed, and an issue that cites a command file was then called
+  `valid`. The lookup is now a GET, and a failed or truncated one gives `unclear` plus an entry in `errors`.
+  When the issue list itself cannot be read, the reason is also printed on stderr and reported.
+- `branch_cleanup_dry_run` never lists `master` or a branch name that is only an alias of another branch,
+  and the `/craft:finish` steps that only skipped `main` now skip `master` too. The base branch is also
+  left out when it is given by another name, such as an alias or `origin/dev`.
+- `worktree_clean_dry_run` reports worktree paths that contain spaces or tabs in full, and no longer lists a
+  worktree without a branch as a branch named `unlocked`.
+- Six commands (`brainstorm`, `finish`, `grill`, `refine`, `code:command-audit`, `code:skill-standards`)
+  find their instructions outside the craft repo. They wrote the plugin folder as
+  `${CLAUDE_PLUGIN_ROOT:-.}`, which Claude Code does not fill in, so it pointed at the current folder.
+- `/craft:finish` finds the project's memory from a worktree or a subfolder: it looks under the main
+  checkout's folder name first, then under this folder's. All its memory steps now use the same folder.
 - `/craft:finish` (`done.md`) now works outside the craft repo. Steps 1.7 and 1.10 run
   `utils/claude_md_sync.py` only where it exists and otherwise say "not applicable"
   instead of failing silently; Step 1.6 no longer sources a detector library that is not

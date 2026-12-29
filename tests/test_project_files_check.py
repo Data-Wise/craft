@@ -337,6 +337,19 @@ def test_linked_worktree_uses_the_memory_of_the_main_checkout(repo):
     assert "ghost.md" in _check(tree, "memory")
 
 
+def test_main_checkout_memory_wins_over_a_leftover_folder(repo):
+    """An old per-worktree or per-subfolder memory folder must not hide the real one."""
+    _commit(repo)
+    _memory(repo, {"MEMORY.md": "- [G](ghost.md) - x\n"})
+    tree = repo.parent / "tree"
+    _git(repo, "worktree", "add", "-q", str(tree))
+    (repo / "sub").mkdir()
+    for place in (tree, repo / "sub"):
+        _memory(place, {"MEMORY.md": "- [L](leftover.md) - x\n"}, base=repo.parent / "home" / ".claude")
+        out = _check(place, "memory", env={"HOME": str(repo.parent / "home")})
+        assert "ghost.md" in out and "leftover.md" not in out, place
+
+
 def test_index_links_in_other_spellings(repo):
     _memory(repo, {"MEMORY.md": "- [A](./a.md) - x\n- [B](b.md \"t\") - x\n- [C](<c.md>) - x\n",
                    **{f"{n}.md": _note(n, n) for n in "abc"}})
