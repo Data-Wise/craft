@@ -228,3 +228,44 @@ def test_ci_monitor_settings_precedence(tmp_path, config, args, expected):
     assert result.returncode == 0, result.stderr
     line = "Timeout: {}s | Interval: {}s | Max retries: {}".format(*expected)
     assert line in result.stderr
+
+
+@pytest.mark.parametrize("key, flag", [
+    ("ci_timeout", "--timeout"),
+    ("ci_poll_interval", "--interval"),
+    ("ci_max_retries", "--max-retries"),
+])
+@pytest.mark.parametrize("source", ["config", "flag"])
+def test_ci_monitor_never_runs_a_setting_as_code(tmp_path, key, flag, source):
+    """Bash evaluates text in a number comparison, so PATH[$(cmd)] would run cmd."""
+    _copy_scripts(tmp_path, "ci-monitor.sh")
+    marker = tmp_path / "ran"
+    payload = f"PATH[$(touch {marker})0]"
+    config = {key: payload} if source == "config" else {}
+    args = (flag, payload) if source == "flag" else ()
+    (tmp_path / "release-config.json").write_text(json.dumps(config))
+    # Pending for a few calls, then success, so the interval is added up as well
+    _executable(tmp_path / "bin/gh", '#!/bin/bash\n'
+                f'echo x >> "{tmp_path}/calls"\n'
+                f'if [ "$(grep -c x "{tmp_path}/calls")" -gt 4 ]; '
+                'then echo success; else echo pending; fi\n')
+    _executable(tmp_path / "bin/sleep", '#!/bin/bash\nexit 0\n')
+    result = _run(tmp_path, "ci-monitor.sh", "7", *args,
+                  PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}")
+    assert not marker.exists()
+    if source == "flag":
+        assert result.returncode == 2
+        assert f"{flag} must be a whole number" in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        assert f"Ignoring {key}" in result.stderr
+        assert "Timeout: 600s | Interval: 30s | Max retries: 3" in result.stderr
+
+
+@pytest.mark.parametrize("value", ["08", "-1", "1.5", "60s", ""])
+def test_ci_monitor_rejects_a_flag_that_is_not_a_whole_number(tmp_path, value):
+    _copy_scripts(tmp_path, "ci-monitor.sh")
+    _executable(tmp_path / "bin/gh", '#!/bin/bash\necho success\n')
+    result = _run(tmp_path, "ci-monitor.sh", "7", "--timeout", value,
+                  PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}")
+    assert result.returncode == 2

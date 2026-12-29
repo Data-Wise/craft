@@ -153,6 +153,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `#`. It passed run ids and commit ids to the pull request lookup.
 - `verify-surfaces.sh` only warns about an outdated copy installed on this machine, which cannot be updated
   before the release is out.
+- `ci-monitor.sh` accepts only whole numbers for its timeout, interval and retry settings. Other text in a
+  repo's `release-config.json` could run as a command.
 - `ci-monitor.sh` command-line options win over the config file. `docs-lint.sh` finds its folder when an
   option comes first, and `--fix --dry` changes nothing. `repair-tools.sh` counts its repairs and returns
   the right exit code, and the patch from `release-watch.py` applies with `git apply`.

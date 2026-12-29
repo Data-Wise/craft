@@ -39,11 +39,23 @@ CLI_TIMEOUT=""
 CLI_POLL_INTERVAL=""
 CLI_MAX_RETRIES=""
 
+is_whole_number() {
+    # Bash evaluates text in [[ -lt ]] and $(( )), so PATH[$(cmd)] would run cmd.
+    # Every number from outside goes through this check first.
+    [[ "$1" =~ ^(0|[1-9][0-9]*)$ ]]
+}
+
+require_whole_number() {
+    is_whole_number "$2" && return
+    echo "Error: $1 must be a whole number" >&2
+    exit 2
+}
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --timeout) CLI_TIMEOUT="$2"; shift 2 ;;
-        --interval) CLI_POLL_INTERVAL="$2"; shift 2 ;;
-        --max-retries) CLI_MAX_RETRIES="$2"; shift 2 ;;
+        --timeout) require_whole_number "$1" "${2:-}"; CLI_TIMEOUT="$2"; shift 2 ;;
+        --interval) require_whole_number "$1" "${2:-}"; CLI_POLL_INTERVAL="$2"; shift 2 ;;
+        --max-retries) require_whole_number "$1" "${2:-}"; CLI_MAX_RETRIES="$2"; shift 2 ;;
         --config) CONFIG_FILE="$2"; shift 2 ;;
         --help|-h)
             echo "Usage: ci-monitor.sh <pr-number> [--timeout N] [--interval N] [--config file]"
@@ -75,9 +87,13 @@ if [[ -z "$CONFIG_FILE" ]]; then
 fi
 
 config_value() {
-    # Print a config key, or the fallback when the key is missing or unreadable
+    # Print a config key, or the fallback when the key is missing, unreadable or not a number
     local value
     value=$(jq -r --arg key "$1" '.[$key] // empty' "$CONFIG_FILE" 2>/dev/null) || value=""
+    if [[ -n "$value" ]] && ! is_whole_number "$value"; then
+        echo "Ignoring $1 in $CONFIG_FILE: not a whole number" >&2
+        value=""
+    fi
     echo "${value:-$2}"
 }
 

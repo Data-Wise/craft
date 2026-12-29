@@ -235,12 +235,13 @@ def test_homebrew_workflow_rejects_error_page(tmp_path, curl_exit):
 
 def test_homebrew_workflow_hashes_the_tarball(tmp_path):
     import hashlib
-    archive = tmp_path / "craft.tar.gz"
+    archive = tmp_path / "served.tar.gz"  # not the workflow's own download path
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(SPEC, arcname="craft-2.0.0/spec.md")
+    expected = hashlib.sha256(archive.read_bytes()).hexdigest()
     result, output = hash_step(tmp_path, archive)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert f"sha256={hashlib.sha256(archive.read_bytes()).hexdigest()}\n" in output
+    assert f"sha256={expected}\n" in output
 
 
 @pytest.mark.parametrize("old_version, keeps_revision", [("1.9.0", False), ("2.0.0", True)])
