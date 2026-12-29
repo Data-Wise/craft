@@ -81,6 +81,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can outlive a deleted remote branch, so that branch reads `KEEP`; recorded as Decision 18 of the
   verdicts spec); and `branch_cleanup_dry_run` and `worktree_clean_dry_run` match merged branch names
   literally, so a merged `release-1` no longer makes `release.1` read as merged.
+- Four more ways in which `repo-triage` could offer to delete unlanded work or run text from a branch
+  name, found by the review of this release. A base that is not a branch (`dev~0`, a commit) listed
+  `dev` itself as `DELETE-SAFE`; it is now refused with a message. A branch or base was looked up by
+  its short name, so a tag called `dev`, or a branch named like an object id, was judged by the wrong
+  commit; each branch is now judged by its own tip. An open PR was ignored when the PR list reached
+  its limit of 100; an open PR that the list shows now keeps the branch. And the lines that
+  describe the branches could run part of a branch name when the whole report was pasted into a
+  terminal; they are now comments with the name quoted.
+- `repo-triage` never lists `dev`, `develop` or `draft` as branches, as it already did not list `main`
+  and `master`. With base `main`, a `dev` that had just been released read as `DELETE-SAFE`.
+- Branch cleanup compares the content of a branch with its base by tree id. It used the text of
+  `git diff`, which an external diff tool, `diff.relative` or a diff attribute can leave empty, so
+  a branch whose merged PR was later reverted could read as merged.
 - `repo-triage` works in any repo. Its commands were written for the craft repo itself (`source lib/…`,
   `python3 utils/…`, a fixed `Data-Wise/craft`, shared `/tmp` files); they now use the plugin's own
   folder, the current repo and a temporary folder, and run the same in bash and zsh.

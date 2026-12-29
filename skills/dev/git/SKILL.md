@@ -74,7 +74,7 @@ Create, switch, and delete branches safely.
 **Safety rules (enforced before any destructive action):**
 
 - Never delete the current branch.
-- Never delete protected branches (`main`, `master`, `dev`, `develop`).
+- Never delete protected branches (`main`, `master`, `dev`, `develop`, `draft`).
 - Refuse to switch if working tree has uncommitted changes — suggest `git stash` or commit first.
 - For `new`, default base is `dev` if it exists, else `main`.
 
@@ -104,7 +104,7 @@ Remove merged feature branches that no longer have work in progress.
 
 **Never** run `git branch -D` without explicit confirmation on branches that `is_squash_merged` returns `NOT_MERGED` or `UNKNOWN`.
 
-**`--dry-run` / structured collection mode:** `branch_cleanup_dry_run [base]` (in `lib/git-utils.sh`) performs the same two-pass detection above but only *collects* — it never runs `git branch -D`. It emits one JSON object per line (JSONL), one per candidate branch:
+**`--dry-run` / structured collection mode:** `branch_cleanup_dry_run [base]` (in `lib/git-utils.sh`) performs the same detection as above (pass 1 by `git merge-base --is-ancestor` on the inspected tip) but only *collects* — it never runs `git branch -D`. `base` must name a branch: for a commit, a tag or `dev~0` it prints nothing and returns 1. It emits one JSON object per line (JSONL), one per candidate branch:
 
 ```jsonc
 {"branch": "feature/foo", "tip": "<40-hex object id>", "merge_evidence": "squash-merged", "ancestor_result": "ancestor", "pr_state": "merged", "pr_open": "no", "pr_head_match": "match", "pr_merge_in_base": "yes", "upstream_status": "present", "remote_copy": "yes", "worktree_status": "none", "owner_hint": "none", "scoped_diff_result": "clean"}

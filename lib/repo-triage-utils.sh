@@ -183,15 +183,18 @@ verdict_candidates() {
 #                      forced push of topic)
 # KEEP and UNKNOWN never get a command. No remote branch is ever deleted.
 # Branch names go through jq's @sh, so quotes, spaces and `$(...)` stay one literal word.
+# The whole report can be pasted into a shell: outside the commands, every line is a comment
+# with the branch name quoted and no `;`. A Mac zsh prompt does not treat `#` as a comment
+# by default, so without the quotes a name such as `pwd;#` would run there.
 # This only prints text; running anything stays with the user's confirm.
 verdict_command_blocks() {
   jq -rs '
     def order: ["DELETE-SAFE", "BACKUP-THEN-DECIDE", "KEEP", "UNKNOWN"];
     def title: {
-      "DELETE-SAFE": "landed; safe to delete locally",
-      "BACKUP-THEN-DECIDE": "the tip exists only locally; back up before deciding",
+      "DELETE-SAFE": "landed, safe to delete locally",
+      "BACKUP-THEN-DECIDE": "the tip exists only locally, back up before deciding",
       "KEEP": "leave alone",
-      "UNKNOWN": "no command is offered; fix the failed lookup and re-run"
+      "UNKNOWN": "no command is offered, fix the failed lookup and re-run"
     };
     # update-ref -d <ref> <tip> is one compare-and-delete: if another session advanced the
     # branch after the scan (even a moment before this runs), git refuses and nothing is lost.
@@ -222,9 +225,9 @@ verdict_command_blocks() {
         | ($all | map(select(.verdict == $v)) | sort_by(.branch)) as $items
         | select($items | length > 0)
         | ( ["## \($v) (\($items | length)) — \(title[$v])"]
-            + [ $items[] | "  \(.branch)    \(.evidence)" ]
+            + [ $items[] | "# " + (.branch | @sh) + "    " + (.evidence | gsub(";"; ",")) ]
             + ( if $v == "DELETE-SAFE" then
-                  [ "# run yourself (local branches only; remote deletes are never printed):",
+                  [ "# run yourself (local branches only, remote deletes are never printed):",
                     "# each line deletes only if the branch still points at the tip that was inspected",
                     "# and is not checked out, being rebased or being bisected in any worktree" ]
                   + [ $items[] | cmd ]

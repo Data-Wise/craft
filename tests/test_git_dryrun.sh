@@ -481,9 +481,9 @@ sq375_run() {
     source "$GIT_UTILS"
     git() {
         case "$1" in
-            rev-parse) return 0 ;;
+            rev-parse) echo "id-${!#}" ;;
+            merge-tree) echo 'id-dev^{tree}' ;; # reading the cherry output wrong gives SAFE
             cherry) awk 'BEGIN{for(i=0;i<20000;i++) printf "+ %040d\n", i}' ;;
-            diff) echo "differs" ;;
             *) return 0 ;;
         esac
     }
@@ -706,6 +706,173 @@ SHIM
     run_test "zsh_parity_fixture_has_two_worktrees" "true" "$assert_ge2"
     run_test "zsh_worktree_output_equals_bash" "$WBASH9" "$(run9 zsh worktree_clean_dry_run)"
 fi
+
+# ============================================================================
+# Group 10: 4.9.0 release review — names that git reads as something else, and a cut PR list
+# ============================================================================
+
+echo ""
+echo -e "${T_BLUE}--- Group 10: base and branch names, PR limit (4.9.0 release review) ---${T_NC}"
+
+EMPTY_PRS10=$(make_tmpdir)/none.json; echo '[]' > "$EMPTY_PRS10"
+scan10() { # <shell> <repo> <function> <base> -> its JSON lines; no PR exists
+    (cd "$2" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_JSON="$EMPTY_PRS10" "$1" -c \
+        'source "$1"; "$2" "$3"' _ "$GIT_UTILS" "$3" "$4")
+}
+names10() { jq -r .branch | tr '\n' ' ' | sed 's/ $//'; }
+field10() { jq -r --arg b "$1" --arg f "$2" 'select(.branch == $b) | .[$f]'; }
+
+# dev is one commit behind origin/dev, and neither is checked out.
+BASE10=$(make_repo)
+git -C "$BASE10" checkout -q dev
+git -C "$BASE10" branch feature/landed10
+git -C "$BASE10" checkout -q -b feature/now10
+add_commit "$BASE10" "ahead on the remote" "ahead10.txt"
+git -C "$BASE10" update-ref refs/remotes/origin/dev HEAD
+AHEAD10=$(git -C "$BASE10" rev-parse HEAD)
+
+# A tag has the name of the base, and points at a commit the base does not have.
+TAG10=$(make_repo)
+git -C "$TAG10" checkout -q dev
+git -C "$TAG10" branch feature/landed10
+git -C "$TAG10" checkout -q -b feature/now10
+add_commit "$TAG10" "unmerged" "unmerged10.txt"
+git -C "$TAG10" branch feature/unmerged10
+git -C "$TAG10" tag dev
+git -C "$TAG10" branch v1 dev~0 2>/dev/null
+git -C "$TAG10" tag v1 refs/heads/main
+
+# A branch named like the object id of a commit that is in dev; its own work is not merged.
+HEX10=$(make_repo)
+git -C "$HEX10" checkout -q dev
+HEXNAME10=$(git -C "$HEX10" rev-parse HEAD)
+git -C "$HEX10" checkout -q -b tmp10
+add_commit "$HEX10" "only copy" "only10.txt"
+ONLY10=$(git -C "$HEX10" rev-parse HEAD)
+git -C "$HEX10" update-ref "refs/heads/${HEXNAME10}" "$ONLY10"
+git -C "$HEX10" checkout -q --detach
+WT10_HEX="${RUN_TMP}/wt10-hex"
+git -C "$HEX10" worktree add -q --detach "$WT10_HEX" "$ONLY10"
+git -C "$WT10_HEX" symbolic-ref HEAD "refs/heads/${HEXNAME10}"
+
+# Branches called heads/dev and refs/heads/dev, and a tag called origin/dev: each holds a
+# commit that dev lacks (the tag: dev itself), and none of them is the base that is asked for.
+ODD10=$(make_repo)
+git -C "$ODD10" checkout -q dev
+git -C "$ODD10" branch feature/landed10
+git -C "$ODD10" update-ref refs/remotes/origin/dev HEAD
+git -C "$ODD10" checkout -q -b feature/now10
+add_commit "$ODD10" "unmerged" "unmerged10.txt"
+git -C "$ODD10" branch feature/unmerged10
+git -C "$ODD10" update-ref refs/heads/heads/dev HEAD
+git -C "$ODD10" update-ref refs/heads/refs/heads/dev HEAD
+git -C "$ODD10" update-ref refs/tags/origin/dev refs/heads/dev
+
+for sh in $SHELLS9; do
+    # A base that is a commit and not a branch: which branch must be left out is unknown.
+    for base10 in 'dev~0' 'origin/dev~0' "$AHEAD10"; do
+        label10="${base10//[^a-z0-9]/_}"; [[ "$base10" == "$AHEAD10" ]] && label10="object_id"
+        rc10=0; out10=$(scan10 "$sh" "$BASE10" branch_cleanup_dry_run "$base10" 2>/dev/null) || rc10=$?
+        run_test "base_not_a_branch_lists_nothing_${label10}_${sh}" "" "$(echo "$out10" | names10)"
+        run_test "base_not_a_branch_fails_${label10}_${sh}" "1" "$rc10"
+        run_test "base_not_a_branch_says_why_${label10}_${sh}" "1" \
+            "$(scan10 "$sh" "$BASE10" branch_cleanup_dry_run "$base10" 2>&1 >/dev/null | grep -c 'is not a branch' | tr -d ' ')"
+    done
+    run_test "control_remote_base_lists_only_the_landed_branch_${sh}" "feature/landed10" \
+        "$(scan10 "$sh" "$BASE10" branch_cleanup_dry_run origin/dev | names10)"
+    # A base that does not exist at all keeps its old answer: listed, and nothing is known.
+    run_test "missing_base_reads_unknown_${sh}" "unknown unknown unknown" \
+        "$(scan10 "$sh" "$BASE10" branch_cleanup_dry_run no-such-base \
+            | jq -r 'select(.branch == "feature/landed10") | "\(.merge_evidence) \(.ancestor_result) \(.scoped_diff_result)"')"
+
+    # A range is no base either, also when one side of it is a branch.
+    for base10 in 'dev~1..dev' 'dev..dev' 'feature/landed10..dev' 'dev^!'; do
+        rc10=0; out10=$(scan10 "$sh" "$BASE10" branch_cleanup_dry_run "$base10" 2>/dev/null) || rc10=$?
+        run_test "range_as_base_is_refused_${base10//[^a-z0-9]/_}_${sh}" "1:" "${rc10}:${out10}"
+    done
+    # Names that git reads as dev or origin/dev, next to refs that only look like them.
+    for base10 in dev heads/dev refs/heads/dev origin/dev refs/remotes/origin/dev; do
+        ODDOUT10=$(scan10 "$sh" "$ODD10" branch_cleanup_dry_run "$base10" 2>/dev/null)
+        run_test "odd_refs_do_not_replace_the_base_${base10//[^a-z0-9]/_}_${sh}" "ancestor not-ancestor" \
+            "$(echo "$ODDOUT10" | field10 feature/landed10 ancestor_result) $(echo "$ODDOUT10" | field10 feature/unmerged10 ancestor_result)"
+        run_test "odd_refs_keep_the_base_out_${base10//[^a-z0-9]/_}_${sh}" "" "$(echo "$ODDOUT10" | field10 dev branch)"
+    done
+
+    TAGOUT10=$(scan10 "$sh" "$TAG10" branch_cleanup_dry_run dev 2>/dev/null)
+    run_test "tag_named_as_base_does_not_replace_it_${sh}" "not-ancestor not-merged has-diff" \
+        "$(echo "$TAGOUT10" | jq -r 'select(.branch == "feature/unmerged10") | "\(.ancestor_result) \(.merge_evidence) \(.scoped_diff_result)"')"
+    run_test "tag_named_as_base_keeps_base_out_${sh}" "0" "$(echo "$TAGOUT10" | jq -r .branch | grep -cE '^(heads/)?dev$' | tr -d ' ')"
+    run_test "branch_with_the_name_of_a_tag_is_read_${sh}" "$(git -C "$TAG10" rev-parse refs/heads/v1) not-ancestor" \
+        "$(echo "$TAGOUT10" | jq -r 'select(.branch == "v1") | "\(.tip) \(.ancestor_result)"')"
+
+    HEXOUT10=$(scan10 "$sh" "$HEX10" branch_cleanup_dry_run dev 2>/dev/null)
+    run_test "branch_named_as_object_id_is_judged_by_its_tip_${sh}" "$ONLY10 not-ancestor not-merged has-diff" \
+        "$(echo "$HEXOUT10" | jq -r --arg b "$HEXNAME10" 'select(.branch == $b) | "\(.tip) \(.ancestor_result) \(.merge_evidence) \(.scoped_diff_result)"')"
+    run_test "worktree_branch_named_as_object_id_${sh}" "not-merged" \
+        "$(scan10 "$sh" "$HEX10" worktree_clean_dry_run dev 2>/dev/null | field10 "$HEXNAME10" is_merged_evidence)"
+done
+
+# A merged branch that a worktree has checked out reads "merged", not "squash-merged".
+git -C "$BASE10" worktree add -q "${RUN_TMP}/wt10-landed" feature/landed10
+run_test "merged_branch_in_a_worktree_reads_merged" "merged merged" \
+    "$(scan10 bash "$BASE10" branch_cleanup_dry_run dev | field10 feature/landed10 merge_evidence) $(scan10 bash "$BASE10" worktree_clean_dry_run dev | field10 feature/landed10 is_merged_evidence)"
+
+# At the limit the list may be cut, but an open PR that is in it is still an open PR.
+prs10() { # <isCrossRepository of the open one>
+    { pr_entry 1 OPEN "$TIP5" null "$1"; for i in $(seq 2 100); do pr_entry "$i" CLOSED "$OTHER5" null false; done; } | pr_file
+}
+run_test "pr_limit_keeps_a_visible_open_pr"  "yes|unknown|unknown"     "$(pr_ev "$(prs10 false)")"
+run_test "pr_limit_ignores_an_open_fork_pr"  "unknown|unknown|unknown" "$(pr_ev "$(prs10 true)")"
+
+# Group 11: 4.9.0 release review — long-lived branches, and content compared as trees
+# ============================================================================
+
+echo ""
+echo -e "${T_BLUE}--- Group 11: long-lived branches, diff settings (4.9.0 release review) ---${T_NC}"
+
+# dev, develop and draft are fully merged into main: the state right after a release.
+LONG11=$(make_repo)
+git -C "$LONG11" checkout -q dev
+add_commit "$LONG11" "released" "released11.txt"
+git -C "$LONG11" checkout -q main
+git -C "$LONG11" merge -q --no-ff -m "Release" dev
+for b in develop draft devel feature/landed11; do git -C "$LONG11" branch "$b" dev; done
+
+# feature/reverted11: two commits, squash-merged into dev, then reverted there. The work is
+# on this branch only. Each repo has one setting that makes `git diff` print nothing.
+make_reverted11() { # -> repo path
+    local r; r=$(make_repo)
+    git -C "$r" checkout -q -b feature/reverted11 dev
+    add_commit "$r" "part 1" "one11.lock"
+    add_commit "$r" "part 2" "two11.lock"
+    git -C "$r" checkout -q dev
+    git -C "$r" merge -q --squash feature/reverted11 >/dev/null
+    git -C "$r" commit -q -m "feat: squashed"
+    git -C "$r" revert --no-edit HEAD >/dev/null
+    echo "$r"
+}
+EXT11=$(make_reverted11); git -C "$EXT11" config diff.external true
+REL11=$(make_reverted11); git -C "$REL11" config diff.relative true; mkdir -p "$REL11/sub"
+ATTR11=$(make_reverted11); git -C "$ATTR11" config diff.nodiff.command true
+echo '*.lock diff=nodiff' > "$ATTR11/.git/info/attributes"
+
+for sh in $SHELLS9; do
+    run_test "long_lived_branches_are_never_listed_${sh}" "devel feature/landed11" \
+        "$(scan10 "$sh" "$LONG11" branch_cleanup_dry_run main | names10)"
+    for case11 in "external:$EXT11" "relative:$REL11/sub" "attribute:$ATTR11"; do
+        dir11="${case11#*:}"
+        run_test "control_git_diff_prints_nothing_${case11%%:*}_${sh}" "" \
+            "$(cd "$dir11" && git diff dev..feature/reverted11 2>/dev/null)"
+        run_test "diff_settings_do_not_hide_reverted_work_${case11%%:*}_${sh}" "not-merged has-diff" \
+            "$(scan10 "$sh" "$dir11" branch_cleanup_dry_run dev \
+                | jq -r 'select(.branch == "feature/reverted11") | "\(.merge_evidence) \(.scoped_diff_result)"')"
+    done
+    # A squash that is still in the base reads as before, also with such a setting.
+    git -C "$EXT11" branch -f still11 dev~1
+    run_test "control_squash_still_in_base_is_found_${sh}" "squash-merged clean" \
+        "$(scan10 "$sh" "$EXT11" branch_cleanup_dry_run still11 \
+            | jq -r 'select(.branch == "feature/reverted11") | "\(.merge_evidence) \(.scoped_diff_result)"')"
+done
 
 # ============================================================================
 # Summary
