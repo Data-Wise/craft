@@ -67,7 +67,7 @@ At Step 13.6, the pipeline:
    ⚠️  Advisory: claude plugin update craft@local-plugins
    ```
 
-3. **Generates Cowork report** with a remind for manual store update.
+3. **Generates Cowork report** with a reminder for the manual store update.
 
 4. **Runs verify-surfaces.sh** to assert every BLOCK surface has landed the new version.
 
@@ -111,11 +111,11 @@ Expected output when all surfaces are aligned:
 │ /craft:dist:surfaces                                         │
 ├──────────────────────────────────────────────────────────────┤
 │ Plugin: craft  Version: 2.53.0                               │
-│ Surfaces checked: 3 (2 BLOCK, 1 WARN)                        │
+│ Surfaces checked: 3 (1 BLOCK, 1 WARN, 1 INFO)                │
 ├──────────────────────────────────────────────────────────────┤
 │ Code    ............... 2.53.0  BLOCK  ✓ aligned             │
 │ Cowork  ............... 2.53.0  WARN   ✓ aligned             │
-│ Desktop ............... 2.53.0  WARN   ✓ aligned             │
+│ Desktop ............... 2.53.0  INFO   ✓ aligned             │
 ├──────────────────────────────────────────────────────────────┤
 │ Gate: PASSED — all BLOCK surfaces aligned                    │
 └──────────────────────────────────────────────────────────────┘

@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/craft:code:skill-standards [--fix] [--json] [--refresh-standards]
+/craft:code:skill-standards [--fix] [--format <fmt>] [--refresh-standards]
 ```
 
 **Quick examples:**
@@ -17,9 +17,9 @@
 /craft:code:skill-standards
 
 # JSON output for CI pipelines
-/craft:code:skill-standards --json
+/craft:code:skill-standards --format json
 
-# Auto-fix safe issues (strips rot-prone version tags)
+# Auto-fix safe mechanical issues
 /craft:code:skill-standards --fix
 
 # Refresh provenance block in docs/reference/SKILL-STANDARDS.md
@@ -38,8 +38,8 @@ Scans every `skills/**/SKILL.md` against the vendored Anthropic authoring standa
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--fix` | Auto-fix safe issues (strips rot-prone version tags from reference headers) | false |
-| `--json` | Machine-readable JSON output (one object per finding) | false |
+| `--fix` | Auto-fix safe issues: strip rot-prone version tags from reference headers, normalize frontmatter key casing and order, insert TOC stubs in oversized reference files | false |
+| `--format <fmt>` | Output format (terminal\|json\|markdown) | terminal |
 | `--refresh-standards` | Update provenance block in `docs/reference/SKILL-STANDARDS.md` | false |
 
 ---
@@ -72,7 +72,7 @@ Scans every `skills/**/SKILL.md` against the vendored Anthropic authoring standa
 
 ## Score
 
-`Score = 100 − (10 × errors) − (2 × warnings)`, floored at 0.
+`Score = 100 − (5 × errors) − (2 × warnings)`, floored at 0.
 
 ---
 

@@ -3,10 +3,11 @@
 
 > **How the unified test system works: template engine, project detection, tier system, and CI integration**
 
-> **Note (2026-07 v4 consolidation):** `/craft:test:gen` was renamed to
-> `/craft:code:test-gen`. `/craft:test:template` was removed with no
-> replacement. The architecture described below (templates, registry,
-> tiers) still applies to the generator; only the command name changed.
+> **Note:** The template engine on this page is `generate_tests()` in
+> `utils/test_generator.py`. Run it with
+> `python3 utils/test_generator.py <path> [--dry-run]`. It is separate from
+> `/craft:code:test-gen`, which writes tests from a plain-language request and
+> does not use these templates.
 
 ---
 
@@ -17,9 +18,9 @@ The test system has three layers:
 ```text
 ┌─────────────────────────────────────────────────┐
 │  /craft:test           Unified runner            │
-│  /craft:code:test-gen  Test generator            │
-│  (test:template removed, no replacement)         │
+│  /craft:code:test-gen  Tests from a request      │
 ├─────────────────────────────────────────────────┤
+│  test_generator.py     Template engine           │
 │  templates/            Jinja2 templates          │
 │  registry.json         Detection + metadata      │
 ├─────────────────────────────────────────────────┤
@@ -56,22 +57,22 @@ This enables two-dimensional filtering: tier + domain.
 
 Domain markers describe *what* a test covers (orthogonal to tier):
 
-`hub`, `claude_md`, `branch_guard`, `orchestrator`, `teaching`, `commands`, `structure`, `docs`, `badge`, `brainstorm`, `release`, `marketplace`, `formatting`, `dependency`, `site`
+`hub`, `claude_md`, `branch_guard`, `orchestrator`, `commands`, `structure`, `docs`, `badge`, `brainstorm`, `release`, `marketplace`, `formatting`, `dependency`, `site`
 
 ---
 
 ## Project Type Detection
 
-The test generator auto-detects project type by checking for sentinel files:
+`generate_tests()` detects the project type by checking for sentinel files:
 
 | Type | Detection Rule | Description |
 |------|---------------|-------------|
 | `plugin` | `.claude-plugin/plugin.json` | Claude Code plugin |
-| `zsh` | `*.plugin.zsh` | ZSH plugin |
-| `cli` | `pyproject.toml` with `[project.scripts]` | Python/Node CLI |
-| `mcp` | `mcp-server/` directory | MCP server |
+| `mcp` | `mcp-server/` directory, `src/mcp_server.py`, or `package.json` with `mcp` | MCP server |
+| `cli` | `pyproject.toml` with `[project.scripts]`, `package.json` with `bin`, `Cargo.toml` with `[[bin]]`, or `go.mod` + `main.go` | CLI application |
+| `zsh` | `*.plugin.zsh` or `*.zsh` | ZSH plugin |
 
-Detection is defined in `templates/registry.json` and evaluated in order. The first match wins.
+The rules are defined in `templates/registry.json`. Types are checked in the order shown, and the first match wins.
 
 ---
 
@@ -101,21 +102,28 @@ templates/
 
 ### Registry Schema
 
-`registry.json` maps each project type to its detection rules, templates, and required variables:
+`registry.json` maps each project type to its detection rules, templates, and variables (excerpt):
 
 ```json
 {
   "types": {
     "plugin": {
       "detect": [".claude-plugin/plugin.json"],
-      "test_dir": "tests",
-      "templates": {
-        "test_structure": {"tier": ["smoke", "unit"], "output": "test_structure.py"},
-        "test_commands": {"tier": ["unit"], "output": "test_commands.py"}
-      },
+      "templates": [
+        "test_structure.py.j2",
+        "test_commands.py.j2"
+      ],
       "variables": {
-        "project_name": {"source": "plugin.json:name"},
-        "commands": {"source": "find:commands/**/*.md"}
+        "project_name": {
+          "source": "plugin.json:name",
+          "description": "Plugin name from manifest",
+          "required": true
+        },
+        "commands": {
+          "source": "glob:commands/**/*.md",
+          "description": "List of command file paths",
+          "required": true
+        }
       }
     }
   }
@@ -126,7 +134,7 @@ templates/
 
 ```mermaid
 flowchart TD
-    A["/craft:code:test-gen"] --> B{Detect Project Type}
+    A["generate_tests()"] --> B{Detect Project Type}
     B -->|plugin.json| C[Plugin]
     B -->|*.plugin.zsh| D[ZSH]
     B -->|pyproject.toml scripts| E[CLI]
@@ -143,8 +151,9 @@ flowchart TD
     J --> K{File Exists?}
     K -->|No| L[Write to tests/]
     K -->|Yes| M[Skip]
-    K -->|--force| L
 ```
+
+Existing files are always skipped. To regenerate a file, delete it first.
 
 ### Variable Gathering per Type
 

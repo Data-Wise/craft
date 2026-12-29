@@ -43,8 +43,8 @@ The safe pattern is: **audit first, decide what to apply, then loop**. Don't bla
 ```bash
 ORG=Data-Wise
 gh repo list "$ORG" --limit 100 --no-archived \
-  --json name,defaultBranchRef,fork,pushedAt \
-  -q '.[] | "\(.name)\t\(.defaultBranchRef.name)\t\(.fork)\t\(.pushedAt[:10])"'
+  --json name,defaultBranchRef,isFork,pushedAt \
+  -q '.[] | "\(.name)\t\(.defaultBranchRef.name)\t\(.isFork)\t\(.pushedAt[:10])"'
 ```
 
 ### Step 2: Filter to active, owned repos
@@ -53,10 +53,10 @@ gh repo list "$ORG" --limit 100 --no-archived \
 # Active in last 12 months, not a fork
 CUTOFF=$(date -v-1y '+%Y-%m-%d' 2>/dev/null || date -d '12 months ago' '+%Y-%m-%d')
 gh repo list "$ORG" --limit 100 --no-archived \
-  --json name,defaultBranchRef,fork,pushedAt \
-  -q --arg cutoff "$CUTOFF" '
+  --json name,defaultBranchRef,isFork,pushedAt \
+  | jq -r --arg cutoff "$CUTOFF" '
     .[]
-    | select(.fork == false)
+    | select(.isFork == false)
     | select(.pushedAt > $cutoff)
     | "\(.name)\t\(.defaultBranchRef.name)"
   ' > /tmp/active-repos.tsv

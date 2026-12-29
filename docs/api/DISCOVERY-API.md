@@ -91,7 +91,7 @@ def discover_commands() -> list[dict]:
 
 **Performance:**
 
-- Uncached: ~12ms for 97 commands
+- Uncached: ~12ms (measured with 97 commands)
 - Linear scaling: O(n) with file count
 
 **Example:**
@@ -101,7 +101,7 @@ from commands._discovery import discover_commands
 
 commands = discover_commands()
 print(f"Found {len(commands)} commands")
-# Output: Found 97 commands
+# Output: Found 48 commands
 ```
 
 **Scanned Metadata:**
@@ -123,7 +123,7 @@ print(f"Found {len(commands)} commands")
 def load_cached_commands() -> list[dict]:
 ```
 
-**Description:** Load commands from cache if fresh, otherwise regenerate. Cache is considered stale if any `.md` file is newer than `_cache.json`.
+**Description:** Load commands from cache if fresh, otherwise regenerate. Cache is considered stale if any command `.md` or skill `SKILL.md` file is newer than `_cache.json`.
 
 **Returns:**
 
@@ -137,7 +137,7 @@ def load_cached_commands() -> list[dict]:
 **Cache Invalidation:**
 
 1. Check if `_cache.json` exists
-2. Compare cache mtime vs. newest `.md` file mtime
+2. Compare cache mtime vs. newest command `.md` or skill `SKILL.md` mtime
 3. Regenerate if any file is newer
 4. Gracefully fallback to full scan on corruption
 
@@ -161,14 +161,15 @@ commands = load_cached_commands()
 ### `cache_commands()`
 
 ```python
-def cache_commands(commands: list[dict]) -> None:
+def cache_commands(commands: list[dict], skills: list[dict] | None = None) -> None:
 ```
 
-**Description:** Save commands to `_cache.json` for performance optimization.
+**Description:** Save commands and skills to `_cache.json` for performance optimization.
 
 **Parameters:**
 
 - `commands` (list[dict]): List of command metadata dictionaries
+- `skills` (list[dict] | None): List of skill metadata dictionaries; discovered with `discover_skills()` if None
 
 **Returns:** None
 
@@ -177,14 +178,18 @@ def cache_commands(commands: list[dict]) -> None:
 ```json
 {
   "generated": "2026-01-17T10:30:00",
-  "count": 97,
-  "categories": {"code": 12, "test": 7, ...},
+  "count": 48,
+  "categories": {"code": 13, "ci": 8, ...},
   "stats": {
-    "total": 97,
-    "with_modes": 29,
-    "with_dry_run": 29
+    "total": 48,
+    "with_modes": 5,
+    "with_dry_run": 15,
+    "skills_total": 41
   },
-  "commands": [...]
+  "commands": [...],
+  "skills_count": 41,
+  "skills_categories": {"distribution": 6, "workflow": 6, ...},
+  "skills": [...]
 }
 ```
 
@@ -197,6 +202,36 @@ commands = discover_commands()
 cache_commands(commands)
 print("Cache updated")
 ```
+
+---
+
+### `discover_skills()`
+
+```python
+def discover_skills() -> list[dict]:
+```
+
+**Description:** Auto-detect all skills by scanning `skills/**/SKILL.md` recursively and parsing YAML frontmatter.
+
+**Returns:**
+
+- `list[dict]`: List of skill metadata dictionaries with `name`, `slug`, `category`, `description`, `path`, and `file`
+
+The category is the top-level directory under `skills/`. For a flat skill (`skills/<name>/SKILL.md`), the category equals the slug.
+
+---
+
+### `load_cached_skills()`
+
+```python
+def load_cached_skills() -> list[dict]:
+```
+
+**Description:** Load skills from the `skills` key of `_cache.json`. Regenerates the cache if the file is missing or has no `skills` key. It does not check whether the cache is stale.
+
+**Returns:**
+
+- `list[dict]`: List of skill metadata dictionaries
 
 ---
 
@@ -370,9 +405,9 @@ def infer_category(filepath: str) -> str:
 **Examples:**
 
 - `code/lint.md` → `"code"`
-- `git/worktree.md` → `"git"`
+- `git/issue-check.md` → `"git"`
 - `hub.md` → `"hub"` (top-level)
-- `git/docs/refcard.md` → `"git"`
+- `git/docs/example.md` → `"git"` (nested path)
 - Files starting with `_` → `"internal"` (skipped)
 
 **Usage:**
@@ -406,9 +441,9 @@ def infer_command_name(filepath: str, category: str) -> str:
 **Examples:**
 
 - `code/lint.md`, `code` → `"code:lint"`
-- `git/worktree.md`, `git` → `"git:worktree"`
+- `git/issue-check.md`, `git` → `"git:issue-check"`
 - `hub.md`, `hub` → `"hub"`
-- `git/docs/refcard.md`, `git` → `"git:refcard"` (skips "docs" in path)
+- `git/docs/example.md`, `git` → `"git:example"` (nested path; skips "docs" in path)
 
 **Usage:**
 
@@ -430,28 +465,45 @@ print(name)  # Output: code:lint
 ```json
 {
   "generated": "2026-01-17T10:30:00.123456",
-  "count": 97,
+  "count": 48,
   "categories": {
-    "code": 12,
-    "test": 7,
-    "docs": 19,
-    "git": 11,
+    "code": 13,
+    "ci": 8,
+    "arch": 4,
+    "orch": 3,
     ...
   },
   "stats": {
-    "total": 97,
-    "with_modes": 29,
-    "with_dry_run": 29
+    "total": 48,
+    "with_modes": 5,
+    "with_dry_run": 15,
+    "skills_total": 41
   },
   "commands": [
     {
       "name": "code:lint",
       "category": "code",
-      "subcategory": "analysis",
-      "description": "Code quality checks with multiple modes",
+      "description": "Code style and quality checks with mode support",
       "file": "code/lint.md",
-      "modes": ["default", "debug", "optimize", "release"],
-      "related_commands": ["code:coverage", "test:run"]
+      "arguments": [...],
+      "modes": ["default", "debug", "optimize", "release"]
+    },
+    ...
+  ],
+  "skills_count": 41,
+  "skills_categories": {
+    "distribution": 6,
+    "workflow": 6,
+    ...
+  },
+  "skills": [
+    {
+      "name": "frontend-designer",
+      "slug": "frontend-designer",
+      "category": "design",
+      "description": "...",
+      "path": "skills/design/frontend-designer/SKILL.md",
+      "file": "skills/design/frontend-designer/SKILL.md"
     },
     ...
   ]
@@ -464,7 +516,7 @@ print(name)  # Output: code:lint
 # Pseudocode
 if not cache_exists():
     regenerate()
-elif any_md_file_newer_than_cache():
+elif any_command_or_skill_file_newer_than_cache():
     regenerate()
 else:
     load_cache()
@@ -490,10 +542,10 @@ def get_command_stats() -> dict:
 
 ```python
 {
-    "total": 97,
-    "categories": {"code": 12, "test": 7, ...},
-    "with_modes": 29,
-    "with_dry_run": 29,
+    "total": 48,
+    "categories": {"code": 13, "ci": 8, ...},
+    "with_modes": 5,
+    "with_dry_run": 15,
     "generated": "2026-01-17T10:30:00"
 }
 ```
@@ -571,12 +623,12 @@ for subcat, cmds in grouped.items():
 
 **Output:**
 
-```
+```text
 Subcategories:
-  analysis: 3 commands
-  development: 5 commands
-  general: 4 commands
+  general: 13 commands
 ```
+
+No current command sets a `subcategory`, so they all fall under `general`.
 
 ---
 
@@ -601,11 +653,10 @@ def get_category_info(category: str) -> dict:
 ```python
 {
     'name': 'code',
-    'count': 12,
+    'count': 13,
     'commands': [...],  # List of command dicts
     'subcategories': {  # Grouped by subcategory
-        'analysis': [...],
-        'development': [...]
+        'general': [...]
     },
     'icon': '💻'
 }
@@ -765,7 +816,7 @@ if cmd:
     "tutorial_level": "beginner",           # Tutorial difficulty
     "tutorial_file": "path/to/tutorial.md", # External tutorial
     "related_commands": [                   # Related commands
-        "code:coverage", "test:run"
+        "code:debug", "test"
     ],
     "tags": ["quality", "linting"],         # Search tags
     "project_types": ["python", "node"],    # Applicable projects
@@ -786,8 +837,10 @@ if cmd:
 
 ### Category Icons
 
+`get_category_info()` maps categories to icons. Categories not in the map get `📁`.
+
 ```python
-CATEGORY_ICONS = {
+icons = {
     'code': '💻',
     'test': '🧪',
     'docs': '📄',
@@ -826,7 +879,7 @@ for cmd in commands:
 ### Example 2: Browse by Category
 
 ```python
-from commands._discovery import get_commands_by_category, CATEGORY_ICONS
+from commands._discovery import get_commands_by_category, get_category_info
 
 for category in ['code', 'test', 'docs', 'git']:
     commands = get_commands_by_category(category)
@@ -939,7 +992,7 @@ except Exception as e:
 
 ```python
 # get_command_detail() returns None for ambiguous partial matches
-cmd = get_command_detail('status')  # Could be git:status or site:status
+cmd = get_command_detail('status')  # Returns None if several commands end with :status
 if cmd is None:
     print("Ambiguous command name. Please specify category:command")
 ```
@@ -950,7 +1003,7 @@ if cmd is None:
 
 | Operation | Complexity | Typical Time | Notes |
 |-----------|------------|--------------|-------|
-| `discover_commands()` | O(n files) | 12ms (97 files) | Linear with file count |
+| `discover_commands()` | O(n files) | 12ms (measured with 97 files) | Linear with file count |
 | `load_cached_commands()` | O(1) cached | <2ms cached | O(n) uncached |
 | `get_command_stats()` | O(1) | <1ms | Read from cache |
 | `get_commands_by_category()` | O(n commands) | <1ms | Linear filter |
@@ -972,34 +1025,33 @@ python3 commands/_discovery.py
 **Output:**
 
 ```
-Discovering commands...
+Discovering commands and skills...
 
-Found 97 commands
+Found 48 commands, 41 skills
 
-Categories:
-  arch: 1
+Command categories:
+  arch: 4
+  brainstorm: 1
+  brief: 1
   check: 1
-  ci: 3
-  code: 12
-  dist: 1
-  do: 1
-  docs: 19
-  git: 11
-  hub: 1
-  orchestrate: 1
-  plan: 3
-  site: 16
-  smart-help: 1
-  test: 7
-  utils: 5
-  workflow: 2
+  ci: 8
+  code: 13
+  ...
+
+Skill categories:
+  architecture: 1
+  ci: 1
+  code: 4
+  design: 3
+  ...
 
 Caching to /path/to/commands/_cache.json...
 
 Statistics:
-  Total: 97
-  With modes: 29
-  With dry-run: 29
+  Commands total: 48
+  Skills total: 41
+  With modes: 5
+  With dry-run: 15
   Generated: 2026-01-17T10:30:00.123456
 
 ✓ Done!

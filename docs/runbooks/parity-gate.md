@@ -10,8 +10,7 @@ measurement to confirm the cost-weighted token reduction is real and materially 
 
 ## Prerequisites
 
-- Tasks 7, 9, 10, 11 merged to `dev`
-- `scripts/orchestrate-token-report.py` available on PATH
+- `scripts/orchestrate-token-report.py` is present (it ships with craft; run it from the repo root)
 - A **reference task**: one representative SPEC/ORCHESTRATE file used for both engines
   in every pair (keeps the task constant across runs)
 
@@ -21,7 +20,7 @@ measurement to confirm the cost-weighted token reduction is real and materially 
 
 Run each pair back-to-back on the same reference task. Cold-cache both engines.
 
-For each pair `i` (i = 1 … 5):
+For each pair `i` (i = 1 … 5), create `.craft/parity-gate-results/pair_${i}/` first:
 
 1. **Fanout run** — fresh session (cold cache):
 
@@ -29,7 +28,8 @@ For each pair `i` (i = 1 … 5):
    /craft:orch --engine=fanout   # or current default
    # capture the session marker printed at end of run
    MARKER_F=$(...)
-   python3 scripts/orchestrate-token-report.py "$MARKER_F" --json > pair_${i}_fanout.json
+   python3 scripts/orchestrate-token-report.py "$MARKER_F" --json \
+     > .craft/parity-gate-results/pair_${i}/fanout.json
    ```
 
 2. **Workflow run** — fresh session (cold cache):
@@ -37,10 +37,11 @@ For each pair `i` (i = 1 … 5):
    ```bash
    /craft:orch --engine=workflow
    MARKER_W=$(...)
-   python3 scripts/orchestrate-token-report.py "$MARKER_W" --json > pair_${i}_workflow.json
+   python3 scripts/orchestrate-token-report.py "$MARKER_W" --json \
+     > .craft/parity-gate-results/pair_${i}/workflow.json
    ```
 
-3. Record both JSON outputs to `.craft/parity-gate-results/pair_${i}/`.
+3. Check that each JSON has `marker.engine` set to `fanout` or `workflow`. The report script uses it to pair the runs.
 
 > **Cold-cache discipline**: close and reopen the Claude Code session between runs so
 > prompt-cache hits from the previous run do not carry over. Verify `cache_read` tokens
@@ -50,21 +51,18 @@ For each pair `i` (i = 1 … 5):
 
 ## Metric: Cost-Weighted Tokens
 
-```
+```text
 cost_weighted = input_tokens * 1.0
               + output_tokens * 5.0
-              + cache_creation_tokens * 1.25
-              + cache_read_tokens * 0.1
+              + cache_creation_input_tokens * 1.25
+              + cache_read_input_tokens * 0.1
 ```
 
-Extract from each JSON:
+The report already computes this. Read it from each JSON:
 
 ```python
 def cost_weighted(r):
-    return (r["input_tokens"] * 1.0
-          + r["output_tokens"] * 5.0
-          + r["cache_creation_tokens"] * 1.25
-          + r["cache_read_tokens"] * 0.1)
+    return r["run"]["cost_weighted"]
 ```
 
 ---
@@ -73,7 +71,7 @@ def cost_weighted(r):
 
 ### Per-pair reduction
 
-```
+```text
 d_i = (fanout_i - workflow_i) / fanout_i * 100   [% reduction]
 ```
 
@@ -158,7 +156,7 @@ the lower bound above 15% in a future gate.
 
 Store per-pair JSON files and the analysis notebook/script in:
 
-```
+```text
 .craft/parity-gate-results/
   pair_1/
     fanout.json
@@ -170,8 +168,8 @@ Store per-pair JSON files and the analysis notebook/script in:
   summary.json       # mean_d, CI, cohen_d, surprisal, decision
 ```
 
-`.craft/parity-gate-results/` is gitignored (raw telemetry). The `summary.json`
-**is** committed alongside the CHANGELOG entry when the decision is recorded.
+`.craft/parity-gate-results/` is gitignored, `summary.json` included. The CHANGELOG
+entry is the committed record of the decision.
 
 ---
 
@@ -185,7 +183,7 @@ python3 scripts/orchestrate-token-report.py --parity-gate \
     --floor 15 --out .craft/parity-gate-results/summary.json
 ```
 
-Decision output example:
+Decision output example (main fields; behavior parity is a manual check, not part of this output):
 
 ```json
 {
@@ -195,7 +193,6 @@ Decision output example:
   "surprisal_bits": 5.8,
   "floor_pct": 15,
   "ci_lower_clears_floor": true,
-  "parity_ok": true,
   "decision": "FLIP"
 }
 ```

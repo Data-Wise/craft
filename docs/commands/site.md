@@ -2,69 +2,48 @@
 
 > **TL;DR** (30 seconds)
 >
-> - **What:** 15 commands for complete documentation site lifecycle (build, update, deploy, check)
-> - **Why:** Zero-to-deployed in minutes with smart automation
-> - **How:** `/folio:site:build` to compile, `/folio:site:status` for health check
-> - **Next:** Run `/folio:site:update` for content sync or `/craft:site:deploy` to publish
+> - **What:** One craft command, `/craft:site:deploy`, publishes your documentation site to GitHub Pages
+> - **Why:** Build and publish in one step
+> - **How:** Run `/craft:site:deploy --dry-run` to preview, then `/craft:site:deploy`
+> - **Next:** Install the folio plugin to create, build, and check sites
 
-Full documentation site lifecycle management - 15 commands.
+Craft keeps only the deploy step. All other site work moved to the [folio plugin](../MIGRATION-v4.md).
 
 ## When to Use What
 
-| Scenario | Command | Why |
-|----------|---------|-----|
-| Already have mkdocs.yml, need to build | `/folio:site:build` | Compiles site without modifying config |
-| Push to GitHub Pages | `/craft:site:deploy` | Build + deploy in one step |
-| Content changed, update site | `/folio:site:update` | Sync code changes into site content |
-| Check site health | `/folio:site:check` | Validate config, links, deploy readiness |
-
-**Common confusion:**
-
-- **build vs deploy** — `build` compiles locally; `deploy` builds AND pushes to GitHub Pages
-- **update vs build** — `update` syncs content from code changes; `build` just compiles existing content
+| Scenario | Use |
+|----------|-----|
+| Push the site to GitHub Pages | `/craft:site:deploy` |
+| Preview the deployment first | `/craft:site:deploy --dry-run` |
+| Build, preview, or check a site | Ask folio: "build the site", "check site health" (`site-lifecycle` skill) |
+| Create or change a documentation site | `/folio:docs:site`, `/folio:docs:website` |
 
 ---
 
-## Management Commands
-
-### /folio:site:status
-
-Dashboard and health check
-
-### /folio:site:update
-
-Update site content from code changes
-
-### /folio:site:build
-
-Build site
+## Craft Command
 
 ### /craft:site:deploy
 
-Deploy to GitHub Pages
+Deploy the documentation site to GitHub Pages. The deploy step depends on the site type:
 
-### /folio:site:check
-
-Validate site configuration, broken links, and deployment readiness
-
-```bash
-/folio:site:check           # Full validation
-/folio:site:check --links   # Links only
-```
-
-## Framework Support
-
-### /craft:site:docs/frameworks
-
-Show supported documentation frameworks and their features
+| Framework | Deploy step |
+|-----------|-------------|
+| Quarto | `quarto publish gh-pages` |
+| pkgdown | Commit and push the built `docs/` folder |
+| MkDocs | `mkdocs gh-deploy` |
 
 ```bash
-/craft:site:docs/frameworks
+/craft:site:deploy             # Deploy
+/craft:site:deploy --dry-run   # Preview without deploying (alias: -n)
 ```
 
-**Supported:**
+See [the command page](site/deploy.md).
 
-- MkDocs Material (default)
-- Docusaurus
-- VuePress
-- Sphinx
+## Site Work in folio
+
+Install the folio plugin:
+
+```bash
+claude plugin marketplace add Data-Wise/claude-plugins
+claude plugin install folio@data-wise
+```

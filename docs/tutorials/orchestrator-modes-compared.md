@@ -25,9 +25,9 @@ Two different axes share the word "mode":
 | `/craft:orch:drive` | drives an approved **SPEC** to green via a `/goal` loop | one spec → autonomous completion |
 | `/craft:orch:workflow` | executes a **fixed coded program**; only fan-out *volume* flexes to data | known shapes: decompose → cover N → verify M → synthesize |
 
-**Rule of thumb:** improvise when the path is unknown (`orchestrate`), drive
-when you have an approved spec (`drive`), code it when the shape repeats and you
-want determinism + resumable replay (`workflow`). The four **execution** modes
+**Rule of thumb:** improvise when the path is unknown (`/craft:orch`), drive
+when you have an approved spec (`/craft:orch:drive`), code it when the shape repeats and you
+want determinism + resumable replay (`/craft:orch:workflow`). The four **execution** modes
 below apply to `/craft:orch`.
 
 ---
@@ -103,7 +103,7 @@ Choose: **Yes - Start Wave 1**
 **Step 4: Wave 1 Execution**
 
 ```
-Spawning Wave 2 agents...
+Spawning Wave 1 agents...
   arch-1: Design OAuth flow (running)
 
 [arch-1] Analyzing OAuth 2.0 requirements...
@@ -219,7 +219,7 @@ Next steps:
 ### When to Use Default Mode
 
 - ✅ Most tasks (balanced speed and oversight)
-- ✅ Unknown complexity (mode auto-adjusts)
+- ✅ Unknown complexity
 - ✅ Want checkpoints between major phases
 - ✅ Budget-conscious (moderate token usage)
 
@@ -238,7 +238,7 @@ Next steps:
 **Step 4: Wave 1 Execution (Verbose)**
 
 ```
-Spawning Wave 2 agents...
+Spawning Wave 1 agents...
   arch-1: Design OAuth flow (running)
 
 [arch-1] DEBUG: Starting architecture analysis...
@@ -396,7 +396,7 @@ Results summary:
 **Step 4: Wave 1 Execution (Full Audit)**
 
 ```
-Spawning Wave 2 agents...
+Spawning Wave 1 agents...
   arch-1: Design OAuth flow (running)
 
 [arch-1] Starting architecture analysis...
@@ -704,12 +704,11 @@ Output:
 **Solution:**
 
 ```bash
-# Use grep to filter agent output
-/craft:orch status | grep "ERROR"
-
-# Or redirect to file for later review
-/craft:orch "task" debug > orchestration-log.txt 2>&1
+# Read the agent dashboard instead of the full output
+/craft:orch status
 ```
+
+Or ask Claude to save the output to a file so you can review it later. Slash commands are not shell commands, so pipes (`|`) and redirects (`>`) do not work on them.
 
 ### Optimize Mode: Parallel Conflicts
 

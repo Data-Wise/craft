@@ -198,27 +198,30 @@ git pull origin main
 
 # Create and push tag
 git tag v1.20.0
-git push --tags
+git push origin v1.20.0
 ```
 
 ### Step 5.5: Post-Merge Docs Update (MANDATORY)
 
-After every merge to `dev`, run the post-merge docs update to catch newly shipped commands:
+After a PR merges to `dev` or `main`, run the post-merge docs update to catch newly shipped commands:
 
 ```bash
-/craft:docs:update --post-merge --since-release
+/craft:docs:update --post-merge
 ```
 
 This auto-fixes:
 
 - Nav entries in mkdocs.yml
-- REFCARD rows (via refcard-gen.sh)
 - Version references
+- Command counts
+- Broken links
 
 It prompts for:
 
-- Tutorials (when new command has `arguments:`)
+- Help files for new commands
+- Tutorials that reference changed APIs
 - Changelog draft
+- GIF regeneration
 
 **Do not skip this step.** Doc debt caught here takes 5 minutes. Doc debt caught at release takes longer and blocks the pipeline.
 
@@ -304,7 +307,7 @@ Verify that all downstream artifacts were updated correctly:
 
 | Check | Command | What to Verify |
 |-------|---------|----------------|
-| **Docs deploy** | `gh run list --workflow deploy-docs.yml --limit 1` | Deploy docs workflow ran successfully |
+| **Docs deploy** | `gh run list --workflow docs.yml --limit 1` | Deploy docs workflow ran successfully |
 | **Homebrew release** | `gh run list --workflow homebrew-release.yml --limit 1` | Homebrew release workflow ran successfully |
 | **Live site version** | Visit docs site, check version in footer/banner | Version matches the release |
 | **Formula content** | `brew info <formula>` or check tap repo | Formula URL and SHA256 point to new release |
@@ -315,7 +318,7 @@ Verify that all downstream artifacts were updated correctly:
 # Quick downstream check sequence
 gh run list --branch main --limit 5
 brew update && brew info craft
-curl -s https://data-wise.github.io/craft/ | grep -o 'v[0-9]*\.[0-9]*\.[0-9]*' | head -1
+curl -s https://data-wise.github.io/craft/ | grep -o 'version-[0-9]*\.[0-9]*\.[0-9]*' | head -1
 ```
 
 If any downstream check fails, investigate and fix before announcing the release.
@@ -383,7 +386,7 @@ For testing before full release:
 ```bash
 # Tag with pre-release identifier
 git tag v1.20.0-beta.1
-git push --tags
+git push origin v1.20.0-beta.1
 
 # Create pre-release on GitHub
 gh release create v1.20.0-beta.1 \
@@ -435,7 +438,7 @@ jobs:
 | Pre-release check | `/craft:check --for release` |
 | Update changelog | `/craft:docs:changelog` |
 | Create release PR | `gh pr create --base main --head dev` |
-| Create tag | `git tag v1.20.0 && git push --tags` |
+| Create tag | `git tag v1.20.0 && git push origin v1.20.0` |
 | Create release | `gh release create v1.20.0` |
 | Deploy docs | `/craft:site:deploy` |
 

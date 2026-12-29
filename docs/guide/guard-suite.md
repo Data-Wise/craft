@@ -24,7 +24,7 @@ The Guard Suite is a two-hook safety layer that intercepts destructive git opera
 ```
 PreToolUse event (Bash tool, git command)
   │
-  ├─ branch-guard.sh       ← commit/push protection (exits non-zero)
+  ├─ branch-guard.sh       ← commit/push protection (stderr + exit 2)
   │
   └─ no-switch-guard.sh    ← branch-switch / restore protection (emits permissionDecision JSON)
        │
@@ -35,10 +35,10 @@ PreToolUse event (Bash tool, git command)
 
 | Hook | Protects | Emission mechanism |
 |------|----------|--------------------|
-| `branch-guard.sh` | Commits to protected branches, force-push, branch deletion | exits non-zero + stderr (`[CONFIRM]` pattern) |
+| `branch-guard.sh` | Commits to protected branches, force-push, branch deletion | exit 2 + stderr (`[CONFIRM]` pattern) |
 | `no-switch-guard.sh` | `git switch`, `git checkout`, `git restore`, `git worktree add/remove/move` | `permissionDecision` JSON on stdout |
 
-The split matters because the two hook families have different output contracts with the Claude Code runtime. Branch-guard uses the model-mediated confirm pattern (stderr + exit 1); no-switch-guard uses the platform-native permission decision (stdout JSON). Merging them into one script would require picking one contract and losing the other.
+The split matters because the two hook families have different output contracts with the Claude Code runtime. Branch-guard uses the model-mediated confirm pattern (stderr + exit 2); no-switch-guard uses the platform-native permission decision (stdout JSON). Merging them into one script would require picking one contract and losing the other.
 
 ---
 
@@ -46,9 +46,9 @@ The split matters because the two hook families have different output contracts 
 
 `branch-guard.sh` has been the primary safeguard since v2.x. It gates:
 
-- Direct commits to `main` and `dev`
-- Force-push and `--delete-branch` operations
-- Smart-mode protection (new files on `dev`)
+- Direct commits to `main`
+- Force-push, `git branch -D`, and remote branch deletion
+- Smart-mode protection on `dev`/`draft`
 
 What it did not cleanly own was the _movement_ side: switching branches, checking out, restoring files, and adding/removing worktrees. Those operations were partially handled by duplicate restore/checkout checks inside `branch-guard.sh` that mixed two different emission mechanisms in one file.
 
@@ -91,7 +91,7 @@ The operation is low-risk but worth noting. The guard announces the action and p
 YELLOW announcements look like:
 
 ```
-[no-switch-guard] Switching to branch 'dev' (clean tree — proceeding)
+🔀 no-switch-guard: switching to 'dev' (clean tree, existing branch) — allowed. Heads-up so your next command isn't on the wrong branch.
 ```
 
 The model sees the announcement and can include it in its response. No confirmation is needed.
@@ -113,10 +113,8 @@ RED triggers a `permissionDecision` prompt (for no-switch-guard) or a `[CONFIRM]
 **Dirty-tree switch example:**
 
 ```
-[no-switch-guard] RED: git switch main with dirty working tree.
-  Uncommitted changes: src/foo.py (+14 / -3)
-  Switching to main would discard or stash these changes.
-  Allow? (y/N)
+Branch switch with a DIRTY working tree (uncommitted changes present).
+Approve only if you intend to carry/strand those changes.
 ```
 
 ---
@@ -139,6 +137,11 @@ Both guards read a shared registry before deciding whether to act.
       "enabled": true,
       "muted_until": null,
       "mute_window_min": 30
+    },
+    "reference-scope-guard": {
+      "enabled": true,
+      "muted_until": null,
+      "mute_window_min": 30
     }
   }
 }
@@ -149,12 +152,14 @@ Both guards read a shared registry before deciding whether to act.
 | State | `enabled` | `muted_until` | Behavior |
 |-------|-----------|---------------|----------|
 | Active | `true` | `null` | Full protection |
-| Muted | `true` | future timestamp | Silently allows everything until expiry |
-| Disabled | `false` | any | Permanently off until re-enabled |
+| Muted | `true` | future timestamp | Allows everything until expiry (see the exception below) |
+| Disabled | `false` | any | Off until re-enabled (see the exception below) |
 
 **Muting** is a temporary bypass — the guard stays registered and enabled in principle but bypasses all checks until `muted_until` expires. Use muting when you know you'll be making a series of legitimate branch switches and don't want to approve each one.
 
 **Disabling** is a permanent bypass (until you ask "guard enable `<name>`"). Use disabling only when you're doing extended work that genuinely doesn't need protection — not as a lazy alternative to muting.
+
+**Exception:** branch-guard still checks `rm -rf .git` and `git branch -D` while it is muted or disabled.
 
 ### Registry Reads and the jq Quirk
 
@@ -164,7 +169,7 @@ Guards read the registry with `jq`. There is a subtle quirk: the `enabled` field
 enabled=$(jq -r '.guards["no-switch-guard"].enabled' ~/.claude/guards.json)
 ```
 
-This is intentional. If the field were missing and the fallback were `true`, a corrupt or partial registry would silently re-enable a guard you intended to disable. Missing fields produce `null`, which is treated as "registry unreadable — fail open" (see Fail-Open Guarantee below).
+This is intentional. A guard turns itself off only when the value is exactly `false`. A missing field produces `null`, so the guard stays active (see [When the Registry Is Missing or Broken](#when-the-registry-is-missing-or-broken)).
 
 In jq, `false // true` evaluates to `true` (because `false` is falsy in jq's `//` operator). Do not add a `// true` fallback to the `enabled` read — it would make `"enabled": false` impossible to express.
 
@@ -202,50 +207,41 @@ Guard Suite status:
 ask "guard status"
 ```
 
-Prints a one-line summary per guard, plus the active profile if one is set.
+Prints the same table as `list`, plus the registry path, its modification time, and the active and muted counts.
 
-### `explain` — Why a guard fired
+### `explain` — What the guards would do with a command
 
 ```
-ask "guard explain no-switch-guard"
+ask "guard explain git switch main"
 ```
 
-Prints the harm taxonomy for a guard: which operations are GREEN/YELLOW/RED, and why each tier is classified as it is. Useful when you're unsure why a confirmation appeared.
+Runs the command text through the real classification logic of both hooks (see "The `--classify` / `GUARD_DRY_RUN=1` Mode" below) and prints one line per hook. The command itself is not run. Useful when you're unsure why a confirmation appeared.
 
-### `test` — Dry-run coverage check
+### `test` — Run the guard tests
 
 ```
 ask "guard test"
 ```
 
-Runs a dry-run sweep against known GREEN/YELLOW/RED operations and reports which are correctly handled. Equivalent to asking "audit guard" (guard-audit skill) but scoped to the guard-suite hooks only.
-
-```
-Guard coverage test:
-  GREEN ops: 8/8 pass
-  YELLOW ops: 3/3 pass
-  RED ops: 6/6 pass (4 ask, 2 block)
-```
+Runs `tests/test_branch_guard.sh` and `tests/test_no_switch_guard.sh` and reports pass, fail, or missing for each.
 
 ### `enable` — Re-enable a disabled guard
 
 ```
 ask "guard enable no-switch-guard"
 ask "guard enable branch-guard"
-ask "guard enable all"
 ```
 
-Sets `enabled: true` and clears `muted_until` in the registry.
+Sets `enabled: true` and clears `muted_until` in the registry. To turn on every guard at once, use the `focus` profile.
 
 ### `disable` — Disable a guard (permanent until re-enabled)
 
 ```
 ask "guard disable no-switch-guard"
 ask "guard disable branch-guard"
-ask "guard disable all"
 ```
 
-Sets `enabled: false`. The guard is skipped entirely on every subsequent invocation until you run `enable`.
+Sets `enabled: false`. The guard is skipped on every subsequent invocation until you run `enable`, except that branch-guard still checks `rm -rf .git` and `git branch -D`.
 
 ### `profile` — Apply a named configuration preset
 
@@ -269,7 +265,7 @@ Profiles let you switch between common guard configurations with a single comman
 ask "guard profile focus"
 ```
 
-Sets both guards to `enabled: true, muted_until: null`. Maximum protection. Use when you're in deep implementation work and want every safeguard active.
+Sets every guard to `enabled: true, muted_until: null`. Maximum protection. Use when you're in deep implementation work and want every safeguard active.
 
 ```
 [guard] Profile 'focus' applied: all guards enabled.
@@ -283,7 +279,7 @@ Sets both guards to `enabled: true, muted_until: null`. Maximum protection. Use 
 ask "guard profile yolo"
 ```
 
-Mutes both guards for 30 minutes. Use for exploratory sessions where you'll be switching branches, creating branches, and discarding changes frequently and know what you're doing.
+Mutes every guard for 30 minutes. Use for exploratory sessions where you'll be switching branches, creating branches, and discarding changes frequently and know what you're doing.
 
 ```
 [guard] Profile 'yolo' applied: all guards muted for 30m.
@@ -340,21 +336,19 @@ ground truth instead of LLM narration. It does **not** change either script's ac
 mechanism (exit 2+stderr vs. `permissionDecision` JSON stay separate, per the rejected-unification
 decision in `SPEC-craft-guard-suite-2026-06-19.md` §2).
 
-## Fail-Open Guarantee
+## When the Registry Is Missing or Broken
 
-The Guard Suite is designed to never lock you out, even when something goes wrong with the registry or the `jq` binary.
-
-**Fail-open conditions:**
+A guard turns off only when the registry says so. A missing or broken registry leaves the guards on.
 
 | Condition | Behavior |
 |-----------|----------|
-| `~/.claude/guards.json` missing | Guard proceeds (allows the operation) |
-| `jq` not found on PATH | Guard proceeds |
-| Registry is malformed JSON | Guard proceeds |
-| `enabled` field is `null` or missing | Guard proceeds |
+| `~/.claude/guards.json` missing | Guard stays active |
+| Registry is malformed JSON | Guard stays active |
+| `enabled` field is `null` or missing | Guard stays active |
+| `jq` not found on PATH | Branch-guard stays active (it reads the command another way); no-switch-guard cannot read the command and allows it |
 | `muted_until` field is unparseable | Guard treats it as `null` (not muted) |
 
-Fail-open means a broken registry degrades to "no protection" rather than "locked out." This is intentional: the Guard Suite is a safety aid, not a security boundary. You can always operate normally even if the guards are misbehaving — then fix the registry afterward.
+The Guard Suite is a safety aid, not a security boundary. You can still run a git command yourself in your own terminal, where the hooks do not fire.
 
 To verify the registry is healthy:
 
@@ -362,7 +356,7 @@ To verify the registry is healthy:
 ask "guard status"
 ```
 
-If status shows guards as active, the registry is readable. If it shows "registry unreadable," check `~/.claude/guards.json` for syntax errors.
+If status shows guards as active, the registry is readable. If it cannot read the registry, check `~/.claude/guards.json` for syntax errors.
 
 ---
 
@@ -392,11 +386,12 @@ bash scripts/install-guards.sh
 
 This script:
 
-1. Registers `branch-guard.sh` and `no-switch-guard.sh` as PreToolUse hooks in your Claude Code settings
+1. Registers `branch-guard.sh`, `no-switch-guard.sh`, and `reference-scope-guard.sh` as PreToolUse hooks in your Claude Code settings
 2. Creates `~/.claude/guards.json` with default values if it doesn't exist
-3. Verifies `jq` is available (warns if not, but does not abort)
 
-After installation, ask "guard status" to confirm both guards are active.
+Steps 1 and 2 need `jq`. Without it, the script copies the hook files, prints the settings entries to add by hand, and stops.
+
+After installation, ask "guard status" to confirm the guards are active.
 
 ---
 

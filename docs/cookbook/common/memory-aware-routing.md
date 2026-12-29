@@ -131,7 +131,7 @@ If you're already in a worktree on a `feature/*` branch:
 | Memory lookup | MEMORY.md has match | Advisory note | ~0s |
 | Insights check | Recent friction matches | Advisory note | ~0s |
 | Pipeline suggestion | Score >= 6, no spec | Prompt (optional) | User choice |
-| Spec auto-load | Spec matches task | Agent gets context | ~0s |
+| Spec auto-load | Spec matches task | Command sequence gets context | ~0s |
 
 ---
 

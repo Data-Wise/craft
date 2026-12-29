@@ -1,7 +1,5 @@
 # Tutorial: Git Worktree Setup and Workflow
 
-> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. The concepts below are still accurate; replace any `/craft:git:worktree <args>` example with a natural request (e.g. "create a worktree for feature/x") and the skill runs the equivalent steps. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) for the current reference.
-
 > **What you'll learn:** How to use git worktrees with craft's auto-setup feature for parallel development without branch switching.
 >
 > **Level:** Beginner to Intermediate
@@ -67,38 +65,17 @@ A worktree is a separate folder where a different branch is checked out. Instead
 
 ## Part 2: First-Time Setup
 
-### Step 2.1: Create the Worktree Folder
+### Step 2.1: Know Where Worktrees Go
 
-```bash
-/craft:git:worktree setup
+There is nothing to set up. `git worktree add` creates the folder the first time you use it.
+
+Craft's convention is one shared folder per project:
+
+```text
+~/.git-worktrees/<project>/feature-<name>/   ← branch feature/<name>
 ```
 
-**Output:**
-
-```
-Worktree Setup Plan:
-  Project: craft
-  Main repo: ~/projects/dev-tools/craft
-  Worktree folder: ~/.git-worktrees/craft/
-
-  This will create the parent folder for all worktrees.
-
-? Proceed with worktree setup?
-  > Yes - Create folder (Recommended)
-    Choose different location
-    Cancel
-
-  [1/1] Creating ~/.git-worktrees/craft/... ✅
-
-Setup complete!
-Next: /craft:git:worktree create feature/my-feature
-```
-
-**What happened:**
-
-- Created `~/.git-worktrees/craft/` directory
-- This folder will contain all future worktrees for this project
-- Main repo stays at `~/projects/dev-tools/craft` on `main` branch
+Your main repo stays where it is (e.g., `~/projects/dev-tools/craft`).
 
 ### Step 2.2: Verify Main Repo Branch
 
@@ -111,7 +88,7 @@ git branch --show-current
 **IMPORTANT:** The main repo should always stay on `main` (or `dev` if that's your integration branch). Never do feature work in the main repo after setting up worktrees.
 
 !!! tip "Branch Protection (v2.16.0)"
-    Craft includes a `branch-guard.sh` PreToolUse hook that **automatically prevents** accidental edits on protected branches. With it enabled, `main` blocks all edits and `dev` blocks new code files — so even if you forget to switch to a worktree, the guard catches it. Ask "protect" or "unprotect" (dev/git skill) to manage it.
+    Craft includes a `branch-guard.sh` PreToolUse hook that **automatically prevents** accidental edits on protected branches. With it enabled, `main` blocks all edits; on `dev`, new code files are allowed with a note that feature branches are the convention. Ask "protect" or "unprotect" (dev/git skill) to manage it.
 
 ---
 
@@ -120,52 +97,28 @@ git branch --show-current
 ### Step 3.1: Create a Feature Worktree
 
 ```bash
-/craft:git:worktree create feature/add-auth
+cd ~/projects/dev-tools/craft
+git worktree add ~/.git-worktrees/craft/feature-add-auth -b feature/add-auth dev
 ```
 
-**Output (with new interactive preview):**
+This creates the folder and the branch `feature/add-auth`, starting from `dev`.
 
-```
+**Or ask Claude:** "create a worktree for feature/add-auth". The `dev/git` skill shows a plan first:
+
+```text
 Worktree Setup Plan:
   Project: craft
   Action: create
   Branch: feature/add-auth
-  Base: dev
   Location: ~/.git-worktrees/craft/feature-add-auth
-
-  Steps:
-  1. Create worktree directory
-  2. Create branch from dev
-  3. Install dependencies (Python detected)
-  4. Auto-setup workflow files (scope: medium)
-
-? Proceed with this worktree setup?
-  > Yes - Create worktree (Recommended)
-    Change base branch (currently: dev)
-    Change location
-    Cancel
 ```
 
-Choose **"Yes - Create worktree"**.
+It then asks **"Proceed with this worktree setup?"** with four choices: Yes - Create worktree (Recommended), Change base branch, Change location, Cancel.
 
-**Execution:**
+After you confirm, the skill creates the worktree and installs dependencies for your project type (for example, `npm install` when it finds `package.json`). With plain `git worktree add`, install them yourself.
 
-```
-[1/4] Creating directory... ✅
-  Created: ~/.git-worktrees/craft/feature-add-auth
-
-[2/4] Creating branch from dev... ✅
-  Branch: feature/add-auth
-  Base: dev
-  Commits ahead: 0
-
-[3/4] Installing dependencies... ✅
-  Detected: Python (pyproject.toml)
-  Ran: pip install -e .
-  Installed: 23 packages
-
-[4/4] Auto-setup workflow files...
-```
+!!! note "Branch from dev"
+    The skill only creates worktrees from `dev`, never from `main`. If you are on `main`, it asks you to run `git checkout dev` first.
 
 ---
 
@@ -173,63 +126,31 @@ Choose **"Yes - Create worktree"**.
 
 ### Step 4.1: Scope Detection Prompt
 
-After creating the worktree, craft detects the scope from your branch pattern:
-
-```
-Scope Detection:
-  Branch: feature/add-auth
-  Pattern: feature/* → Medium scope
-
-Medium scope features typically:
-  - Add new functionality (not just bug fixes)
-  - Require planning across multiple files
-  - Take 2-8 hours of focused work
-  - Need orchestration or spec documents
-
-? What workflow files should I create?
-  > Create ORCHESTRATE file (Recommended)
-    Multi-phase project (ORCHESTRATE + SPEC + .STATUS + CLAUDE.md)
-    Minimal (no files)
-    Custom
-```
+When you create the worktree through the skill, it detects the scope from your branch name and offers to create workflow files. It asks before it creates any file.
 
 **Scope Detection Rules:**
 
-| Branch Pattern | Detected Scope | Auto-Creates |
+| Branch Pattern | Detected Scope | Offers to Create |
 |----------------|---------------|--------------|
-| `fix/*` | Small (< 2 hours) | Nothing |
-| `feature/*` | Medium (2-8 hours) | ORCHESTRATE file |
-| `v*` (e.g., `v2.9.0`) | Release | ORCHESTRATE + SPEC |
-| User chooses "Multi-phase" | Large (> 8 hours) | All files |
+| `fix/*` | Small | Nothing |
+| `feature/*` | Medium | ORCHESTRATE file |
+| `v*` (release) | Release | ORCHESTRATE + SPEC |
+| You choose "multi-phase" | Large | ORCHESTRATE + SPEC + `.STATUS` + `CLAUDE.md` |
+| You choose "custom" | Custom | Asks what to create |
 
 ### Step 4.2: ORCHESTRATE File Creation
 
-Choose **"Create ORCHESTRATE file"**:
+For `feature/add-auth`, accept the offer to create an ORCHESTRATE file. The skill writes `ORCHESTRATE-add-auth.md` in the worktree.
 
-```
-Creating workflow files...
+**Next steps:**
 
-  ✅ ORCHESTRATE-add-auth.md (template created)
+1. `cd ~/.git-worktrees/craft/feature-add-auth`
+2. Review and customize `ORCHESTRATE-add-auth.md`
+3. Start development
 
-Template includes:
-  - Feature overview
-  - Acceptance criteria
-  - Implementation phases
-  - How to start
-  - Testing checklist
+### Step 4.3: What an ORCHESTRATE File Can Look Like
 
-Worktree ready!
-  Location: ~/.git-worktrees/craft/feature-add-auth
-  Branch: feature/add-auth
-  Files: ORCHESTRATE-add-auth.md
-
-Next steps:
-  1. cd ~/.git-worktrees/craft/feature-add-auth
-  2. Review and customize ORCHESTRATE-add-auth.md
-  3. Start development
-```
-
-### Step 4.3: What the ORCHESTRATE Template Contains
+A filled-in example:
 
 ```markdown
 # Feature: Add Auth
@@ -284,7 +205,7 @@ Next steps:
 - Gives you a structured starting point
 - Breaks work into phases
 - Tracks acceptance criteria
-- Serves as PR description draft
+- Gives you material for the PR description
 
 ---
 
@@ -343,46 +264,20 @@ As you work, check off items in `ORCHESTRATE-add-auth.md`:
 
 ### Step 6.1: When to Use Multi-Phase Setup
 
-For larger features (> 8 hours), choose **"Multi-phase project"** during auto-setup:
+For larger features, ask for a multi-phase project when you create the worktree:
 
-```bash
-/craft:git:worktree create feature/v2.9.0
-```
-
-**Scope detection:**
-
-```
-Scope Detection:
-  Branch: feature/v2.9.0
-  Pattern: v* → Release scope
-
-? What workflow files should I create?
-    Create ORCHESTRATE file
-  > Multi-phase project (ORCHESTRATE + SPEC + .STATUS + CLAUDE.md)
-    Minimal (no files)
-    Custom
-```
-
-Choose **"Multi-phase project"**.
+> "Create a worktree for feature/v2.9.0 as a multi-phase project"
 
 ### Step 6.2: Files Created
 
-```
-Creating workflow files...
+The multi-phase choice creates or updates four files:
 
-  ✅ ORCHESTRATE-v2.9.0.md
-  ✅ docs/specs/SPEC-v2.9.0-2026-01-29.md
-  ✅ .STATUS (updated with worktree info)
-  ✅ CLAUDE.md (updated with active worktrees)
+- `ORCHESTRATE-v2.9.0.md` — Task plan with phases
+- `SPEC-v2.9.0-2026-01-29.md` — Requirements and design
+- `.STATUS` — Gets an entry for the worktree
+- `CLAUDE.md` — Gets a row for the worktree
 
-Files created:
-  - ORCHESTRATE-v2.9.0.md — Task plan with phases
-  - docs/specs/SPEC-v2.9.0-2026-01-29.md — Requirements and design
-  - .STATUS — Marks branch as WIP in project status
-  - CLAUDE.md — Adds worktree to "Active Development" section
-```
-
-**SPEC file template:**
+**Example SPEC file:**
 
 ```markdown
 # SPEC: v2.9.0 Release
@@ -425,7 +320,7 @@ See ORCHESTRATE-v2.9.0.md for detailed task breakdown.
 
 ### Step 7.1: Pre-Finish Checklist
 
-Before running `/craft:git:worktree finish`, verify:
+Before you finish the worktree, verify:
 
 ```bash
 # 1. All changes committed
@@ -436,61 +331,24 @@ git status
 git fetch origin dev
 git rebase origin/dev
 
-# 3. Tests pass
+# 3. Tests pass (run this one in Claude Code)
 /craft:check
 ```
 
 ### Step 7.2: Run Finish Workflow
 
-```bash
-/craft:git:worktree finish
-```
+Start Claude Code in the worktree and ask:
 
-**Output:**
+> "Finish this worktree"
 
-```
-Finish Feature Workflow:
-  Branch: feature/add-auth
-  Commits: 7 since branching from dev
-  Target: dev
+The `dev/git` skill shows its plan, asks you to confirm, then does four things:
 
-  Steps:
-  1. Run tests
-  2. Generate changelog entry
-  3. Remove ORCHESTRATE files (merge cleanup)
-  4. Create pull request
+1. Runs your tests (it detects the test command from the project type)
+2. Generates a changelog entry
+3. Removes `ORCHESTRATE-*.md` files, which must not merge to `dev`
+4. Opens a pull request to `dev` (or `main` if the repo has no `dev` branch)
 
-? Proceed with finish workflow?
-  > Yes - Complete feature (Recommended)
-    Skip tests (faster)
-    Draft PR (don't notify reviewers)
-    Cancel
-
-[1/4] Running tests... ✅
-  Detected: Python (pytest)
-  Ran: pytest -v
-  Result: 47/47 passed
-
-[2/4] Generating changelog... ✅
-  Branch type: feature/* → "Added" section
-  Entry: "Add OAuth 2.0 authentication system"
-
-[3/4] Removing ORCHESTRATE files... ✅
-  Found: ORCHESTRATE-add-auth.md
-  Removed (merge cleanup)
-
-[4/4] Creating pull request... ✅
-  Title: feat: Add OAuth 2.0 authentication
-  Base: dev
-  PR: https://github.com/Data-Wise/craft/pull/42
-
-Finish workflow complete!
-
-Next steps:
-  1. Review PR: gh pr view 42
-  2. Request reviews
-  3. After merge: /craft:git:worktree clean
-```
+To change that, say so in the request: "skip the tests", "make it a draft PR", or "target main".
 
 ### Step 7.3: Clean Up After Merge
 
@@ -504,34 +362,22 @@ cd ~/projects/dev-tools/craft
 git checkout dev
 git pull origin dev
 
-# Clean up the merged worktree
-/craft:git:worktree clean
+# Remove the merged worktree
+git worktree remove ~/.git-worktrees/craft/feature-add-auth
+
+# Clear stale worktree references
+git worktree prune
+
+# Delete the local branch
+git branch -d feature/add-auth
 ```
 
-**Output:**
+**Or ask Claude:** "clean up merged worktrees". The skill finds worktrees for merged branches and confirms each removal with you.
 
-```
-Cleaning merged worktrees...
+Check what is left:
 
-Checking: feature-add-auth
-  Branch: feature/add-auth
-  Merged: ✓ (merged into dev)
-  Location: ~/.git-worktrees/craft/feature-add-auth
-
-? Remove worktree for merged branch feature/add-auth?
-  > Yes - Remove (Recommended)
-    Keep for reference
-    Skip
-
-[1/2] Removing worktree... ✅
-  Removed: ~/.git-worktrees/craft/feature-add-auth
-
-[2/2] Deleting local branch... ✅
-  Deleted: feature/add-auth
-
-Cleanup complete!
-  Removed: 1 worktree
-  Remaining: 0 active worktrees
+```bash
+git worktree list
 ```
 
 ---
@@ -547,7 +393,7 @@ cd ~/.git-worktrees/craft/feature-add-auth
 # Urgent bug comes in
 # Don't stash! Just create a new worktree:
 cd ~/projects/dev-tools/craft
-/craft:git:worktree create fix/urgent-login-bug
+git worktree add ~/.git-worktrees/craft/fix-urgent-login-bug -b fix/urgent-login-bug dev
 
 # Work on hotfix in separate folder
 cd ~/.git-worktrees/craft/fix-urgent-login-bug
@@ -565,55 +411,24 @@ cd ~/.git-worktrees/craft/feature-add-auth
 cd ~/projects/dev-tools/craft
 git branch --show-current
 # Oops: feature/add-auth (should be on main!)
-
-# Use the "move" action to fix this
-/craft:git:worktree move
 ```
 
-**Output:**
+**Ask Claude:** "move this branch to a worktree". The `dev/git` skill then:
 
-```
-Move Branch to Worktree:
-  Current branch: feature/add-auth
-  Uncommitted files: 15
+1. Stashes your work, including untracked files
+2. Switches the main repo to `main`
+3. Creates a worktree for `feature/add-auth`
+4. Restores your stashed work in the worktree
+5. Installs dependencies
 
-  This will:
-  1. Stash your work
-  2. Switch main repo to 'main'
-  3. Create worktree for feature/add-auth
-  4. Restore your stashed work in the worktree
-
-? Move feature/add-auth to worktree?
-  > Yes - Move (Recommended)
-    Cancel
-
-[1/5] Stashing work... ✅
-  Stashed: 15 files
-
-[2/5] Switching to main... ✅
-  Main repo now on: main
-
-[3/5] Creating worktree... ✅
-  Location: ~/.git-worktrees/craft/feature-add-auth
-
-[4/5] Restoring work... ✅
-  Applied stash: 15 files restored
-
-[5/5] Installing dependencies... ✅
-
-Done! Your setup:
-  Main repo: ~/projects/dev-tools/craft (main)
-  Feature work: ~/.git-worktrees/craft/feature-add-auth
-
-All 15 uncommitted files are now in the worktree.
-```
+Your uncommitted files are now in `~/.git-worktrees/craft/feature-add-auth`, and the main repo is back on `main`.
 
 ### Scenario 3: Running Dev Servers in Parallel
 
 ```bash
 # Create worktrees for frontend and backend work
-/craft:git:worktree create feature/frontend-redesign
-/craft:git:worktree create feature/api-v2
+git worktree add ~/.git-worktrees/craft/feature-frontend-redesign -b feature/frontend-redesign dev
+git worktree add ~/.git-worktrees/craft/feature-api-v2 -b feature/api-v2 dev
 
 # Terminal 1: Run frontend dev server
 cd ~/.git-worktrees/craft/feature-frontend-redesign
@@ -636,14 +451,14 @@ claude  # Work on frontend while both servers run
 
 ```bash
 # Error
-git: branch 'feature/add-auth' already exists
+fatal: a branch named 'feature/add-auth' already exists
 
-# Solution: Use existing branch
-/craft:git:worktree create feature/add-auth --use-existing
+# Solution: Use the existing branch (no -b)
+git worktree add ~/.git-worktrees/craft/feature-add-auth feature/add-auth
 
-# Or: Delete and recreate
+# Or: Delete and recreate (this discards the branch's unmerged commits)
 git branch -D feature/add-auth
-/craft:git:worktree create feature/add-auth
+git worktree add ~/.git-worktrees/craft/feature-add-auth -b feature/add-auth dev
 ```
 
 ### Issue: Dependencies Not Installed
@@ -651,22 +466,21 @@ git branch -D feature/add-auth
 ```bash
 # After creating worktree, dependencies are missing
 
-# Solution: Install manually
+# Solution: Install them in the worktree
 cd ~/.git-worktrees/craft/feature-add-auth
-/craft:git:worktree install
-
-# Or run project-specific install
 npm install        # Node.js
 pip install -e .   # Python
 ```
+
+Or ask Claude: "install dependencies in this worktree".
 
 ### Issue: Can't Delete Worktree
 
 ```bash
 # Error
-fatal: worktree still has modifications
+fatal: '...' contains modified or untracked files, use --force to delete it
 
-# Solution 1: Force remove
+# Solution 1: Force remove (this discards the uncommitted changes)
 git worktree remove ~/.git-worktrees/craft/feature-add-auth --force
 
 # Solution 2: Commit or discard changes first
@@ -682,45 +496,27 @@ git add . && git commit -m "WIP"
 # Path is too long for macOS
 ~/.git-worktrees/craft/feature-very-long-descriptive-branch-name/
 
-# Solution: Use shorter location
-/craft:git:worktree create feature/short-name
+# Solution: Use a shorter name
+git worktree add ~/.git-worktrees/craft/feature-short-name -b feature/short-name dev
 ```
 
 ---
 
 ## After Brainstorm: Creating ORCHESTRATE Files
 
-If you used `/brainstorm` to plan a feature and captured a spec, you can create an ORCHESTRATE file and worktree in one step:
+If you used `/craft:brainstorm` to plan a feature and captured a spec, `/craft:plan` can turn it into an ORCHESTRATE file and worktree:
 
 ### From Brainstorm to Worktree
 
 ```bash
 # 1. Brainstorm produces a spec
-/brainstorm d:8 f "user notifications"
-# → BRAINSTORM-notifications-2026-02-15.md saved
-# → "Capture as spec?" → Yes
-# → docs/specs/SPEC-notifications-2026-02-15.md saved
+/craft:brainstorm deep feat save "user notifications"
+# → Writes a BRAINSTORM file and docs/specs/SPEC-<topic>-<date>.md
 
 # 2. Create ORCHESTRATE + worktree from the spec
-/craft:plan docs/specs/SPEC-notifications-2026-02-15.md
-
-# Output:
-# Orchestration Plan:
-#   Spec: SPEC-notifications-2026-02-15.md
-#   Phases found: 3 (setup, implementation, integration)
-#   Branch: feature/notifications
-#   Worktree: ~/.git-worktrees/craft/feature-notifications
-#
-# ? Proceed?
-#   > Yes - Create ORCHESTRATE + worktree (Recommended)
-#     ORCHESTRATE only (no worktree)
-#     Modify phases
-#     Cancel
-#
-# Created:
-#   ✅ ORCHESTRATE-notifications.md (in worktree root)
-#   ✅ Worktree at ~/.git-worktrees/craft/feature-notifications
-#   ✅ .STATUS updated with worktree entry
+/craft:plan notifications
+# → Finds the spec and offers /craft:grill first (you can decline)
+# → Then asks: ORCHESTRATE + worktree, ORCHESTRATE only, modify, or cancel
 
 # 3. Start working
 cd ~/.git-worktrees/craft/feature-notifications
@@ -734,27 +530,17 @@ The generated ORCHESTRATE file includes:
 
 - **Objective** — pulled from spec summary
 - **Phase breakdown** — with tasks, priorities, and effort estimates
-- **Friction prevention** — based on insights from past sessions
+- **Friction prevention** — reminders such as verifying the working directory and testing each phase
 - **Acceptance criteria** — from the spec
 - **Verification commands** — test and validation commands for the project
 - **Session instructions** — how to start, what to read first, phase-by-phase guidance
 
 ### Without a Spec
 
-If you don't have a spec, `/craft:plan` will scan for available specs and brainstorms:
+If you don't have a spec, `/craft:plan` sends you to `/craft:brainstorm` to write one. Preview where it would send you first:
 
 ```bash
-/craft:plan
-
-# Output:
-# Available specs:
-#   1. SPEC-auth-2026-02-10.md (no ORCHESTRATE yet)
-#   2. SPEC-dashboard-2026-02-12.md (has ORCHESTRATE)
-#
-# Brainstorms without specs:
-#   3. BRAINSTORM-caching-2026-02-14.md (offer to create spec first)
-#
-# ? Which one?
+/craft:plan "caching" --dry-run
 ```
 
 ---
@@ -764,18 +550,18 @@ If you don't have a spec, `/craft:plan` will scan for available specs and brains
 You've learned:
 
 - What worktrees are and when to use them (parallel development without branch switching)
-- How to set up worktrees for your project (`/craft:git:worktree setup`)
-- How to create a worktree with auto-setup (`/craft:git:worktree create`)
+- Where worktrees go (`~/.git-worktrees/<project>/`)
+- How to create a worktree (`git worktree add`, or ask "create a worktree for feature/x")
 - What scope detection does and what files it creates (ORCHESTRATE, SPEC, .STATUS, CLAUDE.md)
 - How to work in a worktree (customize ORCHESTRATE, track progress)
-- How to finish and clean up (`/craft:git:worktree finish`, `/craft:git:worktree clean`)
+- How to finish and clean up (ask "finish this worktree", then `git worktree remove` and `git worktree prune`)
 - Real-world scenarios (hotfixes, forgot to create worktree, parallel dev servers)
 
 ---
 
 ## Next Steps
 
-- **Command reference:** [/craft:git:worktree](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Full documentation
+- **Full reference:** [Worktree reference](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Full documentation
 - **Quick reference:** [Git Worktree Refcard](../reference/REFCARD-GIT-WORKTREE.md) — Cheat sheet
 - **Workflow guide:** [Git Feature Workflow](../workflows/git-feature-workflow.md) — Complete git workflow
 - **Pattern guide:** [Interactive Commands Guide](../guide/interactive-commands.md) — How this pattern works

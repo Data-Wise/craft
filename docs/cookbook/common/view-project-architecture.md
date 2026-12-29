@@ -38,11 +38,11 @@ I want a quick overview of my project's structure, dependencies, and key compone
    Type: Plugin (detected from .claude-plugin/)
 
    Directory Structure:
-     commands/    108 command files across 8 categories
-     agents/      8 agent definitions
-     skills/      21 skill modules
-     utils/       7 Python utilities
-     tests/       16 test files (1432 tests)
+     commands/    48 command files
+     agents/      2 agent definitions
+     skills/      41 skill modules
+     utils/       Python utilities
+     tests/       Test files
 
    Key Entry Points:
      commands/do.md         Smart routing hub
@@ -58,7 +58,7 @@ I want a quick overview of my project's structure, dependencies, and key compone
 3. **Explore a specific area**
 
    ```bash
-   /craft:arch:analyze commands
+   /craft:arch:analyze debug commands/
    ```
 
    Why: Narrows the analysis to one directory for a deeper look at that subsystem
@@ -69,6 +69,6 @@ I want a quick overview of my project's structure, dependencies, and key compone
 
 ## What's Next
 
-- [Architecture Commands Reference](../../commands/arch.md) -- All 12 architecture commands
+- [Architecture Commands Reference](../../commands/arch.md) -- All 4 architecture commands
 - [Craft Architecture Guide](../../architecture.md) -- How the Craft plugin itself is built
 - [Find the Right Command](find-the-right-command.md) -- Discover more commands with the Hub

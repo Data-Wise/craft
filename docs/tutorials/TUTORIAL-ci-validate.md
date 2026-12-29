@@ -2,7 +2,7 @@
 
 By the end of this tutorial you will have:
 
-- Validated your `.github/workflows/ci.yml` against your project configuration
+- Validated your workflows in `.github/workflows/` against your project configuration
 - Identified mismatches between the workflow and detected project requirements
 - Used `--fix` to auto-correct safe discrepancies
 
@@ -10,13 +10,13 @@ By the end of this tutorial you will have:
 
 ---
 
-## Step 1: Validate the Default CI Workflow
+## Step 1: Validate Your Workflows
 
 ```
 /craft:ci:validate
 ```
 
-Runs `ci:detect` to understand your project, then compares the detected requirements against the actual workflow file:
+Runs `ci:detect` to understand your project, then compares the detected requirements against every workflow in `.github/workflows/`:
 
 ```
 CI Validation — .github/workflows/ci.yml
@@ -38,18 +38,18 @@ Issues: 2 warnings
 ## Step 2: Validate a Specific Workflow File
 
 ```
-/craft:ci:validate --path .github/workflows/release.yml
+/craft:ci:validate .github/workflows/release.yml
 ```
 
 ---
 
-## Step 3: Preview Fixes
+## Step 3: Preview the Checks
 
 ```
 /craft:ci:validate --dry-run
 ```
 
-Shows what `--fix` would change without writing.
+Lists the workflows and checks that would run; it does not preview fixes.
 
 ---
 
@@ -59,7 +59,7 @@ Shows what `--fix` would change without writing.
 /craft:ci:validate --fix
 ```
 
-Adds missing steps (lint, type-check) derived from project detection. Reviews each proposed change before writing.
+Adds missing steps (lint, type-check) derived from project detection. It backs up the workflow, shows the changes, and asks once before applying them.
 
 ---
 

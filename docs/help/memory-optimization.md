@@ -1,6 +1,6 @@
 # Memory Optimization Reference
 
-**Feature:** `/done` Step 1.12 — Memory Optimize  
+**Feature:** `/craft:finish` Step 1.12 — Memory Optimize  
 **Added in:** v2.49.0
 
 ---
@@ -74,7 +74,7 @@ The step uses the exact folder of the working directory, or else of the repo's r
 ## Opt-out
 
 ```bash
-SKIP_MEMORY_OPTIMIZE=1 /done    # skip for this session only
+SKIP_MEMORY_OPTIMIZE=1 claude    # start the session with the opt-out set, then run /craft:finish
 ```
 
 ---

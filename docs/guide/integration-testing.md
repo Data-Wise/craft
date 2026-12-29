@@ -5,162 +5,116 @@
 
 > **TL;DR** (30 seconds)
 >
-> - **What:** Craft includes 28 integration tests across 3 categories (dependency system, orchestrator workflows, branch guard)
+> - **What:** Integration tests for the dependency system, orchestrator workflows, branch guard, brainstorm questions, CLAUDE.md sync, the `--orch` flag, and release surfaces
 > - **Why:** Ensure new features work end-to-end with all dependencies
-> - **How:** Run `python3 tests/test_integration_*.py` to test each category
-> - **Next:** Read about [Dependency Management](dependency-management-advanced.md) or [Claude Code 2.1.0 Integration](claude-code-2.1-guide.md)
+> - **How:** Run `python3 -m pytest tests/test_integration_*.py`
+> - **Next:** Read about [Complexity Scoring](complexity-scoring-algorithm.md) or [Claude Code 2.1.0 Integration](claude-code-2.1-integration.md)
 
-Craft has comprehensive integration tests that validate the entire system end-to-end. This guide explains what they test and how to run them.
+Craft has comprehensive integration tests in `tests/test_integration_*.py`. This guide covers the three main categories, then shows how to run them all.
 
 ## Quick Start
 
 !!! abstract "Run All Integration Tests"
     ```bash
     # Run all integration tests
-    python3 tests/test_integration_*.py
+    python3 -m pytest tests/test_integration_*.py
 
     # Run specific category
-    python3 tests/test_integration_dependency_system.py
-    python3 tests/test_integration_orchestrator_workflows.py
-    python3 tests/test_integration_branch_guard.py
+    python3 -m pytest tests/test_integration_dependency_system.py
+    python3 -m pytest tests/test_integration_orchestrator_workflows.py
+    python3 -m pytest tests/test_integration_branch_guard.py
     ```
 
 ## Test Categories
 
-### Category 1: Dependency Management System (9 tests)
+### Category 1: Dependency Management System
 
 **File:** `tests/test_integration_dependency_system.py`
 
-**Purpose:** Validates the complete dependency detection and installation workflow.
+**Purpose:** Validates the complete dependency checking workflow.
 
 **What It Tests:**
 
-- ✅ Full dependency check workflow (`/folio:docs:demo --check`)
+- ✅ Full dependency check workflow
+- ✅ Explicit spec handling (missing tools, paths with spaces, missing, empty, or malformed specs)
 - ✅ Health check validation of installed tools
-- ✅ Tool detection across multiple methods (PATH, homebrew, npm, cargo)
-- ✅ Version comparison logic for upgrade decisions
-- ✅ Installer fallback chains (homebrew → cargo → binary)
-- ✅ Session caching system for performance
-- ✅ Dependency conflict detection
-- ✅ Batch installation across multiple tools
-- ✅ Repair workflow for broken dependencies
+- ✅ Tool detection
+- ✅ Version comparison logic
+- ✅ Session caching
+- ✅ Batch conversion of multiple files
+- ✅ Consent prompt script loads without errors
+- ✅ Graceful handling of missing tools
+- ✅ Valid bash syntax in the dependency scripts
 
 **Components Tested:**
 
-- `commands/docs/demo.md` - Dependency declarations in demo command
 - `scripts/dependency-manager.sh` - Main orchestration script
-- `scripts/tool-detector.sh` - Multi-method tool detection
+- `scripts/tool-detector.sh` - Tool detection on `PATH`
 - `scripts/health-check.sh` - Installation validation
-- `scripts/installers/` - Platform-specific installers (brew, cargo, binary, consent)
+- `scripts/version-check.sh` - Version comparison
+- `scripts/session-cache.sh` - Session caching
+- `scripts/consent-prompt.sh` - Consent prompt
+- `scripts/batch-convert.sh` - Batch conversion
 
 **Run It:**
 
 ```bash
-python3 tests/test_integration_dependency_system.py
+python3 -m pytest tests/test_integration_dependency_system.py
 ```
 
-**Expected Output:**
-
-```
-test_01_full_check_workflow ... ok
-test_02_health_check_integration ... ok
-test_03_tool_detector_all_methods ... ok
-test_04_version_check_comparison ... ok
-test_05_installer_fallback_chain ... ok
-test_06_session_cache_workflow ... ok
-test_07_conflict_detection ... ok
-test_08_batch_installation ... ok
-test_09_repair_workflow ... ok
-
-Ran 9 tests in ~2-5 seconds
-```
-
-### Category 2: Orchestrator Workflows (13 tests)
+### Category 2: Orchestrator Workflows
 
 **File:** `tests/test_integration_orchestrator_workflows.py`
 
-**Purpose:** Validates the smart task routing system with complexity scoring and agent delegation.
+**Purpose:** Validates the task routing decisions made by the complexity scorer, plus the hot-reload validator files.
 
 **What It Tests:**
 
 - ✅ Simple tasks (score 0-3) route to direct commands
-- ✅ Moderate tasks (score 4-7) route to single agents
-- ✅ Complex tasks (score 8-10) route to orchestrator with multi-agent coordination
-- ✅ Complexity scoring algorithm with 7 factors
-- ✅ Hot-reload validators (test-coverage, broken-links, lint-check)
-- ✅ Validator ecosystem integration
-- ✅ Orchestration hooks (PreToolUse, PostToolUse, Stop)
-- ✅ Agent resilience with 9 recovery strategies
-- ✅ Session state schema (JSON v1.0.0)
-- ✅ Session teleportation (cross-device resume)
-- ✅ Task decomposition for complex work
-- ✅ Parallel agent execution
-- ✅ Agent coordination and result aggregation
+- ✅ Moderate tasks (score 4-7) route to a longer command sequence
+- ✅ Complex tasks (score 8-10) route to the orchestrator
+- ✅ The five complexity factors (multi-step, cross-category, planning, research, multi-file)
+- ✅ Scores stay within 0-10, and equal scores route the same way
+- ✅ Empty or minimal tasks are handled
+- ✅ Hot-reload validators are found and have correct frontmatter
 
 **Components Tested:**
 
 - `utils/complexity_scorer.py` - Task complexity calculation (0-10 scale)
-- `commands/do.md` - Universal task routing
-- `commands/orchestrate.md` - Multi-agent coordination
-- `.claude-plugin/skills/validation/` - Validator ecosystem
-- `.claude-plugin/hooks/orchestrate-hooks.sh` - Orchestration lifecycle
-- `agents/orchestrator-v2.md` - v2.3.0 agent with improved coordination
+- `.claude-plugin/skills/validation/` - Hot-reload validators
 
 **Run It:**
 
 ```bash
-python3 tests/test_integration_orchestrator_workflows.py
+python3 -m pytest tests/test_integration_orchestrator_workflows.py
 ```
 
-**Expected Output:**
-
-```
-test_01_simple_task_routes_to_command ... ok
-test_02_moderate_task_routes_to_agent ... ok
-test_03_complex_task_routes_to_orchestrator ... ok
-test_04_complexity_scoring_factors ... ok
-test_05_hot_reload_validators ... ok
-test_06_validator_ecosystem ... ok
-test_07_orchestration_hooks_lifecycle ... ok
-test_08_agent_resilience ... ok
-test_09_session_state_schema ... ok
-test_10_session_teleportation ... ok
-test_11_task_decomposition ... ok
-test_12_parallel_execution ... ok
-test_13_agent_coordination ... ok
-
-Ran 13 tests in ~3-8 seconds
-```
-
-### Category 3: Branch Guard (6 tests)
+### Category 3: Branch Guard
 
 **File:** `tests/test_integration_branch_guard.py`
 
-**Purpose:** Validates the branch protection hook system including config loading, protection levels, and jq-based JSON parsing.
+**Purpose:** Validates the branch protection hook system including the bypass marker, config loading, auto-detection, and the guard registry.
 
 **What It Tests:**
 
-- ✅ Config file loading and validation (`.claude/branch-guard.json`)
-- ✅ Auto-detection fallback when no config exists
-- ✅ Protection level assignment (block-all vs block-new-code)
-- ✅ File extension classification (code vs docs)
-- ✅ Bypass marker detection (`.claude/allow-dev-edit`)
-- ✅ JSON parsing with jq (primary), Python (fallback), grep/sed (last resort)
+- ✅ New code files on `dev` are allowed with a note; the same file on a feature branch is silent
+- ✅ Bypass marker turns protection off and on (`.claude/allow-dev-edit`)
+- ✅ Custom config (`.claude/branch-guard.json`): listed production branch blocked, unlisted branch allowed
+- ✅ Auto-detection for repos with `dev`, with `draft`, or with neither
+- ✅ Disabling a guard in the registry takes effect on the next call
 
 **Components Tested:**
 
-- `scripts/branch-guard.sh` - PreToolUse hook with `_json_get` function
+- `scripts/branch-guard.sh` - PreToolUse hook
 - `.claude/branch-guard.json` - Per-project config
-- `skills/dev/git/SKILL.md` - Protect/unprotect operations (folded from
-  `commands/git/protect.md`/`unprotect.md`, 2026-07 v4 consolidation)
 
 **Run It:**
 
 ```bash
-python3 tests/test_integration_branch_guard.py
+python3 -m pytest tests/test_integration_branch_guard.py
 ```
 
-**Also: Bash test suites** (49 unit + 31 e2e) **and dogfooding** (52 tests):
+**Also: Bash test suites and dogfooding tests:**
 
 ```bash
 bash tests/test_branch_guard.sh            # Unit tests
@@ -176,35 +130,30 @@ python3 tests/test_branch_guard_dogfood.py # Dogfooding tests (real repo)
 # Run all tests (all categories)
 cd /path/to/craft
 python3 -m pytest tests/test_integration_*.py -v
-
-# Or individual runner
-for test in tests/test_integration_*.py; do
-  python3 "$test"
-done
 ```
 
 ### Run Specific Category
 
 ```bash
 # Dependency system tests only
-python3 tests/test_integration_dependency_system.py
+python3 -m pytest tests/test_integration_dependency_system.py
 
 # Orchestrator tests only
-python3 tests/test_integration_orchestrator_workflows.py
+python3 -m pytest tests/test_integration_orchestrator_workflows.py
 
 # Branch guard tests only
-python3 tests/test_integration_branch_guard.py
+python3 -m pytest tests/test_integration_branch_guard.py
 ```
 
 ### With Verbose Output
 
 ```bash
-python3 tests/test_integration_dependency_system.py -v
+python3 -m pytest tests/test_integration_dependency_system.py -v
 ```
 
 ## Understanding Test Structure
 
-Each test file follows a standard pattern:
+The `unittest`-based files follow this pattern (others use plain pytest classes):
 
 ```python
 #!/usr/bin/env python3
@@ -218,7 +167,7 @@ Components tested:
 - File 2
 - File 3
 
-Run with: python tests/test_integration_[category].py
+Run with: python3 -m pytest tests/test_integration_[category].py
 """
 
 class Test[Category]Integration(unittest.TestCase):
@@ -238,38 +187,30 @@ class Test[Category]Integration(unittest.TestCase):
 
 ### Dependency System Tests Validate
 
-The dependency management system is critical for the `/folio:docs:demo` command. Tests verify:
+The dependency scripts check whether the tools a spec declares are installed. Tests verify:
 
-1. **Detection** - Finding installed tools using 4 methods (PATH, homebrew, npm, cargo)
-2. **Health** - Validating tool functionality
-3. **Versioning** - Comparing versions correctly for upgrade decisions
-4. **Installation** - Using correct installers for each platform
-5. **Fallbacks** - Trying alternative installers if primary fails
-6. **Caching** - Performance optimization with session cache
-7. **Conflicts** - Detecting version incompatibilities
-8. **Batch Work** - Installing multiple tools efficiently
-9. **Repair** - Fixing broken dependencies
+1. **Specs** - Bad or missing specs never report success
+2. **Detection** - Finding installed tools
+3. **Health** - Validating tool functionality
+4. **Versioning** - Comparing versions correctly
+5. **Caching** - Avoiding repeated checks in one session
+6. **Consent** - Loading the consent prompt script
+7. **Degradation** - Handling missing tools without crashing
 
 ### Orchestrator Tests Validate
 
-The orchestration system enables smart task routing and agent delegation. Tests verify:
+The complexity scorer decides how a task is routed. Tests verify:
 
-1. **Routing** - Directing tasks to correct handler (command/agent/orchestrator)
-2. **Scoring** - Calculating complexity from 7 factors
-3. **Validation** - Hot-reload validators work correctly
-4. **Hooks** - Orchestration lifecycle hooks trigger properly
-5. **Resilience** - Agents recover from 9 types of failures
-6. **State** - Session persistence works correctly
-7. **Teleportation** - Sessions can resume on different devices
-8. **Decomposition** - Complex tasks break into subtasks
-9. **Parallelism** - Multiple agents run simultaneously
-10. **Coordination** - Agents synchronize and aggregate results
+1. **Routing** - Picking commands, a longer command sequence, or the orchestrator
+2. **Scoring** - Calculating complexity from five factors
+3. **Boundaries** - Keeping scores between 0 and 10
+4. **Validators** - Hot-reload validators are found and well formed
 
 ## Troubleshooting Integration Tests
 
 | Issue | Solution |
 |-------|----------|
-| Tests fail with "module not found" | `python3 -m pip install -e .` in craft root |
+| Tests fail with "module not found" | `python3 -m pip install pytest pyyaml jinja2` |
 | Permission denied on scripts | `chmod +x scripts/*.sh` |
 | Tests timeout | Some dependency tests may take 5-10 seconds if tools need checking |
 | Dependency detection fails | Make sure tools being detected are in PATH or installed via homebrew/cargo |
@@ -279,44 +220,44 @@ The orchestration system enables smart task routing and agent delegation. Tests 
 | Component | File | Purpose |
 |-----------|------|---------|
 | **Dependency System** | | |
-| Main orchestrator | `scripts/dependency-manager.sh` | Coordinates detection, check, fix, batch |
-| Tool detection | `scripts/tool-detector.sh` | Finds tools using 4 methods |
+| Main orchestrator | `scripts/dependency-manager.sh` | Checks dependencies and reports status |
+| Tool detection | `scripts/tool-detector.sh` | Finds tools on `PATH` |
 | Health validation | `scripts/health-check.sh` | Verifies tool functionality |
 | Version checking | `scripts/version-check.sh` | Compares versions for upgrades |
-| Brew installer | `scripts/installers/installer-brew.sh` | Homebrew installation |
-| Cargo installer | `scripts/installers/installer-cargo.sh` | Rust package installation |
-| Binary installer | `scripts/installers/installer-binary.sh` | Direct binary download |
-| Consent installer | `scripts/installers/installer-consent.sh` | Interactive approval |
+| Brew installer | `scripts/installers/brew-installer.sh` | Homebrew installation |
+| Cargo installer | `scripts/installers/cargo-installer.sh` | Rust package installation |
+| Binary installer | `scripts/installers/binary-installer.sh` | Direct binary download |
+| Consent prompt | `scripts/consent-prompt.sh` | Interactive approval |
 | Session cache | `scripts/session-cache.sh` | Performance caching |
 | **Orchestrator** | | |
 | Complexity scorer | `utils/complexity_scorer.py` | Calculates task complexity (0-10) |
 | Task routing | `commands/do.md` | Routes tasks to correct handler |
-| Orchestration | `commands/orchestrate.md` | Multi-agent coordination |
+| Orchestration | `commands/orch.md` | Multi-agent coordination |
 | Validators | `.claude-plugin/skills/validation/` | Hot-reload validators |
 | Hooks | `.claude-plugin/hooks/orchestrate-hooks.sh` | Lifecycle hooks |
-| Orchestrator v2 | `agents/orchestrator-v2.md` | v2.3.0 agent |
+| Orchestrator v2 | `agents/orchestrator-v2.md` | Orchestrator agent |
 | **Branch Guard** | | |
 | Hook script | `scripts/branch-guard.sh` | PreToolUse hook with jq parsing |
 | Config | `.claude/branch-guard.json` | Per-project branch protection config |
-| Protect/unprotect | `skills/dev/git/SKILL.md` | Re-enable protection / bypass (folded from commands/git/, 2026-07 v4) |
-| Unit tests | `tests/test_branch_guard.sh` | 49 bash unit tests |
-| E2E tests | `tests/test_branch_guard_e2e.sh` | 31 end-to-end tests |
-| Dogfooding tests | `tests/test_branch_guard_dogfood.py` | 52 dogfooding tests (real repo) |
+| Protect/unprotect | `skills/dev/git/SKILL.md` | Re-enable protection / bypass |
+| Unit tests | `tests/test_branch_guard.sh` | Bash unit tests |
+| E2E tests | `tests/test_branch_guard_e2e.sh` | End-to-end tests |
+| Dogfooding tests | `tests/test_branch_guard_dogfood.py` | Dogfooding tests (real repo) |
 
 ## Next Steps
 
-1. **Run the tests** - `python3 tests/test_integration_dependency_system.py`
+1. **Run the tests** - `python3 -m pytest tests/test_integration_*.py`
 2. **Explore components** - Read files in the "Key Files Reference" table
 3. **Learn related features:**
-   - [Dependency Management Advanced Guide](dependency-management-advanced.md) - Detailed workflow
-   - [Claude Code 2.1.0 Integration Guide](claude-code-2.1-guide.md) - Complexity scoring details
+   - [Complexity Scoring Algorithm](complexity-scoring-algorithm.md) - Scoring details
+   - [Claude Code 2.1.0 Integration Guide](claude-code-2.1-integration.md) - Hooks and validators
 
 ## Summary
 
-Craft's 28 integration tests validate three critical systems:
+The main integration tests cover three systems:
 
-- **Dependency System (9 tests)** - Tool detection, installation, and repair
-- **Orchestrator (13 tests)** - Smart routing, complexity scoring, agent delegation
-- **Branch Guard (6 tests)** - Branch protection hooks, config loading, JSON parsing
+- **Dependency System** - Spec checking, tool detection, version comparison, caching
+- **Orchestrator** - Complexity scoring, routing decisions, validator files
+- **Branch Guard** - Branch protection, bypass marker, config loading, guard registry
 
-Run them regularly to ensure features continue working end-to-end. All tests pass with 100% success rate.
+Run them regularly to ensure features continue working end-to-end.

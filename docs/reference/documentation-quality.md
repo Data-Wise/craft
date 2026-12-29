@@ -2,199 +2,66 @@
 
 > **TL;DR** (30 seconds)
 >
-> - **Commands**: `/folio:docs:check-links`, `/folio:docs:lint`
-> - **Purpose**: Validate markdown quality and internal links automatically
-> - **Exit Codes**: 0 (success/auto-fixed), 1 (manual fix needed), 2 (validation error)
+> - **Commands**: `/folio:docs:check`, `/folio:docs:lint` (folio plugin)
+> - **Purpose**: Validate markdown quality and links automatically
+> - **Exit Codes**: 0 (passed, or fixes applied), 1 (issues found)
 > - **Integration**: Pre-commit hooks, CI/CD, `/craft:check` command
 
-Complete API reference for Craft's documentation quality automation system. (`/craft:docs:check-links` and `/craft:docs:lint` moved to the folio plugin as `/folio:docs:check-links` / `/folio:docs:lint`.)
+Complete API reference for Craft's documentation quality automation system. (`/craft:docs:check-links` and `/craft:docs:lint` moved to the folio plugin: use `/folio:docs:check` and `/folio:docs:lint`.)
 
 !!! info "Related Documentation"
     - **[User Guide](../guide/documentation-quality.md)** - Step-by-step tutorial for using quality commands
-    - **[Development Guide](../guide/documentation-quality-development.md)** - Contributing to the quality system
 
 ## Commands Overview
 
-| Command | Purpose | Modes | Dry-run | Auto-fix |
-|---------|---------|-------|---------|----------|
-| `/folio:docs:check-links` | Validate internal links and anchors | 4 | ✅ | ❌ |
-| `/folio:docs:lint` | Check markdown quality and style | 4 | ✅ | ✅ |
+| Command | Purpose | Dry-run | Auto-fix |
+|---------|---------|---------|----------|
+| `/folio:docs:check` | Check links, stale docs, navigation, and Mermaid diagrams | ✅ | ✅ |
+| `/folio:docs:lint` | Check markdown quality and style | ❌ | ✅ |
 
-## /folio:docs:check-links
+## /folio:docs:check
 
-Validates internal documentation links (relative and absolute paths) with optional anchor checking.
+Documentation health check: links, stale docs, navigation, and Mermaid diagrams. It fixes safe issues and reports the rest.
 
 ### Syntax
 
 ```bash
-/folio:docs:check-links [mode] [path] [--dry-run]
+/folio:docs:check [--fix] [--dry-run] [--report-only] [--links-only] [--no-stale] [--deep]
 ```
 
 ### Arguments
 
-| Argument | Type | Required | Default | Description |
-|----------|------|----------|---------|-------------|
-| `mode` | string | No | `default` | Execution mode: `default`, `debug`, `optimize`, `release` |
-| `path` | string | No | `docs/` | Specific file or directory to check |
-| `--dry-run`, `-n` | flag | No | `false` | Preview checks without executing |
+| Argument | Description |
+|----------|-------------|
+| `--fix` | Auto-fix safe issues |
+| `--dry-run`, `-n` | Preview checks without fixing |
+| `--report-only` | Report only, no changes (safe for CI) |
+| `--links-only` | Check broken links only (fast) |
+| `--no-stale` | Skip stale-doc detection |
+| `--deep` | Also run `scripts/docs-staleness-check.sh` |
 
-### Execution Modes
+### What It Checks
 
-#### default (< 10s)
-
-Quick validation of internal links only. Best for development workflow.
-
-```bash
-/folio:docs:check-links
-/folio:docs:check-links default
-```
-
-**Checks:**
-
-- ✅ Relative path links (`[text](../file.md)`)
-- ✅ Absolute path links (`[text](/docs/file.md)`)
-- ✅ File existence validation
-- ❌ Anchor validation (skipped)
-
-#### debug (< 120s)
-
-Verbose output with detailed traces. Use when debugging link issues.
-
-```bash
-/folio:docs:check-links debug
-/folio:docs:check-links debug docs/commands/
-```
-
-**Features:**
-
-- Verbose logging of each check
-- Detailed error messages with file paths
-- Link resolution traces
-- Skipped file reporting
-
-#### optimize (< 180s)
-
-Optimized for CI/CD with performance tuning.
-
-```bash
-/folio:docs:check-links optimize --dry-run
-```
-
-**Features:**
-
-- Parallel processing where possible
-- Minimal output (errors only)
-- Performance optimizations
-- CI-friendly formatting
-
-#### release (< 300s)
-
-Comprehensive validation including anchor checking. Use before releases.
-
-```bash
-/folio:docs:check-links release
-```
-
-**Checks:**
-
-- ✅ All default mode checks
-- ✅ **Anchor validation** (`[text](file.md#section)`)
-- ✅ Header existence in target files
-- ✅ Case-sensitive anchor matching
+- Broken links, internal and external
+- Stale docs (not updated when code changed)
+- Navigation consistency (`mkdocs.yml`)
+- Mermaid diagram validity
 
 ### Exit Codes
 
 | Code | Meaning | Action Required |
 |------|---------|-----------------|
-| 0 | All links valid | None - success |
-| 1 | Broken links found | Fix broken links manually |
-| 2 | Invalid arguments | Check command syntax |
+| 0 | No critical broken links | None - success |
+| 1 | Critical broken links found | Fix the links |
 
-### Output Format
-
-**Success:**
-
-```
-✅ Link validation passed (32 links checked)
-```
-
-**Errors (VS Code clickable format):**
-
-```
-docs/commands/git.md:15:1: Broken link → ../missing-file.md
-docs/guide/tutorial.md:42:3: Broken anchor → guide.md#non-existent
-```
-
-### Link Types Validated
-
-#### Relative Links
-
-```markdown
-[Link to sibling](./other-file.md)
-[Link to parent](../parent-file.md)
-[Link with anchor](./file.md#section)
-```
-
-#### Absolute Links
-
-```markdown
-[Root link](/docs/commands/git.md)
-[Root with anchor](/docs/guide/tutorial.md#getting-started)
-```
-
-#### Links NOT Checked
-
-- External URLs (`https://`, `http://`)
-- Mailto links (`mailto:`)
-- Protocol-relative URLs (`//example.com`)
-- Fragment-only anchors (`#section`) - checked in release mode within same file
-
-### Configuration
-
-Link checking uses [Lychee](https://github.com/lycheeverse/lychee) — the same tool CI
-runs. Behavior is controlled via CLI flags (no config file), so local and CI runs match
-by sharing the same flag string:
-
-```bash
-lychee --no-progress --cache --max-cache-age 1d \
-  --exclude-all-private --timeout 20 --max-retries 3 \
-  'docs/**/*.md' 'README.md' 'CLAUDE.md'
-```
-
-- `--exclude-all-private` — skip `localhost`, `127.0.0.1`, and private IP ranges
-- `--timeout` / `--max-retries` — resilience against slow or rate-limited hosts
-- `--exclude '<regex>'` — add ad-hoc URL exclusions (repeatable)
+Broken links listed in `.linkcheck-ignore` are reported as warnings and do not fail the check. Without that file, every broken link is critical.
 
 ### Examples
 
-#### Check all documentation
-
 ```bash
-/folio:docs:check-links
-```
-
-#### Check specific file
-
-```bash
-/folio:docs:check-links default docs/commands/git.md
-```
-
-#### Preview checks without execution
-
-```bash
-/folio:docs:check-links --dry-run
-```
-
-#### Comprehensive validation before release
-
-```bash
-/folio:docs:check-links release
-```
-
-#### Debug link issues
-
-```bash
-/folio:docs:check-links debug docs/guide/
+/folio:docs:check                 # Full check with auto-fix
+/folio:docs:check --links-only    # Links only
+/folio:docs:check --report-only   # No changes
 ```
 
 ### Integration with Other Commands
@@ -230,79 +97,17 @@ Validates markdown quality with auto-fix capability for safe issues.
 ### Syntax
 
 ```bash
-/folio:docs:lint [mode] [path] [--fix] [--dry-run]
+/folio:docs:lint [path] [--fix]
 ```
 
 ### Arguments
 
 | Argument | Type | Required | Default | Description |
 |----------|------|----------|---------|-------------|
-| `mode` | string | No | `default` | Execution mode: `default`, `debug`, `optimize`, `release` |
-| `path` | string | No | `docs/` | Specific file or directory to lint |
+| `path` | string | No | `.` | Specific file or directory to lint |
 | `--fix` | flag | No | `false` | Automatically fix safe issues |
-| `--dry-run`, `-n` | flag | No | `false` | Preview linting without execution |
 
-### Execution Modes
-
-#### default (< 10s)
-
-Quick quality check focusing on critical errors.
-
-```bash
-/folio:docs:lint
-/folio:docs:lint default --fix
-```
-
-**Checks:**
-
-- ✅ Critical markdown errors (MD032, MD040, MD009)
-- ✅ Basic formatting issues
-- ❌ Style preferences (skipped)
-
-#### debug (< 120s)
-
-Verbose output with rule explanations.
-
-```bash
-/folio:docs:lint debug docs/guide/tutorial.md
-```
-
-**Features:**
-
-- Detailed rule violation explanations
-- Line-by-line analysis
-- Fix suggestions for each error
-- Rule reference links
-
-#### optimize (< 180s)
-
-Optimized for CI/CD performance.
-
-```bash
-/folio:docs:lint optimize --fix
-```
-
-**Features:**
-
-- Parallel file processing
-- Minimal output
-- Fast rule evaluation
-- CI-friendly exit codes
-
-#### release (< 300s)
-
-Comprehensive validation including style checks.
-
-```bash
-/folio:docs:lint release
-```
-
-**Checks:**
-
-- ✅ All critical and moderate rules
-- ✅ Style consistency (line length, spacing)
-- ✅ Accessibility requirements
-- ✅ Best practices validation
+In craft, `scripts/docs-lint.sh` runs markdownlint-cli2 with `.markdownlint.json`, plus the CRAFT-001 check for a space between an emoji and its attribute braces.
 
 ### Auto-fix Capability
 
@@ -310,106 +115,56 @@ The `--fix` flag automatically corrects safe issues:
 
 #### Auto-fixable Issues ✅
 
-```markdown
-# MD009: Trailing spaces removed
-Line with trailing spaces   →  Line with trailing spaces
-
-# MD010: Hard tabs converted to spaces
- Indented with tab  →      Indented with spaces
-
-# MD012: Multiple blank lines reduced
-Line 1
-
-Line 2  →  Line 1
-
-Line 2
-
-# MD040: Code fence language tags added
-```
-
-code here
-```→```bash
-code here
-
-```
-```
+- MD009: trailing spaces
+- MD010: hard tabs
+- MD012: multiple blank lines
+- MD031: blank lines around code fences
+- MD032: blank lines around lists
 
 #### Manual Fix Required ❌
 
-```markdown
-# MD032: Blank lines around lists (context-dependent)
-# MD011: Reversed link syntax [link](text) vs (text)[link]
-# MD042: Empty links [text]()
-```
+- MD024: duplicate headings
+- MD033: inline HTML that is not allowed
+- MD042: empty links
 
 ### Exit Codes
 
 | Code | Meaning | Action Required |
 |------|---------|-----------------|
-| 0 | No errors or all auto-fixed | None - success |
-| 1 | Manual fixes required | Review and fix reported issues |
-| 2 | Configuration/syntax error | Check command arguments |
-
-### Output Format
-
-**Success with auto-fix:**
-
-```
-✅ Markdown quality passed (12 issues auto-fixed)
-   → Removed 8 trailing spaces
-   → Fixed 4 code fence language tags
-```
-
-**Manual fixes required:**
-
-```
-docs/guide/tutorial.md:23:1: MD032 - Blank lines around lists
-docs/commands/git.md:15:45: MD011 - Reversed link syntax
-```
+| 0 | No issues, or `--fix` was used | None - success |
+| 1 | Issues found | Run with `--fix`, or fix by hand |
 
 ### Linting Rules
 
-#### Critical Rules (Always Checked)
+#### Critical Rules
 
 | Rule | Name | Auto-fix | Description |
 |------|------|----------|-------------|
-| MD032 | blanks-around-lists | ❌ | Blank lines required around lists |
-| MD040 | fenced-code-language | ✅ | Code fences must specify language |
-| MD011 | no-reversed-links | ❌ | Link syntax must be `[text](url)` |
+| MD032 | blanks-around-lists | ✅ | Blank lines required around lists |
+| MD011 | no-reversed-links | ✅ | Link syntax must be `[text](url)` |
 | MD042 | no-empty-links | ❌ | Links must have non-empty URLs |
 | MD009 | no-trailing-spaces | ✅ | No trailing spaces on lines |
 | MD010 | no-hard-tabs | ✅ | Use spaces instead of tabs |
 
-#### Language Detection
-
-Auto-fix intelligently detects code fence languages:
-
-```javascript
-// Pattern matching for language detection
-if (/^(function|const|let|var|=>)/.test(code)) return 'javascript';
-if (/^(def |import |class |from )/.test(code)) return 'python';
-if (/^(echo|cd|ls|git|npm|#!/bin)/.test(code)) return 'bash';
-if (/^[{[]/.test(code) && /[}\]]$/.test(code)) return 'json';
-```
-
-#### Moderate Rules (Release Mode)
+#### Moderate Rules
 
 | Rule | Name | Auto-fix | Description |
 |------|------|----------|-------------|
-| MD013 | line-length | ❌ | Line length limits |
-| MD024 | no-duplicate-headings | ❌ | Unique heading text |
+| MD024 | no-duplicate-headings | ❌ | Unique heading text among siblings |
 | MD033 | no-inline-html | ❌ | Restrict HTML elements |
+
+Turned off in `.markdownlint.json`: MD001, MD013, MD040, MD041, MD049, MD050, and a few others.
 
 ### Configuration
 
-Linting rules embedded in command, but can be customized via `.markdownlint.json`:
+Rules come from `.markdownlint.json` in the project root. An excerpt:
 
 ```json
 {
   "default": true,
   "MD013": false,
   "MD033": {
-    "allowed_elements": ["antml:*", "commentary", "example"]
+    "allowed_elements": ["antml:*", "commentary", "example", "div", "br", "details", "summary"]
   },
   "MD024": {
     "siblings_only": true
@@ -434,25 +189,7 @@ Linting rules embedded in command, but can be customized via `.markdownlint.json
 #### Lint specific file
 
 ```bash
-/folio:docs:lint default docs/guide/tutorial.md
-```
-
-#### Preview auto-fixes
-
-```bash
-/folio:docs:lint --fix --dry-run
-```
-
-#### Debug linting issues
-
-```bash
-/folio:docs:lint debug docs/commands/ --fix
-```
-
-#### Comprehensive pre-release check
-
-```bash
-/folio:docs:lint release
+/folio:docs:lint docs/guide/documentation-quality.md
 ```
 
 ### Integration with Other Commands
@@ -467,23 +204,22 @@ Automatically runs linting when docs/ changes detected:
 
 #### Pre-commit Hooks
 
-Auto-lint and fix before each commit:
+`.pre-commit-config.yaml` runs markdownlint-cli2 with `--fix`, plus the emoji-attribute and Mermaid checks, on each commit. Install it once:
 
 ```bash
-# .git/hooks/pre-commit
-if [ -n "$STAGED_MD" ]; then
-  claude "/folio:docs:lint --fix"
-  git add $STAGED_MD  # Re-stage auto-fixed files
-fi
+pip install pre-commit && pre-commit install
 ```
+
+If a hook changes a file, the commit stops. Stage the fixed file and commit again.
 
 #### CI/CD
 
-GitHub Actions workflow:
+GitHub Actions workflow (`.github/workflows/docs-quality.yml`):
 
 ```yaml
-- name: Lint documentation
-  run: markdownlint-cli2 "docs/**/*.md"
+- name: Run markdown linting
+  run: npx markdownlint-cli2 "docs/**/*.md" "README.md" "CLAUDE.md" --config .markdownlint.json
+  continue-on-error: true
 ```
 
 ---
@@ -496,7 +232,7 @@ GitHub Actions workflow:
 flowchart LR
     A[Edit Docs] --> B{Run /craft:check}
     B -->|Docs Changed| C["/folio:docs:lint --fix"]
-    C --> D["/folio:docs:check-links"]
+    C --> D["/folio:docs:check"]
     D -->|Pass| E[Commit]
     D -->|Fail| F[Fix Issues]
     F --> A
@@ -508,24 +244,18 @@ flowchart LR
 
 ### Pre-commit Hook Flow
 
-```bash
-#!/bin/bash
-# .git/hooks/pre-commit
+From `.pre-commit-config.yaml`:
 
-STAGED_MD=$(git diff --cached --name-only | grep '^docs/.*\.md$')
-
-if [ -n "$STAGED_MD" ]; then
-  echo "📚 Checking documentation quality..."
-
-  # Step 1: Lint with auto-fix
-  claude "/folio:docs:lint --fix" || exit 1
-
-  # Step 2: Validate links
-  claude "/folio:docs:check-links default" || exit 1
-
-  # Re-stage auto-fixed files
-  git add $STAGED_MD
-fi
+```yaml
+- repo: https://github.com/DavidAnson/markdownlint-cli2
+  rev: v0.14.0
+  hooks:
+    - id: markdownlint-cli2
+      args:
+        - --config
+        - .markdownlint.json
+        - --fix
+      files: \.md$
 ```
 
 ### CI/CD Pipeline
@@ -538,21 +268,24 @@ on:
     paths: ['docs/**/*.md']
 
 jobs:
-  lint:
+  markdown-lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - name: Lint markdown
-        run: markdownlint-cli2 "docs/**/*.md"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npx markdownlint-cli2 "docs/**/*.md" --config .markdownlint.json
 
-  links:
+  link-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v5
       - name: Check links
         uses: lycheeverse/lychee-action@v1
         with:
-          args: --verbose docs/**/*.md
+          args: --verbose 'docs/**/*.md'
 ```
 
 ---
@@ -563,34 +296,21 @@ jobs:
 
 #### Broken Link Errors
 
-```
-docs/guide/tutorial.md:15:1: Broken link → ../missing.md
-```
+**Broken link**
 
 **Cause**: Target file does not exist
 **Fix**: Update link path or create missing file
 
-```
-docs/commands/git.md:42:3: Broken anchor → guide.md#invalid
-```
+**Broken anchor**
 
 **Cause**: Target file exists but anchor/header not found
 **Fix**: Update anchor to match existing header ID
 
 #### Linting Errors
 
-```
-docs/guide/tutorial.md:23:1: MD032 - Blank lines around lists
-```
+**MD032 - Blank lines around lists**
 
 **Cause**: Missing blank line before or after list
-**Fix**: Add blank line (manual fix required)
-
-```
-docs/commands/git.md:67:1: MD040 - Code fence language missing
-```
-
-**Cause**: Code block without language tag
 **Fix**: Run with `--fix` flag (auto-fixable)
 
 ### Troubleshooting
@@ -619,11 +339,10 @@ docs/commands/git.md:67:1: MD040 - Code fence language missing
 ```bash
 # Quick check during writing
 /folio:docs:lint --fix
-/folio:docs:check-links
+/folio:docs:check --links-only
 
-# Comprehensive check before PR
-/folio:docs:check-links release
-/folio:docs:lint release
+# Full check before PR
+/folio:docs:check
 ```
 
 ### 2. Integrate with /craft:check
@@ -632,22 +351,13 @@ docs/commands/git.md:67:1: MD040 - Code fence language missing
 /craft:check  # Runs docs validation when docs/ changed
 ```
 
-### 4. Use CI/CD Validation
+### 3. Use CI/CD Validation
 
 Add `.github/workflows/docs-quality.yml` to catch issues in PRs.
-
-### 5. Test with Violations File
-
-```bash
-# Use docs/test-violations.md for testing
-/folio:docs:lint docs/test-violations.md
-/folio:docs:check-links docs/test-violations.md
-```
 
 ---
 
 ## See Also
 
 - [User Guide: Documentation Quality](../guide/documentation-quality.md) - Step-by-step tutorial
-- [Developer Guide: Extending Documentation Quality](../guide/documentation-quality-development.md) - Customization guide
 - [Commands: Documentation](../commands/docs.md) - All docs commands

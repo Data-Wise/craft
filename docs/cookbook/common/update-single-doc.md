@@ -24,43 +24,40 @@ I want to update the documentation for one specific area of my project without r
 1. **Check which docs are outdated**
 
    ```bash
-   /folio:docs:lint
+   /folio:docs:check
    ```
 
-   Why: Scans all documentation files and reports stale content, broken links, and formatting issues so you know where to focus (moved to folio)
+   Why: Reports stale docs and broken links so you know where to focus. Use `/folio:docs:lint` for formatting issues.
 
 2. **Update a specific documentation category**
 
    ```bash
-   /craft:docs:update commands
+   /craft:docs:update --category=command_counts
    ```
 
-   Why: Targets only the `commands` docs directory, leaving other sections untouched. You can substitute any category name (e.g., `guide`, `tutorials`, `reference`)
+   Why: Updates only that category, leaving everything else untouched. The categories are `badges`, `version_refs`, `command_counts`, `feature_status`, `broken_links`, `gif_regen`, `changelog`, `navigation`, `help_files`, and `tutorial_updates`
 
 3. **Review the proposed changes**
 
-   The command shows a diff of what will change before applying:
+   To see the changes before anything is written, preview them first:
 
-   ```
-   Changes to apply:
-     docs/commands/overview.md  - Updated command count (104 -> 106)
-     docs/commands/code.md      - Added new flag documentation
-   Accept changes? (y/n)
+   ```bash
+   /craft:docs:update --category=command_counts --dry-run
    ```
 
-   Why: You confirm before anything is written, so you stay in control
+   Why: You see what would change, so you stay in control
 
 4. **Verify the result**
 
    ```bash
-   /folio:docs:lint
+   /folio:docs:check
    ```
 
-   Why: Re-running the linter confirms the issues are resolved and no new problems were introduced
+   Why: Re-running the check confirms the issues are resolved and no new problems were introduced
 
 ## Explanation
 
-`/craft:docs:update` detects your project type and scans the specified section for outdated content. It checks command counts, version references, feature lists, and cross-references against the current codebase. Changes are always shown for review before being applied, so nothing is overwritten without your approval.
+`/craft:docs:update` scans the project for outdated documentation and groups what it finds into categories. `--category` limits the run to one of them. Without it, the command shows everything it detected and asks how to proceed: category by category, auto-apply the safe categories, or preview only.
 
 ## What's Next
 

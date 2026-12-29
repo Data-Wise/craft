@@ -1,6 +1,6 @@
 # Design Presets
 
-Craft provides 8 design presets for documentation sites, including 4 ADHD-friendly options.
+Craft ships 8 design presets for documentation sites as template files, including 4 ADHD-friendly options. No command applies them: you copy the settings you want into your own site.
 
 ## Standard Presets
 
@@ -146,31 +146,11 @@ Warm light, never harsh white.
 
 ## Using Presets
 
-Set a preset in `.craft/site-design.yaml`, then apply it with `/folio:site:update` (moved to folio) (see [Customizing Presets](#customizing-presets) below).
+1. Open the preset file in [`templates/site/presets/`](https://github.com/Data-Wise/craft/tree/main/templates/site/presets), for example `adhd-focus.yaml`.
+2. Copy its colors and features into the `theme:` block of your `mkdocs.yml`, and its `custom_css` styles into your extra CSS file.
+3. Preview the site with `mkdocs serve`.
 
-## Customizing Presets
-
-Edit `.craft/site-design.yaml` to customize:
-
-```yaml
-preset: "adhd-focus"
-
-# Override specific colors
-colors:
-  primary: "#custom-color"
-  accent: "#custom-accent"
-
-# Override features
-features:
-  search: true
-  dark_mode: false  # Force single mode
-```
-
-Then regenerate with:
-
-```bash
-/folio:site:update
-```
+With the folio plugin installed, you can also ask "change site theme" and name the colors you want.
 
 ## Next Steps
 

@@ -293,9 +293,6 @@ Planning commands work best with:
 !!! tip "Link Dependencies"
     Identify blocking items early with `--include-tests` to account for testing time in estimates.
 
-!!! tip "Regular Roadmap Updates"
-    Update your roadmap monthly with `--update` as priorities change and dependencies shift.
-
 !!! tip "Use Format Export"
     Export plans as GitHub issues (`--format github`) to integrate with your workflow.
 

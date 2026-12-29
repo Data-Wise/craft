@@ -1,6 +1,6 @@
 # Mermaid Validation Pipeline Architecture
 
-How Mermaid diagram validation flows through the craft plugin, from authoring to deploy.
+How Mermaid validation flows through craft (scripts, pre-commit hook, deploy gate) and the folio plugin (`/folio:docs:*`, mermaid-expert agent, mermaid-linter skill).
 
 ## Pipeline Overview
 
@@ -128,12 +128,12 @@ flowchart TD
     subgraph "Authoring"
         NL["/folio:docs:mermaid NL"]
         TPL["/folio:docs:mermaid template"]
-        EXPERT["mermaid-expert agent"]
+        EXPERT["mermaid-expert agent (folio)"]
     end
 
     subgraph "Validation"
         CHECK["/folio:docs:check Phase 5"]
-        LINT["mermaid-linter skill"]
+        LINT["mermaid-linter skill (folio)"]
         HOOK["Pre-commit hook"]
     end
 

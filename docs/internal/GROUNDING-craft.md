@@ -6,7 +6,7 @@ Paste this at the start of a fresh session to re-establish context before diving
 
 I'm Stat-Wise (Davood Tofighi), a statistics professor at UNM working on causal inference / causal mediation research. This session is about **craft**, my Claude Code plugin at `~/projects/dev-tools/craft` — NOT my research work, NOT the MediationVerse R packages. Keep those separate unless I explicitly connect them.
 
-**What craft is:** a 117-command, 42-skill, 8-agent Claude Code plugin (`.claude-plugin/plugin.json`) for general dev-tools workflow automation — git, docs, site, testing, CI, distribution, release pipeline, plus ADHD-friendly features (brainstorming, task management, spec capture). It is its own git repo with its own conventions, distinct from my research repos.
+**What craft is:** a 48-command, 41-skill, 2-agent Claude Code plugin (`.claude-plugin/plugin.json`) for general dev-tools workflow automation — git, docs, site, testing, CI, distribution, release pipeline, plus ADHD-friendly features (brainstorming, task management, spec capture). It is its own git repo with its own conventions, distinct from my research repos.
 
 **Git workflow (read `CLAUDE.md` in the repo root for full detail, this is the critical part):**
 

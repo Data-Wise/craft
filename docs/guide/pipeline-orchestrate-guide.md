@@ -1,6 +1,6 @@
 # Orchestrate Pipeline Guide (v2.21.0+, grill added v2.43.0)
 
-> **TL;DR**: divergent (`brainstorm`) generates options; convergent (`grill`) interrogates a spec/plan until every branch is resolved; `orchestrate:plan` turns the locked result into a worktree; `orchestrate` (or a background-dispatch agent) implements it. Four commands, one direction.
+> **TL;DR**: divergent (`brainstorm`) generates options; convergent (`grill`) interrogates a spec/plan until every branch is resolved; `/craft:plan` turns the locked result into a worktree; `/craft:orch` (or a background-dispatch agent) implements it. Four commands, one direction.
 
 ## Overview
 
@@ -10,17 +10,16 @@ The full workflow connecting an idea to a merged PR:
 brainstorm → spec → [grill] → ORCHESTRATE → worktree → implement → PR
 ```
 
-`grill` is the step most likely to be skipped by habit — it's optional for well-scoped, low-ambiguity work, but load-bearing for anything with unresolved judgment calls (see "When to grill" below). Skipping it doesn't block the pipeline; it just means `orchestrate:plan` inherits whatever ambiguity the spec still has.
+`grill` is the step most likely to be skipped by habit — it's optional for well-scoped, low-ambiguity work, but load-bearing for anything with unresolved judgment calls (see "When to grill" below). Skipping it doesn't block the pipeline; it just means `/craft:plan` inherits whatever ambiguity the spec still has.
 
 | Feature | Type | Purpose |
 |---------|------|---------|
 | `/craft:brainstorm` | Command | **Divergent** — generates options, captures a SPEC |
 | `/craft:grill` | Command | **Convergent** — interrogates a spec/plan/topic one question at a time until every branch is resolved; captures a `GRILL-*.md` ledger |
-| `/craft:plan` | Command | Spec (+ optional grill ledger) → ORCHESTRATE → worktree pipeline |
+| `/craft:plan` | Command | Spec → ORCHESTRATE → worktree pipeline |
 | `/craft:orch:workflow` | Command | Coded fixed-control-flow program → schema-gated, resumable ([guide](../commands/orch/workflow.md)) |
 | `brainstorm-insights` | Skill (ask naturally, not a slash command) | Session friction reports from facets data |
-| Brainstorm Step 6 | Enhancement | Offer ORCHESTRATE creation after spec capture |
-| Brainstorm Step 1.8 | Enhancement | Surface insights before brainstorming |
+| Brainstorm handoff | Enhancement | Offer `/craft:plan` after spec capture |
 | Worktree Types | Documentation | Consistent 4-type taxonomy everywhere |
 
 ---
@@ -35,12 +34,12 @@ brainstorm → spec → [grill] → ORCHESTRATE → worktree → implement → P
 |---|---|
 | Spec has open judgment calls (naming, scope boundary, which of 2+ approaches) | Yes — resolve them here, not mid-implementation |
 | Spec will be handed to an unattended/background agent that can't pause to ask | Yes — background agents are one-shot; unresolved ambiguity becomes a guess |
-| Small, well-scoped, single clear approach | Optional — `orchestrate:plan` works directly from the SPEC |
+| Small, well-scoped, single clear approach | Optional — `/craft:plan` works directly from the SPEC |
 | Bug fix, mechanical refactor | Skip — no design space to interrogate |
 
 **Output:** `docs/specs/GRILL-<topic>-<date>.md` — its own file, never rewriting the brainstorm SPEC's body (only an idempotent one-line back-link is added to the SPEC). Contains a Decision Ledger (each resolved branch, with reasoning) and an Open Questions section for anything explicitly deferred.
 
-**Handoff:** one-directional, same as brainstorm — `grill` never executes. It hands the locked `GRILL-*.md` forward to `/craft:plan`, which reads both the SPEC and the grill ledger together.
+**Handoff:** one-directional, same as brainstorm — `grill` never executes. It hands the locked `GRILL-*.md` forward to `/craft:plan`, which finds it by topic and routes to the `plan-orchestrator` skill.
 
 ```bash
 # After brainstorm captures a SPEC with unresolved design questions
@@ -73,12 +72,11 @@ Discovers specs, parses phases, generates ORCHESTRATE files, and creates worktre
 # Direct: specify spec path
 /craft:plan docs/specs/SPEC-auth-2026-02-15.md
 
-# ORCHESTRATE only (no worktree)
-/craft:plan docs/specs/SPEC-auth.md --output orchestrate-only
-
-# ORCHESTRATE + worktree + dispatch to a background Agent from this session
-/craft:plan docs/specs/SPEC-auth.md --output orchestrate-dispatch
+# ORCHESTRATE only (no worktree): choose "ORCHESTRATE-only" when asked to confirm the plan
+/craft:plan docs/specs/SPEC-auth.md
 ```
+
+To run the plan from this session instead of a new one, ask in plain words: "dispatch it to a background agent". This is the `plan-orchestrator` skill's `orchestrate-dispatch` output.
 
 **8-Step Execution:**
 
@@ -87,7 +85,7 @@ flowchart TD
     Start(["/craft:plan"]) --> D["Step 1: Discover Specs"]
     D --> D1{Specs found?}
     D1 -->|Yes| Choose[User picks spec]
-    D1 -->|No brainstorms| Err[Suggest /brainstorm first]
+    D1 -->|No brainstorms| Err[Suggest /craft:brainstorm first]
 
     Choose --> Parse["Step 2: Parse Spec"]
     Parse --> P1[Extract phases, tasks, criteria]
@@ -118,7 +116,7 @@ flowchart TD
 
 - Phase overview with effort estimates
 - Per-phase task checklists
-- Friction Prevention section (auto-populated from insights if available)
+- Friction Prevention section
 - Acceptance criteria from the spec
 - Commit strategy
 - Verification commands (auto-detected from project type)
@@ -185,31 +183,23 @@ ask "generate insights report for the last 7 days for project craft"
 | `context_loss` | Read ORCHESTRATE file on session start |
 | `tool_misuse` | Use /craft:do for routing, not manual commands |
 | `test_failure` | Run tests after each phase, not just at the end |
+| `dependency_issue` | Check package versions match before implementing |
 | `config_drift` | Run validate-counts after structural changes |
 
 ---
 
 ## Brainstorm Enhancements
 
-### Step 6: Create Orchestration? (after spec capture)
+### Handoff to `/craft:plan` (after spec capture)
 
-After brainstorming produces a spec (Step 5.5), you're now offered:
+After brainstorming captures a spec, it offers to hand off to the `plan-orchestrator` skill (`/craft:plan <spec-path>`). At the confirmation you choose:
 
 1. **ORCHESTRATE + worktree** — Full pipeline: generate ORCHESTRATE file and create worktree
-2. **ORCHESTRATE only** — Generate file in current directory
-3. **Skip** — Keep the spec, orchestrate later
+2. **ORCHESTRATE only** — Generate the file without a worktree
+3. **Modify** — Change the plan first
+4. **Cancel** — Keep the spec, orchestrate later
 
 This connects the brainstorm output directly to the implementation workflow.
-
-### Step 1.8: Insights Integration (before brainstorming)
-
-Before questions begin, insights are checked for relevant past patterns:
-
-- Shows friction summary if related sessions exist
-- Surfaces prior approaches on the same topic
-- Auto-adds "Known Risks" to spec generation
-
-Skips silently when no insights data exists.
 
 ---
 
@@ -245,10 +235,8 @@ flowchart TD
     F --> I["brainstorm-insights skill"]
     I --> R1[CLAUDE.md Rules]
     I --> R2[ORCHESTRATE Friction Prevention]
-    I --> R3[Brainstorm Context]
     R1 --> B[Better Sessions]
     R2 --> B
-    R3 --> B
     B --> S
 ```
 
@@ -269,9 +257,10 @@ flowchart TD
 /craft:grill docs/specs/SPEC-auth-2026-02-15.md
 # → Saves to docs/specs/GRILL-auth-2026-02-15.md, back-linked from the SPEC
 
-# 4. Create orchestration (prompted in Step 6, or run orchestrate:plan directly)
+# 4. Create orchestration (offered after spec capture, or run it directly)
+/craft:plan docs/specs/SPEC-auth-2026-02-15.md
 # → Generates ORCHESTRATE-auth.md + creates worktree
-# → orchestrate:plan reads the SPEC and, if present, the GRILL ledger
+# → /craft:plan checks for a GRILL file first; if there is none, it offers /craft:grill
 
 # 5. Start implementation
 cd ~/.git-worktrees/craft/feature-auth
@@ -296,9 +285,9 @@ claude
 # 1. Check friction patterns
 ask "generate insights report for project craft"
 
-# 2. Create ORCHESTRATE — friction prevention auto-populated
+# 2. Create ORCHESTRATE, then ask for the matching guardrails
 /craft:plan docs/specs/SPEC-feature.md
-# → ORCHESTRATE includes guardrails from insights
+# → Add rules from the friction type mapping to its Friction Prevention section
 ```
 
 ---
@@ -309,5 +298,5 @@ ask "generate insights report for project craft"
 - [Insights Improvements Guide](insights-improvements-guide.md) — v2.18.0 insights features
 - [Worktree Tutorial](../tutorials/TUTORIAL-worktree-setup.md) — Step-by-step worktree guide
 - [Orchestrator Guide](orchestrator.md) — Multi-agent orchestration
-- `/craft:grill` (`skills/orchestration/...` — see `commands/grill.md`) — convergent interrogation before `orchestrate:plan`
+- [`/craft:grill`](../commands/grill.md) — convergent interrogation before `/craft:plan`
 - [Version History](../VERSION-HISTORY.md) — v2.21.0 release notes; grill added v2.43.0

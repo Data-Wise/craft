@@ -54,7 +54,7 @@ Create `.craft/homebrew.json`:
 
 ## Step 2: Run the Setup Wizard
 
-The fastest path is the 4-step wizard:
+The fastest path is the 5-step wizard:
 
 ```bash
 /craft:dist:homebrew setup
@@ -65,7 +65,8 @@ The wizard will:
 1. **Detect** your project type (Python, Node, Go, etc.)
 2. **Generate** a Ruby formula file
 3. **Create** a GitHub Actions workflow
-4. **Guide** token configuration
+4. **Guide** GitHub App setup for tap access
+5. **Commit** the generated files
 
 If you prefer to do each step manually, continue with Steps 3-5 below.
 
@@ -160,7 +161,6 @@ Common issues the audit catches:
 |-------|------------|
 | Description starts with "A/An" | Yes |
 | `Array#include?` deprecation | Yes |
-| `rescue StandardError` style | Yes |
 | Missing test block | No — add manually |
 | SHA256 mismatch | No — regenerate formula |
 

@@ -61,7 +61,7 @@ Welcome to Craft! Find the path that matches your experience level and goals.
 
 - **Check code quality:** `/craft:code:lint` or `/craft:ci:local`
 - **Update documentation:** `/craft:docs:update` or `/folio:docs:sync` (moved to folio)
-- **Create a site:** `/folio:site:build` (moved to folio) → `/craft:site:deploy`
+- **Create a site:** ask folio's site-management skill ("build the docs site"; needs the folio plugin) → `/craft:site:deploy`
 - **Manage git workflow:** ask the dev/git skill ("create a worktree", "create a feature branch")
 - **Smart routing:** `/craft:do <task>` (auto-detects the right command)
 
@@ -84,7 +84,7 @@ Welcome to Craft! Find the path that matches your experience level and goals.
 - **[Architecture Overview](../architecture.md)**
   System design, patterns, and implementation details
 
-- **[For Contributors](../guide/documentation-quality-development.md)**
+- **[For Contributors](https://github.com/Data-Wise/craft/blob/main/CONTRIBUTING.md)**
   Development setup, testing, CI/CD, and contribution guidelines
 
 ### Advanced Topics

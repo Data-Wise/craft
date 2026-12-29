@@ -35,6 +35,7 @@ Get craft running in 30 seconds.
 === "Symlink (Development)"
 
     ```bash
+    git clone https://github.com/Data-Wise/craft.git ~/projects/dev-tools/craft
     ln -s ~/projects/dev-tools/craft ~/.claude/plugins/craft
     ```
 
@@ -119,7 +120,7 @@ The AI routes your task to the best workflow automatically.
 # 1. Update docs from code changes
 /craft:docs:update
 
-# 2. Check for issues
+# 2. Check for issues (requires the folio plugin)
 /folio:docs:check
 
 # 3. Deploy
@@ -146,8 +147,8 @@ The AI routes your task to the best workflow automatically.
 # "create a worktree for feature-name"
 
 # 2. Run tests in watch mode
-/craft:test debug
+/craft:test --watch
 
-# 3. Lint with auto-fix
-/craft:code:lint optimize
+# 3. Lint with fix suggestions
+/craft:code:lint debug
 ```

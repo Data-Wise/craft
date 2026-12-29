@@ -13,7 +13,7 @@ Complete guide to using the craft plugin for Claude Code.
 
 ## Installation
 
-!!! abstract "Progress: Step 1/5"
+!!! abstract "Progress: Step 1/6"
     Installing craft - choose your method
 
 ### Method 1: Marketplace (Recommended)
@@ -42,7 +42,7 @@ ln -s ~/projects/dev-tools/craft ~/.claude/plugins/craft
 
 ## Verify Installation
 
-!!! abstract "Progress: Step 2/5"
+!!! abstract "Progress: Step 2/6"
     Verify everything works
 
 ```bash
@@ -53,7 +53,7 @@ You should see all 48 commands listed.
 
 ## Your First Commands
 
-!!! abstract "Progress: Step 3/5"
+!!! abstract "Progress: Step 3/6"
     Try these essential commands
 
 ### 1. Universal Task Execution
@@ -118,7 +118,7 @@ flowchart LR
 
 ```bash
 # 1. Brainstorm the feature
-/brainstorm d:8 "user authentication with OAuth"
+/craft:brainstorm d "user authentication with OAuth"
 # → Saves BRAINSTORM-auth.md, optionally captures spec
 
 # 2. Create orchestration + worktree from spec
@@ -162,9 +162,9 @@ run. See [`skills/orchestration/repo-triage/SKILL.md`](https://github.com/Data-W
 
 Craft has three levels of automation:
 
-1. **Commands** (89 total) - Direct actions
-2. **Skills** (21 total) - Auto-triggered expertise
-3. **Agents** (8 specialized) - Long-running tasks
+1. **Commands** (48 total) - Direct actions
+2. **Skills** (41 total) - Auto-triggered expertise
+3. **Agents** (2 orchestrator agents) - Long-running tasks
 
 When you use `/craft:do`, the system determines which combination to use.
 

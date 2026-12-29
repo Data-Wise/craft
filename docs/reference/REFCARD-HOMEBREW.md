@@ -16,7 +16,7 @@
 
 | Command | What It Does |
 |---------|-------------|
-| `/craft:dist:homebrew setup` | 4-step wizard: detect, formula/cask, workflow, token |
+| `/craft:dist:homebrew setup` | 5-step wizard: detect, formula/cask, workflow, auth, commit |
 | `/craft:dist:homebrew formula` | Generate/update Ruby formula file |
 | `/craft:dist:homebrew cask` | Generate/update Homebrew Cask for desktop apps (Tauri) |
 | `/craft:dist:homebrew workflow` | Create hardened GitHub Actions workflow |
@@ -46,9 +46,10 @@
 
 | Pattern | Auto-Fix |
 |---------|----------|
-| `Array#include?` | `.include?` |
-| `assert_equal path` | `assert_path_exists` |
-| `rescue StandardError` | bare `rescue` |
+| `==` chains | `Array#include?` |
+| `select` for hash filtering | `Hash#slice` |
+| single-line `if` body | modifier `if` |
+| `assert_predicate ..., :exist?` | `assert_path_exists` |
 | caveats after test | move before test |
 | long description | truncate to 80 chars |
 
@@ -91,7 +92,7 @@ python3 generator/generate.py --diff       # Preview changes
 python3 generator/generate.py --validate   # Validate with ruby -c
 ```
 
-**Generated formulas:** craft, himalaya-mcp, scholar, rforge, rforge-orchestrator, workflow
+**Generated formulas:** craft, himalaya-mcp, rforge, rforge-orchestrator, workflow, folio
 
 **post_install pattern** (all plugin formulas):
 
@@ -124,7 +125,7 @@ The `/release` skill auto-detects formula vs cask and routes accordingly:
 **Formula (Step 10a):**
 
 1. Read `.craft/homebrew.json` for formula name and tap
-2. Download release tarball, calculate `sha256sum`
+2. Download release tarball, calculate the SHA256 (`shasum -a 256`)
 3. Validate SHA is 64 hex chars
 4. Update formula via `sed`
 5. Validate syntax with `ruby -c`
@@ -147,7 +148,6 @@ The `/release` skill auto-detects formula vs cask and routes accordingly:
 |-------|-----|
 | Wrong formula name | Add `.craft/homebrew.json` |
 | SHA mismatch | `curl -sL <url> \| shasum -a 256 \| cut -d' ' -f1` |
-| `rescue StandardError` | Use bare `rescue` |
 | Description too long | Under 80 chars, no "A/An" |
 | Script injection in workflow | Use `env:` block, not `${{ }}` in `run:` |
 

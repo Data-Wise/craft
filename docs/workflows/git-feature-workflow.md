@@ -182,7 +182,7 @@ The branch guard hook enforces the workflow automatically. You don't need to rem
 
 | Step | Branch | Guard Behavior |
 |------|--------|---------------|
-| 1. Plan on dev | `dev` | Allows markdown edits. Blocks new code files with `[CONFIRM]` |
+| 1. Plan on dev | `dev` | Allows markdown edits. New code files are allowed with a one-time note |
 | 2. Create worktree | `feature/*` | No restrictions — guard is inactive on feature branches |
 | 3. Implement | `feature/*` | Unrestricted — write, edit, commit freely |
 | 4. Test & validate | `feature/*` | Unrestricted |
@@ -195,7 +195,7 @@ The branch guard hook enforces the workflow automatically. You don't need to rem
 
 - Writing specs, plans, docs (`.md`) → Allowed silently
 - Editing existing code (fixups) → Allowed with brief note
-- Writing new code files → `[CONFIRM]` prompt (suggests using worktree)
+- Writing new code files → Allowed, noted once per session (feature branch is the convention)
 - Force push → `[CONFIRM]` prompt
 
 **On main (block-all):**
@@ -263,7 +263,7 @@ gh pr create --base main --head dev --title "Release v1.20.0"
 git checkout main
 git pull
 git tag v1.20.0
-git push --tags
+git push origin v1.20.0
 ```
 
 ---

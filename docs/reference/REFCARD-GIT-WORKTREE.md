@@ -1,6 +1,6 @@
 # Quick Reference: Git Worktree
 
-> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. The concepts below are still accurate; replace any `/craft:git:worktree <args>` example with a natural request (e.g. "create a worktree for feature/x") and the skill runs the equivalent steps. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) for the current reference.
+> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill, so there is no slash command. Ask in plain words ("create a worktree for feature/x") or run the `git worktree` commands shown below. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) for the current reference.
 
 **Work on multiple branches simultaneously without switching — each branch gets its own folder.**
 
@@ -22,14 +22,14 @@ Need to work on something else?
 │   └─ CREATE WORKTREE
 │
 └─ Already working on feature in main repo?
-    └─ Use /craft:git:worktree move
+    └─ Ask: "move this branch to a worktree"
 ```
 
 ## Worktree Types
 
 | Type | Created By | Lifetime | Branch Pattern | ORCHESTRATE |
 |------|-----------|----------|---------------|-------------|
-| **Manual** | `/craft:git:worktree create` | Long-lived | `feature/*` | Optional |
+| **Manual** | `dev/git` skill or `git worktree add` | Long-lived | `feature/*` | Optional |
 | **Pipeline** | `/craft:plan` or brainstorm | Long-lived | `feature/*` | Always |
 | **Swarm** | `/craft:orch --swarm` | Short-lived | `swarm-*` | Reads existing |
 | **Cross-Repo** | Pipeline (multi-repo spec) | Long-lived | `feature/*` (same name) | Scoped per-repo |
@@ -38,7 +38,7 @@ Need to work on something else?
 
 ## Craft vs Claude Code Native Worktrees
 
-| Aspect | Craft (`/craft:git:worktree`) | Claude Code (`isolation: worktree`) |
+| Aspect | Craft (`dev/git` skill) | Claude Code (`isolation: worktree`) |
 |--------|-------------------------------|-------------------------------------|
 | Location | `~/.git-worktrees/<project>/<branch>` | `.claude/worktrees/<hash>/` |
 | Lifetime | Persistent, user-managed | Temporary, auto-cleaned |
@@ -46,7 +46,7 @@ Need to work on something else?
 | Use case | Feature development workflow | Agent-level execution isolation |
 | Sharing | Any session can `cd` into it | Single agent session only |
 
-Craft worktrees are the right tool for feature development. Claude Code's native isolation is for subagent execution safety — a lower-level mechanism. They are complementary; run `/craft:git:worktree` for the full comparison.
+Craft worktrees are the right tool for feature development. Claude Code's native isolation is for subagent execution safety — a lower-level mechanism. They are complementary.
 
 ## Common Commands
 
@@ -54,26 +54,28 @@ Craft worktrees are the right tool for feature development. Claude Code's native
 
 ```bash
 # First-time setup (once per project)
-/craft:git:worktree setup
+mkdir -p ~/.git-worktrees/project
 
 # Create worktree for new branch
-/craft:git:worktree create feature/new-ui
+# Ask: "create a worktree for feature/new-ui"
+git worktree add ~/.git-worktrees/project/feature-new-ui -b feature/new-ui dev
 
 # Create worktree for existing branch
-/craft:git:worktree create feature/existing --use-existing
+# Ask: "create a worktree for the existing branch feature/existing"
+git worktree add ~/.git-worktrees/project/feature-existing feature/existing
 
 # Move current branch to worktree (with uncommitted work!)
-/craft:git:worktree move
+# Ask: "move this branch to a worktree"
 ```
 
 ### List and Cleanup
 
 ```bash
-# List all worktrees
+# List all worktrees (or ask: "list worktrees")
 git worktree list
 
 # Clean merged worktrees
-/craft:git:worktree clean
+# Ask: "clean up merged worktrees"
 
 # Remove specific worktree
 git worktree remove ~/.git-worktrees/project/feature-name
@@ -87,19 +89,13 @@ git worktree prune
 
 ### Complete Feature
 
-```bash
-# Run tests, generate changelog, remove ORCHESTRATE files, create PR
-/craft:git:worktree finish
+Ask "finish this worktree". The skill runs the tests, generates a changelog entry, removes `ORCHESTRATE-*.md` files, and creates a PR to `dev`.
 
-# Skip tests (faster)
-/craft:git:worktree finish --skip-tests
-
-# Create draft PR
-/craft:git:worktree finish --draft
-
-# Target main instead of dev
-/craft:git:worktree finish --target main
-```
+| Ask | Effect |
+|-----|--------|
+| "finish this worktree, skip tests" | Skip the test step |
+| "finish this worktree as a draft PR" | Create a draft PR |
+| "finish this worktree, target main" | Target `main` instead of `dev` |
 
 ## Scope Detection and Auto-Setup
 
@@ -165,7 +161,7 @@ Auto-detects project type and installs dependencies:
 
 ```bash
 # 1. Create worktree
-/craft:git:worktree create feature/add-auth
+git worktree add ~/.git-worktrees/craft/feature-add-auth -b feature/add-auth dev
 
 # 2. Navigate to worktree
 cd ~/.git-worktrees/craft/feature-add-auth
@@ -184,11 +180,11 @@ git commit -m "feat: add OAuth login"
 /craft:check
 
 # 7. Finish (tests + changelog + PR)
-/craft:git:worktree finish
+# Ask: "finish this worktree"
 
 # 8. After PR merge, clean up
 cd ~/projects/dev-tools/craft
-/craft:git:worktree clean
+# Ask: "clean up merged worktrees"
 ```
 
 ### Workflow 2: Urgent Hotfix Mid-Feature
@@ -199,7 +195,7 @@ cd ~/.git-worktrees/craft/feature-add-auth
 
 # Urgent bug reported — create hotfix worktree
 cd ~/projects/dev-tools/craft
-/craft:git:worktree create fix/urgent-login-bug
+git worktree add ~/.git-worktrees/craft/fix-urgent-login-bug -b fix/urgent-login-bug dev
 
 # Fix in separate folder
 cd ~/.git-worktrees/craft/fix-urgent-login-bug
@@ -229,12 +225,12 @@ claude
 
 | Issue | Quick Fix |
 |-------|-----------|
-| "Branch already exists" | `/craft:git:worktree create branch-name --use-existing` |
-| Dependencies missing | `cd worktree && /craft:git:worktree install` |
+| "Branch already exists" | `git worktree add <path> <branch-name>` (no `-b`) |
+| Dependencies missing | Start Claude in the worktree and ask: "install dependencies" |
 | Can't remove worktree | `git worktree remove path --force` |
 | Orphaned worktrees | `git worktree prune` |
 | Rebase conflicts | `git rebase --abort && git merge origin/dev` |
-| Wrong base branch | Create new worktree with `--base main` |
+| Wrong base branch | Create a new worktree from the right base: `git worktree add <path> -b <branch> <base>` |
 | Path too long (macOS) | Use shorter branch names |
 | Main repo on wrong branch | `cd main-repo && git checkout main` |
 
@@ -248,8 +244,8 @@ claude
 - ✅ Start Claude Code IN the worktree folder
 - ✅ Use different ports for dev servers (`PORT=3001`)
 - ✅ Keep main repo on `main` or `dev` (never feature branches)
-- ✅ Run `/craft:git:worktree clean` after merging PRs
-- ✅ Use `/craft:git:worktree move` if you forget to create worktree first
+- ✅ Ask "clean up merged worktrees" after merging PRs
+- ✅ Ask "move this branch to a worktree" if you forget to create a worktree first
 
 ### DON'T
 
@@ -286,8 +282,7 @@ alias wt-clean='git worktree prune && git branch -d $(git branch --merged | grep
 
 ```bash
 # Someone asks you to review their PR #42
-gh pr checkout 42 --worktree
-# Creates worktree at ~/.git-worktrees/project/pr-42
+gh pr checkout 42 --worktree ~/.git-worktrees/project/pr-42
 
 cd ~/.git-worktrees/project/pr-42
 # Review code, run tests
@@ -302,9 +297,9 @@ git worktree remove ~/.git-worktrees/project/pr-42
 
 ```bash
 # Create worktrees for related features
-/craft:git:worktree create feature/auth-backend
-/craft:git:worktree create feature/auth-frontend
-/craft:git:worktree create feature/auth-tests
+git worktree add ~/.git-worktrees/craft/feature-auth-backend -b feature/auth-backend dev
+git worktree add ~/.git-worktrees/craft/feature-auth-frontend -b feature/auth-frontend dev
+git worktree add ~/.git-worktrees/craft/feature-auth-tests -b feature/auth-tests dev
 
 # Work on all three in parallel
 # Terminal 1: Backend
@@ -321,7 +316,7 @@ cd ~/.git-worktrees/craft/feature-auth-tests
 
 ```bash
 # Create worktree for multi-week feature
-/craft:git:worktree create feature/v2.9.0
+# Ask: "create a worktree for feature/v2.9.0"
 
 # Choose "Multi-phase project"
 # → Creates ORCHESTRATE, SPEC, updates .STATUS and CLAUDE.md
@@ -334,7 +329,7 @@ git fetch origin dev
 git rebase origin/dev
 
 # When complete
-/craft:git:worktree finish
+# Ask: "finish this worktree"
 ```
 
 ## Location Conventions
@@ -382,6 +377,6 @@ python -c "import pkg" 2>/dev/null && echo "✅ Package installed" || echo "❌ 
 ## See Also
 
 - **Tutorial:** [Worktree Setup Tutorial](../tutorials/TUTORIAL-worktree-setup.md) — Step-by-step guide
-- **Command docs:** [/craft:git:worktree](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Full documentation
+- **Skill reference:** [dev/git worktree reference](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Full documentation
 - **Workflow:** [Git Feature Workflow](../workflows/git-feature-workflow.md) — Complete workflow
 - **Pattern guide:** [Interactive Commands Guide](../guide/interactive-commands.md) — How the pattern works

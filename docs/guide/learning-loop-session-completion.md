@@ -9,7 +9,7 @@
 The learning loop connects three commands into a unidirectional data flow:
 
 ```text
-/workflow:done (producer)
+/craft:finish (producer)
   |-- writes --> MEMORY.md        --> /craft:do reads (routing hints)
   |-- writes --> facets/*.json    --> /craft:do reads (friction avoidance)
   |                               --> /craft:hub reads (recent usage)
@@ -28,11 +28,11 @@ The learning loop connects three commands into a unidirectional data flow:
   '-- reads --> facets (recent usage)
 ```
 
-**Key principle:** `/done` writes, everything else reads. Data flows one direction.
+**Key principle:** `/craft:finish` writes, everything else reads. Data flows one direction.
 
 ---
 
-## Session Completion with `/workflow:done`
+## Session Completion with `/craft:finish`
 
 ### What Happens When You Run It
 
@@ -48,7 +48,7 @@ The learning loop connects three commands into a unidirectional data flow:
 ### The Fast Path (30 seconds)
 
 ```
-/workflow:done
+/craft:finish
   --> [auto-detect everything]
   --> [show summary]
   --> A (accept)
@@ -192,7 +192,7 @@ Facets older than 90 days are automatically deleted during cleanup.
 
 ### Opt-Out
 
-Set `SKIP_GIT_SYNC=1` to skip auto-commit and push while keeping all other `/done` features.
+Set `SKIP_GIT_SYNC=1` to skip auto-commit and push while keeping all other `/craft:finish` features.
 
 ---
 

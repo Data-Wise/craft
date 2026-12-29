@@ -1,4 +1,4 @@
-# /craft:code:ci-local
+# /craft:ci:local
 
 > **Run CI checks locally before pushing (lint, test, coverage, security)**
 
@@ -7,26 +7,26 @@
 ## Synopsis
 
 ```bash
-/craft:code:ci-local [--quick] [--fix] [--verbose] [--only check] [--dry-run|-n]
+/craft:ci:local [--quick] [--fix] [--verbose] [--only check] [--dry-run|-n]
 ```
 
 **Quick examples:**
 
 ```bash
 # Full CI suite
-/craft:code:ci-local
+/craft:ci:local
 
 # Skip slow checks
-/craft:code:ci-local --quick
+/craft:ci:local --quick
 
 # Auto-fix issues
-/craft:code:ci-local --fix
+/craft:ci:local --fix
 
 # Run only tests
-/craft:code:ci-local --only tests
+/craft:ci:local --only test
 
 # Preview checks
-/craft:code:ci-local --dry-run
+/craft:ci:local --dry-run
 ```
 
 ---
@@ -58,7 +58,7 @@ Runs continuous integration checks locally before pushing to catch issues early.
 | **Tests** | `/craft:test` | 100% pass | ~15s |
 | **Coverage** | `/craft:test --coverage` | 80% minimum | ~20s |
 | **Security** | `/craft:code:deps-audit` | No critical | ~8s |
-| **Docs** | `/craft:docs:changelog` | 0 errors | ~5s |
+| **Docs** | `/folio:docs:check` | 0 errors | ~5s |
 
 ---
 

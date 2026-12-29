@@ -31,157 +31,49 @@ I just merged a feature branch and need to update documentation to reflect the c
 
    **What happens (v2.9.0 automated pipeline):**
 
-   ```
-   ╭─ Post-Merge Documentation Pipeline ──────────╮
-   │ Analyzing merged changes...                   │
-   │ Detected: 8 files changed in last merge       │
-   │                                               │
-   │ Running 5-phase pipeline:                     │
-   │ 1. Detect stale documentation                 │
-   │ 2. Validate internal links                    │
-   │ 3. Auto-fix safe issues                       │
-   │ 4. Generate update recommendations            │
-   │ 5. Rebuild documentation site                 │
-   │                                               │
-   │ Starting phase 1...                           │
-   ╰───────────────────────────────────────────────╯
+   ```text
+   PR merged
+     → Phase 1: Auto-detect
+     → Phase 2: Auto-fix safe categories (no prompts)
+     → Phase 3: Prompt for manual categories
+     → Phase 4: Lint + validate
+     → Phase 5: Summary
    ```
 
-2. **Review detected issues (Phase 1)**
+2. **Review what was detected (Phase 1)**
 
-   The pipeline analyzes your merge and reports:
+   The pipeline scans the merged changes and labels each category:
 
-   ```
-   ╭─ Phase 1: Stale Documentation Detected ──────╮
-   │                                               │
-   │ Found 3 potentially stale documents:          │
-   │                                               │
-   │ 1. docs/commands/check.md                     │
-   │    Reason: /commands/check.md changed         │
-   │    Recommendation: Update command examples    │
-   │                                               │
-   │ 2. docs/reference/REFCARD.md                  │
-   │    Reason: New flags added to check command   │
-   │    Recommendation: Add --post-merge to flags  │
-   │                                               │
-   │ 3. CLAUDE.md                                  │
-   │    Reason: Version likely outdated            │
-   │    Recommendation: Sync version number        │
-   │                                               │
-   ╰───────────────────────────────────────────────╯
+   ```text
+   Post-Merge Documentation Scan:
+     Merge: PR #<N> "<title>" → <base-branch>
+     Changed files: <N>
 
-   Continue to phase 2? (y/n)
+     Detected categories:
+     [AUTO]   Version references — <N> files
+     [AUTO]   Command counts — <N> files
+     [AUTO]   Navigation entries — <N> new pages
+     [AUTO]   Broken links — <N> links
+     [MANUAL] Help files — <N> new commands
+     [MANUAL] Changelog draft — from PR description
+     [SKIP]   Feature status — no changes detected
    ```
 
-3. **Validate links (Phase 2)**
+3. **Let it fix the safe categories (Phase 2)**
 
-   Automatically checks all documentation links:
+   Version references, command counts, navigation entries, and broken links are fixed without prompts.
 
-   ```
-   ╭─ Phase 2: Link Validation ───────────────────╮
-   │                                               │
-   │ Checking 1,247 links across 94 files...      │
-   │                                               │
-   │ Results:                                      │
-   │ ✓ 1,243 links valid                           │
-   │ ✗ 4 broken links found:                       │
-   │                                               │
-   │ 1. docs/guide/old-tutorial.md                 │
-   │    → docs/tutorials/new-tutorial.md (moved)   │
-   │                                               │
-   │ 2. commands/deprecated.md                     │
-   │    → File deleted in merge                    │
-   │                                               │
-   ╰───────────────────────────────────────────────╯
+4. **Answer the manual prompts (Phase 3)**
 
-   Continue to phase 3? (y/n/fix-manually)
-   ```
+   Each manual category gets its own question. For help files, for example, you can generate all of them, generate one at a time, or skip for now.
 
-4. **Auto-fix safe issues (Phase 3)**
+5. **Check validation (Phase 4)**
 
-   The pipeline automatically fixes what it can:
+   The pipeline runs Markdown lint, internal link checks, and count validation, then reports any remaining staleness.
 
-   ```
-   ╭─ Phase 3: Auto-Fix ──────────────────────────╮
-   │                                               │
-   │ Fixing safe issues:                           │
-   │                                               │
-   │ ✓ Updated 2 redirected links                  │
-   │ ✓ Removed 1 link to deleted file              │
-   │ ✓ Fixed 3 version numbers in CLAUDE.md        │
-   │ ✓ Updated navigation in mkdocs.yml            │
-   │                                               │
-   │ Manual intervention needed:                   │
-   │ • docs/commands/check.md (content update)     │
-   │   Action: Add examples for --post-merge flag  │
-   │                                               │
-   ╰───────────────────────────────────────────────╯
+6. **Read the summary and commit (Phase 5)**
 
-   Continue to phase 4? (y/n)
-   ```
-
-5. **Review recommendations (Phase 4)**
-
-   Guidance for manual updates:
-
-   ```
-   ╭─ Phase 4: Update Recommendations ────────────╮
-   │                                               │
-   │ Priority updates needed:                      │
-   │                                               │
-   │ HIGH PRIORITY:                                │
-   │ • docs/commands/check.md                      │
-   │   Add: --post-merge flag documentation        │
-   │   Add: Example of post-merge workflow         │
-   │   Estimated: 5-10 minutes                     │
-   │                                               │
-   │ MEDIUM PRIORITY:                              │
-   │ • docs/tutorials/                             │
-   │   Consider: Tutorial for post-merge pipeline  │
-   │   Estimated: 30 minutes                       │
-   │                                               │
-   │ LOW PRIORITY:                                 │
-   │ • docs/changelog.md                           │
-   │   Add: Entry for v2.9.0 post-merge feature    │
-   │   Estimated: 2 minutes                        │
-   │                                               │
-   ╰───────────────────────────────────────────────╯
-
-   Update now or defer? (update/defer/list)
-   ```
-
-6. **Rebuild and verify (Phase 5)**
-
-   Final phase rebuilds documentation:
-
-   ```
-   ╭─ Phase 5: Rebuild Documentation Site ────────╮
-   │                                               │
-   │ Building with mkdocs...                       │
-   │ ✓ Build successful (3.2s)                     │
-   │ ✓ All pages generated                         │
-   │ ✓ No build warnings                           │
-   │                                               │
-   │ Verification:                                 │
-   │ ✓ Site builds without errors                  │
-   │ ✓ Navigation structure valid                  │
-   │ ✓ Search index generated                      │
-   │                                               │
-   ╰───────────────────────────────────────────────╯
-
-   ╭─ Pipeline Complete ──────────────────────────╮
-   │ Documentation updated successfully!           │
-   │                                               │
-   │ Auto-fixed: 6 issues                          │
-   │ Manual updates recommended: 1                 │
-   │ Site rebuilt: 94 pages                        │
-   │                                               │
-   │ Next steps:                                   │
-   │ 1. Review auto-fixes: git diff                │
-   │ 2. Address manual updates if desired          │
-   │ 3. Commit documentation changes               │
-   ╰───────────────────────────────────────────────╯
-   ```
+   The summary lists what was auto-fixed, what you handled manually, and what was skipped. Review the changes with `git diff`, then commit.
 
 ## Explanation
 
@@ -189,55 +81,43 @@ I just merged a feature branch and need to update documentation to reflect the c
 
 The post-merge documentation update runs an automated pipeline:
 
-**Phase 1: Detect Stale Documentation**
+**Phase 1: Auto-Detect**
 
-- Analyzes files changed in last merge
-- Identifies related documentation files
-- Suggests specific updates needed
-- Uses git history to detect likely staleness
+- Scans the files changed in the merge
+- Labels each documentation category as automatic, manual, or skipped
 
-**Phase 2: Validate Internal Links**
+**Phase 2: Auto-Fix Safe Categories**
 
-- Checks all markdown links in documentation
-- Detects broken links from file moves/deletions
-- Identifies redirect opportunities
-- Reports external link status (optional)
+- Version references: replaces old version strings
+- Command counts: recalculated from `commands/`
+- Navigation entries: adds new pages to `mkdocs.yml`
+- Broken links: updates changed file paths
 
-**Phase 3: Auto-Fix Safe Issues**
+**Phase 3: Prompt for Manual Categories**
 
-- Updates redirected links automatically
-- Removes links to deleted files
-- Syncs version numbers (from package.json, pyproject.toml, etc.)
-- Updates navigation structures
-- Safe changes only (no content modification)
+- Help files, tutorials, changelog, GIFs, and feature status
+- One question per category
 
-**Phase 4: Generate Update Recommendations**
+**Phase 4: Lint and Validate**
 
-- Prioritizes manual updates (HIGH/MEDIUM/LOW)
-- Provides specific guidance for each file
-- Estimates time for each update
-- Can open files for editing
+- Markdown lint, internal links, and count validation
+- Staleness check with `scripts/docs-staleness-check.sh`
 
-**Phase 5: Rebuild Documentation Site**
+**Phase 5: Summary**
 
-- Runs documentation build (mkdocs, Quarto, pkgdown)
-- Validates structure and links
-- Generates search index
-- Verifies no build errors
+- Lists what was fixed, created, and skipped
 
 ### Why Use --post-merge?
 
 Without --post-merge:
 
-- `/craft:docs:update` does general documentation updates
-- Focuses on completeness, not recent changes
+- `/craft:docs:update` detects what needs updating across the project and asks how to proceed
 
 With --post-merge:
 
-- Analyzes specific merge commit
-- Targeted updates for changed files
-- Automated fixes for common post-merge issues
-- Faster, more focused workflow
+- Works from the merged changes
+- Fixes the safe categories without prompts
+- Asks only about the categories that need your judgment
 
 ## Variations
 
@@ -249,48 +129,30 @@ With --post-merge:
 
   Shows what would be fixed without making changes
 
-- **Auto-confirm all phases:**
+- **Non-interactive:**
 
   ```bash
-  /craft:docs:update --post-merge --yes
+  /craft:docs:update --post-merge --auto-yes
   ```
 
-  Runs all phases without confirmation prompts
+  Approves all updates without prompts (use with caution)
 
-- **Skip specific phases:**
+- **One category only:**
 
   ```bash
-  /craft:docs:update --post-merge --skip-rebuild
+  /craft:docs:update --category=broken_links
   ```
 
-  Skips phase 5 (useful if site build is slow)
-
-- **Target specific merge commit:**
-
-  ```bash
-  /craft:docs:update --post-merge --commit abc1234
-  ```
-
-  Analyzes a specific merge instead of latest
-
-- **Manual intervention for recommendations:**
-
-  ```bash
-  /craft:docs:update --post-merge --interactive
-  ```
-
-  Opens each recommended file for editing
+  Updates a single category instead of running the whole pipeline
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| "No merge commit detected" | Ensure you just merged a branch; if not, specify --commit flag |
-| "Phase 2 reports false positives" | Some links may be external or intentionally broken (tests); ignore or add to .linkcheck-ignore |
+| "Broken links that are intentional" | Some links are meant to be broken (test fixtures); add them to `.linkcheck-ignore` |
 | "Auto-fix changed wrong content" | Review git diff, revert if needed, file issue for improvement |
-| "Phase 5 build fails" | Check build output for errors, may be unrelated to merge |
-| "Too many manual recommendations" | Prioritize HIGH only, defer MEDIUM/LOW for later |
-| "Want to skip confirmations" | Use --yes flag for non-interactive mode |
+| "Too many manual prompts" | Choose "Skip for now" and come back to them later |
+| "Want to skip confirmations" | Use the `--auto-yes` flag for non-interactive mode |
 
 ## Integration with Git Workflow
 
@@ -316,12 +178,11 @@ git push
 # Merge dev to main
 gh pr merge 456 --merge
 
-# Comprehensive documentation update
-/craft:docs:update --post-merge --mode thorough
-
-# Deploy updated docs
-/craft:site:deploy
+# Update documentation
+/craft:docs:update --post-merge
 ```
+
+If your repository deploys its docs from CI on pushes to `main`, as craft's does, the site updates when the changes reach `main`. Otherwise run `/craft:site:deploy`.
 
 ## Example: Complete Post-Merge Workflow
 
@@ -331,35 +192,20 @@ gh pr merge 456 --merge
 # Step 1: Run post-merge pipeline
 /craft:docs:update --post-merge
 
-# Pipeline detects:
-# - commands/new-command.md needs examples
-# - REFCARD.md needs new command added
-# - Version number needs sync
+# Step 2: Phase 1 lists the detected categories
+# - [AUTO]   Command counts, navigation entries, broken links
+# - [MANUAL] Help files for the new command
 
-# Step 2: Review phase 1 output
-# Shows 3 stale files detected
-# Confirm: y
+# Step 3: Phase 2 fixes the [AUTO] categories without prompts
 
-# Step 3: Phase 2 validates links
-# Found 2 broken links (expected - new command not in nav yet)
-# Confirm: y
+# Step 4: Phase 3 asks how to handle help files
+# Choose: Generate all
 
-# Step 4: Phase 3 auto-fixes
-# ✓ Added new command to mkdocs.yml nav
-# ✓ Updated version in CLAUDE.md
-# ✓ Fixed broken links
-# Confirm: y
+# Step 5: Phase 4 lints and validates
 
-# Step 5: Phase 4 recommendations
-# HIGH: Add examples to commands/new-command.md
-# MEDIUM: Add to REFCARD.md
-# Choose: update (opens files)
+# Step 6: Phase 5 prints the summary
 
-# Step 6: Make manual edits
-# Add examples, update refcard
-
-# Step 7: Phase 5 rebuilds
-# ✓ Site builds successfully
+# Step 7: Make any manual edits
 
 # Step 8: Commit changes
 git diff                    # Review all changes

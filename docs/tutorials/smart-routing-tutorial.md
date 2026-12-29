@@ -24,8 +24,8 @@ related:
 By the end of this tutorial, you'll understand:
 
 1. How `/craft:do` analyzes and routes tasks
-2. The 7-factor complexity scoring system (0-10 scale)
-3. Routing zones: simple → command, medium → agent, complex → orchestrator
+2. The five-factor complexity scoring system (0-10 scale)
+3. Routing zones: simple → commands, medium → longer command sequence, complex → orchestrator
 4. When to use `/craft:do` vs direct commands
 5. Real-world examples with full scoring breakdowns
 
@@ -52,9 +52,9 @@ flowchart LR
     A[Task Description] --> B[Analyze]
     B --> C[Score 0-10]
     C --> D{Complexity?}
-    D -->|0-3 Simple| E[Direct Command]
-    D -->|4-7 Medium| F[Single Agent]
-    D -->|8-10 Complex| G[Orchestrator]
+    D -->|0-3 Simple| E[Commands]
+    D -->|4-7 Medium| F[Longer Command Sequence]
+    D -->|8-10 Complex| G[orchestrator-v2 Agent]
     E --> H[Results]
     F --> H
     G --> H
@@ -67,82 +67,19 @@ flowchart LR
 
 ## The Complexity Scoring System
 
-Tasks are scored on **7 factors**, each rated 0-2:
+Tasks are checked against **5 factors**. Each factor is yes or no, and each yes adds 2 points:
 
-### Factor 1: Scope (0-2 points)
-
-**What it measures:** How many components are affected
-
-| Score | Description | Example |
-|-------|-------------|---------|
-| 0 | Single file or function | Fix typo in README |
-| 1 | Multiple related files | Add API endpoint with tests |
-| 2 | Multiple services/systems | Refactor authentication across frontend + backend |
-
-### Factor 2: Dependencies (0-2 points)
-
-**What it measures:** External dependencies and integrations
-
-| Score | Description | Example |
-|-------|-------------|---------|
-| 0 | No dependencies | Format code |
-| 1 | Single external dependency | Add new npm package |
-| 2 | Multiple/complex dependencies | Integrate with 3rd party API + database |
-
-### Factor 3: Risk (0-2 points)
-
-**What it measures:** Potential for breaking changes or production issues
-
-| Score | Description | Example |
-|-------|-------------|---------|
-| 0 | Safe, reversible | Update documentation |
-| 1 | Low risk, testable | Add new feature with tests |
-| 2 | High risk, breaking changes | Change database schema in production |
-
-### Factor 4: Coordination (0-2 points)
-
-**What it measures:** How many people/teams are involved
-
-| Score | Description | Example |
-|-------|-------------|---------|
-| 0 | Solo work, no review needed | Fix personal script |
-| 1 | Needs review | Feature requiring PR approval |
-| 2 | Multiple teams/stakeholders | API change affecting 3 teams |
-
-### Factor 5: Uncertainty (0-2 points)
-
-**What it measures:** How clear the path forward is
-
-| Score | Description | Example |
-|-------|-------------|---------|
-| 0 | Clear, well-defined | "Run tests" |
-| 1 | Some unknowns, standard pattern | "Add JWT auth" (common pattern) |
-| 2 | Research needed, novel approach | "Optimize performance" (need profiling first) |
-
-### Factor 6: Technical Depth (0-2 points)
-
-**What it measures:** Technical complexity and expertise required
-
-| Score | Description | Example |
-|-------|-------------|---------|
-| 0 | Simple, routine | Copy file |
-| 1 | Moderate complexity | Implement caching |
-| 2 | Deep expertise needed | Build distributed consensus algorithm |
-
-### Factor 7: Time Estimate (0-2 points)
-
-**What it measures:** Expected duration
-
-| Score | Description | Example |
-|-------|-------------|---------|
-| 0 | < 5 minutes | Lint files |
-| 1 | 5 min - 2 hours | Add feature with tests |
-| 2 | > 2 hours | Build new service |
+| Factor | Adds 2 points when the task... | Example |
+|--------|--------------------------------|---------|
+| Multi-step | Requires 3 or more distinct operations | "add auth" → design, implement, test |
+| Cross-category | Spans multiple categories | "refactor and document API" → architecture and docs |
+| Requires planning | Needs a design or architecture phase | "redesign authentication system" |
+| Requires research | Needs investigation or exploration | "investigate performance bottleneck" |
+| Multi-file changes | Affects 5 or more files | "refactor database layer" |
 
 ### Scoring Formula
 
-**Total Score:** Sum of all 7 factors (0-14)
-**Normalized Score:** (Total / 14) × 10 = **0-10 scale**
+**Total Score:** 2 × (number of factors that apply) = **0-10 scale**
 
 ## Routing Zones
 
@@ -150,7 +87,7 @@ Based on the complexity score, tasks are routed to different handlers:
 
 ### Zone 1: Simple Tasks (Score 0-3)
 
-**Handler:** Direct command execution
+**Handler:** Commands for the detected category
 **Examples:**
 
 - Lint markdown files → `/folio:docs:lint` (moved to folio)
@@ -168,9 +105,7 @@ Based on the complexity score, tasks are routed to different handlers:
 
 **Handler:** Category-based command sequence — the same routing mechanism as
 Zone 1, chaining several of the category's commands rather than dispatching
-to a named specialist agent (there is no `backend-architect`/`test-automator`/
-`security-auditor`/`performance-engineer` agent — those names never had a
-backing agent definition).
+to an agent.
 
 **Examples:**
 
@@ -187,19 +122,17 @@ backing agent definition).
 
 ### Zone 3: Complex Tasks (Score 8-10)
 
-**Handler:** Multi-agent orchestration
+**Handler:** The `orchestrator-v2` agent
 **Orchestrator features:**
 
 - Parallel agent execution
 - Wave checkpoints
-- Mode selection (default/wave/phase)
+- Mode selection (default/debug/optimize/release)
 - Progress monitoring
 
 **Examples:**
 
-- Prepare v2.0 release → Orchestrator with release mode
-- Add auth + tests + docs → Orchestrator with wave mode
-- Refactor architecture → Orchestrator with phase mode
+- Prepare v2.0 release → `orchestrator-v2`
 
 **Why this zone:**
 
@@ -210,110 +143,79 @@ backing agent definition).
 
 ## Real-World Examples
 
-### Example 1: Simple Task (Score: 1.4)
+### Example 1: Simple Task (Score: 0)
 
 **Task:** `"lint markdown files"`
 
 **Scoring:**
 
-| Factor | Score | Reasoning |
-|--------|-------|-----------|
-| Scope | 0 | Single file type |
-| Dependencies | 0 | No external deps |
-| Risk | 0 | Safe, linter doesn't change code |
-| Coordination | 0 | Solo, no review |
-| Uncertainty | 0 | Clear action |
-| Technical | 1 | Know how to run linter |
-| Time | 1 | < 5 min |
-| **Total** | **2/14** | **= 1.4** |
+| Factor | Met? | Points |
+|--------|------|--------|
+| Multi-step | No, one operation | 0 |
+| Cross-category | No | 0 |
+| Requires planning | No | 0 |
+| Requires research | No | 0 |
+| Multi-file changes | No, linting reads files without changing them | 0 |
+| **Total** | | **0/10** |
 
 **Routing:** Zone 1 - Simple
 **Handler:** Direct command
 **Executes:** `/folio:docs:lint`
-**Time:** 3-5 seconds
 
 ---
 
-### Example 2: Medium Task (Score: 5.7)
+### Example 2: Medium Task (Score: 4)
 
 **Task:** `"add JWT authentication with refresh tokens"`
 
 **Scoring:**
 
-| Factor | Score | Reasoning |
-|--------|-------|-----------|
-| Scope | 1 | Multiple files (auth.js, middleware.js, routes.js) |
-| Dependencies | 1 | Need JWT library (jsonwebtoken) |
-| Risk | 1 | Security implications, but standard pattern |
-| Coordination | 1 | Needs code review |
-| Uncertainty | 0 | Standard pattern, well-documented |
-| Technical | 1 | Moderate (crypto, tokens, expiry) |
-| Time | 1 | 2-3 hours |
-| **Total** | **6/14** | **= 4.3** |
+| Factor | Met? | Points |
+|--------|------|--------|
+| Multi-step | Yes: design, implement, test | 2 |
+| Cross-category | No | 0 |
+| Requires planning | Yes: auth architecture | 2 |
+| Requires research | No, a well-documented pattern | 0 |
+| Multi-file changes | No, fewer than 5 files | 0 |
+| **Total** | | **4/10** |
 
 **Routing:** Zone 2 - Medium
 **Handler:** Category-based command sequence
 **Runs:** `/craft:arch:plan`, `/craft:code:test-gen`, the dev/git skill (no agent dispatch)
 **What the sequence does:**
 
-1. Reviews existing auth system
-2. Designs JWT implementation
-3. Implements token generation/validation
-4. Adds refresh token logic
-5. Updates middleware
-6. Suggests security best practices
+1. Designs the JWT implementation
+2. Generates tests
+3. Creates a feature branch
 
-**Time:** 15-30 minutes (with agent)
+You then implement the feature on that branch.
 
 ---
 
-### Example 3: Complex Task (Score: 8.6)
+### Example 3: Complex Task (Score: 8)
 
 **Task:** `"prepare v2.0 release with tests, docs, changelog, and PR"`
 
 **Scoring:**
 
-| Factor | Score | Reasoning |
-|--------|-------|-----------|
-| Scope | 2 | Multiple systems (code, tests, docs, CI, git) |
-| Dependencies | 2 | All subsystems must coordinate |
-| Risk | 2 | Production deployment, affects users |
-| Coordination | 2 | Multiple reviewers, stakeholders |
-| Uncertainty | 1 | Some unknowns (regression testing needs) |
-| Technical | 1 | Integration complexity |
-| Time | 2 | Several hours |
-| **Total** | **12/14** | **= 8.6** |
+| Factor | Met? | Points |
+|--------|------|--------|
+| Multi-step | Yes: test, document, write the changelog, open the PR | 2 |
+| Cross-category | Yes: tests, docs, release | 2 |
+| Requires planning | Yes: release order matters | 2 |
+| Requires research | No | 0 |
+| Multi-file changes | Yes: 5 or more files | 2 |
+| **Total** | | **8/10** |
 
 **Routing:** Zone 3 - Complex
-**Handler:** Multi-agent orchestration
-**Mode:** Release (thorough validation)
+**Handler:** The `orchestrator-v2` agent, in a forked context
 **What happens:**
 
-**Wave 1 (Validation):**
+1. The orchestrator plans the work and splits it into subtasks
+2. Independent subtasks can run in parallel
+3. Only the final synthesis appears in your main conversation
 
-- `test-automator`: Run full test suite
-- `security-auditor`: Security scan
-- `performance-engineer`: Performance check
-
-**Wave 2 (Documentation):**
-
-- `docs-architect`: Update README, guides
-- `tutorial-engineer`: Update tutorials
-- API docs generation
-
-**Wave 3 (Preparation):**
-
-- Generate changelog from commits
-- Create release notes
-- Tag version
-
-**Wave 4 (Final Checks):**
-
-- `/craft:check --mode=thorough`
-- Build verification
-- Deployment dry-run
-
-**Time:** 1-2 hours (with orchestration)
+If the orchestrator is unavailable, `/craft:do` falls back to the release category's command sequence.
 
 ---
 
@@ -323,27 +225,18 @@ backing agent definition).
 
 **Initial Analysis:**
 
-| Factor | Initial Score | Uncertainty |
-|--------|---------------|-------------|
-| Scope | ? | Unknown until profiled |
-| Dependencies | ? | May need caching, CDN, etc. |
-| Risk | 1 | Could break things |
-| Coordination | 1 | Needs review |
-| Uncertainty | **2** | **High - need to profile first** |
-| Technical | 1-2 | Depends on bottlenecks |
-| Time | 1-2 | Unknown until scoped |
+| Factor | Met? | Points |
+|--------|------|--------|
+| Multi-step | Not clear from the request | 0 |
+| Cross-category | No | 0 |
+| Requires planning | No | 0 |
+| Requires research | Yes: profile first | 2 |
+| Multi-file changes | Unknown until profiled | 0 |
+| **Total** | | **2/10** |
 
-**What `/craft:do` does:**
+**What `/craft:do` does:** Scores low (needs research = 2), so it routes to the matching category's commands; use `--dry-run` to see which.
 
-1. Routes to `performance-engineer` agent
-2. Agent runs profiling first
-3. Identifies bottlenecks
-4. **Re-scores** based on findings
-5. Routes appropriate solution:
-   - Simple (add caching) → Direct implementation
-   - Complex (architectural changes) → Orchestrator
-
-**Adaptive routing:** Score can change based on discovery!
+Once you know the bottleneck, describe the fix itself (`/craft:do "add caching to the search endpoint"`) for a more precise route.
 
 ## When to Use /craft:do
 
@@ -461,16 +354,14 @@ Try scoring these tasks yourself before checking the answers:
 <details>
 <summary>Click to see answer</summary>
 
-| Factor | Score |
-|--------|-------|
-| Scope | 0 (single file) |
-| Dependencies | 0 (none) |
-| Risk | 0 (typo fix) |
-| Coordination | 0 (trivial) |
-| Uncertainty | 0 (clear) |
-| Technical | 0 (simple edit) |
-| Time | 0 (< 1 min) |
-| **Total** | **0/14 = 0** |
+| Factor | Met? | Points |
+|--------|------|--------|
+| Multi-step | No | 0 |
+| Cross-category | No | 0 |
+| Requires planning | No | 0 |
+| Requires research | No | 0 |
+| Multi-file changes | No, one file | 0 |
+| **Total** | | **0/10** |
 
 **Routing:** Zone 1 - Simple (direct edit, not even a command!)
 </details>
@@ -480,16 +371,14 @@ Try scoring these tasks yourself before checking the answers:
 <details>
 <summary>Click to see answer</summary>
 
-| Factor | Score |
-|--------|-------|
-| Scope | 1 (db layer + config) |
-| Dependencies | 1 (connection pool library) |
-| Risk | 1 (could affect connections) |
-| Coordination | 1 (needs review) |
-| Uncertainty | 0 (standard pattern) |
-| Technical | 1 (moderate) |
-| Time | 1 (1-2 hours) |
-| **Total** | **6/14 = 4.3** |
+| Factor | Met? | Points |
+|--------|------|--------|
+| Multi-step | Yes: design, implement, test | 2 |
+| Cross-category | No | 0 |
+| Requires planning | Yes: pool and retry design | 2 |
+| Requires research | No, a standard pattern | 0 |
+| Multi-file changes | No, database layer and config | 0 |
+| **Total** | | **4/10** |
 
 **Routing:** Zone 2 - Medium (category-based command sequence, no agent dispatch)
 </details>
@@ -499,18 +388,16 @@ Try scoring these tasks yourself before checking the answers:
 <details>
 <summary>Click to see answer</summary>
 
-| Factor | Score |
-|--------|-------|
-| Scope | 2 (15 services!) |
-| Dependencies | 2 (GraphQL server, clients) |
-| Risk | 2 (breaking change for clients) |
-| Coordination | 2 (multiple teams) |
-| Uncertainty | 1 (some unknowns) |
-| Technical | 2 (complex migration) |
-| Time | 2 (weeks) |
-| **Total** | **13/14 = 9.3** |
+| Factor | Met? | Points |
+|--------|------|--------|
+| Multi-step | Yes | 2 |
+| Cross-category | Yes: architecture, code, tests, docs | 2 |
+| Requires planning | Yes: migration design | 2 |
+| Requires research | Yes: how clients use each service | 2 |
+| Multi-file changes | Yes: 15 services | 2 |
+| **Total** | | **10/10** |
 
-**Routing:** Zone 3 - Complex (orchestrator with phase mode)
+**Routing:** Zone 3 - Complex (`orchestrator-v2`)
 </details>
 
 ### Exercise 2: Choose the Right Approach
@@ -582,9 +469,7 @@ You now understand smart routing! Here's what to practice:
 
 ### Advanced Topics
 
-- Custom complexity scoring
-- Agent selection strategies
-- Routing optimization
+- Previewing a route with `/craft:do "<task>" --dry-run`
 - Orchestration modes
 
 ## Quick Reference
@@ -593,19 +478,19 @@ You now understand smart routing! Here's what to practice:
 
 | Score | Zone | Handler | Example |
 |-------|------|---------|---------|
-| 0-3 | Simple | Direct command | Lint files |
-| 4-7 | Medium | Single agent | Add auth |
-| 8-10 | Complex | Orchestrator | Prepare release |
+| 0-3 | Simple | Commands | Lint files |
+| 4-7 | Medium | Longer command sequence, no agent | Add auth |
+| 8-10 | Complex | `orchestrator-v2` | Prepare release |
 
-### 7 Scoring Factors
+### 5 Scoring Factors
 
-1. **Scope:** How many components
-2. **Dependencies:** External integrations
-3. **Risk:** Potential for breaking changes
-4. **Coordination:** How many people/teams
-5. **Uncertainty:** How clear the path is
-6. **Technical:** Expertise required
-7. **Time:** Expected duration
+Each one that applies adds 2 points:
+
+1. **Multi-step:** 3 or more distinct operations
+2. **Cross-category:** Spans multiple categories
+3. **Requires planning:** Needs a design phase
+4. **Requires research:** Needs investigation first
+5. **Multi-file changes:** Affects 5 or more files
 
 ### Usage Decision
 
@@ -622,7 +507,7 @@ You now understand smart routing! Here's what to practice:
 **Congratulations!** You've mastered smart routing with `/craft:do`. You can now let AI handle task complexity assessment and routing.
 
 **Time to complete:** ~15 minutes
-**Concepts learned:** 7-factor scoring, 3 routing zones, decision criteria
+**Concepts learned:** Five-factor scoring, 3 routing zones, decision criteria
 **Next tutorial:** [Interactive Orchestration](interactive-orchestration.md)
 
 ---

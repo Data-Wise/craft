@@ -122,7 +122,12 @@ exit 0
     "PreToolUse": [
       {
         "matcher": "Edit|Write",
-        "command": ".claude/hooks/guard-branch.sh"
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/hooks/guard-branch.sh"
+          }
+        ]
       }
     ]
   }

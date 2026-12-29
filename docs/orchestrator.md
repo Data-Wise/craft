@@ -60,7 +60,7 @@ Orchestrator v2 provides:
 ### Release Mode (Comprehensive)
 
 **Time:** <300s
-**Agents:** 4+ comprehensive checks
+**Agents:** Up to 4, comprehensive checks
 **Use case:** Production preparation, quality audit
 
 ```bash
@@ -69,16 +69,16 @@ Orchestrator v2 provides:
 
 **Workflow:**
 
-1. Security audit (security-specialist)
-2. Performance check (performance-engineer)
-3. Test suite (testing-specialist)
-4. Deployment readiness (devops-engineer)
+1. "Security audit" (`general-purpose` subagent)
+2. "Performance check" (`general-purpose` subagent)
+3. "Test suite run" (`general-purpose` subagent)
+4. "Deployment readiness" (`general-purpose` subagent)
 5. Code quality (lint + review checks)
 
 ### Debug Mode (Verbose)
 
 **Time:** <120s
-**Agents:** 2-3 with detailed logging
+**Agents:** 1 (sequential) with detailed logging
 **Use case:** Troubleshooting, diagnostics
 
 ```bash
@@ -145,9 +145,9 @@ Delegation Protocol.)
 │                                          │
 │ Active Agents: 3                         │
 │                                          │
-│ ✅ security-specialist    [Complete]     │
-│ 🔄 performance-engineer   [Running 45s]  │
-│ ⏳ testing-specialist     [Queued]       │
+│ ✅ Security audit         [Complete]     │
+│ 🔄 Performance check      [Running 45s]  │
+│ ⏳ Test suite run         [Queued]       │
 │                                          │
 │ Mode: optimize                           │
 │ Est. completion: 30s                     │

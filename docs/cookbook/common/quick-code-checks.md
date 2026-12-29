@@ -55,10 +55,10 @@ I want a fast code quality scan to catch obvious issues without waiting for a fu
 
 ## Explanation
 
-`/craft:code:lint` detects your project type and runs the appropriate linters automatically. For Python projects it uses `ruff` or `flake8`; for Node.js it uses `eslint`; for documentation projects it runs `markdownlint` with 24 enforced rules. Default mode prioritizes speed over thoroughness. If you need deeper analysis, use `debug` mode for verbose traces or `release` mode for the full rule set.
+`/craft:code:lint` detects your project type and runs the appropriate linters automatically. For Python projects it uses `ruff` or `flake8`; for Node.js it uses `eslint`; for documentation projects it runs `markdownlint`. Default mode prioritizes speed over thoroughness. If you need deeper analysis, use `debug` mode for verbose traces or `release` mode for the full rule set.
 
 ## What's Next
 
-- [Code Commands Reference](../../commands/code.md) -- All code quality commands (format, coverage, ci-local)
+- [Code Commands Reference](../../commands/code.md) -- Code quality commands (lint, test-gen, refactor, debug)
 - [Check Command Reference](../../commands/check.md) -- Full pre-flight validation before commits
 - [Check Code Quality Before Commit](check-code-quality-before-commit.md) -- Complete pre-commit workflow

@@ -1,6 +1,6 @@
 # Multi-Repo Workflow Guide
 
-> **TL;DR** — When a feature spans multiple repositories, craft detects cross-repo paths in your spec and creates paired worktrees automatically. Each repo gets a scoped ORCHESTRATE file. You develop in parallel, monitor with `/craft:ci:status`, and create linked PRs in each repo.
+> **TL;DR** — When a feature spans multiple repositories, craft detects cross-repo paths in your spec and creates paired worktrees automatically. Each repo gets a scoped ORCHESTRATE file. You develop in parallel, monitor each repo's CI with `gh run list`, and create linked PRs in each repo.
 
 ---
 
@@ -13,7 +13,7 @@ Craft's cross-repo coordination workflow handles this automatically:
 1. Write a spec that references paths in multiple repos
 2. Run `/craft:plan SPEC.md` — craft detects the cross-repo paths and creates paired worktrees
 3. Develop in each worktree in parallel, with ORCHESTRATE files that reference each other
-4. Monitor CI across all repos with `/craft:ci:status`
+4. Monitor CI in each repo with `gh run list`
 5. Create PRs in each repo, linking them to each other
 
 **What this is NOT:** This is not a monorepo tool. Each repository remains independent with its own git history, CI pipelines, and release cadence. Craft only coordinates the development workflow across them.
@@ -77,12 +77,12 @@ The branch name must be identical across all repos. Use a descriptive feature na
 
 ---
 
-## What `orchestrate:plan` Does on Detection
+## What `/craft:plan` Does on Detection
 
 When `/craft:plan SPEC.md` detects cross-repo paths, it runs this sequence:
 
 1. **Identifies all repos** referenced in the spec
-2. **Verifies each repo exists** at the referenced path (exits with an error if not)
+2. **Shows the plan** and asks you to confirm
 3. **Creates a worktree in each repo** at `~/.git-worktrees/<repo>/<feature-name>` branching from `dev`
 4. **Writes a scoped ORCHESTRATE file** to each worktree — each file describes only that repo's work, but references the other repos
 5. **Reports the worktree paths** — you get a list of directories to open, one per repo
@@ -165,21 +165,11 @@ The cross-reference means you never have to remember where the paired worktree i
 
 ## Branch Name Enforcement
 
-All repos in a cross-repo feature must use **the same branch name**. This is enforced at worktree creation time.
+All repos in a cross-repo feature must use **the same branch name**. The `plan-orchestrator` skill uses one `feature/<topic>` name for every paired worktree.
 
-Craft derives the branch name from the spec filename. `SPEC-oauth2-provider-2026-02-20.md` produces `feature/oauth2-provider`.
+Craft names the branch `feature/<topic>`, after the topic of the spec. For example, a spec on OAuth2 providers gets `feature/oauth2-provider`.
 
-If you try to create a worktree with a different branch name in a repo that already has a paired worktree registered, craft will warn you:
-
-```
-Warning: Repo web-app already has a paired worktree for this feature
-  Registered branch: feature/oauth2-provider
-  Requested branch:  feature/web-app-oauth2
-
-Use the same branch name to maintain cross-repo coordination.
-```
-
-**Why this matters:** When you run `/craft:ci:status` or link PRs, craft uses the branch name to identify which PRs across repos belong to the same feature. Inconsistent names break the cross-repo dashboard.
+**Why this matters:** The shared branch name is how you find the matching CI runs and PRs in each repo. Inconsistent names make it hard to tell which ones belong to the same feature.
 
 ---
 
@@ -200,49 +190,24 @@ sequenceDiagram
     Craft->>RepoB: Write ORCHESTRATE-auth.md (refs RepoA)
     User->>RepoA: Implement in worktree A
     User->>RepoB: Implement in worktree B
-    User->>Craft: /craft:ci:status
-    Craft-->>User: Cross-repo CI dashboard
+    User->>RepoA: gh run list --branch feature/auth
+    User->>RepoB: gh run list --branch feature/auth
     User->>RepoA: gh pr create --base dev
     User->>RepoB: gh pr create --base dev
 ```
 
 ---
 
-## `ci:status` Cross-Repo Dashboard
+## Monitoring CI in Each Repo
 
-Once you have worktrees open and pushes in flight, `/craft:ci:status` can show a cross-repo view.
-
-Run it from either worktree — craft detects paired repos from the ORCHESTRATE file:
-
-```
-/craft:ci:status
-```
-
-**Example output:**
-
-```
-CI Status — feature/oauth2-provider
-
-auth-core  (feature/oauth2-provider)
-  ✅ Tests       passed 2m ago   (3 workflows)
-  ✅ Lint        passed 2m ago
-  🔄 Build       running...
-
-web-app  (feature/oauth2-provider)
-  ✅ Tests       passed 5m ago   (2 workflows)
-  ⚠️  Type Check  1 warning       src/auth/config.py:42
-  ✅ Build       passed 5m ago
-
-Overall: 1 workflow still running — check back in ~1 minute
-```
-
-The dashboard aggregates CI from both repos. You do not need to switch browser tabs or remember repo URLs.
-
-**Filtering to a single repo:**
+Once you have pushed from both worktrees, check CI once per repo. The shared branch name makes the runs easy to find:
 
 ```bash
-/craft:ci:status --repo auth-core
+gh run list --repo <owner>/auth-core --branch feature/oauth2-provider
+gh run list --repo <owner>/web-app --branch feature/oauth2-provider
 ```
+
+`/craft:ci:status` does not cover this case. It checks a fixed list of repos (`Data-Wise/craft` and `Data-Wise/homebrew-tap`) and does not read your ORCHESTRATE files.
 
 ---
 
@@ -284,7 +249,7 @@ AUTH_CORE_PR=$(gh pr view --repo Data-Wise/auth-core --json number -q .number)
 
 gh pr create --base dev \
   --title "feat: integrate OAuth2 provider" \
-  --body "$(cat <<'EOF'
+  --body "$(cat <<EOF
 ## Summary
 - Register OAuth2 provider from auth-core
 - Add OAuth2 button to login view
@@ -377,9 +342,9 @@ git push origin feature/csv-export
 **Step 4: Monitor CI**
 
 ```bash
-cd ~/.git-worktrees/craft/feature-csv-export
-/craft:ci:status
-# Shows CI for both repos
+# Run once per repo
+gh run list --repo Data-Wise/craft-formats --branch feature/csv-export
+gh run list --repo Data-Wise/craft --branch feature/csv-export
 ```
 
 **Step 5: Create PRs**
@@ -437,12 +402,12 @@ cd ~/projects/dev-tools/<repo>
 git fetch origin dev
 git checkout dev
 git pull origin dev
-# Then re-run orchestrate:plan
+# Then re-run /craft:plan SPEC.md
 ```
 
-### CI status shows wrong branch
+### `gh run list` shows no runs for a repo
 
-Verify the branch name is identical in both repos:
+Check that the branch is pushed, then verify the branch name is identical in both repos:
 
 ```bash
 cd ~/.git-worktrees/auth-core/feature-oauth2-provider
@@ -470,7 +435,7 @@ This is the hardest case. Options:
 | Paired worktrees | One worktree per repo, same branch name |
 | ORCHESTRATE files | Scoped per repo, reference each other |
 | Branch enforcement | All repos use `feature/<name>` — identical |
-| CI dashboard | `/craft:ci:status` aggregates across repos |
+| CI monitoring | `gh run list --repo <owner>/<repo> --branch feature/<name>`, once per repo |
 | PR coordination | Create in dependency order, link PRs to each other |
 
 ---
@@ -480,5 +445,5 @@ This is the hardest case. Options:
 - [Worktree Advanced Patterns](worktree-advanced-patterns.md) — Parallel worktrees within a single repo
 - [Git Worktree Setup Tutorial](../tutorials/TUTORIAL-worktree-setup.md) — Getting started with worktrees
 - [Orchestrate Pipeline Guide](pipeline-orchestrate-guide.md) — Full orchestration reference
-- [/craft:ci:status](../commands/ci/status.md) — CI status command reference
+- [/craft:ci:status](../commands/ci/status.md) — CI status for the craft and homebrew-tap repos
 - [dev/git skill — worktree reference](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Worktree command reference

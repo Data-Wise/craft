@@ -24,7 +24,7 @@ flowchart TB
     subgraph "Wave 2: Intelligence"
         Router{Routing Decision}
         Commands[Craft Commands]
-        Agent[Specialized Agent]
+        Sequence[Command Sequence]
         Orchestrator[Orchestrator-v2]
         Discovery[Validator Discovery]
     end
@@ -32,7 +32,7 @@ flowchart TB
     subgraph "Wave 3: Scale"
         Resilience[Agent Resilience]
         Ecosystem[Validator Ecosystem]
-        Teleport[Session Teleportation]
+        Resume[Native Agent Resume]
     end
 
     subgraph "Infrastructure"
@@ -48,7 +48,7 @@ flowchart TB
     Scorer --> Router
 
     Router -->|Score 0-3| Commands
-    Router -->|Score 4-7| Agent
+    Router -->|Score 4-7| Sequence
     Router -->|Score 8-10| Orchestrator
 
     Check --> Discovery
@@ -61,7 +61,7 @@ flowchart TB
 
     Orchestrator --> Resilience
     Validators --> Ecosystem
-    State --> Teleport
+    Orchestrator --> Resume
 
     style Wave1 fill:#e1f5ff
     style Wave2 fill:#fff4e1
@@ -100,7 +100,7 @@ flowchart LR
 
     Final --> Route{Routing}
     Route -->|0-3| Cmd[Commands]
-    Route -->|4-7| Agt[Agent]
+    Route -->|4-7| Agt[Command Sequence]
     Route -->|8-10| Orch[Orchestrator]
 
     style Score fill:#bbdefb
@@ -139,15 +139,19 @@ flowchart TB
         V1[test-coverage.md]
         V2[broken-links.md]
         V3[lint-check.md]
+        V4[ci-bash-suites.md]
+        V5[guard-consistency.md]
+        V6[skill-standards-check.md]
+        V7[version-check.md]
     end
 
     Scan --> Parse
     Parse --> Filter
     Filter -->|Yes| V1
     Filter -->|Yes| V2
-    Filter -->|Yes| V3
+    Filter -->|Yes| V3 & V4 & V5 & V6 & V7
 
-    V1 & V2 & V3 --> Fork
+    V1 & V2 & V3 & V4 & V5 & V6 & V7 --> Fork
     Fork --> Run
     Run --> Collect
 
@@ -168,6 +172,11 @@ flowchart TB
 
 **Purpose**: Lifecycle management for agent orchestration
 
+!!! note "Not registered by default"
+    `orchestrate-hooks.sh` ships with craft, but `plugin.json` does not register it. Wire it into your
+    own settings to use it (see `.claude-plugin/hooks/README.md`). The flow below applies only after
+    that.
+
 ```mermaid
 sequenceDiagram
     participant User
@@ -186,7 +195,7 @@ sequenceDiagram
         Hook->>Cache: Update status
         Hook->>Logs: Log completion
     else Over limit
-        Hook-->>Orchestrator: Block (resource limit)
+        Hook-->>Orchestrator: Queue (resource limit)
     end
     Orchestrator->>Hook: Stop event
     Hook->>Cache: Save session state
@@ -229,10 +238,9 @@ flowchart TB
     Map1 --> Exec2["/craft:test"]
     Map1 --> Exec3["dev/git skill: git status"]
 
-    R4_7 -->|Medium| Map2[Select Agent]
-    Map2 --> A1[code-quality agent]
-    Map2 --> A2[testing-specialist agent]
-    Map2 --> A3[docs-architect agent]
+    R4_7 -->|Medium| Map2[Craft command sequence]
+    Map2 --> A1["/craft:code:lint"]
+    A1 --> A2["/craft:test"]
 
     R8_10 -->|Complex| Map3[Orchestrator]
     Map3 --> O1[orchestrator-v2]
@@ -248,7 +256,7 @@ flowchart TB
 | Score Range | Strategy | Example |
 |-------------|----------|---------|
 | 0-3 | Direct command | "lint code" → `/craft:code:lint` |
-| 4-7 | Single agent | "lint and test" → code-quality agent |
+| 4-7 | Command sequence | "lint code and run tests" → `/craft:code:lint`, then `/craft:test` |
 | 8-10 | Orchestrator | "design auth with OAuth2, tests, docs" → orchestrator-v2 |
 
 ---
@@ -391,9 +399,9 @@ flowchart TB
 
 **Features**:
 
-- `/craft:check:gen-validator` - Template generator
-- Best practices guide (715 lines)
-- GitHub marketplace integration
+- `gen-validator` template generator (a `preflight-check` skill reference; ask Claude to "generate a validator")
+- Best practices in the same reference
+- Sharing through the `craft-plugin-validator` GitHub topic
 - Semantic versioning
 - Hot-reload support
 
@@ -411,15 +419,14 @@ flowchart TD
     Score --> D1{Score?}
 
     D1 -->|0-3| Strategy1[Command Strategy]
-    D1 -->|4-7| Strategy2[Agent Strategy]
+    D1 -->|4-7| Strategy2[Command Sequence Strategy]
     D1 -->|8-10| Strategy3[Orchestrator Strategy]
 
     Strategy1 --> Map1[Map to Command]
     Map1 --> Exec1[Execute Command]
 
-    Strategy2 --> Select[Select Agent]
-    Select --> Fork1[Fork Context]
-    Fork1 --> Exec2[Execute Agent]
+    Strategy2 --> Select[Choose Commands]
+    Select --> Exec2[Run Commands in Order]
 
     Strategy3 --> Multi[Multi-agent Plan]
     Multi --> Fork2[Fork Contexts]
@@ -491,13 +498,17 @@ craft/
 │   │   └── orchestrate-hooks.sh       # Orchestration lifecycle
 │   └── skills/
 │       └── validation/
-│           ├── test-coverage.md       # Hot-reload validator
-│           ├── broken-links.md        # Hot-reload validator
-│           └── lint-check.md          # Hot-reload validator
+│           ├── broken-links.md        # Hot-reload validators
+│           ├── ci-bash-suites.md
+│           ├── guard-consistency.md
+│           ├── lint-check.md
+│           ├── skill-standards-check.md
+│           ├── test-coverage.md
+│           └── version-check.md
 ├── commands/
 │   ├── do.md                          # Smart routing
 │   ├── check.md                       # Validator discovery
-│   └── orchestrate.md                 # Multi-agent coordination
+│   └── orch.md                        # Multi-agent coordination
 ├── utils/
 │   └── complexity_scorer.py           # Scoring algorithm
 ├── tests/
@@ -506,19 +517,22 @@ craft/
 │   └── test_agent_hooks.py            # 13 tests
 └── docs/
     ├── TESTING-CLAUDE-CODE-2.1.md     # Test guide
-    ├── API-REFERENCE-CLAUDE-CODE-2.1.md   # This file
-    └── ARCHITECTURE-CLAUDE-CODE-2.1.md    # Architecture docs
+    ├── API-REFERENCE-CLAUDE-CODE-2.1.md   # API docs
+    └── ARCHITECTURE-CLAUDE-CODE-2.1.md    # This file
 ```
 
 ---
 
 ### Runtime Directories
 
+The orchestration hook creates these when you register it.
+
 ```
 .craft/
 ├── cache/
 │   ├── agent-*.status                 # Agent status tracking
-│   └── session-state.json             # Session persistence
+│   ├── agent-results.cache            # Agent results
+│   └── last-orchestration.json        # Session summary
 └── logs/
     └── orchestration.log              # Timestamped logs
 ```
@@ -548,9 +562,9 @@ craft/
 - `orchestrator-v2` - Version 2.1.0 → 2.3.0
   - Forked context execution
   - Resilience patterns
-  - Session teleportation
+  - Native agent resume (`agentId`)
 
-**Hook Integration**:
+**Hook Integration** (only when you register the hook):
 
 - PreToolUse: Resource limit checking
 - PostToolUse: Status updates, logging
@@ -560,14 +574,14 @@ craft/
 
 ### 3. Infrastructure Integration
 
-**Directories Created**:
+**Directories Created by the Hook**:
 
 - `.craft/cache/` - Agent status, session state
 - `.craft/logs/` - Timestamped orchestration logs
 
 **State Management**:
 
-- Session state: JSON schema v1.0.0
+- Session state: JSON file (`last-orchestration.json`)
 - Agent status: File-based tracking
 - Log archival: Keep last 10 sessions
 
@@ -600,19 +614,15 @@ craft/
 ### 1. Validator Execution
 
 - **Forked context**: Isolated execution environment
-- **No shell injection**: Pure Python/Bash validation
-- **Sandboxed**: Limited filesystem access
 
 ### 2. Session State
 
-- **Encrypted sync**: Cloud synchronization encrypted
-- **Local-only default**: No network by default
-- **Schema validation**: JSON schema v1.0.0 enforcement
+- **Local only**: The hook writes to `.craft/` and makes no network calls
 
 ### 3. Hook Execution
 
-- **Syntax validation**: `bash -n` check before execution
-- **Error handling**: `set -e` for fail-fast
+- **Syntax validation**: The test suite runs `bash -n` on the script
+- **Error handling**: `set -eo pipefail` for fail-fast
 - **Resource limits**: Mode-aware agent caps
 
 ---

@@ -2,7 +2,14 @@
 
 **Level**: Beginner
 **Time**: ~10 minutes
-**Prerequisites**: None
+**Prerequisites**: the folio plugin, and a craft checkout for the `./scripts/` steps, with `CRAFT_DEMO_SPEC` set to a trusted spec that has a `dependencies` mapping (see [Dependency Management](../DEPENDENCY-MANAGEMENT.md))
+
+Install the folio plugin:
+
+```bash
+claude plugin marketplace add Data-Wise/claude-plugins
+claude plugin install folio@data-wise
+```
 
 Learn how to use the `/folio:docs:demo` dependency management system to check, install, and manage tools for terminal GIF generation.
 
@@ -46,19 +53,15 @@ Before starting, let's verify the dependency management system is available.
 **What you'll do:**
 
 ```bash
-# Check that the demo command exists
-ls -la commands/docs/demo.md
+# Check that the folio plugin is installed
+claude plugin list | grep folio
 ```
 
-**Expected output:**
-
-```
--rw-r--r-- 1 user staff 15234 Jan 17 demo.md
-```
+**Expected output:** a line that names folio.
 
 **What this means:**
 
-- The `/folio:docs:demo` command is installed
+- The `/folio:docs:demo` command is available
 - The dependency management system is ready to use
 
 ---
@@ -75,7 +78,7 @@ Let's see what tools you already have installed.
 
 **What happens:**
 
-1. Reads tool specifications from YAML frontmatter
+1. Looks up the tools that the method needs
 2. Detects which tools are installed
 3. Checks tool health and versions
 4. Displays a formatted status table
@@ -140,7 +143,7 @@ The system supports two methods for creating GIFs:
 
 **Optional:**
 
-- `ffmpeg` - Video processing
+- `fswatch` - Watch mode for live updates
 
 **Check this method:**
 
@@ -170,7 +173,6 @@ If you have missing tools, the system can install them automatically.
    - Homebrew (macOS)
    - Cargo (Rust)
    - Binary download
-   - APT/YUM (Linux)
 4. Verifies each installation succeeded
 
 **Example interaction:**
@@ -179,7 +181,8 @@ If you have missing tools, the system can install them automatically.
 Missing dependencies detected:
   - agg (required for asciinema method)
 
-Install agg via cargo? (y/n): y
+Install agg now?
+Your choice [Y/n/s]: y
 
 Installing agg via cargo...
 ✓ agg installed successfully
@@ -296,7 +299,7 @@ asciinema rec my-demo.cast
 
 ```bash
 # VHS is still available via --method flag
-/folio:docs:demo --method vhs my-old-tape.tape
+/folio:docs:demo "my-feature" --method vhs
 
 # Or if you prefer VHS for specific demos:
 vhs my-scripted-demo.tape
@@ -506,7 +509,7 @@ Installing agg via cargo... ✗ Failed
 
 ```bash
 # Try manual installation
-cargo install agg
+cargo install --git https://github.com/asciinema/agg
 
 # Or download binary
 curl -L https://github.com/asciinema/agg/releases/latest/download/agg-x86_64-apple-darwin -o /usr/local/bin/agg
@@ -586,7 +589,6 @@ Congratulations! You've completed the getting started tutorial. 🎉
 - [User Guide](../DEPENDENCY-MANAGEMENT.md) - Complete reference
 - [API Reference](../API-REFERENCE.md) - Function documentation
 - [Architecture](../DEPENDENCY-ARCHITECTURE.md) - System design
-- [Developer Guide](../DEVELOPER-GUIDE.md) - Contributing
 
 ### Try These Commands
 
@@ -599,8 +601,10 @@ Congratulations! You've completed the getting started tutorial. 🎉
 **Check specific tool versions:**
 
 ```bash
-./scripts/version-check.sh validate asciinema
+bash -c 'source scripts/version-check.sh && validate_all_versions asciinema'
 ```
+
+It prints JSON for asciinema, agg, gifsicle and ffmpeg.
 
 **Detect repair candidates:**
 

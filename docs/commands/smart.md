@@ -18,87 +18,57 @@ Universal AI-powered commands for intelligent task routing. These commands use c
 
 The AI analyzes your request and:
 
-1. **Scores complexity** (0-10 scale using 7 factors)
+1. **Scores complexity** (0-10 scale using 5 factors)
 2. **Routes intelligently:**
-   - **Simple (0-3):** Direct command execution
-   - **Medium (4-7):** Single specialized agent
-   - **Complex (8-10):** Multi-agent orchestration
+   - **Simple (0-3):** Craft commands
+   - **Medium (4-7):** A longer sequence of craft commands, no agent
+   - **Complex (8-10):** The `orchestrator-v2` agent
 3. **Executes** the workflow
 4. **Reports** results with next steps
 
 ### Complexity Scoring
 
-Tasks are scored on 7 factors (each 0-2 points):
+Each factor that applies adds 2 points, for a total of 0-10:
 
-| Factor | Weight | Examples |
-|--------|--------|----------|
-| **Scope** | 0-2 | Single file (0) → Multiple services (2) |
-| **Dependencies** | 0-2 | None (0) → Cross-project (2) |
-| **Risk** | 0-2 | Low (0) → Breaking changes (2) |
-| **Coordination** | 0-2 | Solo (0) → Multiple teams (2) |
-| **Uncertainty** | 0-2 | Clear (0) → Research needed (2) |
-| **Technical Depth** | 0-2 | Simple (0) → Novel algorithms (2) |
-| **Time Estimate** | 0-2 | <1 hour (0) → Multiple days (2) |
+| Factor | Applies when | Example |
+|--------|--------------|---------|
+| **Multi-step task** | 3 or more distinct operations | "add auth" (design, implement, test) |
+| **Cross-category task** | Spans several categories | "refactor and document API" |
+| **Requires planning** | Needs a design phase | "redesign authentication system" |
+| **Requires research** | Needs investigation | "investigate performance bottleneck" |
+| **Multi-file changes** | Affects 5 or more files | "refactor database layer" |
 
-**Total Score:** 0-14 (normalized to 0-10)
+Add `--dry-run` to see the score and the route without running anything.
 
 ### Real-World Examples
 
-**Example 1: Simple Task (Score: 2)**
+**Example 1: Simple Task (Score: 0)**
 
 ```bash
-/craft:do "lint markdown files"
+/craft:do "lint the code"
 
-# Analysis:
-# - Scope: Single file type (0)
-# - Dependencies: None (0)
-# - Risk: None (0)
-# - Coordination: Solo (0)
-# - Uncertainty: Clear (0)
-# - Technical: Simple (1)
-# - Time: <5 min (1)
-# Total: 2/14 = 1.4 → Score: 2
-
-# Routing: Direct command
-# Executes: /folio:docs:lint
+# Factors: none
+# Routing: command
+# Runs: /craft:code:lint
 ```
 
-**Example 2: Medium Task (Score: 6)**
+**Example 2: Medium Task (Score: 4)**
 
 ```bash
-/craft:do "add JWT authentication with refresh tokens"
+/craft:do "add OAuth login"
 
-# Analysis:
-# - Scope: Multiple files (backend + middleware) (1)
-# - Dependencies: New JWT library (1)
-# - Risk: Security implications (1)
-# - Coordination: Solo but needs review (1)
-# - Uncertainty: Standard pattern (0)
-# - Technical: Moderate (crypto, tokens) (1)
-# - Time: 2-4 hours (1)
-# Total: 6/14 = 4.3 → Score: 6
-
-# Routing: Command sequence
-# Runs: /craft:arch:plan, /craft:code:test-gen, dev/git skill (create branch) (no agent dispatch)
+# Factors: multi-step (+2), requires planning (+2)
+# Routing: command sequence, no agent
+# Runs: /craft:arch:plan, /craft:code:test-gen, dev/git skill (create branch)
 ```
 
-**Example 3: Complex Task (Score: 9)**
+**Example 3: Complex Task (Score: 8)**
 
 ```bash
-/craft:do "prepare v2.0 release with tests, docs, changelog, and PR"
+/craft:do "prepare v2.0 release"
 
-# Analysis:
-# - Scope: Multiple systems (code, tests, docs, CI) (2)
-# - Dependencies: All subsystems (2)
-# - Risk: Production deployment (2)
-# - Coordination: Multiple reviewers (1)
-# - Uncertainty: Regression testing (1)
-# - Technical: Integration complexity (1)
-# - Time: Multiple hours (2)
-# Total: 11/14 = 7.9 → Score: 9
-
-# Routing: Multi-agent orchestration
-# Delegates to: orchestrator-v2 with release mode
+# Score 8: multi-step, cross-category, and multi-file work, among others
+# Routing: orchestrator-v2 agent
 ```
 
 ### When to Use /craft:do vs Direct Commands
@@ -130,11 +100,11 @@ Tasks are scored on 7 factors (each 0-2 points):
 
 ## /craft:orch
 
-**Purpose:** Enhanced orchestrator v2 with interactive mode selection, wave checkpoints, and subagent monitoring.
+**Purpose:** Orchestrator with interactive mode selection, wave checkpoints, and subagent monitoring.
 
 **Features:**
 
-- Interactive mode selection (default/wave/phase)
+- Interactive mode selection (default/debug/optimize/release)
 - Plan preview before execution
 - Wave checkpoints for review
 - Confirmation prompts at each stage
@@ -146,140 +116,76 @@ Tasks are scored on 7 factors (each 0-2 points):
 /craft:orch "implement auth"
 
 # Explicit mode
-/craft:orch "implement auth" --mode=wave
+/craft:orch "implement auth" optimize
 
 # Control commands
 /craft:orch status          # Agent dashboard
 /craft:orch timeline        # Execution timeline
 /craft:orch continue        # Resume session
+/craft:orch abort           # Stop all agents
 ```
 
 ### Mode Selection (v2.9.0)
 
-When you run `/craft:orch` without specifying a mode, you'll see:
+When you run `/craft:orch` without a mode, it asks:
 
-```
-╭─ Task Analysis ──────────────────────────────╮
-│ Task: implement authentication with JWT      │
-│ Complexity: 8/10 (high)                       │
-│ Estimated agents: 3                           │
-│ Estimated time: 2-4 hours                     │
-╰───────────────────────────────────────────────╯
-
-Select orchestration mode:
-
-1. default - Sequential execution (one step at a time)
-   Best for: Simple multi-step tasks
-   Time: Moderate
-
-2. wave - Parallel waves with checkpoints
-   Best for: Independent parallel tasks
-   Time: Faster
-
-3. phase - Sequential phases with validation
-   Best for: Complex dependent tasks
-   Time: Comprehensive
-
-Which mode? (1/2/3)
+```text
+? Which orchestration mode should I use?
+  › Default (Recommended) — 2 agents max, balanced speed and oversight
+    Debug — 1 agent, sequential, verbose output
+    Optimize — 4 agents, aggressive parallelization
+    Release — 4 agents, full audit trail
 ```
 
 ### Mode Comparison
 
-| Mode | Execution | Parallelization | Checkpoints | Best For |
-|------|-----------|-----------------|-------------|----------|
-| **default** | Sequential | None | After each step | Simple tasks, 2-4 steps |
-| **wave** | Parallel waves | High | After each wave | Independent subtasks |
-| **phase** | Sequential phases | Medium | After each phase | Complex dependencies |
+| Mode | Max Agents | Checkpoints | Best For |
+|------|------------|-------------|----------|
+| **default** | 2 | After each wave | Quick tasks |
+| **debug** | 1 (sequential) | After every step | Troubleshooting |
+| **optimize** | 4 | After each wave | Fast parallel work |
+| **release** | 4 | After every step | Pre-release audit |
+
+In every mode the work runs in waves. Tasks that do not depend on each other run together, and the next wave starts after you confirm.
 
 ### Example Workflows
 
-**Example 1: Default Mode (Simple Multi-Step)**
+**Example 1: Parallel Work**
 
 ```bash
-/craft:orch "update docs and commit"
-
-# Mode: default (auto-selected for simple task)
-# Steps:
-# 1. Run /craft:docs:update
-# 2. Stage changes
-# 3. Create commit
-# 4. Done
-
-# Time: 2-3 minutes
+/craft:orch "add tests for all endpoints" optimize
 ```
 
-**Example 2: Wave Mode (Parallel Work)**
+**Example 2: Step-by-Step Troubleshooting**
 
 ```bash
-/craft:orch "update all tutorials for v2.9.0"
-
-# Mode: wave (selected interactively)
-# Wave 1 (parallel):
-#   - Update tutorial 1 (docs-architect)
-#   - Update tutorial 2 (docs-architect)
-#   - Update tutorial 3 (docs-architect)
-#   - Update tutorial 4 (docs-architect)
-# Checkpoint: Review all 4 updates
-# Wave 2 (sequential):
-#   - Rebuild docs site
-#   - Validate links
-# Done
-
-# Time: 5-7 minutes (vs 15-20 sequential)
+/craft:orch "debug login" debug
 ```
 
-**Example 3: Phase Mode (Complex Dependencies)**
+**Example 3: Preview First**
 
 ```bash
-/craft:orch "add OAuth2 authentication"
-
-# Mode: phase (selected for complexity)
-# Phase 1: Design
-#   - Security review
-#   - API design
-#   Checkpoint: Review design docs
-#
-# Phase 2: Implementation
-#   - Backend code
-#   - Database migrations
-#   Checkpoint: Code review
-#
-# Phase 3: Testing
-#   - Unit tests
-#   - Integration tests
-#   Checkpoint: All tests pass
-#
-# Phase 4: Documentation
-#   - API docs
-#   - Tutorial
-#   Done
-
-# Time: 2-4 hours
+/craft:orch "add OAuth2 authentication" --dry-run
 ```
 
 ### Wave Checkpoints (v2.9.0)
 
-After each wave completes, you'll see:
+After each wave completes, you see the results and choose what to do:
 
+```text
+## WAVE 1 COMPLETE
+
+| Agent  | Task            | Status  | Output                   |
+|--------|-----------------|---------|--------------------------|
+| arch-1 | Design auth     | ✅ Done | OAuth 2.0 + PKCE         |
+| code-1 | Backend routes  | ✅ Done | 4 endpoints created      |
+
+? Wave 1 complete. Continue to Wave 2?
+  › Yes - Continue (Recommended)
+    Review results first
+    Modify next wave
+    Stop here
 ```
-╭─ Wave 1 Checkpoint ──────────────────────────╮
-│ All 4 agents completed successfully          │
-│                                               │
-│ Results:                                      │
-│ • tutorial-1.md updated (342 lines changed)   │
-│ • tutorial-2.md updated (187 lines changed)   │
-│ • tutorial-3.md updated (256 lines changed)   │
-│ • tutorial-4.md updated (198 lines changed)   │
-│                                               │
-│ Continue to wave 2? (y/n/adjust)              │
-╰───────────────────────────────────────────────╯
-```
-
-**Options:**
-
-- **y** - Continue to next wave
-- **n** - Stop here (useful if you want to review changes)
-- **adjust** - Modify plan for remaining waves
 
 ## /craft:check
 
@@ -289,8 +195,8 @@ After each wave completes, you'll see:
 
 - "Show Steps First" pattern - see the plan before running
 - `--dry-run` flag - preview without executing
-- `--mode` selection (default vs thorough)
-- `--skip` flags - skip specific checks
+- Mode selection (`default` or `thorough`)
+- `--for` context - `commit`, `pr`, `release`, or `deploy`
 - ✨ Interactive confirmation
 
 **Usage:**
@@ -303,81 +209,51 @@ After each wave completes, you'll see:
 /craft:check --dry-run
 
 # Mode selection
-/craft:check --mode=default     # Quick (<10s)
-/craft:check --mode=thorough    # Comprehensive (<5min)
+/craft:check                    # Quick (<30s)
+/craft:check thorough           # Comprehensive (<180s)
 
-# Skip specific checks
-/craft:check --skip=tests       # Skip test execution
-/craft:check --skip=lint,docs   # Skip multiple checks
+# Say what you are preparing for
+/craft:check --for commit
+/craft:check --for pr
+/craft:check --for release
 ```
 
 ### "Show Steps First" Pattern (v2.9.0)
 
-When you run `/craft:check`, you'll see the plan before execution:
+When you run `/craft:check`, you see the plan before execution:
 
+```text
+Pre-flight Check Plan:
+  Project: <project-name> (<project-type>)
+  Mode: <mode>
+  Branch: <current-branch>
+  Guard: <protection-status>
+  Context: <for-value or "general">
+
+  Checks to run:
+  1. <check-name> (<tool>)
+  2. <check-name> (<tool>)
+  ...
 ```
-╭─ Pre-Flight Validation Plan ─────────────────╮
-│ Mode: default                                 │
-│ Estimated time: 5-10 seconds                  │
-├───────────────────────────────────────────────┤
-│                                               │
-│ Steps to run:                                 │
-│                                               │
-│ 1. Code Quality (2s)                          │
-│    • markdownlint (24 rules)                  │
-│    • python linting (ruff)                    │
-│                                               │
-│ 2. Quick Tests (3s)                           │
-│    • Unit tests (fast subset, ~200 tests)     │
-│                                               │
-│ 3. Basic Validation (2s)                      │
-│    • Config files                             │
-│    • Required files                           │
-│                                               │
-│ Skipping (not in default mode):               │
-│   ⊘ Full test suite                           │
-│   ⊘ Coverage analysis                         │
-│   ⊘ Link validation                           │
-│                                               │
-├───────────────────────────────────────────────┤
-│ Proceed with these checks? (y/n/switch-mode)  │
-╰───────────────────────────────────────────────╯
-```
+
+You can then run all checks, skip lint, skip external links, or show the commands only.
 
 ### Common Scenarios
 
 **Scenario 1: Before Committing**
 
 ```bash
-# Quick validation (default mode)
-/craft:check
-
-# What runs:
-# ✓ Lint markdown (2s)
-# ✓ Run quick tests (3s)
-# ✓ Check config files (1s)
-# Total: ~6 seconds
+/craft:check --for commit
 
 # If all pass:
-git add .
+git add <files>
 git commit -m "feat: add new feature"
-git push
 ```
 
 **Scenario 2: Before Creating PR**
 
 ```bash
-# Comprehensive validation (thorough mode)
-/craft:check --mode=thorough
-
-# What runs:
-# ✓ All linters with strict rules (15s)
-# ✓ Full test suite (45s)
-# ✓ Coverage threshold check (10s)
-# ✓ Link validation (30s)
-# ✓ Dependency audit (20s)
-# ✓ Build verification (40s)
-# Total: ~2.5 minutes
+/craft:check --for pr
 
 # If all pass:
 gh pr create --base dev
@@ -386,8 +262,7 @@ gh pr create --base dev
 **Scenario 3: Before Release**
 
 ```bash
-# Same as PR, but with release checklist
-/craft:check --mode=thorough
+/craft:check --for release
 
 # Additional manual checks:
 # - Changelog updated?
@@ -396,41 +271,14 @@ gh pr create --base dev
 # - Breaking changes documented?
 ```
 
-### Mode Comparison
+### Mode and Context
 
-| Mode | Time | Checks | Use Case |
-|------|------|--------|----------|
-| **default** | <10s | Lint, quick tests, basic validation | Before commit |
-| **thorough** | <300s | Full suite, coverage, links, deps | Before PR, before release |
+| Mode | Budget | Behavior |
+|------|--------|----------|
+| **default** | <30s | Fast path, stops at the first failure |
+| **thorough** | <180s | Full lint, types, security, and docs sweep |
 
-**Checks by Mode:**
-
-| Check | Default | Thorough |
-|-------|---------|----------|
-| Code linting | ✓ Basic | ✓ Strict |
-| Unit tests | ✓ Fast subset | ✓ Full suite |
-| Integration tests | ✗ | ✓ |
-| Coverage analysis | ✗ | ✓ 85%+ |
-| Link validation | ✗ | ✓ |
-| Dependency audit | ✗ | ✓ |
-| Build verification | ✗ | ✓ |
-
-### Skip Flags
-
-```bash
-# Skip tests (useful for docs-only changes)
-/craft:check --skip=tests
-
-# Skip lint and docs (focus on tests)
-/craft:check --skip=lint,docs
-
-# Available skip options:
-# --skip=lint        Skip code/markdown linting
-# --skip=tests       Skip test execution
-# --skip=docs        Skip documentation validation
-# --skip=build       Skip build verification
-# --skip=deps        Skip dependency audit
-```
+`--for` picks the set of checks. See the [check quick reference](../reference/REFCARD-CHECK.md) for what each context adds.
 
 ## /craft:smart-help
 
@@ -473,7 +321,7 @@ Common Workflows:
      /craft:do "add user authentication"
 
   3. Prepare PR:
-     /craft:check --mode=thorough
+     /craft:check --for pr
 
 Learn More:
   - Cookbook: /docs/cookbook/

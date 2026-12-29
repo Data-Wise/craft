@@ -51,6 +51,8 @@ Generates a GitHub Actions workflow file based on project detection or a specifi
 | `go` | go.mod | Go test workflow |
 | `plugin` | .claude-plugin/ | Plugin validation |
 
+The command also includes example workflows for Tauri (Rust + Vite) apps and MCP servers. They are not values for the `template` argument.
+
 ---
 
 ## Generated Features
@@ -214,16 +216,6 @@ jobs:
 │  → git push                                             │
 ╰─────────────────────────────────────────────────────────╯
 ```
-
----
-
-## Additional Templates
-
-| Template | Use Case |
-|----------|----------|
-| `tauri` | Rust + Vite desktop apps |
-| `mcp` | MCP server projects |
-| `monorepo` | Multi-package repositories |
 
 ---
 

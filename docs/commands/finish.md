@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/workflow:done
+/craft:finish
 ```
 
 ---
@@ -158,6 +158,7 @@ If 3+ friction events: shows summary and suggests asking "generate insights repo
 | `SKIP_DOC_DRIFT` | unset (runs) | Skip doc drift detection |
 | `SKIP_PROJECT_FILES_CHECK` | unset (runs) | Skip all project-file checks and the roadmap update |
 | `SKIP_CLAUDE_MD_SYNC` | unset (runs) | Skip the CLAUDE.md and AGENTS.md check and count sync |
+| `SKIP_SETTINGS_SYNC` | unset (runs) | Skip the check for drift between global and project Claude settings |
 | `SKIP_MEMORY_UPDATE` | unset (runs) | Skip memory capture |
 | `SKIP_MEMORY_OPTIMIZE` | unset (runs) | Skip the memory audit |
 | `SKIP_INSIGHTS` | unset (runs) | Skip insights facet write |
@@ -182,13 +183,13 @@ If 3+ friction events: shows summary and suggests asking "generate insights repo
 
 ```
         [work happens]
-END:    /workflow:done       # "Save context"
+END:    /craft:finish       # "Save context"
 ```
 
 **Emergency exit (30 seconds):**
 
 ```
-/workflow:done → A (accept auto-summary) → done
+/craft:finish → A (accept auto-summary) → done
 ```
 
 ---

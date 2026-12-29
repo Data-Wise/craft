@@ -56,11 +56,10 @@ Add this step after the GitHub Release creation step. Set `env.VERSION` from you
 
 | Flag | Effect |
 |------|--------|
-| `--allowedTools "Read,Bash"` | Read-only mode — no file writes |
-| `--allowedTools "Read,Edit,Bash"` | Allow edits but not new file creation |
+| `--allowedTools "Read,Grep,Glob"` | Read-only mode — no file writes |
+| `--allowedTools "Read,Edit,Bash"` | Allows edits; Bash can also create files |
 | `--output-format text` | Plain text output (vs JSON) — better for CI logs |
 | `--max-turns 5` | Cap the number of agentic turns (default: unlimited) |
-| `--no-interactive-auth` | Fail if auth prompt would appear (CI-safe) |
 
 ## See also
 

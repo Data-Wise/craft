@@ -37,17 +37,15 @@ vim package.json
 # Change: "version": "2.9.0" → "version": "2.10.0-dev"
 ```
 
-### Step 2: Run Site Update
+### Step 2: Sync via docs:update
 
 ```bash
-/folio:site:update
+/craft:docs:update --category=badges
 ```
 
 **Expected Output**:
 
-```
-Step 3.5: SYNCHRONIZING BADGES
-
+```text
 Found 2 badge issues:
 
   README.md:
@@ -75,12 +73,11 @@ grep "version-2.10.0--dev" docs/index.md
 
 ### What Happened
 
-1. Site update detected version changed (Step 1)
-2. Badge sync ran as Step 3.5
-3. Detected version mismatch in both files
-4. Prompted for approval
-5. Updated both files atomically
-6. Shields.io URL uses double-dash: `2.10.0--dev`
+1. The `badges` category compared the badges with the version file
+2. It found a version mismatch in both files
+3. It prompted for approval
+4. It updated both files
+5. Shields.io URL uses double-dash: `2.10.0--dev`
 
 ## Scenario 2: Adding CI Workflow with Badge
 
@@ -191,11 +188,10 @@ grep "badge.svg" README.md
 /craft:ci:validate --fix
 ```
 
-**Option B**: Sync via site:update
+**Option B**: Sync via docs:update
 
 ```bash
-/folio:site:update
-# Step 3.5 will fix the branch parameter
+/craft:docs:update --category=badges
 ```
 
 ### Step 4: Verify Fix
@@ -277,7 +273,7 @@ grep "version-2.10.0--dev" docs/index.md
 
 **Debug**:
 
-```python
+```bash
 # Step 1: Check file encoding
 file README.md
 # Should show: UTF-8 Unicode text
@@ -310,6 +306,8 @@ grep -n "badge" README.md | cat -A
 **Debug**:
 
 ```python
+from pathlib import Path
+
 from utils.badge_detector import BadgeDetector
 
 detector = BadgeDetector()
@@ -366,8 +364,8 @@ print(f"Generation (no coverage): {time.time() - start:.3f}s")
 ### Common Commands
 
 ```bash
-# Auto-sync badges during site update
-/folio:site:update
+# Sync badges during docs update
+/craft:docs:update --category=badges
 
 # Validate CI badges
 /craft:ci:validate
@@ -411,7 +409,7 @@ issues = validator.validate_badges()
 | `utils/badge_detector.py` | Badge parsing and classification |
 | `utils/badge_syncer.py` | Badge synchronization orchestration |
 | `utils/ci_badge_validator.py` | CI-specific validation |
-| `tests/test_badge_*.py` | Test suite (98 tests) |
+| `tests/test_badge_*.py` | Test suite |
 
 ## Next Steps
 

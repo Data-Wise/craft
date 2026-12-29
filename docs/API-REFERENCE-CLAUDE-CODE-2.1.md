@@ -30,16 +30,18 @@ Calculate complexity score for a task description.
 **Scoring Algorithm:**
 
 - **0-3**: Simple single-operation tasks → Route to specific commands
-- **4-7**: Multi-step tasks → Delegate to specialized agent
-- **8-10**: Complex multi-category tasks → Delegate to orchestrator
+- **4-7**: Multi-step tasks → `"agent"` tier; `/craft:do` runs a longer craft command sequence
+- **8-10**: Complex multi-category tasks → Delegate to `orchestrator-v2`
 
 **Scoring Factors** (each +2 points):
 
-1. **Multi-step**: Task requires 3+ distinct operations
+1. **Multi-step**: Two or more action verbs, a connector ("and", "then", a comma), or a word such as "full" or "comprehensive"
 2. **Cross-category**: Spans multiple categories (code, test, docs, etc.)
 3. **Planning**: Requires design/architecture phase
 4. **Research**: Needs investigation/exploration
 5. **Multi-file**: Affects 5+ files
+
+Three bonuses can add +2 each: tasks spanning 4+ categories, tasks with inherently complex keywords (such as "authentication" or "migration"), and architectural changes (such as "redesign" with "system").
 
 **Example:**
 
@@ -48,17 +50,17 @@ from utils.complexity_scorer import calculate_complexity_score
 
 # Simple task
 score = calculate_complexity_score("lint code")
-# Returns: 1 (single operation)
+# Returns: 0 (single operation)
 
 # Multi-step task
 score = calculate_complexity_score("lint, test, and build")
-# Returns: 4 (multi-step +2, multiple verbs +2)
+# Returns: 4 (multi-step +2, cross-category +2)
 
 # Complex task
-score = calculate_complexity_scoring(
+score = calculate_complexity_score(
     "design authentication system with OAuth2, tests, and docs"
 )
-# Returns: 8 (multi-step +2, cross-category +2, planning +2, comprehensive +2)
+# Returns: 10 (score is capped at 10)
 ```
 
 ---
@@ -78,7 +80,7 @@ Map complexity score to routing decision.
 **Routing Logic:**
 
 - **0-3** → `"commands"`: Execute via specific Craft commands
-- **4-7** → `"agent"`: Delegate to single specialized agent
+- **4-7** → `"agent"`: Medium tier. `/craft:do` handles it with a longer craft command sequence, not an agent
 - **8-10** → `"orchestrator"`: Multi-agent coordination required
 
 **Example:**
@@ -125,14 +127,13 @@ result = explain_score("implement auth with OAuth2 and tests")
 print(result)
 # {
 #     'task': 'implement auth with OAuth2 and tests',
-#     'score': 6,
+#     'score': 4,
 #     'routing': 'agent',
 #     'factors': [
 #         'Multi-step task (+2)',
-#         'Cross-category task (code, security, test) (+2)',
-#         'Requires planning (+2)'
+#         'Cross-category task: test, security, code (+2)'
 #     ],
-#     'explanation': 'Score 6/10 → Route to agent (Multi-step task (+2), ...'
+#     'explanation': 'Score 4/10 → Route to agent'
 # }
 ```
 
@@ -190,6 +191,8 @@ python3 tests/test_complexity_scoring.py
 **Coverage**: 95%
 
 #### Validator Files Tested
+
+The suite checks three of the seven validators:
 
 1. **test-coverage.md** - Test coverage validation
 2. **broken-links.md** - Link validation integration
@@ -292,21 +295,21 @@ python3 tests/test_agent_hooks.py
 ```
 User task → complexity_scorer.calculate_complexity_score()
          → get_routing_decision()
-         → Route to: commands | agent | orchestrator
+         → Run: craft command(s) | longer command sequence | orchestrator-v2
 ```
 
 **Example Integration:**
 
 ```bash
-# Simple task (score 2)
+# Simple task (score 0)
 /craft:do lint code
 # → Routes to /craft:code:lint
 
-# Medium task (score 5)
+# Medium task (score 4)
 /craft:do lint code and run tests
-# → Delegates to code-quality agent
+# → Runs a longer craft command sequence (e.g. /craft:code:lint, then /craft:test)
 
-# Complex task (score 9)
+# Complex task (score 10)
 /craft:do design auth system with OAuth2, tests, and docs
 # → Delegates to orchestrator-v2
 ```
@@ -329,9 +332,13 @@ User invokes /craft:check
 
 **Validators Discovered:**
 
-- `test-coverage.md` - Mode-aware coverage thresholds
 - `broken-links.md` - Internal link validation
+- `ci-bash-suites.md` - Run the bash test suites CI runs but the language test runner does not collect
+- `guard-consistency.md` - Validate guard suite consistency — no duplicate PreToolUse matchers, no duplicated rule coverage between branch-guard and no-switch-guard
 - `lint-check.md` - Multi-language linting
+- `skill-standards-check.md` - Audit skills/**/SKILL.md against Anthropic's skill standards (advisory below release, blocking at the release tier)
+- `test-coverage.md` - Mode-aware coverage thresholds
+- `version-check.md` - Validate version string consistency across all Tier 1 files (13 files, plugin.json is source of truth)
 
 **Example:**
 
@@ -355,10 +362,15 @@ User invokes /craft:check
 **New Capabilities:**
 
 1. **Forked Context Execution** - Isolated validator runs
-2. **Agent Resilience** - 9 recovery patterns
-3. **Session Teleportation** - Cross-device resume
+2. **Agent Resilience** - Recovery strategies in the `orchestrator-resilience` skill
+3. **Native Resume** - Continue a previous agent through its `agentId`
 
 **Hook Events:**
+
+!!! note "Not registered by default"
+    `orchestrate-hooks.sh` ships with craft, but `plugin.json` does not register it. Wire it into your
+    own settings to use it (see `.claude-plugin/hooks/README.md`). Logs and status files appear only
+    after that.
 
 - `PreToolUse`: Resource limit checking (mode-aware)
 - `PostToolUse`: Status tracking, duration logging
@@ -373,7 +385,8 @@ User invokes /craft:check
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
 | `CRAFT_MODE` | Execution mode | `default` | No |
-| `MAX_AGENTS` | Max concurrent agents | Mode-dependent | No |
+
+The hook script sets the agent limit from `CRAFT_MODE`; you cannot override it with a variable.
 
 ### Mode Configuration
 
@@ -401,7 +414,7 @@ score = calculate_complexity_score("")
 
 ```python
 score = calculate_complexity_score(None)
-# Raises: TypeError
+# Raises: AttributeError
 ```
 
 ### Validators
@@ -456,7 +469,7 @@ score = calculate_complexity_score(None)
 ```bash
 # Automatic routing based on complexity
 /craft:do lint code  # Routes to /craft:code:lint
-/craft:do lint and test  # Routes to agent
+/craft:do lint code and run tests  # Runs a longer command sequence
 ```
 
 ### From Static Validators to Hot-Reload
@@ -517,7 +530,8 @@ grep "context: fork" .claude-plugin/skills/validation/my-validator.md
 
 **Issue**: Orchestrator hooks not running
 
-**Solution:**
+**Solution:** Craft does not register this hook. Add it to your settings first (see
+`.claude-plugin/hooks/README.md`), then check the script:
 
 ```bash
 # Verify script exists

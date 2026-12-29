@@ -31,7 +31,6 @@ Skills automatically activate based on conversation context, providing just-in-t
 | Name | Description | Path |
 |------|-------------|------|
 | sync-features | Chain command-audit and unified release-watch into a prioritized action plan | `skills/code/SKILL.md` |
-| demonstration-builder | Designs progressive runnable code examples for tutorials, vignettes, presentations, and documentation | `skills/code/demonstration-builder/SKILL.md` |
 | command-skill-token-efficiency | Checks where content belongs (command vs. skill) when authoring/resizing command, skill, or agent files, and runs the quantitative line-ratio check | `skills/code/command-skill-token-efficiency/SKILL.md` |
 | plugin-audit | Diffs installed plugins' command/skill surfaces to flag cross-namespace name collisions (e.g. `workflow` vs. `craft:workflow`) | `skills/code/plugin-audit/SKILL.md` |
 | audit-router | Shared vocabulary + reference bodies for `/craft:code:command-audit` and `/craft:code:skill-standards` | `skills/code/audit-router/SKILL.md` |
@@ -68,11 +67,8 @@ Skills automatically activate based on conversation context, providing just-in-t
 | architecture-decision-records | Write and maintain ADRs following best practices for technical decision documentation | `skills/docs/architecture-decision-records/SKILL.md` |
 | changelog-automation | Automate changelog generation from commits, PRs, and releases (Keep a Changelog format) | `skills/docs/changelog-automation/SKILL.md` |
 | claude-md-lifecycle | Manage CLAUDE.md lifecycle (init, sync, audit, fix, optimize, edit) — project-local and global `~/.claude/CLAUDE.md` | `skills/docs/claude-md/SKILL.md` |
-| doc-classifier | Classify documentation needs based on code changes | `skills/docs/doc-classifier/SKILL.md` |
-| mermaid-linter | Mermaid validation, auto-fix, health score with MCP-powered syntax checking | `skills/docs/mermaid-linter/SKILL.md` |
-| nav-sync | Keep mkdocs.yml in sync with docs/ — directory-driven nav updates, new-page scaffolding, ADHD-friendly nav reorganization | `skills/docs/navigation/SKILL.md` |
-| openapi-spec-generation | Generate and maintain OpenAPI 3.1 specifications from code and design-first specs | `skills/docs/openapi-spec-generation/SKILL.md` |
-| site-lifecycle | Manage docs site lifecycle (MkDocs, Quarto, pkgdown) — init/create/theme through build/preview/audit through deploy/publish/update | `skills/docs/site-management/SKILL.md` |
+
+Docs-focused agents and skills live in the folio plugin; see [Migrating to v4](MIGRATION-v4.md).
 
 ### Guard & Insights (2)
 
@@ -136,27 +132,16 @@ directory), but is cataloged here for discoverability:*
 
 | Name | Description | Path |
 |------|-------------|------|
-| adhd-workflow | Session and task workflow support — done/recap/next/focus/stuck/spec-review/refine for ADHD-friendly flow | `skills/workflow/adhd-workflow/SKILL.md` |
+| adhd-workflow | Session and task workflow support — finish/restore/next/focus/stuck/spec-review/refine for ADHD-friendly flow | `skills/workflow/adhd-workflow/SKILL.md` |
 | brainstorm | Generate BRAINSTORM/SPEC documents from topic + project/git context (2 decision points: depth+focus, one follow-up); deep multi-agent work hands off to `--orch` | `skills/workflow/brainstorm/SKILL.md` |
 | grill | Convergent counterpart to brainstorm — interrogate a spec/plan/topic one question at a time (attack angles, Recommended-first) until load-bearing branches resolve; capture a durable `GRILL-*.md` ledger | `skills/workflow/grill/SKILL.md` |
 | brainstorm-insights | Aggregate session facet history into a friction/goals report (directory name kept for path stability; ideation moved to the `brainstorm` skill above) | `skills/workflow/brainstorm-insights/SKILL.md` |
 | background-task-manager | Manage already-launched background tasks — status inspection, output retrieval, cancellation | `skills/workflow/task-management/SKILL.md` |
-| prompt-refiner | Refine a vague request into a sharp prompt using project context (before/after + Accept/Edit/Use-original) — the engine behind the `--refine` flag; replaces the deprecated `/refine` | `skills/workflow/prompt-refiner/SKILL.md` |
+| prompt-refiner | Refine a vague request into a sharp prompt using project context (before/after box, then Execute now / Copy for elsewhere / Edit first / Skip) — the engine behind the `--refine` flag; replaces the deprecated `/refine` | `skills/workflow/prompt-refiner/SKILL.md` |
 
 ## Agents (2 total)
 
 Specialized agents can be invoked explicitly or delegated to by the orchestrator.
-
-### Documentation Agents (0)
-
-| Name | Description | Path |
-|------|-------------|------|
-| api-documenter | OpenAPI 3.1 documentation, SDK generation, and developer portal creation | `agents/docs/api-documenter.md` |
-| demo-engineer | VHS tape file generation for terminal GIF demos | `agents/docs/demo-engineer.md` |
-| docs-architect | Comprehensive technical documentation from existing codebases - architecture guides and technical manuals | `agents/docs/docs-architect.md` |
-| mermaid-expert | Flowcharts, diagrams, MCP validation + SVG rendering | `agents/docs/mermaid-expert.md` |
-| reference-builder | Exhaustive technical references, API documentation, and configuration guides | `agents/docs/reference-builder.md` |
-| tutorial-engineer | Step-by-step tutorials and progressive learning experiences from code | `agents/docs/tutorial-engineer.md` |
 
 ### Orchestration Agents (2)
 
@@ -166,16 +151,6 @@ Specialized agents can be invoked explicitly or delegated to by the orchestrator
 | orchestrator-v2 | Enhanced orchestrator with subagent monitoring, mode-aware execution, and ADHD-optimized status tracking | `agents/orchestrator-v2.md` |
 
 *Note: `orchestrator-v2` is the recommended version. The original `orchestrator` exists for backward compatibility.*
-
-### Agent Platform Features
-
-Some agents use Claude Code platform features for enhanced behavior:
-
-| Feature | Agents | Effect |
-|---------|--------|--------|
-| `background: true` | docs-architect, reference-builder, tutorial-engineer | Run as non-blocking background tasks |
-| `memory: project` | orchestrator-v2 | Persistent project-scoped memory across sessions |
-| `skills` | orchestrator-v2 (session-state, task-analyzer) | Preloaded skill context at agent startup |
 
 ## Skill Activation
 

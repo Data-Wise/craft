@@ -34,7 +34,7 @@ flowchart TD
     Route --> RouteCmd["🔧 /craft:do 'task description'"]
 
     DocsCmd --> DocsTime["⏱️ &lt; 30 seconds"]
-    RelCmd --> RelTime["⏱️ &lt; 2 minutes"]
+    RelCmd --> RelTime["⏱️ &lt; 5 minutes"]
     DevCmd --> DevTime["⏱️ Varies"]
     RouteCmd --> RouteTime["⏱️ Varies"]
 
@@ -83,9 +83,9 @@ flowchart TD
     DEPLOY --> DONE(["✅ Docs Live"])
 
     click UPDATE "../commands/docs#craftdocsupdate" "Click to see full documentation"
-    click CHECK "../commands/docs#craftdocscheck" "Click to see validation options"
-    click CHANGELOG "../commands/docs#craftdocschangelog" "Click to see changelog generation"
-    click DEPLOY "../commands/site#craftcreatecraftsitedeploy" "Click to see deployment options"
+    click CHECK "../commands/docs#foliodocscheck" "Click to see validation options"
+    click CHANGELOG "../commands/docs/changelog/" "Click to see changelog generation"
+    click DEPLOY "../commands/site#craftsitedeploy" "Click to see deployment options"
 
     style START fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
     style UPDATE fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
@@ -174,7 +174,7 @@ flowchart TD
 flowchart TD
     START(["✨ New Feature"]) --> WORKTREE["create a worktree<br/>for feature-name<br/>(dev/git skill)"]
 
-    WORKTREE --> CLONE["Create isolated<br/>worktree at<br/>~/.git-wt/project/"]
+    WORKTREE --> CLONE["Create isolated<br/>worktree at<br/>~/.git-worktrees/project/"]
     CLONE --> SWITCH["Switch terminal<br/>context"]
 
     SWITCH --> LOOP{💻 Development Loop}
@@ -275,20 +275,19 @@ flowchart TD
 
 **Three Layers:**
 
-1. **Skills** (17 total) - Auto-triggered expertise
+1. **Skills** (41 total) - Auto-triggered expertise
    - `task-analyzer` - Routes to appropriate tools
    - `backend-designer` - API/database/auth patterns
    - `test-strategist` - Test strategy recommendations
 
-2. **Commands** (69 total) - Direct actions
+2. **Commands** (48 total) - Direct actions
    - `/craft:docs:update` - Documentation automation
    - `/craft:test` - Test execution
    - `/craft:code:lint` - Code quality checks
 
-3. **Agents** (8 specialized, under `agents/`) - Long-running complex tasks
+3. **Agents** (2, under `agents/`) - Long-running complex tasks
    - `orchestrator-v2` - Multi-agent coordination
-   - `docs-architect` - Comprehensive documentation
-   - `api-documenter` - OpenAPI spec generation
+   - `orchestrator` - Deprecated, superseded by `orchestrator-v2`
 
 **Mode System:**
 
@@ -332,7 +331,7 @@ flowchart LR
 | Workflow | Best For | Start Command | Time | Complexity |
 |----------|----------|---------------|------|------------|
 | **Documentation** | Auto-sync docs | `/craft:docs:update` | < 30s | Simple |
-| **Release** | Publishing | `/craft:check --for release` | < 2m | Medium |
+| **Release** | Publishing | `/craft:check --for release` | < 5m | Medium |
 | **Development** | New features | ask "create a worktree for name" (`dev/git` skill) | Varies | Medium |
 | **AI Routing** | Complex tasks | `/craft:do "description"` | Varies | Complex |
 
@@ -343,7 +342,7 @@ flowchart LR
 | Workflow | Start Command | Time | ADHD Score |
 |----------|--------------|------|------------|
 | Documentation | `/craft:docs:update` | < 30s | ⭐⭐⭐⭐⭐ |
-| Release | `/craft:check --for release` | < 2m | ⭐⭐⭐⭐ |
+| Release | `/craft:check --for release` | < 5m | ⭐⭐⭐⭐ |
 | Development | ask "create a worktree for name" (`dev/git` skill) | varies | ⭐⭐⭐⭐ |
 | AI Routing | `/craft:do "task"` | varies | ⭐⭐⭐⭐⭐ |
 

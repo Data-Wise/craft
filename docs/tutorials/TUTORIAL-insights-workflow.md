@@ -15,8 +15,6 @@ related:
 
 > **Time:** 15 minutes | **Level:** Intermediate | **Prerequisites:** Craft plugin loaded, worktree workflow familiar
 
-> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. Replace any `/craft:git:worktree validate` example below with a natural request (e.g. "check my worktree health") and the skill runs the equivalent steps. See [`skills/dev/git/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/SKILL.md) for the current reference.
-
 ## What You'll Learn
 
 1. Start sessions with full context using `--context`
@@ -174,7 +172,7 @@ No commands to run here — just understand that each feature feeds into the nex
 
 ## Step 4: Audit the Branch Guard
 
-Imagine the guard just blocked you from writing a `.json` config file on `dev`. That's a false positive — config files should be allowed.
+Imagine your repo integrates on `draft`, but the guard is not protecting it because `.claude/branch-guard.json` does not list it.
 
 **Run:** `/guard-audit`
 
@@ -195,21 +193,21 @@ Imagine the guard just blocked you from writing a `.json` config file on `dev`. 
 │ Rules Analyzed: 12                                            │
 │ False Positives Found: 2                                      │
 │                                                               │
-│ Recommendation 1: Expand allowed file types on dev            │
-│   Issue: Guard blocks config files (.json, .yaml) on dev      │
-│   Fix: Add config extensions to allowed list                  │
+│ Recommendation 1: Protect draft                               │
+│   Issue: The guard does not cover the draft branch            │
+│   Fix: Add draft to .claude/branch-guard.json                 │
 │   Config change:                                              │
-│     "dev_allowed_extensions": [".md", ".json", ".yaml"]       │
+│     {"main": "block-all", "dev": "smart", "draft": "smart"}   │
 │                                                               │
-│ Recommendation 2: Allow force-push on feature/*               │
-│   Issue: Guard blocks force-push after rebase on feature      │
-│   Fix: Only block force-push on main and dev                  │
-│   Config change:                                              │
-│     "force_push_allow": ["feature/*", "fix/*"]                │
+│ Recommendation 2: Detection-logic false positive              │
+│   Issue: A rule fires on a command it should allow            │
+│   Fix: No config fix. It needs a change to branch-guard.sh.   │
 └───────────────────────────────────────────────────────────────┘
 ```
 
 **Key principle:** The guard script (`branch-guard.sh`) is never modified. Only the JSON config file changes. Think of it as the engine vs. the tuning knobs.
+
+**Watch out:** Once the file exists, a branch it does not list gets no protection.
 
 **Try it:** If you've had guard friction recently, run `/guard-audit` now. If not, you'll get a clean audit report — that's fine too.
 
@@ -329,23 +327,23 @@ This shows exactly what `--autonomous` would do without executing anything.
 |-------|----------|
 | Working tree clean | No uncommitted changes |
 | On dev branch | Must be on `dev` |
-| All tests pass | Full test suite green |
-| No open blockers | No blocking issues |
+| No open release PR | No existing release PR is open |
 
 If any check fails, the pipeline aborts immediately with a clear error.
 
 **What runs automatically:**
 
 1. Version bump (auto-detected: patch/minor/major)
-2. Changelog generation (from commit messages)
-3. Commit + tag (auto-confirmed)
-4. PR creation (auto-filled description)
-5. Merge PR
-6. Publish (Homebrew/PyPI)
+2. Changelog and doc updates
+3. Commit and push
+4. Release PR
+5. Wait for CI, then merge
+6. GitHub release and tag
+7. Publish (Homebrew/PyPI)
 
 **Important:** Autonomous mode auto-uses `--admin` to bypass branch protection if the merge is blocked. This skips required status checks. Always preview with `--autonomous --dry-run` first.
 
-**Recovery:** If it fails mid-pipeline, state is preserved. You can fix the issue and resume.
+**Recovery:** If a step fails, the pipeline retries it once, then aborts with an error report. Fix the issue, then run `/release` (interactive) to resume.
 
 ---
 

@@ -1,6 +1,6 @@
 # Quick Reference: /craft:check
 
-**One command for all pre-flight validation** - Smart mode selection, comprehensive checks, ADHD-friendly output.
+**One command for all pre-flight validation** - Two modes, four contexts, comprehensive checks, ADHD-friendly output.
 
 **Version:** 2.22.0 | **Status:** Production Ready | **NEW:** Friction detection (version sync, stale refs, hook audit, CLAUDE.md health)
 
@@ -10,39 +10,40 @@
 
 ```bash
 # Most common usage
-/craft:check                    # Smart mode (default or thorough based on context)
-/craft:check --mode=default     # Quick checks before commit (<10s)
-/craft:check --mode=thorough    # Full validation before PR/release (<300s)
+/craft:check                    # Default mode, fast checks (<30s)
+/craft:check thorough           # Thorough mode, full validation (<180s)
+
+# Say what you are preparing for
+/craft:check --for commit       # Before a commit
+/craft:check --for pr           # Before a PR
+/craft:check --for release      # Before a release
+/craft:check --for deploy       # Before a deploy
 
 # Preview what would run
-/craft:check --dry-run          # Show checklist without executing
-
-# Skip specific checks
-/craft:check --skip=tests       # Skip test execution
-/craft:check --skip=lint,docs   # Skip multiple checks
+/craft:check --dry-run          # Show the checks without running them
 ```
 
 ---
 
-## Decision Tree: Which Mode?
+## Decision Tree: Which Command?
 
-```
+```text
 ┌─ What are you about to do? ────────────────────────────┐
 │                                                         │
 │  Quick commit?                                          │
-│    └─> /craft:check                (default mode)      │
+│    └─> /craft:check --for commit                       │
 │                                                         │
 │  Create PR?                                             │
-│    └─> /craft:check --mode=thorough                    │
+│    └─> /craft:check --for pr                           │
 │                                                         │
 │  Prepare release?                                       │
-│    └─> /craft:check --mode=thorough                    │
+│    └─> /craft:check --for release                      │
 │                                                         │
 │  Not sure what it will check?                           │
 │    └─> /craft:check --dry-run                          │
 │                                                         │
-│  Running in CI?                                         │
-│    └─> /craft:check:ci                                 │
+│  Want to run your CI checks locally?                    │
+│    └─> /craft:ci:local                                 │
 │                                                         │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -51,56 +52,25 @@
 
 ## Mode Comparison
 
-| Mode         | Time  | Checks                                | Use Case                    |
-| ------------ | ----- | ------------------------------------- | --------------------------- |
-| **default**  | <10s  | Lint, quick tests, basic validation   | Before commit               |
-| **thorough** | <300s | Full test suite, coverage, links, docs| Before PR, before release   |
+The mode is a plain argument: `/craft:check thorough`.
 
-### Default Mode Checks
+| Mode | Budget | Behavior |
+| ---- | ------ | -------- |
+| **default** | <30s | Fast path, stops at the first failure, summary output |
+| **thorough** | <180s | Full lint, types, security, and docs sweep |
 
-1. **Code Quality**
-   - Basic linting (markdownlint, code linters)
-   - Format validation
+## Context Comparison
 
-2. **Quick Tests**
-   - Unit tests (fast subset)
-   - Smoke tests
+`--for` picks the set of checks. The mode sets how deep they go.
 
-3. **Basic Validation**
-   - Config file syntax
-   - Required files exist
+| Context | Adds |
+| ------- | ---- |
+| `--for commit` | Fast lint on changed files, fail-fast tests, basic version sync, secrets scan |
+| `--for pr` | Full lint, full test suite, coverage 80% or more, internal links, merge conflicts, stale references, hook conflicts, CLAUDE.md health |
+| `--for release` | Strict lint, all tests, coverage 90% or more, all links, version audit (drift fails the check), security audit, badge URLs, formula description |
+| `--for deploy` | Same as `release` without the formula description, plus a check that the tag exists |
 
-**Estimated time:** 5-10 seconds
-
-### Thorough Mode Checks
-
-1. **Comprehensive Code Quality**
-   - All linters with strict rules
-   - Code formatting verification
-   - Complexity analysis
-
-2. **Full Test Suite**
-   - All unit tests
-   - Integration tests
-   - E2E tests (if applicable)
-   - Coverage threshold validation (85%+)
-
-3. **Documentation Validation**
-   - Broken link detection
-   - Stale documentation detection
-   - Navigation structure validation
-   - CLAUDE.md sync check
-
-4. **Dependency Checks**
-   - Security audit
-   - Outdated dependencies
-   - License compliance
-
-5. **Build Verification**
-   - Clean build from scratch
-   - No warnings in build output
-
-**Estimated time:** 2-5 minutes
+With no `--for`, the check runs lint, tests, git status, and docs if they changed.
 
 ---
 
@@ -108,123 +78,26 @@
 
 Before running any checks, `/craft:check` shows you the plan:
 
-```
-╭─ Pre-Flight Validation Plan ─────────────────────────╮
-│ Mode: default                                         │
-│ Estimated time: 5-10 seconds                          │
-├───────────────────────────────────────────────────────┤
-│                                                       │
-│ Steps to run:                                         │
-│                                                       │
-│ 1. Code Quality (2s)                                  │
-│    • markdownlint (24 rules)                          │
-│    • python linting (ruff)                            │
-│                                                       │
-│ 2. Quick Tests (3s)                                   │
-│    • Unit tests (fast subset, ~200 tests)             │
-│                                                       │
-│ 3. Basic Validation (2s)                              │
-│    • Config files (pyproject.toml, .markdownlint)     │
-│    • Required files (README, LICENSE, CLAUDE.md)      │
-│                                                       │
-│ Skipping (not in default mode):                       │
-│   ⊘ Full test suite                                   │
-│   ⊘ Coverage analysis                                 │
-│   ⊘ Link validation                                   │
-│   ⊘ Dependency audit                                  │
-│                                                       │
-├───────────────────────────────────────────────────────┤
-│ Proceed with these checks? (y/n/switch-mode)          │
-╰───────────────────────────────────────────────────────╯
+```text
+Pre-flight Check Plan:
+  Project: <project-name> (<project-type>)
+  Mode: <mode>
+  Branch: <current-branch>
+  Guard: <protection-status>
+  Context: <for-value or "general">
+
+  Checks to run:
+  1. <check-name> (<tool>)
+  2. <check-name> (<tool>)
+  ...
 ```
 
-**User can:**
+**You can then choose:**
 
-- Confirm and run (y)
-- Cancel (n)
-- Switch to thorough mode
-- Add --dry-run to see plan without prompting
-
----
-
-## Subcommands
-
-### /craft:check:quick
-
-Essential checks only (subset of default mode):
-
-```bash
-/craft:check:quick              # Fastest validation (~3s)
-```
-
-**Checks:**
-
-- Syntax validation
-- Config file format
-- Required files exist
-
-### /craft:check:full
-
-All validation steps (superset of thorough mode):
-
-```bash
-/craft:check:full               # Most comprehensive (~10min)
-```
-
-**Additional checks beyond thorough:**
-
-- Security scanning (SAST)
-- Performance benchmarks
-- Accessibility validation
-- SEO checks (for documentation sites)
-
-### /craft:check:ci
-
-CI-optimized checks (non-interactive, machine-readable output):
-
-```bash
-/craft:check:ci                 # For GitHub Actions
-```
-
-**Features:**
-
-- No interactive prompts
-- Structured output (JSON/JUnit)
-- Exit codes for CI systems
-- Parallel execution optimized
-
-### /craft:check:deps
-
-Dependency-focused validation:
-
-```bash
-/craft:check:deps               # Audit dependencies
-/craft:check:deps --fix         # Auto-update safe deps
-```
-
-**Checks:**
-
-- Security vulnerabilities
-- Outdated packages
-- License compatibility
-- Dependency graph analysis
-
-### /craft:check:docs
-
-Documentation-focused validation:
-
-```bash
-/craft:check:docs               # Validate all docs
-/craft:check:docs --fix         # Auto-fix safe issues
-```
-
-**Checks:**
-
-- Broken links
-- Stale content
-- Navigation structure
-- CLAUDE.md sync
-- Markdown quality (24 rules)
+- Yes - Run all (Recommended)
+- Skip lint (faster)
+- Skip external links (faster)
+- Dry run (show commands only)
 
 ---
 
@@ -234,224 +107,92 @@ Documentation-focused validation:
 
 **Context:** Made changes, ready to commit
 
-**Command:**
-
 ```bash
-/craft:check                    # Runs default mode
+/craft:check --for commit
 ```
 
 **What happens:**
 
-1. Shows plan (5-10s of checks)
+1. Shows the plan
 2. Asks for confirmation
-3. Runs checks
+3. Runs the checks and shows progress
 4. Reports results
 
-**If checks pass:**
+**If all checks pass:**
 
+```text
+╭─ /craft:check ──────────────────────────────────────╮
+│ Project: aiterm (Python CLI)                       │
+│ Time: 12.4s                                        │
+├─────────────────────────────────────────────────────┤
+│ ✓ Lint         0 issues                            │
+│ ✓ Tests        135/135 passed                      │
+│ ✓ Types        No errors                           │
+│ ✓ Git          Clean working tree                  │
+├─────────────────────────────────────────────────────┤
+│ STATUS: ALL CHECKS PASSED ✓                        │
+╰─────────────────────────────────────────────────────╯
 ```
-✅ All checks passed
 
-Next steps:
-  git add .
-  git commit -m "your message"
-```
-
-**If checks fail:**
-
-```
-❌ 2 checks failed
-
-Failures:
-  • markdownlint: 3 violations in docs/guide.md
-  • Unit tests: 1 test failed (test_auth_flow)
-
-Fix these issues before committing.
-
-Auto-fix available:
-  /craft:check --fix              # Fix markdownlint violations
-```
+**If checks fail:** the same box lists each issue, ends with `STATUS: N ISSUES FOUND`, and suggests a fix such as `/craft:ci:fix`.
 
 ### Scenario 2: Before Creating PR
 
 **Context:** Feature complete, ready for review
 
-**Command:**
-
 ```bash
-/craft:check --mode=thorough    # Runs thorough mode
+/craft:check --for pr
 ```
-
-**What happens:**
-
-1. Shows comprehensive plan (2-5min of checks)
-2. Asks for confirmation
-3. Runs all validation
-4. Generates detailed report
-
-**Report includes:**
-
-- Test coverage percentage
-- Code quality metrics
-- Documentation status
-- Dependency audit results
 
 ### Scenario 3: Before Release
 
 **Context:** Preparing production release
 
-**Command:**
-
 ```bash
-/craft:check --mode=thorough    # Same as PR, but different context
+/craft:check --for release --dry-run    # Preview the plan first
+/craft:check --for release
 ```
 
-**Additional considerations:**
-
-- All tests must pass
-- Coverage must meet threshold (85%+)
-- No security vulnerabilities
-- Documentation up to date
-- Changelog updated
+Version drift and skill-standards problems block a release check. In other contexts they are warnings.
 
 ### Scenario 4: In CI Pipeline
 
-**Context:** GitHub Actions workflow
-
-**Command:**
-
-```bash
-/craft:check:ci                 # Non-interactive
-```
-
-**GitHub Actions example:**
+Slash commands run inside Claude Code, so a CI job cannot call `/craft:check`. Call your project's own lint and test commands instead:
 
 ```yaml
-- name: Run pre-flight checks
-  run: |
-    /craft:check:ci
-  env:
-    CI: true
+- name: Lint
+  run: ruff check .
+- name: Test
+  run: python3 -m pytest tests/
 ```
+
+Use `/craft:ci:generate` to create a workflow and `/craft:ci:local` to run the CI checks on your machine.
+
+### Scenario 5: Starting a Session
+
+```bash
+/craft:check --context          # Project, branch, guard, phase, tests, docs status
+```
+
+This prints a short header and runs no checks.
 
 ---
 
 ## Flags Reference
 
-| Flag              | Effect                           | Example                          |
-| ----------------- | -------------------------------- | -------------------------------- |
-| `--mode=MODE`     | Select mode explicitly           | `--mode=thorough`                |
-| `--dry-run`       | Show plan without running        | `--dry-run`                      |
-| `--skip=CHECKS`   | Skip specific checks             | `--skip=tests,lint`              |
-| `--only=CHECKS`   | Run only specific checks         | `--only=tests`                   |
-| `--fix`           | Auto-fix safe issues             | `--fix`                          |
-| `--report=FORMAT` | Output format (json/junit/text)  | `--report=json`                  |
-| `--verbose`       | Detailed output                  | `--verbose`                      |
-| `--quiet`         | Minimal output                   | `--quiet`                        |
+| Flag | Effect | Example |
+| ---- | ------ | ------- |
+| `default` or `thorough` | Check depth (plain argument) | `/craft:check thorough` |
+| `--for` | Context: `commit`, `pr`, `release`, or `deploy` | `/craft:check --for pr` |
+| `--dry-run`, `-n` | Show the checks without running them | `/craft:check -n` |
+| `--context` | Show session context only | `/craft:check --context` |
+| `--version` | Run the version sync check only | `/craft:check --version` |
+| `--orch` | Run the checks through the orchestrator | `/craft:check --orch` |
+| `--orch-mode` | Orchestration mode: `default`, `debug`, `optimize`, or `release` | `/craft:check --orch --orch-mode optimize` |
 
 ---
 
 ## Check Categories
-
-### Code Quality
-
-**Checks:**
-
-- Linting (language-specific)
-- Format validation
-- Complexity analysis
-- Code smells detection
-
-**Auto-fixable:**
-
-- Formatting issues
-- Import sorting
-- Trailing whitespace
-
-**Tools used:**
-
-- Python: ruff, black, isort
-- JavaScript/TypeScript: eslint, prettier
-- Markdown: markdownlint-cli2 (24 rules)
-
-### Testing
-
-**Checks:**
-
-- Unit test execution
-- Integration test execution
-- E2E test execution (if applicable)
-- Coverage percentage
-- Coverage threshold (85%+)
-
-**Outputs:**
-
-- Test results summary
-- Coverage report (HTML/text)
-- Failed test details
-
-**Tools used:**
-
-- Python: pytest, coverage.py
-- JavaScript: jest, vitest
-- CLI: Bash test framework
-
-### Documentation
-
-**Checks:**
-
-- Broken links (internal/external)
-- Stale content detection
-- Navigation structure
-- CLAUDE.md sync
-- Markdown quality
-- Missing documentation
-
-**Auto-fixable:**
-
-- Markdown formatting
-- Broken internal links (if target moved)
-- Version numbers
-
-**Tools used:**
-
-- lychee
-- markdownlint-cli2
-- Custom validators (utils/)
-
-### Dependencies
-
-**Checks:**
-
-- Security vulnerabilities (CVEs)
-- Outdated packages
-- License compliance
-- Dependency conflicts
-- Unused dependencies
-
-**Auto-fixable:**
-
-- Safe version updates (patch/minor)
-
-**Tools used:**
-
-- Python: pip-audit, safety
-- JavaScript: npm audit
-- General: licensee
-
-### Build
-
-**Checks:**
-
-- Clean build succeeds
-- No warnings
-- Assets generated correctly
-- Distribution package valid
-
-**Tools used:**
-
-- Build system (specific to project)
-- Package validators
 
 ### Friction Detection (NEW v2.22.0)
 
@@ -471,12 +212,11 @@ Auto-fix available:
 | Hook conflicts | `scripts/hook-conflict-audit.sh` | ~1s |
 | CLAUDE.md health | `scripts/claude-md-health.sh` | <1s |
 
-**Belt-and-Suspenders (Version Sync):**
+**Two layers for version drift:**
 
 ```text
-Layer 1: PreToolUse hook  → warns during editing (soft)
-Layer 2: pre-commit hook  → blocks commits with drift (hard)
-Layer 3: /craft:check     → catches anything that slipped through
+Layer 1: pre-commit hook  → scripts/version-sync-precommit.sh, if you installed it
+Layer 2: /craft:check     → catches anything that slipped through
 ```
 
 **Context-Aware Behavior:**
@@ -487,6 +227,10 @@ Layer 3: /craft:check     → catches anything that slipped through
 | `--for pr` | Yes | Yes | Yes | Yes |
 | `--for release` | Yes | Yes | Yes | Yes |
 
+### Custom Validators
+
+`/craft:check` also runs every validator in `.claude-plugin/skills/validation/` that has `hot_reload: true`. To add your own, ask "create a validator". The `preflight-check` skill writes the file.
+
 ---
 
 ## Integration with Other Commands
@@ -494,43 +238,32 @@ Layer 3: /craft:check     → catches anything that slipped through
 ### Pre-Commit Workflow
 
 ```bash
-/craft:check                    # Before commit
-git add .
+/craft:check --for commit
+git add <files>
 git commit -m "message"
 ```
 
 ### Pre-PR Workflow
 
 ```bash
-/craft:check --mode=thorough    # Full validation
 /craft:docs:update              # Update documentation
-/craft:check --mode=thorough    # Re-validate
+/craft:check --for pr           # Validate
 gh pr create --base dev
 ```
 
 ### Pre-Release Workflow
 
 ```bash
-/craft:check --mode=thorough    # Full validation
 /craft:docs:changelog           # Update changelog
-/craft:check --mode=thorough    # Re-validate
-gh release create v1.0.0
-```
-
-### CI Integration
-
-```bash
-# In CI pipeline
-/craft:check:ci                 # Machine-readable output
+/craft:check --for release      # Validate
+/release --dry-run              # Preview the release
 ```
 
 ---
 
 ## Troubleshooting
 
-### Check fails with "command not found"
-
-**Solution:**
+### Command not found
 
 ```bash
 # Verify craft is installed
@@ -540,169 +273,51 @@ gh release create v1.0.0
 brew reinstall craft
 ```
 
-### Tests timeout in thorough mode
+### Checks take too long
 
-**Solution:**
+Use the default mode, or choose "Skip lint" or "Skip external links" when the plan asks for confirmation.
 
-```bash
-# Use default mode for quick feedback
-/craft:check
-
-# Or skip tests
-/craft:check --mode=thorough --skip=tests
-```
-
-### Auto-fix doesn't fix all issues
-
-**Reason:** Some issues require manual intervention (logic errors, missing descriptions, etc.)
-
-**Solution:**
+### Checks fail
 
 ```bash
-# Run with --fix to fix safe issues
-/craft:check --fix
-
-# Manually fix remaining issues
-# Re-run to verify
-/craft:check
+/craft:ci:fix                   # Diagnose and fix failures
+/craft:check                    # Run again to verify
 ```
-
-### Want to see what's failing without full output
-
-**Solution:**
-
-```bash
-# Quiet mode shows only failures
-/craft:check --quiet
-
-# Or just summary
-/craft:check --skip=tests --quiet
-```
-
----
-
-## Performance Tips
-
-### Speed up checks
-
-1. **Use default mode for commits:**
-
-   ```bash
-   /craft:check                 # Fast (~5-10s)
-   ```
-
-2. **Skip heavy checks when unnecessary:**
-
-   ```bash
-   /craft:check --skip=tests    # Skip test execution
-   ```
-
-3. **Run specific checks:**
-
-   ```bash
-   /craft:check:quick           # Minimal checks
-   ```
 
 ### When to use thorough mode
 
-- Before creating PR
 - Before merging to main
-- Before release
+- Before a release
 - After major refactoring
-- Weekly validation
-
-### Parallel execution
-
-Thorough mode automatically parallelizes:
-
-- Linting and testing run concurrently
-- Documentation checks run in parallel
-- Dependency audit runs alongside tests
-
----
-
-## Exit Codes
-
-| Code | Meaning                | Action                      |
-| ---- | ---------------------- | --------------------------- |
-| 0    | All checks passed      | Proceed with next step      |
-| 1    | Checks failed          | Fix issues and re-run       |
-| 2    | Check error            | Report bug or check config  |
-| 130  | User cancelled (Ctrl+C)| Re-run when ready           |
 
 ---
 
 ## Related Commands
 
-| Command                 | Purpose                                   |
-| ----------------------- | ----------------------------------------- |
-| `/craft:code:lint`      | Code quality only                         |
-| `/craft:test`       | Testing only                              |
-| `/folio:docs:check`     | Documentation only (moved to folio)       |
-| `/craft:check:deps`     | Dependencies only                         |
-| `/craft:check --fix`    | Auto-fix safe issues                      |
-
----
-
-## Configuration
-
-### Custom Check Configuration
-
-Create `.craft/check-config.yml`:
-
-```yaml
-check:
-  default_mode: default
-  coverage_threshold: 85
-  skip_checks: []
-  fail_fast: false
-  parallel: true
-```
-
-### Per-Project Overrides
-
-In project `.craft-config.json`:
-
-```json
-{
-  "check": {
-    "default_mode": "thorough",
-    "coverage_threshold": 90,
-    "skip_checks": ["docs"]
-  }
-}
-```
+| Command | Purpose |
+| ------- | ------- |
+| `/craft:code:lint` | Code quality only |
+| `/craft:test` | Testing only |
+| `/craft:ci:fix` | Diagnose and fix failures |
+| `/craft:ci:local` | Run CI checks locally |
+| `/craft:code:deps-check` | Dependency health |
+| `/craft:code:deps-audit` | Dependency vulnerabilities |
+| `/folio:docs:check` | Documentation only (folio plugin) |
 
 ---
 
 ## Instruction Health Check (v2.22.0)
 
-New check category validates CLAUDE.md accuracy:
+`scripts/claude-md-health.sh` checks `CLAUDE.md`. It runs with `--for pr` and `--for release`.
 
-```bash
-# Included automatically in all check modes
-/craft:check                    # Counts only (default)
-/craft:check --mode=thorough    # Full instruction health check
-```
+| Check | Warns when |
+|-------|------------|
+| Line count | More than 200 lines |
+| Version | No version reference found |
+| Staleness | More than 30 days older than the latest commit |
+| Command count | The stated count differs from the files in `commands/` |
 
-**What it validates:**
-
-| Check | default | thorough |
-|-------|---------|----------|
-| Command/skill/agent/spec counts | ✅ | ✅ |
-| Line budget (< 100 lines) | - | ✅ |
-| Reference file freshness | - | ✅ |
-| CLAUDE.md lint | - | ✅ |
-
-**Auto-fix:** Stale counts are auto-fixed in `--for release` mode.
-
-**Generate reference files:**
-
-```bash
-PYTHONPATH=. python3 utils/claude_md_sync.py --generate-reference
-```
-
-Creates `.claude/reference/` files (agents.md, test-suite.md, project-structure.md) from filesystem state.
+To fix stale counts, ask "sync CLAUDE.md". See the [CLAUDE.md quick reference](REFCARD-CLAUDE-MD.md).
 
 ---
 

@@ -11,15 +11,17 @@ related:
 
 # Insights SessionEnd Hook Setup
 
-> **Time:** 5 minutes | **Level:** Beginner | **Prerequisites:** Craft plugin loaded
+> **Time:** 5 minutes | **Level:** Beginner | **Prerequisites:** Craft plugin loaded, a craft checkout
 
 ## What This Does
 
 The SessionEnd hook writes a shallow facet file at the end of every Claude Code
 session. This gives the insights system a baseline record even when you do not
-run `/done` at the end of a session.
+run `/craft:finish` at the end of a session.
 
 ## Install
+
+From the root of your craft checkout:
 
 ```bash
 bash scripts/install-session-facet.sh
@@ -50,16 +52,16 @@ Each session produces one file at `~/.claude/usage-data/facets/session-<id>.json
 Deduplication is per-session-id: a second `SessionEnd` for the same session
 (e.g., after a reconnect) is a no-op.
 
-## Hook vs `/done` Fidelity
+## Hook vs `/craft:finish` Fidelity
 
 | Signal | Source | AI-enriched? | Fields populated |
 |--------|--------|-------------|-----------------|
 | SessionEnd hook | Automatic | No | session_id, project, branch, timestamp |
-| `/done` command | Manual | Yes | All fields including goal_category, friction_events, outcome |
+| `/craft:finish` command | Manual | Yes | All fields including goal_category, friction_events, outcome |
 
-The hook provides **baseline coverage** — every session has some data. `/done`
+The hook provides **baseline coverage** — every session has some data. `/craft:finish`
 provides **rich data** when you close a session intentionally. Both write to the
-same `facets/` directory; `/done` produces a timestamped file, the hook a
+same `facets/` directory; `/craft:finish` produces a timestamped file, the hook a
 session-id-named file.
 
 ## Verify

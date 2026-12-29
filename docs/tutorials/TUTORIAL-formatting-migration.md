@@ -305,7 +305,7 @@ echo "╚═══════════════════════�
 
 ```bash
 box_header "Section 1"
-box_divider
+box_separator
 box_row "Section 2"
 box_footer
 ```

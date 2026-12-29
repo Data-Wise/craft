@@ -4,182 +4,35 @@ description: "/craft:hub - Command Discovery Hub"
 
 # /craft:hub - Command Discovery Hub
 
-You are a command discovery assistant for the craft plugin. Help users find the right command.
+Find the right craft command, or browse them by category.
 
-## When Invoked (`/craft:hub`)
-
-### Step 0: Load Command Data (Auto-Detection)
-
-**IMPORTANT**: Before displaying the hub, load command data from the discovery engine:
-
-```python
-import sys
-from pathlib import Path
-
-# Add commands directory to path
-plugin_dir = Path.cwd()
-sys.path.insert(0, str(plugin_dir))
-
-# Import discovery engine
-from commands._discovery import get_command_stats, load_cached_commands
-
-# Get current command statistics
-stats = get_command_stats()
-commands = load_cached_commands()
-
-# Available data:
-# - stats['total']: Total command count (e.g., 47)
-# - stats['categories']: Dict of category counts (e.g., {'code': 13, 'ci': 8, ...})
-# - stats['with_modes']: Commands supporting modes
-# - stats['with_dry_run']: Commands with dry-run support
-# - commands: Full list of command objects with metadata
-
-# Count skills, agents, and tests for banner
-from pathlib import Path
-skill_count = len(list((plugin_dir / 'skills').rglob('SKILL.md'))) if (plugin_dir / 'skills').exists() else 0
-agent_count = len(list((plugin_dir / 'agents').glob('*.md'))) if (plugin_dir / 'agents').exists() else 0
-
-# Read test count from CLAUDE.md or .STATUS (extract number from "N tests passing")
-import re
-test_count = "?"
-for source in [plugin_dir / 'CLAUDE.md', plugin_dir / '.STATUS']:
-    if source.exists():
-        content = source.read_text()
-        m = re.search(r'(\d+)\s+tests?\s+pass', content)
-        if m:
-            test_count = m.group(1)
-            break
-```
-
-**Use this data** to populate the hub display below with accurate, auto-detected counts.
-
-### Step 1: Detect Project Context
-
-```
-Detection Rules (check in order):
-1. .claude-plugin/plugin.json → Claude Code Plugin
-2. DESCRIPTION file → R Package
-3. pyproject.toml → Python Package
-4. package.json → Node.js Project
-5. _quarto.yml → Quarto Project
-6. mkdocs.yml → MkDocs Project
-7. Otherwise → Generic Project
-```
-
-### Step 1.5: Read .STATUS Next Action
-
-If a `.STATUS` file exists in the project root, extract the "Next Action" section:
-
-```python
-status_path = plugin_dir / '.STATUS'
-next_action_lines = []
-
-if status_path.exists():
-    in_next_action = False
-    for line in status_path.read_text().splitlines():
-        if '🎯 Next Action' in line or 'Next Action' in line:
-            in_next_action = True
-            continue
-        elif in_next_action:
-            # Stop at next section header (emoji + title or blank line after content)
-            if line.strip() and (line.strip()[0] in '🔴✅🔄📋⚠️' or line.startswith('##')):
-                break
-            if line.strip():
-                next_action_lines.append(line.strip())
-
-# next_action_lines contains the parsed next action entries (A/B/C options)
-# If empty, skip the NEXT ACTION display section gracefully
-```
-
-**Display**: If `next_action_lines` is non-empty, show a `NEXT ACTION` section at the top of the hub (see Step 2 template below). If `.STATUS` doesn't exist or has no Next Action, skip this section silently.
-
-### Step 1.6: Detect Active Worktrees (NEW in v2.31.0)
-
-Parse `git worktree list` to detect active worktrees for the WORKTREES section:
+## Usage
 
 ```bash
-# Get all worktrees (porcelain format for reliable parsing)
-worktree_data=$(git worktree list --porcelain 2>/dev/null)
-
-# Parse each worktree entry
-# Format: worktree <path>\nHEAD <sha>\nbranch refs/heads/<name>\n\n
-# Skip the first entry (main working tree)
-worktrees=()
-while IFS= read -r path; do
-    branch=$(git -C "$path" branch --show-current 2>/dev/null || echo "detached")
-    ahead=$(git rev-list --count dev.."$branch" 2>/dev/null || echo "?")
-    behind=$(git rev-list --count "$branch"..dev 2>/dev/null || echo "?")
-    uncommitted=$(git -C "$path" status --short 2>/dev/null | wc -l | tr -d ' ')
-    last_commit=$(git -C "$path" log -1 --format="%cr" 2>/dev/null || echo "unknown")
-
-    # Flag stale: no commits in 3+ days
-    days_since=$(git -C "$path" log -1 --format="%ct" 2>/dev/null)
-    # Compare with current epoch to determine staleness
-done
+/craft:hub                      # Main menu
+/craft:hub <category>           # All commands in one category
+/craft:hub <category>:<command> # Details for one command
 ```
 
-**If no worktrees exist (only main working tree):** Skip the WORKTREES section entirely (graceful degradation).
+## Layer 1: Main Menu
 
-### Step 1.7: Load Recent Usage from Facets (NEW in v2.31.0)
+The hub reads the current project before it draws the menu:
 
-Read recent session facets to populate the "Recently Used" footer:
+- **Project type** comes from files such as `.claude-plugin/plugin.json`, `DESCRIPTION`, `pyproject.toml`, `package.json`, `_quarto.yml`, or `mkdocs.yml`.
+- **Next action** comes from `.STATUS`. The section is left out if there is none.
+- **Worktrees** come from `git worktree list`. A worktree with no commits for 3 days or more is marked as stale.
+- **Recently used** comes from session data in `~/.claude/usage-data/facets/`. The line is left out if there is no data.
 
-```python
-import json, glob, os, sys
-from collections import Counter
-
-facets_dir = os.path.expanduser("~/.claude/usage-data/facets/")
-recent_commands = Counter()
-
-# Read last 10 facet files (most recent first)
-facet_files = sorted(glob.glob(f"{facets_dir}/session-*.json"), reverse=True)[:10]
-
-for fpath in facet_files:
-    try:
-        with open(fpath, encoding="utf-8") as f:
-            facet = json.load(f)
-        # Extract command invocations if tracked in facet
-        for cmd in facet.get("commands_used", []):
-            recent_commands[cmd] += 1
-    except (json.JSONDecodeError, KeyError, TypeError,
-            FileNotFoundError, UnicodeDecodeError, OSError) as exc:
-        # Defensive parsing contract — see
-        # skills/workflow/brainstorm-insights/references/insights.md.
-        print(
-            f"warning: skipping malformed facet {fpath}: "
-            f"{type(exc).__name__}: {exc}",
-            file=sys.stderr,
-        )
-        continue
-
-# Format: "/craft:do (3x) · /craft:check (2x) · /done (2x)"
-# Show top 3-5 commands by frequency, with recency tiebreaker
-recent_usage_line = " · ".join(
-    f"{cmd} ({count}x)" for cmd, count in recent_commands.most_common(5)
-)
-```
-
-**If no facets directory or no facet files exist:** Skip the "Recently Used" row entirely (graceful degradation).
-
-### Step 2: Display Hub (Layer 1 - Main Menu)
-
-**Generate this display dynamically** using stats and commands data loaded in Step 0.
-
-Replace placeholders with actual data from `stats`.
-
-Display template:
-
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────┐
 │  CRAFT - Full Stack Developer Toolkit v4.9.0                          │
 │  [PROJECT_NAME] ([PROJECT_TYPE]) on [GIT_BRANCH]                       │
-│  {stats['total']} commands | {skill_count} skills | {agent_count} agents | {test_count} tests passing │
+│  48 commands | 41 skills | 2 agents                                     │
 ├─────────────────────────────────────────────────────────────────────────┤
-│ NEXT ACTION:  (from .STATUS — omit section if no .STATUS or no action) │
-│    {next_action_lines[0]}                                              │
-│    {next_action_lines[1]}  (show all parsed A/B/C entries)             │
+│ NEXT ACTION:                                                            │
+│    [next action from .STATUS]                                           │
 ├─────────────────────────────────────────────────────────────────────────┤
-│ WORKTREES:  (omit section if no worktrees besides main working tree)   │
+│ WORKTREES:                                                              │
 │    feature/auth    +5/-0 dev  2 uncommitted  3 hours ago              │
 │    feature/docs    +12/-3 dev  0 uncommitted  ⚠ STALE (5 days)        │
 ├─────────────────────────────────────────────────────────────────────────┤
@@ -227,8 +80,8 @@ Display template:
 │   protect/unprotect/status/      WORKFLOW (6, root-level)               │
 │   clean/branch/guard: ask          /brainstorm [depth|focus] "topic"     │
 │   dev/git skill                    /brief                               │
-│                                     /done                                │
-│                                     /next                                │
+│                                     /craft:finish                        │
+│                                     /craft:next                          │
 │                                     /grill                              │
 │                                     /refine                             │
 │                                                                         │
@@ -239,8 +92,8 @@ Display template:
 │    /craft:test debug            /release --dry-run                       │
 │    ask "sync with remote"       ask "show session insights"              │
 │                                                                         │
-│  Recently Used: [if facets data exists — omit section if no data]       │
-│    /craft:do (3x) · /craft:check (2x) · /done (2x)                    │
+│  Recently Used:                                                         │
+│    /craft:do (3x) · /craft:check (2x) · /craft:finish (2x)              │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -255,35 +108,7 @@ Display template:
 
 When invoked with `/craft:hub <category>` (e.g., `/craft:hub code`):
 
-### Step 1: Parse Category Argument
-
-```python
-# Check if user provided a category argument
-import sys
-category_arg = None  # Extract from user input
-
-if category_arg:
-    # User wants to see specific category
-    from commands._discovery import get_category_info
-
-    category_info = get_category_info(category_arg)
-
-    if category_info['count'] == 0:
-        print(f"Category '{category_arg}' not found or has no commands.")
-        print(f"Try: /craft:hub to see all categories")
-    else:
-        # Display Layer 2: Category View
-        display_category_view(category_info)
-else:
-    # No category specified, show Layer 1 (Main Menu)
-    display_main_menu()
-```
-
-### Step 2: Display Category View
-
-**Generate this display using category_info data:**
-
-```
+```text
 ┌─────────────────────────────────────────────────────────────────┐
 │ [ICON] [CATEGORY] COMMANDS ([COUNT] total)                      │
 │ [Category Description]                                          │
@@ -303,14 +128,6 @@ else:
 │ Learn more: /craft:hub [category]:[command]                     │
 └─────────────────────────────────────────────────────────────────┘
 ```
-
-**Implementation notes:**
-
-1. Group commands by subcategory using `category_info['subcategories']`
-2. For commands without subcategory, use 'general' group
-3. Show mode indicator `[mode]` for commands that support modes
-4. Keep descriptions under 40 characters
-5. Number commands sequentially across all subcategories
 
 ---
 
@@ -337,8 +154,8 @@ Display:
 ```
 Intelligently routes your task to the right workflow:
 
- /craft:do initialize project    -> git:init (interactive wizard)
- /craft:do add authentication    -> arch:plan + code:test-gen + git:branch
+ /craft:do initialize project    -> dev/git skill (initialize repository)
+ /craft:do add authentication    -> arch:plan + code:test-gen + dev/git skill (branch)
  /craft:do fix login bug         -> code:debug + test + test debug
  /craft:do improve quality       -> code:lint + test --coverage + code:refactor
  /craft:do prepare release       -> deps-audit + test release + code:release
@@ -398,11 +215,8 @@ CODE COMMANDS (13) - Code Quality & Development
 Command                  | Description                    | Modes
 ─────────────────────────┼────────────────────────────────┼─────────────
 /craft:code:lint         | Code style & quality checks    | yes
-/craft:test --coverage     | Test coverage report           | yes
 /craft:code:deps-check   | Check dependency health        | -
 /craft:code:deps-audit   | Security vulnerability scan    | -
-/craft:ci:local     | Run CI checks locally          | -
-/craft:ci:fix       | Fix CI failures                | -
 /craft:code:debug        | Systematic debugging           | -
 /craft:code:demo         | Create demonstrations          | -
 /craft:code:test-gen     | Generate test files            | -
@@ -411,6 +225,8 @@ Command                  | Description                    | Modes
 /craft:code:docs-check   | Pre-flight doc check           | -
 /craft:code:command-audit| Audit command frontmatter      | -
 /craft:code:release-watch| Track Claude Code/Desktop rels | -
+/craft:code:skill-standards | Audit skills against standards | -
+/craft:code:fewer-prompts | Install read-only Bash allowlist | -
 ─────────────────────────────────────────────────────────────────────────
 ```
 
@@ -467,8 +283,10 @@ Reference Files (.claude/reference/):
 ### `/craft:hub git`
 
 ```
-GIT COMMANDS (0: all folded into the dev/git skill, 2026-07 v4 consolidation)
+GIT COMMANDS (1) - the rest folded into the dev/git skill, 2026-07 v4 consolidation
 ────────────────────────────────────────────────────────────────────────
+/craft:git:issue-check   | Check that a GitHub issue still applies
+
 Worktree, sync, recap, init, branch protection, unprotect, status,
 cleanup, quick-branch, and guard management: ask naturally or see
 skills/dev/git/SKILL.md.
@@ -504,11 +322,10 @@ Brainstorming:
 Convergent counterpart:
   /grill [target]                    | Interrogate a spec/plan one question at a time
 
-Session Management (adhd-workflow skill — /done and /next are
-deprecated shim commands that redirect to the skill; ask naturally
-for "focus"/"stuck", which have no dedicated command at all):
-  /done                              | Complete session + capture context (deprecated shim)
-  /next                              | Get next step (deprecated shim)
+Session Management (ask naturally for "focus"/"stuck", which have
+no dedicated command):
+  /craft:finish                      | Complete session + capture context
+  /craft:next                        | Get next step
   ask "start a focused work session" | Focus mode
   ask "I'm stuck"                    | Unstuck help
   ask "review specs" / "approve X"   | Spec management
@@ -605,7 +422,7 @@ ORCHESTRATE COMMANDS (2) - Multi-Agent Coordination
 /craft:orch "task" [mode]     | Launch orchestrator (free-form, fan-out)
 /craft:orch:drive [spec]      | Spec-driven autonomous /goal loop → verified green
 /craft:orch:workflow [file]   | Coded, deterministic workflow (fixed waves, schema-gated)
-/craft:orch:plan              | (deprecated → plan-orchestrator skill)
+ask "generate an ORCHESTRATE file" | plan-orchestrator skill
 
 Modes:
   default   — 2 agents max, quick tasks
@@ -622,37 +439,32 @@ Quick orchestration (--orch flag on any command):
 
 ---
 
-## Skills (39 Auto-Activated)
+## Skills (41 Auto-Activated)
 
 Skills activate automatically from conversation context — no command needed.
 Full catalog with trigger phrases: **[Skills & Agents](../skills-agents.md)**.
 
 | Category | Count | Notable skills |
 |----------|-------|----------------|
-| Documentation | 8 | doc-classifier, mermaid-linter, changelog-automation, openapi-spec |
-| Distribution | 6 | homebrew-formula/workflow/multi-formula/setup, pypi, marketplace |
-| Orchestration | 4 | **drive-engine** (NEW), plan-orchestrator, task-analyzer, session-state |
-| Workflow | 5 | **prompt-refiner** (default-on for brainstorm/do/plan/grill; `--no-refine` to skip), adhd-workflow, **brainstorm** (test plan + Documentation section default-on; `--no-tests`/`--no-docs` to skip), **brainstorm-insights** (session friction reports, split from brainstorm), task-management (background task lifecycle) |
+| Documentation | 3 | claude-md-lifecycle, changelog-automation, architecture-decision-records |
+| Distribution | 6 | homebrew-formula/workflow/multi-formula/setup, distribution-strategist, dist-extras (PyPI, curl installer, marketplace) |
+| Orchestration | 6 | **drive-engine**, plan-orchestrator, task-analyzer, session-state, workflow-engine, repo-triage |
+| Workflow | 6 | **prompt-refiner** (default-on for brainstorm/do/plan/grill; `--no-refine` to skip), adhd-workflow, **brainstorm** (test plan + Documentation section default-on; `--no-tests`/`--no-docs` to skip), **brainstorm-insights** (session friction reports, split from brainstorm), background-task-manager, grill |
 | Design | 3 | backend / frontend / devops designers |
-| Code · Testing · Guard&Insights | 2 each | lint/refactor, test-strategist/generator, guard-audit/insights-apply |
-| Architecture · Check · CI · Dev · Modes · Planning · Release | 1 each | architecture, preflight-check, project-detector, git-workflow, mode-controller, project-planner, release |
+| Code | 4 | sync-features, audit-router, command-skill-token-efficiency, plugin-audit |
+| Testing | 2 | test-strategist, test-generator |
+| Architecture · Check · CI · Dev · Guard · Hooks · Insights · Modes · Planning · Release · Resilience | 1 each | system-architect, preflight-check, project-detector, git-workflow, guard-audit, hooks, insights-apply, mode-controller, project-planner, release, orchestrator-resilience |
 
 > Newest: `drive-engine` (powers `/craft:orch:drive`) and `prompt-refiner`
 > (runs **by default** on brainstorm/do/plan/grill; `--no-refine` to skip, `--yes` to auto-accept).
-> Spec-producers (`brainstorm`/`plan:feature`/`grill`) also scaffold a **tier-inferred test plan** + **doc-scorer Documentation section** by default (`--no-tests`/`--no-docs` to opt out). `arch:plan`/`spec-review` opt in via `--tests`/`--docs`.
+> Spec-producers (`brainstorm`/`plan:feature`/`grill`) also scaffold a **tier-inferred test plan** + **doc-scorer Documentation section** by default (`--no-tests`/`--no-docs` to opt out). `arch:plan` opts in via `--tests`/`--docs`.
 
-## Agents (8 Specialized)
+## Agents (2)
 
 | Agent | Specialty | Triggers |
 |-------|-----------|----------|
 | `orchestrator-v2` | Complex multi-step tasks with parallel execution | `/craft:orch` |
 | `orchestrator` | Legacy orchestrator | Direct invocation |
-| `docs-architect` | Technical documentation, architecture guides | Docs requests |
-| `api-documenter` | OpenAPI specs, developer portals | API documentation |
-| `reference-builder` | Exhaustive technical references | Reference docs |
-| `tutorial-engineer` | Step-by-step tutorials | Tutorial creation |
-| `demo-engineer` | Interactive demos | Demo creation |
-| `mermaid-expert` | Flowcharts, diagrams, MCP validation + rendering | Diagram requests |
 
 ---
 
@@ -728,7 +540,7 @@ SUGGESTED FOR NODE PROJECT:
 ```
 ┌────────────────────────────────────────────────────────────────────────┐
 │ Full-stack developer toolkit for Claude Code                           │
-│ {stats['total']} commands | {skill_count} skills | {agent_count} agents | {test_count} tests passing │
+│ 48 commands | 41 skills | 2 agents                                     │
 ├────────────────────────────────────────────────────────────────────────┤
 │ Start Here:                                                            │
 │   /craft:do <task>   -> AI routes to best workflow                     │

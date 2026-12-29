@@ -103,18 +103,13 @@ Generate a patch file for safe fixes (model pattern updates):
 python3 scripts/release-watch.py --auto-fix
 ```
 
-If safe fixes are found, a `.patch` file is created:
+If safe fixes are found, the script writes them to a file in your home folder:
 
 ```bash
-# Review the patch
-cat .claude/release-watch-fixes.patch
-
-# Validate it
-git apply --check .claude/release-watch-fixes.patch
-
-# Apply it
-git apply .claude/release-watch-fixes.patch
+cat ~/.claude/release-watch-fixes.patch
 ```
+
+Add the listed patterns to `MODEL_PATTERNS` in `scripts/release-watch.py` by hand. `git apply` rejects this file because its hunk header has no line numbers.
 
 Items requiring manual review are listed separately — these need human judgment.
 
@@ -136,10 +131,9 @@ The release-watch integrates with Craft's command system:
 
 # Desktop only
 /craft:code:release-watch --product desktop
-
-# Full sync pipeline (audit + release watch + action plan)
-/craft:code:sync-features
 ```
+
+For the full audit, release watch, and action plan, ask "sync features" (the sync-features skill).
 
 ## Understanding Categories
 

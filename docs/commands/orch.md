@@ -197,7 +197,7 @@ Estimated subtasks: 5
 ? Proceed with this orchestration plan?
   › Yes - Start Wave 1 (Recommended)
 
-Spawning Wave 2 agents...
+Spawning Wave 1 agents...
 ```
 
 ### Check Status
@@ -334,13 +334,13 @@ Works with all craft commands:
 
 - Routes to `/craft:arch:*` for design tasks
 - Routes to `/craft:code:*` for implementation
-- Routes to `/craft:test:*` for testing
+- Routes to `/craft:test` for testing
 - Routes to `/craft:docs:changelog` for documentation (docs building/linting/tutorials moved to `/folio:docs:*`)
-- Routes to `/brainstorm` (v2.4.0) for context gathering
+- Routes to `/brainstorm` for context gathering
 
 ---
 
-## Orchestrating Brainstorm Sessions (v2.4.0 NEW)
+## Orchestrating Brainstorm Sessions
 
 The orchestrator coordinates complex workflows that include context gathering with `/brainstorm`:
 
@@ -352,7 +352,7 @@ The orchestrator coordinates complex workflows that include context gathering wi
 
 Flow:
 
-1. Brainstorm d:8 with categories for comprehensive context
+1. Brainstorm deep with categories for comprehensive context
 2. Spawn a subagent (`general-purpose`, description: "design") for architecture
 3. Spawn a subagent (`general-purpose`, description: "UI") for frontend work
 4. Coordinate test strategy
@@ -363,22 +363,21 @@ Flow:
 ```bash
 # Quick context then implement
 /craft:orch "add payment" default
-# → Brainstorm q:2 → backend implementation
+# → Brainstorm quick → backend implementation
 
 # Deep context with parallel agents
 /craft:orch "design microservices" optimize
-# → Brainstorm d:8 -C tech,risk → 4 agents in parallel
+# → Brainstorm deep -C tech,risks → 4 agents in parallel
 
-# Full lifecycle (v2.4.0)
+# Full lifecycle
 /craft:orch "implement feature" release
-# → Brainstorm d:10 -C req,tech,success → arch + code + test + docs
+# → Brainstorm deep -C req,tech,success → arch + code + test + docs
 ```
 
 ### Benefits
 
 - **Structured context** - Question bank ensures comprehensive requirements
 - **Focused agents** - Agents receive filtered context
-- **Milestone progress** - Unlimited questions with prompts
 - **Spec capture** - Brainstorm → orchestrator → SPEC.md
 
 ---
@@ -419,4 +418,4 @@ Flow:
 - **Simple routing:** `/craft:do` - Simpler task routing (no monitoring)
 - **Pre-flight:** `/craft:check` - Validation before actions
 - **Discovery:** `/craft:hub` - Find all commands
-- **Brainstorm:** `/brainstorm` - Context gathering (v2.4.0)
+- **Brainstorm:** `/brainstorm` - Context gathering

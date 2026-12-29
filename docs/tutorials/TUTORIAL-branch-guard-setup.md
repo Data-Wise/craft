@@ -18,15 +18,17 @@
 
 The branch guard is a Claude Code PreToolUse hook — a shell script that runs before every tool call.
 
-### Option A: Craft Plugin (Automatic)
+### Option A: Install Script (Recommended)
 
-If you have the Craft plugin installed, the hook is already at:
+From the root of a craft checkout, run:
 
-```text
-~/.claude/hooks/branch-guard.sh
+```bash
+bash scripts/install-guards.sh
 ```
 
-Verify it exists:
+The script installs three hooks in `~/.claude/hooks/`: branch-guard, no-switch-guard and reference-scope-guard. It registers them in `~/.claude/settings.json` (this needs `jq`) and creates `~/.claude/guards.json`. For branch-guard alone, run `bash scripts/install-branch-guard.sh`.
+
+Verify the hook exists:
 
 ```bash
 ls -la ~/.claude/hooks/branch-guard.sh
@@ -41,7 +43,7 @@ Copy the hook script to your Claude Code hooks directory:
 # Create hooks directory
 mkdir -p ~/.claude/hooks
 
-# Copy from craft plugin (if available)
+# Copy from a craft checkout
 cp /path/to/craft/scripts/branch-guard.sh ~/.claude/hooks/branch-guard.sh
 
 # Make executable
@@ -50,18 +52,29 @@ chmod +x ~/.claude/hooks/branch-guard.sh
 
 ### Register the Hook
 
-Add to your Claude Code settings (`~/.claude/settings.json`):
+Do this only for Option B. The install script registers the hook for you. Add to your Claude Code settings (`~/.claude/settings.json`):
 
 ```json
 {
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "",
+        "matcher": "Edit|Write",
         "hooks": [
           {
             "type": "command",
-            "command": "bash ~/.claude/hooks/branch-guard.sh"
+            "command": "/bin/bash ~/.claude/hooks/branch-guard.sh",
+            "timeout": 5000
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/bash ~/.claude/hooks/branch-guard.sh",
+            "timeout": 5000
           }
         ]
       }
@@ -70,7 +83,7 @@ Add to your Claude Code settings (`~/.claude/settings.json`):
 }
 ```
 
-The empty `matcher` means the hook runs for **every** tool call (Edit, Write, Bash, etc.).
+These are the entries the install script writes. The hook runs before every Edit, Write and Bash call.
 
 ---
 
@@ -98,7 +111,7 @@ git checkout main
 git checkout dev
 
 # Edit existing file — should be ALLOWED (LOW risk)
-# Write new .py file — should show [CONFIRM] (MEDIUM risk)
+# Write new .py file — should be ALLOWED, with a note the first time (LOW risk)
 # Write .md file — should be ALLOWED (LOW risk)
 ```
 
@@ -117,14 +130,14 @@ Run this to verify all three branch types:
 
 ```bash
 # From your project root
-echo '{"tool_name":"Write","tool_input":{"file_path":"test.py"},"cwd":"'$(pwd)'"}' | \
+echo '{"tool_name":"Write","tool_input":{"file_path":"test.py"},"cwd":"'"$(pwd)"'"}' | \
   bash ~/.claude/hooks/branch-guard.sh 2>&1; echo "Exit: $?"
 ```
 
 Expected results by branch:
 
 - `main` → Exit: 2 (blocked)
-- `dev` → Exit: 2 with `[CONFIRM]` (new code file)
+- `dev` → Exit: 0 (allowed, with a `[guard]` note the first time)
 - `feature/*` → Exit: 0 (allowed)
 
 ---
@@ -139,14 +152,14 @@ Repository has 'dev' branch?
 └─ No  → main=block-all only
 ```
 
-Feature branches (`feature/*`, `fix/*`, `hotfix/*`, `refactor/*`, `chore/*`, `docs/*`, `test/*`) are always unrestricted.
+Feature branches (`feature/*`, `fix/*`, `hotfix/*`, `refactor/*`, `chore/*`, `docs/*`, `test/*`) are unrestricted, except that `rm -rf .git` and `git branch -D` ask for confirmation on every branch.
 
 ### What "Smart" Means on Dev
 
 | Action | Risk | Result |
 |--------|------|--------|
 | Edit existing `.py` | LOW | Allowed (note first time) |
-| Write new `.py` | MEDIUM | `[CONFIRM]` prompt |
+| Write new `.py` | LOW | Allowed (note first time) |
 | Write `.md` | LOW | Always allowed |
 | Write in `tests/` | LOW | Always allowed |
 | `git push --force` | MEDIUM | `[CONFIRM]` prompt |
@@ -202,10 +215,10 @@ The config file (`.claude/branch-guard.json`) **should** be committed — it's p
 
 ### One-Shot Approval (Most Common)
 
-When the guard shows a `[CONFIRM]` prompt, simply approve it in Claude's UI. The guard creates a one-shot marker that allows the next action, then resumes protection.
+When the guard shows a `[CONFIRM]` prompt, tell Claude whether to go ahead. The one-shot marker `.claude/allow-once` lets one action through on a smart-protected branch. The guard deletes the marker when it is used, or ignores it after 5 minutes, and then resumes protection.
 
 ```text
-Guard: [CONFIRM] Write new .py file on dev. Allow?
+Guard: [CONFIRM] git reset --hard on dev. Allow?
 You: Yes
 → Action proceeds
 → Next action is protected again
@@ -219,7 +232,7 @@ For merge conflicts or maintenance requiring many protected operations:
 # Bypass protection (dev/git skill — ask naturally)
 ask "unprotect for a merge conflict"
 
-# Do your work — all guards disabled
+# Do your work — branch protection is off (`rm -rf .git` and `git branch -D` still ask)
 # Edit files, write new code, etc.
 
 # Re-enable when done
@@ -234,7 +247,7 @@ See what the guard would block without actually blocking:
 # Enable dry-run
 touch .claude/branch-guard-dryrun
 
-# Guard will log "[DRY-RUN] would block: ..." but allow everything
+# Guard will log "[DRY-RUN] branch-guard would block: ..." but allow everything
 # Check stderr for what would have been blocked
 
 # Disable dry-run
@@ -247,7 +260,7 @@ rm .claude/branch-guard-dryrun
 
 ### Via git status (dev/git skill)
 
-Asking "git status" (folded from `/craft:git:status`) shows guard information:
+Asking "git status" shows guard information:
 
 ```text
 ask "git status"
@@ -297,7 +310,7 @@ ask "show protection status"
 
 ```text
 1. Install hook → ~/.claude/hooks/branch-guard.sh
-2. Register in settings.json (PreToolUse matcher: "")
+2. Register in settings.json (PreToolUse matchers: "Edit|Write" and "Bash")
 3. Auto-detects: main=block-all, dev=smart, feature=unrestricted
 4. Customize with .claude/branch-guard.json (optional)
 5. Approve [CONFIRM] prompts for one-shot access

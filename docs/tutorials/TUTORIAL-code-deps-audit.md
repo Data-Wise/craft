@@ -6,7 +6,7 @@ By the end of this tutorial you will have:
 - Filtered results by severity
 - Used `--fix` to auto-apply safe updates
 
-**Prerequisites:** craft installed, `npm`/`pip`/`bundle` on PATH depending on your project type.
+**Prerequisites:** craft installed, the audit tool for your project type (`pip-audit`, `npm`, `oysteR`, `govulncheck`, or `cargo audit`).
 
 ---
 
@@ -41,10 +41,10 @@ Summary: 1 HIGH, 1 MEDIUM, 1 LOW
 
 ```
 /craft:code:deps-audit --fail-on high
-/craft:code:deps-audit --fail-on moderate
+/craft:code:deps-audit --fail-on medium
 ```
 
-Exit code 1 only if vulnerabilities at or above the threshold are found. Useful in CI.
+Accepts `critical`, `high`, `medium` or `low`. The check fails only if vulnerabilities at or above the threshold are found. Useful in CI.
 
 ---
 
@@ -84,7 +84,7 @@ Returns structured vulnerability data for integration with security dashboards.
 /craft:code:deps-audit --dry-run
 ```
 
-Shows what `--fix` would change without applying it.
+Shows the audit plan (tools and commands) without scanning any packages.
 
 ---
 

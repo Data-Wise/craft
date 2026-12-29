@@ -19,16 +19,16 @@ or use `/craft:hub` (and `/craft:hub <category>`) to browse interactively from w
 
 | Category | Count | Reference |
 |---|---|---|
-| Root (do, check, hub, smart-help, brainstorm, brief, done, next, grill, orch, plan, refine, test) | 13 | [docs/commands/overview.md](commands/overview.md) |
+| Root (do, check, hub, smart-help, brainstorm, brief, finish, next, grill, orch, plan, refine, restore, test) | 14 | [docs/commands/overview.md](commands/overview.md) |
 | Code | 13 | [docs/commands/code.md](commands/code.md) |
 | CI | 8 | [docs/commands/ci/](commands/ci/detect.md) |
 | Architecture | 4 | [docs/commands/arch.md](commands/arch.md) |
 | Git | 1 (+ `dev/git` skill) | [docs/commands/git.md](commands/git.md) |
 | Distribution | 2 | [docs/commands/dist.md](commands/dist.md) |
 | Docs | 2 | [docs/commands/docs.md](commands/docs.md) |
-| Plan | 2 | [docs/commands/plan.md](commands/plan.md) |
+| Plan | 1 | [docs/commands/plan.md](commands/plan.md) |
 | Site | 1 | [docs/commands/site.md](commands/site.md) |
-| Orchestrate | 3 | [docs/commands/orch.md](commands/orch.md) |
+| Orchestrate | 2 | [docs/commands/orch.md](commands/orch.md) |
 
 ## Looking for a command that used to be here?
 

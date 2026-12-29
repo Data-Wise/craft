@@ -2,7 +2,7 @@
 
 > **TL;DR** (30 seconds)
 >
-> - **What:** 48 commands organized into 17 categories covering the full development lifecycle
+> - **What:** 48 commands: 34 in 9 namespaces plus 14 top-level commands, covering the full development lifecycle
 > - **Why:** One plugin handles your entire development workflow from docs to deployment
 > - **How:** Use `/craft:hub` to discover all commands by category
 > - **Next:** Start with `/craft:do` for AI-powered task routing or `/craft:check` for pre-flight validation
@@ -14,20 +14,19 @@ Craft provides **48 commands** for full-stack development workflows.
 ```mermaid
 flowchart TD
     User["User Task"] --> Do["/craft:do"]
-    Do --> |"docs/writing"| Docs["📚 Docs (21)"]
-    Do --> |"code/debug"| Code["💻 Code (15)"]
-    Do --> |"site/deploy"| Site["🌐 Site (16)"]
-    Do --> |"git/branch"| Git["🔀 Git (13)"]
-    Do --> |"test/coverage"| Test["🧪 Test (3)"]
-    Do --> |"ci/deploy"| CI["⚙️ CI (4)"]
+    Do --> |"docs/writing"| Docs["📚 Docs (2)"]
+    Do --> |"code/debug"| Code["💻 Code (13)"]
+    Do --> |"site/deploy"| Site["🌐 Site (1)"]
+    Do --> |"git issues"| Git["🔀 Git (1)"]
+    Do --> |"test/coverage"| Test["🧪 /craft:test"]
+    Do --> |"ci/deploy"| CI["⚙️ CI (8)"]
     Do --> |"architecture"| Arch["🏗️ Arch (4)"]
-    Do --> |"distribute"| Dist["📦 Dist (4)"]
-    Do --> |"plan/sprint"| Plan["📋 Plan (3)"]
-    Do --> |"workflow"| WF["🔄 Workflow (13)"]
-    Do --> |"complex task"| Orch["/craft:orch (3)"]
+    Do --> |"distribute"| Dist["📦 Dist (2)"]
+    Do --> |"plan"| Plan["📋 Plan (1)"]
+    Do --> |"complex task"| Orch["🎭 Orch (2)"]
 
     Hub["/craft:hub"] -.-> |"discover"| Do
-    Check["/craft:check (2)"] -.-> |"validate"| Do
+    Check["/craft:check"] -.-> |"validate"| Do
     Smart["/craft:smart-help"] -.-> |"guide"| Do
 
     style Do fill:#4a9eff,color:#fff
@@ -38,68 +37,37 @@ flowchart TD
 
 ## Command Categories
 
-### 🎯 Smart and Discovery (8)
+### 🎯 Top-Level Commands (14)
 
 Universal commands with AI-powered routing:
 
 - `/craft:do <task>` — Universal task router
 - `/craft:check [--for]` — Pre-flight checks
-- `/craft:orch <task> [mode]` — Enhanced orchestrator (+`plan`, `resume`)
+- `/craft:orch <task> [mode]` — Orchestrator (controls: `status`, `timeline`, `compress`, `continue`, `abort`)
+- `/craft:test [category]` — Unified test runner
 - `/craft:hub` — Command discovery
 - `/craft:smart-help` — Context-aware help
 
-### 📚 Documentation Commands (21)
+Planning and session commands:
 
-Smart documentation generation and validation:
+- `/craft:brainstorm`, `/craft:grill`, `/craft:plan`, `/craft:refine` — Explore, question, and plan
+- `/craft:restore`, `/craft:next`, `/craft:brief`, `/craft:finish` — Start, continue, and end a session
 
-- Super Commands: `update`, `sync`, `check`, `check-links`
-- CLAUDE.md: `init`, `sync`, `edit`
-- Specialized: `api`, `changelog`, `guide`, `demo`, `mermaid`, `website`
+[Learn more →](smart.md)
 
-[Learn more →](docs.md)
-
-### 🌐 Site Commands (16)
-
-Full documentation site management:
-
-- Management: `status`, `update`, `deploy`, `build`, `publish`
-- Validation: `check`, `progress`
-
-[Learn more →](site.md)
-
-### 💻 Code Commands (15)
+### 💻 Code Commands (13)
 
 Development workflow tools:
 
-- Linting: `/craft:code:lint [mode]`
-- Debugging: `/craft:code:debug`
-- Refactoring: `/craft:code:refactor`
-- CI: `ci-local`, `ci-fix`
-- Analysis: `deps-check`, `deps-audit`, `coverage`, `command-audit`
-- Monitoring: `release-watch` (--product all/code/desktop)
+- Quality: `lint`, `refactor`, `debug`, `test-gen`
+- Dependencies: `deps-check`, `deps-audit`
+- Docs and demos: `docs-check`, `demo`
+- Release: `release`, `release-watch`
+- Plugin upkeep: `command-audit`, `skill-standards`, `fewer-prompts`
 
 [Learn more →](code.md)
 
-### 🧪 Testing Commands (2)
-
-- `/craft:test [category]` — Unified test runner
-- `/craft:code:test-gen` — Auto-detect project and generate tests (renamed from `/craft:test:gen` in v4)
-- `/craft:test:template` — removed in v4 consolidation, no replacement
-
-[Learn more →](test.md)
-
-### 🔀 Git Commands (13)
-
-Version control and worktree management:
-
-- Worktrees: `worktree`, `branch`, `clean`
-- Status: `status`
-- Safety: `protect`, `unprotect`, `protect-baseline`, `guard`
-- Docs: `refcard`
-
-[Learn more →](git.md)
-
-### ⚙️ CI Commands (4)
+### ⚙️ CI Commands (8)
 
 Continuous integration automation:
 
@@ -107,14 +75,47 @@ Continuous integration automation:
 - `/craft:ci:generate` — Generate GitHub Actions workflows
 - `/craft:ci:validate` — Validate existing workflows
 - `/craft:ci:status` — Cross-repo CI dashboard
+- `/craft:ci:local` — Run CI checks locally
+- `/craft:ci:fix` — Diagnose and fix CI failures
+- `/craft:ci:triage` — Triage a red PR or run
+- `/craft:ci:watch` — Watch a CI run until it finishes
 
-### 📦 Other Categories
+### 🏗️ Architecture Commands (4)
 
-- **Architecture** (4): `analyze`, `diagram`, `plan`, `review`
-- **Distribution** (4): Marketplace, Homebrew (formula+cask), PyPI, curl installers — [Learn more →](dist.md)
-- **Planning** (3): `feature`, `sprint`, `roadmap`
-- **Workflow** (13): Brainstorming, task management, insights
-- **Utilities** (2): Teaching config parser, semester progress
+- `analyze`, `diagram`, `plan`, `review`
+
+[Learn more →](arch.md)
+
+### 📚 Documentation Commands (2)
+
+- `/craft:docs:update` — Smart documentation generator
+- `/craft:docs:changelog` — Update the changelog
+
+Other documentation commands moved to the folio plugin (`/folio:docs:*`). For `CLAUDE.md`, ask "sync CLAUDE.md" (`claude-md-lifecycle` skill).
+
+[Learn more →](docs.md)
+
+### 📦 Distribution Commands (2)
+
+- `/craft:dist:homebrew` — Homebrew formulas and casks
+- `/craft:dist:surfaces` — View the release registry
+
+[Learn more →](dist.md)
+
+### 🎭 Orchestration Commands (2)
+
+- `/craft:orch:drive` — Run a spec until its checks pass
+- `/craft:orch:workflow` — Run a fixed workflow file
+
+[Learn more →](orch.md)
+
+### 🌐 Site, Git, and Planning Commands (1 each)
+
+- `/craft:site:deploy` — Deploy the documentation site to GitHub Pages — [Learn more →](site.md)
+- `/craft:git:issue-check` — Check that a GitHub issue still applies — [Learn more →](git.md)
+- `/craft:plan:feature` — Plan a feature with tasks and estimates — [Learn more →](plan.md)
+
+For worktrees, branches, and branch protection, ask in plain words (`dev/git` skill). For sprints and roadmaps, use the `plan-orchestrator` skill.
 
 ## Mode System
 
@@ -139,7 +140,7 @@ Many commands support execution modes:
 | I want to... | Use this command |
 |--------------|------------------|
 | Generate docs | `/craft:docs:update` |
-| Build a site | `/folio:site:build` |
+| Build a site | `/folio:docs:site` |
 | Run tests | `/craft:test` |
 | Manage git worktrees | ask "create a worktree for feature-name" (`dev/git` skill) |
 | Check before commit | `/craft:check` |
@@ -158,7 +159,7 @@ Three key commands use the **"Show Steps First" pattern** (worktree creation mov
 /craft:check
 
 # Shows plan → Asks to proceed → Runs checks
-# --dry-run flag, --mode selection, --skip flags
+# --dry-run flag, mode selection (default|thorough), --for <context>
 ```
 
 [Learn more →](check.md) | [Cookbook recipe](../cookbook/common/check-code-quality-before-commit.md) | [Quick reference](../reference/REFCARD-CHECK.md)
@@ -169,7 +170,7 @@ Three key commands use the **"Show Steps First" pattern** (worktree creation mov
 /craft:orch "complex task"
 
 # Shows plan → Asks for mode → Confirms → Runs with checkpoints
-# Interactive mode selection (default/wave/phase)
+# Interactive mode selection (default/debug/optimize/release)
 ```
 
 [Learn more →](orch.md) | [Tutorial](../tutorials/interactive-orchestration.md) | [Modes compared](../tutorials/orchestrator-modes-compared.md)
@@ -181,8 +182,8 @@ Three key commands use the **"Show Steps First" pattern** (worktree creation mov
 ```text
 "create a worktree for feature/new-feature"
 
-# Creates worktree → Auto-generates ORCHESTRATE.md + SPEC.md
-# Scope detection and auto-setup
+# Creates a worktree on a new feature branch
+# Larger scopes also get ORCHESTRATE and SPEC files
 ```
 
 [Learn more →](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) | [Tutorial](../tutorials/TUTORIAL-worktree-setup.md) | [Quick reference](../reference/REFCARD-GIT-WORKTREE.md)
@@ -260,7 +261,7 @@ Three key commands use the **"Show Steps First" pattern** (worktree creation mov
 
 ### Level 3: Advanced (Ongoing)
 
-1. **Site building:** `/folio:site:build`
+1. **Site building:** `/folio:docs:site` (folio plugin)
 2. **CI/CD setup:** `/craft:ci:generate`
 3. **Architecture analysis:** `/craft:arch:analyze`
 4. **Distribution:** `/craft:dist:homebrew`

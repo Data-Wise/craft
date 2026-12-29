@@ -1,13 +1,12 @@
 # Quick Reference: Testing
 
-**Unified test runner, generator, and template manager** — 3 commands replacing 7, with tiered execution and project-type detection.
+**Unified test runner and generator** — 2 commands, with tiered execution.
 
 **Version:** 2.22.0 | **Engine:** `utils/test_generator.py`
 
 > **Note (2026-07 v4 consolidation):** `/craft:test:gen` was renamed to
 > `/craft:code:test-gen`. `/craft:test:template` was removed with no
-> replacement. Only `/craft:test` and `/craft:code:test-gen` are real,
-> runnable commands below.
+> replacement.
 
 ---
 
@@ -19,16 +18,8 @@ What do you need?
 ├─ Run existing tests?
 │   └─ /craft:test [category] [mode]
 │
-├─ Generate tests for a project?
-│   ├─ Auto-detect type?
-│   │   └─ /craft:code:test-gen
-│   ├─ Know the project type?
-│   │   └─ /craft:code:test-gen plugin|zsh|cli|mcp
-│   └─ Just preview?
-│       └─ /craft:code:test-gen --dry-run
-│
-├─ Manage templates?
-│   └─ /craft:test:template was removed (v4), no replacement
+├─ Generate tests?
+│   └─ /craft:code:test-gen
 │
 └─ Coming from old commands?
     └─ See migration table below
@@ -41,8 +32,7 @@ What do you need?
 | Command | Purpose | Example |
 |---------|---------|---------|
 | `/craft:test` | Run tests | `/craft:test unit` |
-| `/craft:code:test-gen` | Generate test suite (renamed from `/craft:test:gen`, v4) | `/craft:code:test-gen plugin` |
-| `/craft:test:template` | removed (v4), no replacement | — |
+| `/craft:code:test-gen` | Generate tests (renamed from `/craft:test:gen`, v4) | `/craft:code:test-gen` |
 
 ---
 
@@ -89,12 +79,10 @@ formatting  dependency  site  snapshot  property  contract
 ## /craft:code:test-gen — Generator (renamed from `/craft:test:gen`, v4)
 
 ```bash
-/craft:code:test-gen                      # Auto-detect, generate all
-/craft:code:test-gen plugin               # Force project type
-/craft:code:test-gen --tier unit          # Unit templates only
-/craft:code:test-gen --dry-run            # Preview plan
-/craft:code:test-gen --force              # Overwrite existing
+/craft:code:test-gen    # Generate tests for the code you name
 ```
+
+The tables below describe the template engine, `python3 utils/test_generator.py <path>`. It writes test files unless you add `--dry-run`.
 
 ### Project Detection
 
@@ -119,20 +107,6 @@ formatting  dependency  site  snapshot  property  contract
 
 ---
 
-## /craft:test:template — Manager (removed, v4 consolidation — no replacement)
-
-| Action | Command | Output |
-|--------|---------|--------|
-| List | `/craft:test:template list` | All templates by type |
-| Show | `/craft:test:template show plugin/test_structure` | Template source |
-| Validate | `/craft:test:template validate` | Syntax check all |
-| Render | `/craft:test:template render plugin/test_structure` | Rendered output |
-| Create | `/craft:test:template create plugin/test_hooks` | New template |
-| Edit | `/craft:test:template edit plugin/test_structure` | Modify existing |
-| Delete | `/craft:test:template delete plugin/test_hooks` | Remove template |
-
----
-
 ## Migration from Old Commands
 
 | Old | New | Notes |
@@ -141,8 +115,8 @@ formatting  dependency  site  snapshot  property  contract
 | `/craft:test:coverage` | `/craft:test --coverage` | Flag instead of command |
 | `/craft:test:debug` | `/craft:test debug` | Mode argument |
 | `/craft:test:watch` | `/craft:test --watch` | Flag instead of command |
-| `/craft:test:cli-gen` | `/craft:test:gen cli` | Type argument |
-| `/craft:test:generate` | `/craft:test:gen` | Renamed |
+| `/craft:test:cli-gen` | `/craft:code:test-gen` | Renamed |
+| `/craft:test:generate` | `/craft:code:test-gen` | Renamed |
 | `/craft:test:cli-run` | `/craft:test` | Consolidated |
 
 ---
@@ -167,11 +141,11 @@ templates/
 
 | File | Purpose |
 |------|---------|
-| `pyproject.toml` | 25 pytest markers, addopts |
+| `pyproject.toml` | Pytest markers, addopts |
 | `tests/conftest.py` | Shared fixtures |
 | `tests/helpers.py` | Shared utilities |
 | `templates/registry.json` | Detection rules, variable schemas |
-| `utils/test_generator.py` | Rendering engine (865 lines) |
+| `utils/test_generator.py` | Rendering engine |
 
 ---
 

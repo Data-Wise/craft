@@ -22,7 +22,7 @@ Craft's architecture commands help you understand, document, and improve your co
 | `/craft:arch:plan` | Plan architectural changes | < 60s |
 | `/craft:arch:review` | Review architecture decisions | < 120s |
 
-All commands support execution modes for different levels of detail.
+`/craft:arch:analyze` supports execution modes for different levels of detail.
 
 ---
 
@@ -66,8 +66,8 @@ The command examines:
 │ Structure: commands/ agents/ skills/ (48 commands) │
 ├─────────────────────────────────────────────────────┤
 │ Commands: 9 categories (docs, site, code, etc.)    │
-│ Agents: 8 (orchestrator-v2, docs-architect, etc.)  │
-│ Skills: 21 (auto-triggered expertise)              │
+│ Agents: 2 (orchestrator, orchestrator-v2)          │
+│ Skills: 41 (auto-triggered expertise)              │
 ├─────────────────────────────────────────────────────┤
 │ Health: Excellent | Dependencies: Well-organized   │
 ╰─────────────────────────────────────────────────────╯
@@ -106,21 +106,22 @@ Create visual architecture diagrams in Mermaid format.
 ### Quick Start
 
 ```bash
-/craft:arch:diagram                    # Full system diagram
-/craft:arch:diagram modules            # Module dependency graph
-/craft:arch:diagram data-flow          # Data flow diagram
-/craft:arch:diagram release            # Comprehensive diagrams
+/craft:arch:diagram component          # High-level component diagram
+/craft:arch:diagram class              # Class/module relationships
+/craft:arch:diagram flow               # Data/process flow
+/craft:arch:diagram deployment         # Infrastructure layout
 ```
 
 ### Diagram Types
 
-| Type | Description | Output |
-|------|-------------|--------|
-| **system** | High-level system overview | Component diagram |
-| **modules** | Module dependency graph | Flowchart with imports |
-| **data-flow** | How data moves through app | Sequence diagram |
-| **classes** | Class relationships | Class diagram |
-| **deployment** | Deployment architecture | Deployment diagram |
+| Type | Description |
+|------|-------------|
+| **component** | High-level component diagram |
+| **class** | Class/module relationships |
+| **sequence** | Request/response flows |
+| **er** | Entity-relationship diagram |
+| **flow** | Data/process flow |
+| **deployment** | Infrastructure layout |
 
 ### Example Output
 
@@ -147,10 +148,10 @@ flowchart TB
 
 ### Options
 
-- `--type <diagram-type>` - Diagram type (system, modules, data-flow, etc.)
-- `--output <file>` - Save to file (default: stdout)
-- `--format <format>` - Output format (mermaid, png, svg)
-- `--detail <level>` - Detail level (1=high-level, 3=detailed)
+- `--from <source>` - Generate from code, plan, or description
+- `--format <fmt>` - Output format (mermaid, svg, png)
+- `--output <file>` - Save to file
+- `--style <theme>` - Diagram theme
 
 ---
 
@@ -165,7 +166,7 @@ Plan and design architectural improvements with AI guidance.
 ```bash
 /craft:arch:plan "add caching layer"
 /craft:arch:plan "migrate to microservices"
-/craft:arch:plan "improve performance" debug
+/craft:arch:plan "improve performance"
 ```
 
 ### What It Does
@@ -221,9 +222,9 @@ Get AI-powered review of architecture decisions and code structure.
 ### Quick Start
 
 ```bash
-/craft:arch:review                     # Full codebase review
-/craft:arch:review src/api/            # Review specific module
-/craft:arch:review debug               # Deep review with suggestions
+/craft:arch:review                     # Review recent changes
+/craft:arch:review --files "src/api/*" # Review specific files
+/craft:arch:review --suggest           # Include fix suggestions
 ```
 
 ### Review Criteria
@@ -279,7 +280,7 @@ The review evaluates:
 /craft:arch:analyze
 
 # Step 2: Visual diagram
-/craft:arch:diagram system
+/craft:arch:diagram component
 
 # Step 3: Deep analysis
 /craft:arch:analyze debug
@@ -298,10 +299,10 @@ The review evaluates:
 /craft:arch:plan "migrate to plugin architecture"
 
 # Step 3: Generate before/after diagrams
-/craft:arch:diagram modules
+/craft:arch:diagram component
 
 # Step 4: Review plan
-/craft:arch:review debug
+/craft:arch:review --suggest
 ```
 
 ### Workflow 3: Performance Optimization

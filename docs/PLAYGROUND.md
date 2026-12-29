@@ -12,7 +12,7 @@
 Try these commands yourself and see the magic happen!
 
 !!! tip "Follow Along"
-    Open your terminal and run these commands as you read. The best way to learn is by doing!
+    Open Claude Code in a project and run these commands as you read. The best way to learn is by doing!
 
 ---
 
@@ -33,19 +33,17 @@ Try these commands yourself and see the magic happen!
 │ /craft:hub - Command Discovery                              │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
-│ 48 commands available across 9 categories                   │
+│ 48 commands available across 10 categories                  │
 │                                                             │
 │ 🎯 SMART (4 commands)                                       │
 │   /craft:do              - Universal task router            │
-│   /craft:orch     - Multi-agent coordination         │
+│   /craft:orch            - Multi-agent coordination         │
 │   /craft:check           - Pre-flight validation            │
-│   /craft:smart-help            - Context-aware help               │
+│   /craft:smart-help      - Context-aware help               │
 │                                                             │
-│ 📚 DOCUMENTATION (13 commands)                              │
+│ 📚 DOCS (2 commands)                                        │
 │   /craft:docs:update     - Smart doc generation             │
-│   /folio:docs:sync       - Stale doc detection (folio)      │
-│   /folio:docs:check      - Doc validation (folio)           │
-│   ...                                                       │
+│   /craft:docs:changelog  - Changelog from commits           │
 │                                                             │
 │ [... more categories ...]                                   │
 └─────────────────────────────────────────────────────────────┘
@@ -71,40 +69,30 @@ Try these commands yourself and see the magic happen!
 
 **What Happens (Behind the Scenes):**
 
-1. **Task Analysis** - task-analyzer skill examines your request
-2. **Context Detection** - Checks your project type (Python, Node, etc.)
-3. **Skill Selection** - Activates backend-designer or frontend-designer skill
-4. **Command Routing** - Routes to appropriate command or agent
+1. **Branch Check** - Checks whether your current branch allows code changes
+2. **Spec Check** - Looks for an existing spec that matches the task
+3. **Task Analysis** - Works out the intent and category of your request
+4. **Complexity Score** - Scores the task from 0 to 10
+5. **Routing** - Runs a sequence of craft commands (0-7), or hands the task to the `orchestrator-v2` agent (8-10)
 
-**Terminal Output:**
+**What the Routing Looks Like:**
 
 ```
-🎯 Analyzing task: "add form validation"
+Task: "add form validation"
+Category: Feature Development
 
-📊 Detected context:
-   - Project type: Python (FastAPI)
-   - Framework: FastAPI + Pydantic
-   - Current location: /api/endpoints/
-
-🧠 Skills activated:
-   - backend-designer (API validation patterns)
-   - test-strategist (validation test cases)
-
-⚡ Executing:
-   1. Adding Pydantic validators to schema
-   2. Creating custom validation rules
-   3. Adding error response models
-   4. Generating test cases
-
-✅ Complete! Added validation to:
-   - schemas/user.py
-   - tests/test_validation.py
+Commands:
+   1. /craft:arch:plan       - Design the feature
+   2. /craft:code:test-gen   - Generate tests
+   3. dev/git skill          - Create feature branch
 ```
+
+Add `--dry-run` to see the score and the planned commands without running anything.
 
 **What You Learn:**
 
-- One command handles the entire workflow
-- AI selects the right tools automatically
+- One command starts the whole sequence
+- The category and score decide which commands run
 - You don't need to remember which command to use
 
 ---
@@ -121,41 +109,31 @@ Try these commands yourself and see the magic happen!
 
 **What Happens:**
 
+Craft shows the check plan, asks you to confirm, then runs each check:
+
 ```
-🔍 Running pre-flight checks...
-
-✅ Tests: All passing (47 tests in 2.3s)
-✅ Linting: No issues found
-✅ Docs: Up to date
-✅ Git: Clean working directory
-✅ Dependencies: All resolved
-
-🎉 All checks passed! Safe to commit.
-
-💡 Pro Tip: Run /craft:check --for release for full release audit
+╭─ /craft:check ──────────────────────────────────────╮
+│ Project: aiterm (Python CLI)                       │
+│ Time: 12.4s                                        │
+├─────────────────────────────────────────────────────┤
+│ ✓ Lint         0 issues                            │
+│ ✓ Tests        135/135 passed                      │
+│ ✓ Types        No errors                           │
+│ ✓ Git          Clean working tree                  │
+├─────────────────────────────────────────────────────┤
+│ STATUS: ALL CHECKS PASSED ✓                        │
+╰─────────────────────────────────────────────────────╯
 ```
 
 **If Something Fails:**
 
-```
-🔍 Running pre-flight checks...
-
-✅ Tests: All passing (47 tests in 2.3s)
-❌ Linting: 3 issues found
-   - src/api/routes.py:42: Line too long (E501)
-   - src/api/routes.py:67: Unused import (F401)
-   - tests/test_api.py:15: Missing docstring (D100)
-
-⚡ Auto-fixing lint issues...
-✅ Fixed 3 lint issues
-
-🎉 All checks passed after auto-fix!
-```
+The same box lists each issue, ends with `STATUS: N ISSUES FOUND`, and suggests a fix such as
+`/craft:ci:fix`. `/craft:check` does not change your files.
 
 **What You Learn:**
 
 - Pre-flight checks catch issues early
-- Many issues auto-fix automatically
+- Failed checks come with a suggested next command
 - Prevents broken commits
 
 ---
@@ -234,52 +212,31 @@ Changed files:
 **What Happens:**
 
 ```
-🔍 Running FULL RELEASE AUDIT...
+Pre-flight Check Plan:
+  Project: <project-name> (<project-type>)
+  Mode: <mode>
+  Branch: <current-branch>
+  Guard: <protection-status>
+  Context: release
 
-1. ⏱️  Testing...
-   ✅ Unit tests: 47 passed in 2.3s
-   ✅ Integration tests: 12 passed in 5.1s
-   ✅ E2E tests: 8 passed in 12.7s
+  Checks to run:
+  1. <check-name> (<tool>)
+  2. <check-name> (<tool>)
+  ...
 
-2. ⏱️  Code Quality...
-   ✅ Linting: No issues
-   ✅ Type checking: All types valid
-   ✅ Security scan: No vulnerabilities
-
-3. ⏱️  Documentation...
-   ✅ All docs up to date
-   ✅ No broken links
-   ✅ Changelog updated
-
-4. ⏱️  Git Status...
-   ✅ Working directory clean
-   ✅ All commits pushed
-   ✅ On main branch
-
-5. ⏱️  Dependencies...
-   ✅ No security vulnerabilities
-   ✅ All dependencies resolved
-   ✅ Lock file up to date
-
-6. ⏱️  Build...
-   ✅ Builds successfully
-   ✅ Distribution files created
-
-🎉 RELEASE READY!
-
-Safe to publish version 1.2.0
-
-Next steps:
-  • Create git tag: git tag v1.2.0
-  • Push tag: git push origin v1.2.0
-  • Create release: gh release create v1.2.0
+  [1/N] <check-name>... ✅ passed (X issues)
+  [2/N] <check-name>... ❌ failed (Y errors)
+  ...
+  Results: X/N checks passed
+  Issues: Y warnings, Z errors
+  Next steps: [actionable recommendations]
 ```
 
 **What You Learn:**
 
-- Release checks are comprehensive
-- Multiple validation gates
-- Clear next steps provided
+- In the release context, a failed version check blocks instead of only warning
+- You see the plan and confirm it before anything runs
+- The summary ends with next steps
 
 ---
 
@@ -297,7 +254,7 @@ Now that you've seen how commands work, try these challenges:
     Run `/craft:check` → fix any issues → run again until it passes
 
 !!! example "Challenge 4: Documentation"
-    Run `/folio:docs:sync` to see if your docs are stale
+    With the folio plugin installed, run `/folio:docs:sync` to see if your docs are stale
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: "Recipe: Setup Parallel Worktrees"
-description: "Create isolated feature branches with automatic ORCHESTRATE.md and SPEC.md generation"
+description: "Create isolated feature branches with an ORCHESTRATE plan to work from"
 category: "cookbook"
 level: "intermediate"
 time_estimate: "8-10 minutes"
@@ -12,102 +12,38 @@ related:
 
 # Recipe: Setup Parallel Worktrees
 
-> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. Replace any `/craft:git:worktree <args>` example below with a natural request (e.g. "create a worktree for feature/x") and the skill runs the equivalent steps. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md).
+> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. Ask in plain words (e.g. "create a worktree for feature/x") or run `git worktree` yourself. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md).
 
 **Time:** 8-10 minutes
 **Level:** Intermediate
 **Prerequisites:** Git repository, feature to implement
-**NEW:** v2.9.0 - Automatic ORCHESTRATE.md and SPEC.md generation
 
 ## Problem
 
-I want to work on a feature branch in isolation without switching branches in my main repository. I also want automatic setup of orchestration files to plan my work.
+I want to work on a feature branch in isolation without switching branches in my main repository. I also want an orchestration file to plan my work.
 
 ## Solution
 
-1. **Create worktree with automatic setup (v2.9.0)**
+1. **Create the worktree**
+
+   Ask Claude:
+
+   ```text
+   create a worktree for feature/user-authentication
+   ```
+
+   Or run Git yourself:
 
    ```bash
-   /craft:git:worktree feature/user-authentication
+   git worktree add ~/.git-worktrees/craft/feature-user-authentication \
+     -b feature/user-authentication dev
    ```
 
-   **What happens (v2.9.0 auto-setup):**
+   **What happens when you ask:** the `dev/git` skill confirms the branch, base (`dev`), and location, creates the worktree, installs dependencies for your project type, and then offers to create the workflow files.
 
-   ```
-   ╭─ Worktree Creation ──────────────────────────╮
-   │ Branch: feature/user-authentication           │
-   │ Location: ~/.git-worktrees/craft/feature-...  │
-   │                                               │
-   │ Detected scope: feature implementation        │
-   │ Auto-generating:                              │
-   │ ✓ ORCHESTRATE.md (orchestration plan)         │
-   │ ✓ SPEC.md (technical specification)           │
-   │                                               │
-   │ Creating worktree...                          │
-   ╰───────────────────────────────────────────────╯
-   ```
+2. **Accept the ORCHESTRATE file**
 
-2. **Review generated files**
-
-   The worktree automatically includes:
-
-   **ORCHESTRATE.md** - Orchestration plan template:
-
-   ```markdown
-   # ORCHESTRATE - User Authentication Feature
-
-   **Feature:** User authentication with JWT
-   **Branch:** feature/user-authentication
-   **Target:** dev
-   **Mode:** phase (recommended for features)
-
-   ---
-
-   ## Phase 1: Foundation - Auth Backend
-
-   ### Files to Create/Modify
-   1. src/auth/jwt.ts (NEW) - JWT token handling
-   2. src/auth/middleware.ts (NEW) - Auth middleware
-   3. src/routes/auth.ts (NEW) - Auth routes
-
-   ### Success Criteria
-   - [ ] JWT generation working
-   - [ ] Token validation working
-   - [ ] Tests passing
-
-   **Estimated:** 2-3 hours
-
-   ---
-
-   ## Phase 2: Integration - Connect to Existing System
-
-   [Auto-generated template continues...]
-   ```
-
-   **SPEC.md** - Technical specification template:
-
-   ```markdown
-   # SPEC - User Authentication Feature
-
-   **Feature:** User authentication with JWT
-   **Branch:** feature/user-authentication
-   **Target Release:** v2.10.0
-
-   ---
-
-   ## Overview
-
-   Implement JWT-based authentication for the API.
-
-   [Auto-generated template continues with sections for:
-    - User Stories
-    - Architecture Decisions
-    - API Changes
-    - Database Schema
-    - Testing Strategy
-    - Security Considerations
-    - Success Criteria]
-   ```
+   For a `feature/*` branch the skill offers `ORCHESTRATE-<name>.md`, a plan for the work. Nothing is written until you confirm. Plain `git worktree add` does not create it.
 
 3. **Navigate to worktree**
 
@@ -115,37 +51,25 @@ I want to work on a feature branch in isolation without switching branches in my
    cd ~/.git-worktrees/craft/feature-user-authentication
    ```
 
-   Or use the provided alias:
-
-   ```bash
-   # Shown in output after creation
-   alias wt-user-auth="cd ~/.git-worktrees/craft/feature-user-authentication"
-   ```
-
 4. **Review and customize the plan**
 
-   Edit ORCHESTRATE.md to:
-   - Adjust phase breakdown
+   Edit the ORCHESTRATE file to:
+   - Adjust the phase breakdown
    - Add specific file paths for your project
    - Refine success criteria
-   - Update time estimates
-
-   Edit SPEC.md to:
-   - Fill in architectural decisions
-   - Add user stories
-   - Define API contracts
-   - Specify test requirements
 
 5. **Start implementation**
 
    With your plan in place:
 
    ```bash
-   # Option 1: Use orchestrator with your plan
-   /craft:orch --file ORCHESTRATE.md
+   # Option 1: Orchestrate the task (finds a matching ORCHESTRATE-*.md or SPEC-*.md)
+   /craft:orch "add user authentication"
 
-   # Option 2: Work phase by phase manually
-   # Refer to ORCHESTRATE.md as you work
+   # Option 2: Drive the work from the plan
+   /craft:orch:drive
+
+   # Option 3: Work phase by phase manually
    # Check off tasks as you complete them
    ```
 
@@ -163,100 +87,53 @@ I want to work on a feature branch in isolation without switching branches in my
 
 ## Explanation
 
-### Automatic File Generation (v2.9.0)
+### Workflow Files
 
-The worktree command detects your branch pattern and generates appropriate files:
+After creating the worktree, the skill looks at the branch name and offers the matching files:
 
-**Branch patterns recognized:**
+| Pattern | Scope | Files offered |
+|---------|-------|---------------|
+| `fix/*` | Small | None |
+| `feature/*` | Medium | `ORCHESTRATE-<name>.md` |
+| `v*` | Release | ORCHESTRATE + `SPEC-<name>-<date>.md` |
+| You choose "multi-phase" | Large | ORCHESTRATE + SPEC, plus `.STATUS` and `CLAUDE.md` updates |
 
-| Pattern | Detected Scope | Generated Files |
-|---------|----------------|-----------------|
-| `feature/*` | Feature implementation | ORCHESTRATE.md (phase mode), SPEC.md |
-| `fix/*` | Bug fix | SPEC.md (focused on fix description) |
-| `docs/*` | Documentation update | ORCHESTRATE.md (docs phases) |
-| `refactor/*` | Code refactoring | ORCHESTRATE.md (refactor phases), SPEC.md |
-| `experiment/*` | Experimental work | SPEC.md (hypothesis, experiments) |
+`ORCHESTRATE-*.md` is a working file for the feature branch. Remove it before the branch merges.
 
-### ORCHESTRATE.md Template
+### Why Branch from `dev`
 
-Auto-generated based on:
-
-- Branch name (extracts feature name)
-- Project type (detects craft plugin, R package, etc.)
-- Common phase patterns for that scope
-
-**For feature branches:**
-
-- Phase 1: Foundation/Backend
-- Phase 2: Integration
-- Phase 3: Testing
-- Phase 4: Documentation
-
-**For docs branches:**
-
-- Phase 1: Content update
-- Phase 2: Link validation
-- Phase 3: Build verification
-- Phase 4: Deployment
-
-### SPEC.md Template
-
-Includes sections:
-
-- Overview
-- User Stories (for features)
-- Architecture Decisions
-- API Changes
-- Testing Strategy
-- Success Criteria
-- Dependencies
-- Rollout Plan
+Feature branches start from `dev`, not `main`, so they merge back through the usual `feature/*` → `dev` → `main` flow.
 
 ## Variations
 
-- **Create worktree without auto-generation:**
+- **Create the worktree only:**
 
-  ```bash
-  /craft:git:worktree feature/my-feature --no-setup
-  ```
-
-  Creates worktree only, no ORCHESTRATE.md or SPEC.md
+  Decline the workflow files when the skill offers them, or use plain `git worktree add`
 
 - **Create worktree with custom location:**
 
   ```bash
-  /craft:git:worktree feature/my-feature --path ~/my-worktrees/my-feature
+  git worktree add ~/my-worktrees/my-feature -b feature/my-feature dev
   ```
 
-  Uses custom directory instead of default ~/.git-worktrees
+  Uses custom directory instead of the default `~/.git-worktrees`
 
-- **Create from specific base branch:**
+- **Use an existing branch:**
 
   ```bash
-  /craft:git:worktree feature/my-feature --from main
+  git worktree add ~/.git-worktrees/craft/feature-my-feature feature/my-feature
   ```
 
-  Branches from main instead of dev
-
-- **Generate orchestration file in existing worktree:**
-
-  ```bash
-  cd ~/existing-worktree
-  /craft:git:worktree --generate-orch
-  ```
-
-  Adds ORCHESTRATE.md to existing worktree
+  Leaves out `-b` because the branch already exists
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| "ORCHESTRATE.md not generated" | Older version (<v2.9.0), update craft plugin |
-| "Generated files have wrong phase structure" | Edit them manually, templates are starting points |
-| "Worktree location hard to remember" | Use the provided alias shown in output |
-| "Want different base branch" | Use --from flag: /craft:git:worktree feature/x --from main |
-| "ORCHESTRATE.md doesn't match my project" | Templates are generic, customize for your needs |
-| "How to use orchestrator with ORCHESTRATE.md?" | Run: /craft:orch --file ORCHESTRATE.md |
+| "No ORCHESTRATE file was created" | It is only offered for `feature/*` and `v*` branches and needs your confirmation; plain `git worktree add` never creates it |
+| "Worktree location hard to remember" | Run `git worktree list` |
+| "The plan doesn't match my project" | Edit it; the generated plan is a starting point |
+| "How to use orchestrator with the ORCHESTRATE file?" | Inside the worktree, run `/craft:orch "<task>"` or `/craft:orch:drive` |
 
 ## Advanced Workflows
 
@@ -269,20 +146,18 @@ Work on 2 features simultaneously:
 cd ~/projects/dev-tools/craft
 
 # Create first feature worktree
-/craft:git:worktree feature/auth
-# Location: ~/.git-worktrees/craft/feature-auth
+git worktree add ~/.git-worktrees/craft/feature-auth -b feature/auth dev
 
 # Create second feature worktree
-/craft:git:worktree feature/payments
-# Location: ~/.git-worktrees/craft/feature-payments
+git worktree add ~/.git-worktrees/craft/feature-payments -b feature/payments dev
 
 # Work on auth
 cd ~/.git-worktrees/craft/feature-auth
-# Customize ORCHESTRATE.md, start work
+# Start work
 
 # Switch to payments (different terminal)
 cd ~/.git-worktrees/craft/feature-payments
-# Customize ORCHESTRATE.md, start work
+# Start work
 
 # Both features in progress, no branch switching!
 ```
@@ -292,7 +167,7 @@ cd ~/.git-worktrees/craft/feature-payments
 Test a risky refactor:
 
 ```bash
-/craft:git:worktree experiment/new-architecture
+git worktree add ~/.git-worktrees/craft/experiment-new-architecture -b experiment/new-architecture dev
 
 # Work in experiment worktree
 cd ~/.git-worktrees/craft/experiment-new-architecture
@@ -314,7 +189,8 @@ Review someone's PR without switching your main branch:
 
 ```bash
 # Create worktree from PR branch
-/craft:git:worktree review/pr-123 --from origin/feature/their-feature
+git fetch origin
+git worktree add ~/.git-worktrees/craft/review-pr-123 -b review/pr-123 origin/feature/their-feature
 
 cd ~/.git-worktrees/craft/review-pr-123
 # Test their changes, run tests, review code
@@ -327,27 +203,19 @@ git worktree remove ~/.git-worktrees/craft/review-pr-123
 ## Example: Complete Feature Workflow
 
 ```bash
-# Step 1: Create worktree with auto-setup
-/craft:git:worktree feature/oauth
+# Step 1: Ask Claude to "create a worktree for feature/oauth"
+# and accept the ORCHESTRATE file it offers
 
-# Output shows:
-# ✓ ORCHESTRATE.md generated (4 phases)
-# ✓ SPEC.md generated
-# ✓ Worktree created at ~/.git-worktrees/craft/feature-oauth
-# ✓ Alias: wt-oauth
-
-# Step 2: Navigate and plan
+# Step 2: Navigate
 cd ~/.git-worktrees/craft/feature-oauth
 
-# Step 3: Review and customize ORCHESTRATE.md
-# Edit phase breakdown to match your project structure
+# Step 3: Review and customize the ORCHESTRATE file
+# Edit the phase breakdown to match your project structure
 
 # Step 4: Execute with orchestrator
-/craft:orch --file ORCHESTRATE.md --mode phase
+/craft:orch "add OAuth login"
 
-# Step 5: Work through phases with checkpoints
-# Orchestrator guides you through each phase
-# Checkpoints after each phase for review
+# Step 5: Review at the checkpoint after each wave
 
 # Step 6: Complete and create PR
 git push -u origin feature/oauth
@@ -361,7 +229,7 @@ git branch -d feature/oauth
 
 ## Related
 
-- [Git Worktree Command](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Full command reference
+- [Git Worktree Reference](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Full reference
 - [Worktree Setup Tutorial](../../tutorials/TUTORIAL-worktree-setup.md) — Complete tutorial
 - [Git Worktree Quick Reference](../../reference/REFCARD-GIT-WORKTREE.md) — Quick reference
 - [Advanced Worktree Patterns](../../guide/worktree-advanced-patterns.md) — Complex scenarios

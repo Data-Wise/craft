@@ -1,11 +1,11 @@
 # Complexity Scoring Algorithm Guide
 
-> **Smart Task Routing**: How Craft automatically routes tasks to commands, agents, or orchestrator
+> **Smart Task Routing**: How Craft automatically routes tasks to a command, a command sequence, or the orchestrator
 
 **Feature:** Available in `/craft:do` since v1.23.0 (Claude Code 2.1.0 integration)
 **Algorithm:** 7-factor scoring system
 **Scale:** 0-10 (simple → complex)
-**Routing Zones:** 0-3 (commands) | 4-7 (agents) | 8-10 (orchestrator)
+**Routing Zones:** 0-3 (single command) | 4-7 (command sequence) | 8-10 (orchestrator)
 
 ---
 
@@ -14,10 +14,16 @@
 The complexity scoring algorithm analyzes task descriptions to automatically choose the best execution route:
 
 ```
-Task Input → Score 0-10 → Route (Command/Agent/Orchestrator)
+Task Input → Score 0-10 → Route (Command/Command Sequence/Orchestrator)
 ```
 
 This eliminates manual decision-making and ensures optimal resource allocation.
+
+!!! note "Script and command differ"
+    This page describes the helper script `utils/complexity_scorer.py`, which has
+    seven factors. `/craft:do` itself scores factors 1-5 only. For a score of 4-7
+    the script still returns the label `agent`; `/craft:do` runs a command
+    sequence there and starts no agent.
 
 ---
 
@@ -92,7 +98,7 @@ Each factor adds **+2 points** (max 10, factors are independent):
 
 - "add feature" → 0 points (1 category)
 - "add feature with tests" → +2 points (code + testing)
-- "add feature, tests, and docs" → +4 points (3 categories)
+- "add feature, tests, and docs" → +2 points (3 categories)
 
 **Bonus:** Tasks spanning 4+ categories get additional +2 points
 
@@ -153,7 +159,7 @@ Each factor adds **+2 points** (max 10, factors are independent):
 
 - Comprehensive, optimize, redesign
 - Microservice, authentication, migration
-- Scalable, performance, robust
+- Scalable, performance
 
 **Examples:**
 
@@ -184,12 +190,12 @@ Each factor adds **+2 points** (max 10, factors are independent):
 
 ### Example 1: Simple Task (Score: 0)
 
-**Task:** "Fix typo in README"
+**Task:** "Lint code"
 
 **Analysis:**
 
-- 1 verb (fix) → No multi-step
-- 1 category (docs) → No cross-category
+- 1 verb (lint) → No multi-step
+- 1 category (code) → No cross-category
 - No planning keywords → No planning
 - No research keywords → No research
 - 0 files → No multi-file
@@ -200,7 +206,7 @@ Each factor adds **+2 points** (max 10, factors are independent):
 
 ```mermaid
 flowchart LR
-    A["Fix typo in README"] -->|Factor 1| B["Multi-step? No"]
+    A["Lint code"] -->|Factor 1| B["Multi-step? No"]
     A -->|Factor 2| C["Cross-cat? No"]
     A -->|Factor 3| D["Planning? No"]
     A -->|Factor 4| E["Research? No"]
@@ -216,20 +222,20 @@ flowchart LR
     G --> I
     H --> I
 
-    I --> J["Route: /craft:docs:update"]
+    I --> J["Route: /craft:code:lint"]
 
     style A fill:#e1f5ff
     style I fill:#fff3e0
     style J fill:#c8e6c9
 ```
 
-### Example 2: Moderate Task (Score: 4)
+### Example 2: Moderate Task (Score: 6)
 
 **Task:** "Add feature with comprehensive tests and documentation"
 
 **Analysis:**
 
-- 3 verbs (add, tests, documentation) → +2 multi-step
+- 2 verbs (add, test) → +2 multi-step
 - 3 categories (code, testing, docs) → +2 cross-category
 - No explicit planning → 0
 - No research → 0
@@ -263,19 +269,19 @@ flowchart LR
     style J fill:#b3e5fc
 ```
 
-### Example 3: Complex Task (Score: 9)
+### Example 3: Complex Task (Score: 10)
 
 **Task:** "Design and implement comprehensive authentication system with OAuth2, PKCE, session management, error handling, extensive tests, and full documentation"
 
 **Analysis:**
 
-- 4+ verbs (design, implement, tests, docs) → +2 multi-step
-- 5 categories (code, auth, error-handling, testing, docs) → +4 (2 for cross-cat, +2 bonus)
+- 3 verbs (design, implement, test) → +2 multi-step
+- 6 categories (code, testing, docs, architecture, security, error handling) → +4 (2 for cross-cat, +2 bonus)
 - "design" keyword → +2 planning
 - No explicit research → 0
-- Comprehensive scope → +2 multi-file
-- "comprehensive" + "implementation" → +2 complexity
-- "design" + "system" pattern → +2 architecture
+- "system" keyword → +2 multi-file
+- "comprehensive" and "authentication" → +2 complexity
+- No architectural pattern → 0
 
 ### Score: 10/10 (capped) → Route: Orchestrator
 
@@ -284,19 +290,18 @@ flowchart LR
     A["Design comprehensive auth system with OAuth2, sessions,<br/>error handling, tests, and documentation"]
 
     A -->|Factor 1| B["✓ Multi-step: +2"]
-    A -->|Factor 2| C["✓ 5 categories: +4"]
+    A -->|Factor 2| C["✓ 6 categories: +4"]
     A -->|Factor 3| D["✓ 'design': +2"]
     A -->|Factor 4| E["Research? No"]
     A -->|Factor 5| F["✓ Multi-file: +2"]
     A -->|Factor 6| G["✓ 'comprehensive': +2"]
-    A -->|Factor 7| H["✓ 'design system': +2"]
+    A -->|Factor 7| H["Arch? No"]
 
     B --> I["Score: 10/10<br/>Capped at Max"]
     C --> I
     D --> I
     F --> I
     G --> I
-    H --> I
 
     I --> J["Route: Orchestrator v2<br/>Multi-Agent Coordination"]
 
@@ -306,7 +311,6 @@ flowchart LR
     style D fill:#fff9c4
     style F fill:#fff9c4
     style G fill:#fff9c4
-    style H fill:#fff9c4
     style I fill:#fff3e0
     style J fill:#ffccbc
 ```
@@ -326,7 +330,7 @@ flowchart LR
 - No planning/research needed
 - Affects single file or small scope
 
-**Route To:** Specific CLI commands
+**Route To:** Specific craft commands
 
 **Examples:**
 
@@ -505,7 +509,7 @@ flowchart TD
 
 ## Integration with /craft:do
 
-The complexity scorer is integrated into `/craft:do` to automate routing:
+`/craft:do` scores each task to choose a route:
 
 ```bash
 /craft:do "add authentication with OAuth2, sessions, and comprehensive tests"
@@ -514,17 +518,17 @@ The complexity scorer is integrated into `/craft:do` to automate routing:
 **Process:**
 
 1. Parse task description
-2. Calculate 7-factor score
+2. Calculate the score (factors 1-5)
 3. Determine routing zone (0-3, 4-7, or 8-10)
-4. Execute via chosen route (command, agent, or orchestrator)
+4. Execute via chosen route (command, command sequence, or orchestrator)
 
-**Output Example:**
+**Helper script result for the same task:**
 
 ```
 Task: "add authentication with OAuth2, sessions, and comprehensive tests"
-Score: 8/10
-Factors: Multi-step (+2), Cross-category code/security/testing (+4), Planning (+2)
-Routing: Orchestrator v2 (multi-agent coordination)
+Score: 6/10
+Factors: Multi-step (+2), Cross-category security/test (+2), Multi-file, inferred from scope (+2)
+Routing: agent (the script's label for 4-7; /craft:do runs a command sequence)
 ```
 
 ---
@@ -559,8 +563,7 @@ python3 utils/complexity_scorer.py
 1. **Independent Factors:** Each factor is evaluated independently; multiple factors can trigger
 2. **Capped at 10:** Maximum score is 10 (multiple factors can exceed this)
 3. **Keyword-Based:** Uses regex and keyword matching (no external ML dependencies)
-4. **Conservative Routing:** Prefer agent/orchestrator over commands when uncertain
-5. **Explainability:** Always returns which factors contributed to score
+4. **Explainability:** `explain_score()` lists the main factors (factors 6 and 7 count toward the score but are not listed)
 
 ---
 
@@ -592,7 +595,6 @@ python3 utils/complexity_scorer.py
 
 - `/craft:do` command documentation
 - Orchestrator v2 architecture
-- Agent delegation system
 - Task complexity detection
 
 ---
