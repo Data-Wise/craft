@@ -50,6 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- 28 of craft's 41 skills never loaded. Claude Code finds only `skills/<name>/`, and these are one
+  folder deeper, so commands such as `/craft:restore` could not load the skills they rely on.
+  `plugin.json` now lists them. `brainstorm` and `grill` stay unlisted: the commands with the same
+  names win.
 - Dependabot PRs are merged only after CI passed on their exact commit. `gh pr merge --auto` waits
   only for required checks, and `dev` has none, so patch and minor devDependency bumps were merged
   within seconds, before CI had finished. The workflow now waits for Craft CI and every other

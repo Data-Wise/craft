@@ -242,7 +242,8 @@ Shared exclusion config at `scripts/config/exclusions.txt` for orchestrator mode
 Craft is designed for easy extension:
 
 1. **Add commands:** Create markdown in `commands/category/`
-2. **Add skills:** Create skill definitions in `skills/domain/`
+2. **Add skills:** Create skill definitions in `skills/domain/` and list each folder under `skills` in
+   `.claude-plugin/plugin.json` (Claude Code finds only `skills/<name>/` by itself)
 3. **Add agents:** Define agents in `agents/`
 4. **Add modes:** Extend mode system with custom time budgets
 

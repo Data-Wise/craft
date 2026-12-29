@@ -401,7 +401,7 @@ class TestPluginJsonSchema:
         recognized = {
             "name", "version", "description", "author",
             "homepage", "repository", "license", "keywords",
-            "engines", "dependencies",
+            "engines", "dependencies", "skills",
         }
         unknown = set(plugin_data.keys()) - recognized
         assert not unknown, (
@@ -414,6 +414,26 @@ class TestPluginJsonSchema:
         desc = plugin_data.get("description", "")
         assert len(desc) < 500, (
             f"Description is {len(desc)} chars (max 500 for display)"
+        )
+
+    def test_nested_skills_are_listed(self, plugin_data):
+        """Claude Code scans only skills/<name>/; deeper skills load only if listed.
+
+        A skill named like a command is left out: the command wins, so it could never run.
+        """
+        expected = set()
+        for skill in (PLUGIN_DIR / "skills").rglob("SKILL.md"):
+            folder = skill.parent.relative_to(PLUGIN_DIR)
+            if len(folder.parts) == 2:
+                continue  # skills/<name>/ loads without being listed
+            name = re.search(r"^name:\s*(\S+)", skill.read_text(), re.M).group(1)
+            if not (PLUGIN_DIR / "commands" / f"{name}.md").exists():
+                expected.add(f"./{folder.as_posix()}")
+        listed = plugin_data.get("skills", [])
+        assert len(listed) == len(set(listed)), "duplicate entries in plugin.json skills"
+        assert set(listed) == expected, (
+            f"plugin.json skills: add {sorted(expected - set(listed))}, "
+            f"remove {sorted(set(listed) - expected)}"
         )
 
 

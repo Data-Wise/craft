@@ -5,5 +5,35 @@
   "author": {
     "name": "Data-Wise",
     "email": "dt@stat-wise.com"
-  }
+  },
+  "skills": [
+    "./skills/code/audit-router",
+    "./skills/code/command-skill-token-efficiency",
+    "./skills/code/plugin-audit",
+    "./skills/design/backend-designer",
+    "./skills/design/devops-helper",
+    "./skills/design/frontend-designer",
+    "./skills/dev/git",
+    "./skills/distribution/dist-extras",
+    "./skills/distribution/distribution-strategist",
+    "./skills/distribution/homebrew-formula-expert",
+    "./skills/distribution/homebrew-multi-formula",
+    "./skills/distribution/homebrew-setup-wizard",
+    "./skills/distribution/homebrew-workflow-expert",
+    "./skills/docs/architecture-decision-records",
+    "./skills/docs/changelog-automation",
+    "./skills/docs/claude-md",
+    "./skills/orchestration/drive-engine",
+    "./skills/orchestration/plan-orchestrator",
+    "./skills/orchestration/repo-triage",
+    "./skills/orchestration/session-state",
+    "./skills/orchestration/task-analyzer",
+    "./skills/orchestration/workflow-engine",
+    "./skills/testing/test-generator",
+    "./skills/testing/test-strategist",
+    "./skills/workflow/adhd-workflow",
+    "./skills/workflow/brainstorm-insights",
+    "./skills/workflow/prompt-refiner",
+    "./skills/workflow/task-management"
+  ]
 }
