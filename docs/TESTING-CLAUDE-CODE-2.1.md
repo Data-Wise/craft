@@ -11,7 +11,7 @@
 
 The Claude Code 2.1.0 integration includes comprehensive unit tests covering all implemented features across Waves 1-4:
 
-- **Wave 1**: Complexity scoring, validation skills, orchestration hooks
+- **Wave 1**: Complexity scoring, validation skills, orchestration hooks (script only; craft does not register them)
 - **Wave 2**: Agent delegation, validator discovery, forked context
 - **Wave 3**: Agent resilience, validator ecosystem, session teleportation
 - **Wave 4**: Unit tests for all above features

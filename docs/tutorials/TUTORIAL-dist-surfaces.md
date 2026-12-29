@@ -111,11 +111,15 @@ Expected output when all surfaces are aligned:
 │ /craft:dist:surfaces                                         │
 ├──────────────────────────────────────────────────────────────┤
 │ Plugin: craft  Version: 2.53.0                               │
-│ Surfaces checked: 3 (1 BLOCK, 1 WARN, 1 INFO)                │
+│ Surfaces checked: 6 (3 BLOCK, 3 WARN)                        │
 ├──────────────────────────────────────────────────────────────┤
-│ Code    ............... 2.53.0  BLOCK  ✓ aligned             │
-│ Cowork  ............... 2.53.0  WARN   ✓ aligned             │
-│ Desktop ............... 2.53.0  INFO   ✓ aligned             │
+│ Git-tag         . 2.53.0  BLOCK  ✓ aligned                   │
+│ Marketplace     . 2.53.0  BLOCK  ✓ aligned                   │
+│ Tap             . 2.53.0  BLOCK  ✓ aligned                   │
+│ Brew            . 2.53.0  WARN   ✓ aligned                   │
+│ Code-registered . 2.53.0  WARN   ✓ aligned                   │
+│ Aggregator      . —       BLOCK  info                        │
+│ Cowork          . 2.53.0  WARN   ✓ aligned                   │
 ├──────────────────────────────────────────────────────────────┤
 │ Gate: PASSED — all BLOCK surfaces aligned                    │
 └──────────────────────────────────────────────────────────────┘

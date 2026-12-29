@@ -126,7 +126,7 @@ python3 scripts/release-watch.py --auto-fix
 
 - Auto-fix **never modifies files directly** — it only creates a `.patch` file
 - Desktop release data is **never used for auto-fix** — only GitHub data is trusted
-- You review `~/.claude/release-watch-fixes.patch` and add its `+` lines to `MODEL_PATTERNS` by hand (`git apply` rejects the file because its hunk header has no line numbers)
+- You review `~/.claude/release-watch-fixes.patch` and, if you agree, apply it from the root of your craft checkout with `git apply ~/.claude/release-watch-fixes.patch`
 
 ## Integration with Craft
 

@@ -81,7 +81,7 @@ claude plugin marketplace add Data-Wise/claude-plugins
 
 Safety invariant: **craft never writes under `~/Library/Application Support/Claude/`.** Registration
 goes through the supported `addMarketplace` path only — never a hand-edit of Desktop's JSON. This is
-why `verify-surfaces` treats the Desktop leg as **warn-only** (a one-time manual step it can't
+why `verify-surfaces` treats the Desktop leg as **information only** (a one-time manual step it can't
 auto-verify), while it hard-blocks on the surfaces craft *does* control.
 
 ---

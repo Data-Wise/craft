@@ -20,7 +20,7 @@ cd "$PROJECT_ROOT"
 
 # Configuration
 CONFIG_FILE="${MARKDOWNLINT_CONFIG:-.markdownlint.json}"
-TARGET_PATH="${1:-.}"
+TARGET_PATH=""
 DRY_RUN=false
 FIX_MODE=false
 
@@ -33,8 +33,13 @@ for arg in "$@"; do
         --dry)
             DRY_RUN=true
             ;;
+        -*) ;;
+        *)
+            TARGET_PATH="${TARGET_PATH:-$arg}"
+            ;;
     esac
 done
+TARGET_PATH="${TARGET_PATH:-.}"
 
 # Detect markdownlint-cli2 installation
 detect_linter() {
@@ -124,13 +129,13 @@ LINT_ARGS=()
 LINT_ARGS+=("$TARGET_PATH")
 LINT_ARGS+=("--config" "$CONFIG_FILE")
 
-if [ "$FIX_MODE" = true ]; then
+if [ "$FIX_MODE" = true ] && [ "$DRY_RUN" = false ]; then
     LINT_ARGS+=("--fix")
 fi
 
 mdl_exit=0
 if [ "$DRY_RUN" = true ] && [ "$FIX_MODE" = true ]; then
-    echo "📋 Preview: Files that would be modified" >&2
+    echo "📋 Preview: issues found, no files are modified" >&2
     echo "" >&2
     $LINT_CMD "${LINT_ARGS[@]}" || mdl_exit=$?
 else

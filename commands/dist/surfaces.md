@@ -6,7 +6,7 @@ arguments:
     description: Emit the surface matrix as machine JSON instead of the formatted human report
     required: false
   - name: report-only
-    description: Never block — print ALIGNED/DRIFTED/ABSENT/WARN per surface (including the 2 informational legs below) and always exit 0. Pass-through to `scripts/verify-surfaces.sh --report-only` via `scripts/surfaces.sh --verify`.
+    description: Never block — print ALIGNED/DRIFTED/ABSENT/WARN per surface (including the GitHub release and docs site legs below) and always exit 0. Pass-through to `scripts/verify-surfaces.sh --report-only` via `scripts/surfaces.sh --verify`.
     required: false
   - name: version
     description: Check surfaces against this version instead of the current `plugin.json` version — diagnose a past release (e.g. `--version v2.58.0`). Pass-through to `scripts/verify-surfaces.sh --version`.
@@ -21,13 +21,14 @@ command never writes or pins; see the `dist-extras` skill for propagation workfl
 
 > **`--report-only` and `--version`** run the underlying `scripts/verify-surfaces.sh` directly
 > (via `scripts/surfaces.sh --verify --report-only [--version X]`) rather than through
-> `--report`'s registry-mapped 3-surface view — this is the only path that currently carries the
+> `--report`'s registry-mapped view — this is the only path that currently carries the
 > 2 new legs below (GitHub release, docs site) and the never-block diagnostic mode. `--report`
 > (no flags) is unaffected and keeps its existing registry-mapped output.
 
 > **Note:** The user-facing "3-surface" model (Code / Cowork / Desktop) collapses the 8 entries
 > in `registry.json` into three logical surfaces. Code aggregates git-tag, marketplace, tap, brew,
 > code-registered, and aggregator; Cowork maps to the cowork surface; Desktop maps to desktop-ext.
+> The report box lists the registry entries one by one and leaves out desktop-ext, which is INFO only.
 
 ## The 3-Surface Model
 
@@ -44,8 +45,9 @@ in the report but do not gate the release pipeline.
 **Two additional legs** (M1/M10) are checked as part of the Code surface's aggregate: **GitHub
 release** (is a release published for this version — `gh release list`) and **docs site** (does
 the live deployed docs site show this version — reuses the same live-site poll `.github/workflows/docs.yml`
-already runs post-deploy). Both follow the same BLOCK-on-mismatch / WARN-on-absent contract as
-the other Code-surface legs.
+already runs post-deploy). Both block on a mismatch and only warn when unreadable, like the
+marketplace, git tag and tap legs. The brew-installed and Code-registered legs describe this
+machine, so they only warn, even on a mismatch.
 
 ## Quick Start
 
@@ -72,20 +74,8 @@ the other Code-surface legs.
    - With `--report-only` and/or `--version`: `scripts/surfaces.sh --verify --report-only [--version X]`
      (pass-through to `scripts/verify-surfaces.sh`; bypasses the `--report` registry collapse so
      the GitHub-release and docs-site legs and the never-block diagnostic mode are visible)
-3. **Present surface matrix** — display the table from `registry.py report-live`:
-
-```
-Surface Matrix (craft vX.Y.Z)
-──────────────────────────────────────────────────────
-Plugin          Surface     Version    Gate   Status
-──────────────────────────────────────────────────────
-craft           Code        2.52.0     BLOCK  ✓ aligned
-craft           Cowork      2.52.0     WARN   ✓ aligned
-craft           Desktop     2.52.0     INFO   ✓ aligned
-──────────────────────────────────────────────────────
-Gate result: ALL BLOCK surfaces aligned
-```
-
+3. **Present surface matrix** — display the box from `registry.py report-live` as printed
+   (see [Output Format](#output-format)).
 4. **Report gate result** — summarise pass/fail. Exit 0 if all BLOCK surfaces aligned;
    exit 1 if any BLOCK surface mismatched (mirrors `verify-surfaces.sh` exit codes).
 
@@ -103,10 +93,15 @@ schema); `--report --json` gives live data.
 │ /craft:dist:surfaces                                         │
 ├──────────────────────────────────────────────────────────────┤
 │ Plugin: craft  Version: 2.52.0                               │
-│ Surfaces checked: 3 (2 BLOCK, 1 WARN)                        │
+│ Surfaces checked: 6 (3 BLOCK, 3 WARN)                        │
 ├──────────────────────────────────────────────────────────────┤
-│ Code    ............... 2.52.0  BLOCK  ✓ aligned             │
-│ Cowork  ............... 2.52.0  WARN   ✓ aligned             │
+│ Git-tag         . 2.52.0  BLOCK  ✓ aligned                   │
+│ Marketplace     . 2.52.0  BLOCK  ✓ aligned                   │
+│ Tap             . 2.52.0  BLOCK  ✓ aligned                   │
+│ Brew            . 2.52.0  WARN   ✓ aligned                   │
+│ Code-registered . 2.52.0  WARN   ✓ aligned                   │
+│ Aggregator      . —       BLOCK  info                        │
+│ Cowork          . 2.52.0  WARN   ✓ aligned                   │
 ├──────────────────────────────────────────────────────────────┤
 │ Gate: PASSED — all BLOCK surfaces aligned                    │
 └──────────────────────────────────────────────────────────────┘
@@ -119,13 +114,17 @@ On mismatch:
 │ /craft:dist:surfaces                                         │
 ├──────────────────────────────────────────────────────────────┤
 │ Plugin: craft  Version: 2.52.0                               │
-│ Surfaces checked: 3 (2 BLOCK, 1 WARN)                        │
+│ Surfaces checked: 6 (3 BLOCK, 3 WARN)                        │
 ├──────────────────────────────────────────────────────────────┤
-│ Code    ............... 2.51.0  BLOCK  ✗ MISMATCH            │
-│ Cowork  ............... 2.52.0  WARN   ✓ aligned             │
+│ Git-tag         . 2.52.0  BLOCK  ✓ aligned                   │
+│ Marketplace     . 2.51.0  BLOCK  ✗ MISMATCH                  │
+│ Tap             . 2.52.0  BLOCK  ✓ aligned                   │
+│ Brew            . 2.52.0  WARN   ✓ aligned                   │
+│ Code-registered . 2.52.0  WARN   ✓ aligned                   │
+│ Aggregator      . —       BLOCK  info                        │
+│ Cowork          . 2.52.0  WARN   ✓ aligned                   │
 ├──────────────────────────────────────────────────────────────┤
 │ Gate: FAILED — at least one BLOCK surface misaligned         │
-│ Run /craft:code:release to propagate the missing pin.        │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -141,7 +140,8 @@ Surfaces for craft v2.60.0
   [OK] Code-registered  2.60.0
   [X ] github release   2.59.0  <- MISMATCH (blocks release)
   [!] docs site         N/A  (unreadable — not verified)
-  [!] Desktop/Cowork    manual — add once: claude plugin marketplace add Data-Wise/craft
+  [OK] cowork           2.60.0
+  [i] Desktop/Cowork    manual — add once: claude plugin marketplace add Data-Wise/craft
 
 BLOCKED — a craft-controlled surface disagrees with plugin.json (v2.60.0).
 
@@ -165,7 +165,7 @@ post-mortem or a rollback check, without failing a calling pipeline.
 | Command / Skill | Relationship |
 |-----------------|-------------|
 | `/craft:code:release` | Release pipeline — runs surfaces verification as a gate step |
-| `/craft:dist:marketplace` | Marketplace distribution (Code surface) |
+| `dist-extras` skill (marketplace) | Marketplace distribution (Code surface) |
 | `/craft:dist:homebrew` | Homebrew formula (Code surface) |
 | `skills/distribution/dist-extras/` | Propagation workflows for Cowork + Desktop surfaces |
 
@@ -175,6 +175,6 @@ post-mortem or a rollback check, without failing a calling pipeline.
 - `scripts/verify-surfaces.sh` — the 7-leg resolver (`--report-only`, `--version X`); see its
   header comment for the full `SURFACES_*` env-var override list
 - `scripts/surfaces/registry.json` — surface registry (source of truth)
-- `/craft:dist:marketplace` — marketplace distribution
+- `dist-extras` skill — marketplace distribution (ask "validate the marketplace config")
 - `/craft:dist:homebrew` — Homebrew formula automation
 - `skills/distribution/dist-extras/` — dist-extras skill (propagation + advanced surface ops)

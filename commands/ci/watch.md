@@ -16,7 +16,7 @@ arguments:
     description: "Emit structured JSON (run, conclusion, next_action) instead of the box"
     required: false
     default: false
-related_commands: ci:status, ci:triage, code:ci-fix
+related_commands: ci:status, ci:triage, ci:fix
 tags: ci, watch, release, debugging
 ---
 
@@ -36,7 +36,8 @@ poll-then-notify pattern repeated by hand across every release.
 
 ### Step 1: Resolve the target → run-id
 
-Distinguish `#NNN` (PR), a bare SHA, and a numeric run-id. **Never use
+Distinguish `#NNN` (PR), a bare SHA, a numeric run-id (digits only, no `#`), and
+no target (the current branch). **Never use
 `gh pr checks` for polling** — it exits 8 while checks are in progress (see
 [[gh-pr-checks-exit-code-8-means-pending-or-failing]]). Resolve to a canonical
 run-id instead:
@@ -44,12 +45,17 @@ run-id instead:
 ```bash
 REPO="${REPO:-Data-Wise/craft}"
 case "$TARGET" in
-  \#*|[0-9][0-9]*)   # PR number → its branch → latest in-progress run
+  "")          # no target → current branch's latest run
+    RUN_ID=$(gh run list --repo "$REPO" --branch "$(git branch --show-current)" --limit 1 \
+      --json databaseId --jq '.[0].databaseId') ;;
+  \#*)         # PR number → its branch → latest in-progress run
     BRANCH=$(gh pr view "${TARGET#\#}" --repo "$REPO" --json headRefName --jq .headRefName)
     RUN_ID=$(gh run list --repo "$REPO" --branch "$BRANCH" --limit 10 \
       --json databaseId,name,status \
       --jq 'map(select(.status!="completed")) | first | .databaseId') ;;
-  *) RUN_ID=$(gh run list --repo "$REPO" --commit "$TARGET" --limit 1 --json databaseId --jq '.[0].databaseId') ;;
+  *[!0-9]*)    # commit SHA
+    RUN_ID=$(gh run list --repo "$REPO" --commit "$TARGET" --limit 1 --json databaseId --jq '.[0].databaseId') ;;
+  *) RUN_ID="$TARGET" ;;   # digits only → already a run-id
 esac
 ```
 

@@ -137,7 +137,7 @@ In both tiers the monitor prints a JSON result (`status: needs_fix`, with a `dia
 - `ci_timeout` (int): Maximum seconds to wait for CI
 - `ci_max_retries` (int): Fix-and-retry rounds allowed before the monitor gives up on the next failure
 
-Set all three keys. The command-line flags `--interval`, `--timeout`, and `--max-retries` set the same values, but a config file wins over them. `--config` names another config file. The category lists are fixed arrays in the script, not config keys.
+A key that is missing keeps its default. The command-line flags `--interval`, `--timeout`, and `--max-retries` set the same values and win over the config file. `--config` names another config file. The category lists are fixed arrays in the script, not config keys.
 
 Projects can override defaults by creating `.claude/release-config.json` in repo root.
 

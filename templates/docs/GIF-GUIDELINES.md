@@ -45,7 +45,7 @@
 
 ```bash
 # ❌ WRONG: Generate GIF without testing
-/craft:docs:demo "sessions" --generate    # May show broken commands!
+/folio:docs:demo "sessions" --generate    # May show broken commands!
 
 # ✅ CORRECT: Test in Claude Code first
 # Step 1: Verify commands work
@@ -59,7 +59,7 @@ ait sessions conflicts                     # Test command
 # - Check for any errors
 
 # Step 3: Generate GIF with verified commands
-/craft:docs:demo "sessions" --generate     # Now using verified commands
+/folio:docs:demo "sessions" --generate     # Now using verified commands
 ```
 
 ### Testing Checklist
@@ -76,7 +76,7 @@ Before recording, verify:
 
 ### Plugin Commands: Use asciinema
 
-**For Craft plugin commands (e.g., `/craft:site:build`):**
+**For Craft plugin commands (e.g., `/craft:check`):**
 
 These commands only work within Claude Code's plugin system. Use **asciinema** to record real execution:
 
@@ -92,7 +92,7 @@ These commands only work within Claude Code's plugin system. Use **asciinema** t
 asciinema rec docs/demos/site-build.cast
 
 # 2. Run command in Claude Code
-/craft:site:build
+/craft:check
 # Let it complete, then press Ctrl+D
 
 # 3. Convert to GIF
@@ -111,7 +111,7 @@ gifsicle -O3 --colors 128 --lossy=80 \
 **Recording Method:**
 
 - **All commands** → Use asciinema to record real execution
-- **Alternative** → VHS for scripted/repeatable demos (`/craft:docs:demo --method vhs`)
+- **Alternative** → VHS for scripted/repeatable demos (`/folio:docs:demo --method vhs`)
 
 ---
 

@@ -534,7 +534,7 @@ stages:
     type: verify                                 # runs the project's real test command
   - id: document
     type: agent
-    role: docs-architect
+    role: docs-architect                         # example role, from the folio plugin
     output_schema: { summary: "string" }
 ```
 

@@ -7,6 +7,7 @@ outside craft. These tests run the documented snippets in an empty directory.
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 
@@ -263,14 +264,153 @@ def test_memory_steps_work_outside_git(tmp_path):
     assert _memory_dirs_from_done(plain, tmp_path) == (expected, expected)
 
 
-def test_protected_branch_guards_cover_master(tmp_path):
+def test_claude_md_sync_skips_protected_branches(tmp_path):
     sync = _bash_blocks(_section("Step 1.10:"))[0]
-    push = next(b for b in _bash_blocks(_body()) if "Skipping auto-git (on" in b)
-    guard = push[:push.index("fi", push.index("Skipping auto-git (on")) + 2]
     for branch, protected in (("main", True), ("master", True), ("dev", False)):
         repo = tmp_path / branch
         (repo / "utils").mkdir(parents=True)
         (repo / "utils" / "claude_md_sync.py").write_text("print('SYNCED')\n")
         assert _run(f"git init -q . && git symbolic-ref HEAD refs/heads/{branch}", repo, tmp_path).returncode == 0
         assert ("SYNCED" in _run(sync, repo, tmp_path).stdout) is not protected, branch
-        assert ("Skipping auto-git (on" in _run(guard, repo, tmp_path).stdout) is protected, branch
+
+
+# --- Step 3.5 (auto-git), run whole against a real remote ------------------------------------
+
+class _AutoGit:
+    """A clone with one session change (session.txt), its remote, and a second clone."""
+
+    def __init__(self, tmp, shell, branch, pushed=True):
+        self.tmp, self.shell, self.branch = tmp, shell, branch
+        self.repo, self.other, self.remote = tmp / "repo", tmp / "other", tmp / "remote.git"
+        ident = {"GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(tmp / "gitconfig")}
+        self.env = {"PATH": os.environ["PATH"], "HOME": str(tmp), **ident}
+        (tmp / "gitconfig").write_text("[user]\n name = t\n email = t@example.com\n[init]\n defaultBranch = trunk\n")
+        self.git(tmp, "init", "-q", "--bare", "remote.git")
+        self.git(tmp, "clone", "-q", "remote.git", "repo")
+        (self.repo / "shared.txt").write_text("one\n")
+        (self.repo / "notes.txt").write_text("one\n")
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-q", "-m", "start")
+        self.git(self.repo, "push", "-q", "origin", "HEAD:refs/heads/trunk")
+        self.git(self.repo, "checkout", "-q", "-B", branch)
+        if pushed:
+            self.git(self.repo, "push", "-q", "origin", f"refs/heads/{branch}:refs/heads/{branch}")
+        (self.repo / "session.txt").write_text("session\n")
+
+    def git(self, cwd, *args):
+        r = subprocess.run(["git", *args], cwd=cwd, env=self.env, capture_output=True, text=True)
+        assert r.returncode == 0, (args, r.stderr)
+        return r.stdout.strip()
+
+    def someone_else_pushes(self, name, text):
+        self.git(self.tmp, "clone", "-q", "-b", self.branch, "remote.git", "other")
+        (self.other / name).write_text(text)
+        self.git(self.other, "add", ".")
+        self.git(self.other, "commit", "-q", "-m", "theirs")
+        self.git(self.other, "push", "-q", "origin", f"HEAD:refs/heads/{self.branch}")
+
+    def finish(self, files="session.txt", **env):
+        block = next(b for b in _bash_blocks(_body()) if "Skipping auto-git (on" in b)
+        block = block.replace("<list-of-changed-files>", files).replace("<generated-session-summary>", "session work")
+        assert not re.search(r"<[a-z]", block), block
+        r = subprocess.run([self.shell, "-c", block], cwd=self.repo, env={**self.env, **env},
+                           capture_output=True, text=True)
+        return r.stdout + r.stderr
+
+    def remote_log(self):
+        refs = self.git(self.remote, "for-each-ref", "--format=%(refname)", f"refs/heads/{self.branch}")
+        return self.git(self.remote, "log", "--format=%s", refs).split("\n") if refs else []
+
+    def local_log(self):
+        return self.git(self.repo, "log", "--format=%s").split("\n")
+
+    def rebase_in_progress(self):
+        return any((self.repo / ".git" / d).exists() for d in ("rebase-merge", "rebase-apply"))
+
+
+@pytest.fixture(params=["bash", "zsh"])
+def auto_git(request, tmp_path):
+    if not shutil.which(request.param):
+        pytest.skip(f"{request.param} not installed")
+    return lambda branch, **kw: _AutoGit(tmp_path, request.param, branch, **kw)
+
+
+@pytest.mark.parametrize("branch", ["main", "master"])
+def test_auto_git_leaves_a_protected_branch_alone(auto_git, branch):
+    g = auto_git(branch)
+    out = g.finish()
+    assert f"Skipping auto-git (on {branch}, protected)" in out
+    assert g.local_log() == ["start"] and g.remote_log() == ["start"]
+    assert g.git(g.repo, "status", "--porcelain") == "?? session.txt", "nothing may be staged"
+
+
+def test_auto_git_opt_out_changes_nothing(auto_git):
+    g = auto_git("topic")
+    assert "Skipping auto-git (SKIP_GIT_SYNC set)" in g.finish(SKIP_GIT_SYNC="1")
+    assert g.local_log() == ["start"] and g.remote_log() == ["start"]
+    assert g.git(g.repo, "status", "--porcelain") == "?? session.txt"
+
+
+def test_auto_git_skips_a_detached_head(auto_git):
+    g = auto_git("topic")
+    g.git(g.repo, "checkout", "-q", "--detach")
+    assert "Skipping auto-git (no branch checked out)" in g.finish()
+    assert g.local_log() == ["start"] and g.remote_log() == ["start"]
+
+
+@pytest.mark.parametrize("pushed", [True, False])
+def test_auto_git_commits_and_pushes(auto_git, pushed):
+    g = auto_git("topic", pushed=pushed)
+    g.finish()
+    assert g.remote_log() == ["session work", "start"]
+    assert g.git(g.repo, "rev-parse", "--abbrev-ref", "topic@{upstream}") == "origin/topic"
+
+
+def test_auto_git_adds_new_commits_from_the_remote_before_pushing(auto_git):
+    g = auto_git("topic")
+    g.someone_else_pushes("theirs.txt", "x\n")
+    g.finish()
+    assert g.remote_log() == ["session work", "theirs", "start"]
+
+
+def test_auto_git_keeps_the_commit_when_other_edits_stop_the_rebase(auto_git):
+    g = auto_git("topic")
+    g.someone_else_pushes("theirs.txt", "x\n")
+    (g.repo / "notes.txt").write_text("my unfinished edit\n")
+    out = g.finish()
+    assert "conflict" not in out.lower(), "there is no conflict, only an uncommitted edit"
+    assert "not pushed" in out
+    assert g.local_log() == ["session work", "start"] and g.remote_log() == ["theirs", "start"]
+    assert (g.repo / "notes.txt").read_text() == "my unfinished edit\n"
+
+
+def test_auto_git_undoes_a_rebase_that_conflicts(auto_git):
+    g = auto_git("topic")
+    g.someone_else_pushes("shared.txt", "theirs\n")
+    (g.repo / "shared.txt").write_text("mine\n")
+    out = g.finish(files="session.txt shared.txt")
+    assert "conflict" in out.lower() and "not pushed" in out
+    assert not g.rebase_in_progress(), "must not leave the user in the middle of a rebase"
+    assert g.git(g.repo, "branch", "--show-current") == "topic"
+    assert g.local_log() == ["session work", "start"] and g.remote_log() == ["theirs", "start"]
+    assert (g.repo / "shared.txt").read_text() == "mine\n"
+
+
+def test_auto_git_does_not_push_when_the_commit_fails(auto_git):
+    g = auto_git("topic")
+    g.git(g.repo, "commit", "-q", "--allow-empty", "-m", "earlier, not pushed")
+    hook = g.repo / ".git" / "hooks" / "pre-commit"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_text("#!/bin/sh\nexit 1\n")
+    hook.chmod(0o755)
+    assert "Nothing was pushed" in g.finish()
+    assert g.remote_log() == ["start"]
+
+
+def test_auto_git_never_forces_a_branch_whose_name_starts_with_plus(auto_git):
+    """`git push origin +topic` means: force-push topic."""
+    g = auto_git("+topic")
+    g.git(g.repo, "push", "-q", "origin", "HEAD:refs/heads/topic")
+    g.finish()
+    assert g.remote_log() == ["session work", "start"]
+    assert g.git(g.remote, "log", "--format=%s", "refs/heads/topic") == "start"

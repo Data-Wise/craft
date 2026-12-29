@@ -55,7 +55,7 @@ Just finished a release?
 
 | Tier | What It Catches | Fix Mode | Phase |
 |------|----------------|----------|-------|
-| 1 | Core file drift (13 files managed by `bump-version.sh`) | Delegates to `bump-version.sh --verify` | Phase 1 |
+| 1 | Core file drift (15 files managed by `bump-version.sh`) | Delegates to `bump-version.sh --verify` | Phase 1 |
 | 2 | Stale version refs in secondary docs (guides, refcards) | `--fix` auto-corrects via sed | Phase 2 |
 | 2 | Stale test/command counts in docs | Manual review (reported) | Phase 3 |
 | 3 | Content staleness (CHANGELOG vs index.md, README features) | Manual review (never auto-fixed) | Phase 4 |
@@ -133,9 +133,9 @@ These files are NOT managed by `bump-version.sh` but commonly contain version re
 
 ## Previous Version Derivation
 
-The script automatically derives the previous version to search for:
+The script searches for the newest release in `CHANGELOG.md` that is older than the checked version. If the changelog lists none, it falls back to counting down:
 
-| Current Version | Derived Previous | Logic |
+| Current Version | Fallback | Logic |
 |----------------|-----------------|-------|
 | `2.28.3` | `2.28.2` | Decrement patch |
 | `2.28.0` | `2.27.0` | Patch is 0, decrement minor |

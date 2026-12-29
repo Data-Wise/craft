@@ -33,7 +33,7 @@ This issue tracks follow-up on `docs/specs/SPEC-craft-audit-and-next-steps-2026-
 **Also added this session, for reference:**
 
 - `docs/plans/2026-06-30-token-usage-reduction-handoff.md` — session-continuation prompt for resuming `feature/token-usage-reduction` (6 commits, unmerged, blocked on GitHub auth)
-- `docs/internal/GROUNDING-craft.md` — durable paste-at-session-start context prompt (branch workflow, verification scripts, response-format conventions)
+- `docs/internal/GROUNDING-craft.md` — durable paste-at-session-start context prompt (branch workflow, verification scripts)
 - `docs/specs/SPEC-craft-audit-and-next-steps-2026-06-30-REVIEW.md` — review companion to the SPEC
 
 **Branch status:** `feature/token-usage-reduction` is 7 commits ahead of `dev`, fully committed and verified (full pytest suite, `validate-counts.sh`, `bump-version.sh --verify`, `docs-staleness-check.sh`, `governance/checks/status_drift.py` all clean) but **not pushed** — needs `git push -u origin feature/token-usage-reduction` then a PR into `dev`.

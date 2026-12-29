@@ -18,6 +18,10 @@ arguments:
   - name: refine
     description: "Refine the topic via prompt-refiner BEFORE grilling (deliberation-entry command — see prompt-refiner SKILL.md Default Policy). Default-ON for a quoted/bare topic; SKIPPED when the argument is a path (a spec/plan file — nothing to refine). --no-refine to disable."
     required: false
+  - name: no-refine
+    description: Skip the prompt-refiner (opt out of the default refinement step)
+    required: false
+    default: false
   - name: no-tests
     description: "Skip the auto-emitted test-plan section (on by default)"
     required: false

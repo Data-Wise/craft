@@ -15,7 +15,7 @@ For Craft plugins (detected by `.claude-plugin/plugin.json`), invoke the **relea
 - `--dry-run` mode for previewing actions
 - `--skip-surfaces` to bypass the multi-surface version assertion (Step 13.6)
 - Pre-flight validation via `/craft:check --for release` + `pre-release-check.sh`
-- **Multi-surface assertion** (`scripts/verify-surfaces.sh`): one version across marketplace.json, git tag, tap formula, brew-installed, and Code-registered — blocks on disagreement, warns on Desktop/Cowork (one-time manual add)
+- **Multi-surface assertion** (`scripts/verify-surfaces.sh`): one version across every release surface — blocks when marketplace.json, git tag, tap formula, GitHub release or docs site disagrees; only warns for brew-installed, Code-registered and Cowork; Desktop is info only (one-time manual add)
 
 **Trigger:** Say "release", "ship it", "cut a release", or run `/release`
 

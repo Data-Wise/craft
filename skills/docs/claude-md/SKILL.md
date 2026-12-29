@@ -23,7 +23,7 @@ End-to-end management of CLAUDE.md files: scaffold from project-type templates, 
 | Classifying which doc types a feature needs | `doc-classifier` skill |
 | Generating release notes / CHANGELOG | `changelog-automation` skill |
 
-The boundary with `insights-apply`: that skill is the **rule-applier** for one specific source (the `/insights` report → global CLAUDE.md). This skill is the **editor** for the full lifecycle (init/sync/edit) of any CLAUDE.md. They share the underlying sync pipeline (`utils/claude_md_sync.py`) but enter it from different intents.
+The boundary with `insights-apply`: that skill is the **rule-applier** for one specific source (the `/insights` report → global CLAUDE.md). This skill is the **editor** for the full lifecycle (init/sync/edit) of any CLAUDE.md. `insights-apply` appends the approved sections itself and does not run the sync pipeline (`utils/claude_md_sync.py`).
 
 ## Three Phases
 
@@ -128,7 +128,7 @@ Use global for cross-project rules (workflow, git, safety); use project-local fo
 |---|---|
 | `utils/claude_md_detector.py` | Project type detection |
 | `utils/claude_md_template_populator.py` | Lean template variable substitution |
-| `utils/claude_md_sync.py` | 4-phase sync pipeline (also called by `insights-apply`) |
+| `utils/claude_md_sync.py` | 4-phase sync pipeline |
 | `utils/claude_md_optimizer.py` | Budget enforcement + bloat detection |
 | `templates/claude-md/*.md` | Lean templates per project type |
 

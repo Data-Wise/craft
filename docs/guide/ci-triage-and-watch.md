@@ -32,7 +32,7 @@ latest run). It polls `gh run view --json status` every 15s until the run
 completes — **not** `gh pr checks`, which exits 8 while checks are in progress.
 
 ```bash
-/craft:ci:watch 156          # watch PR #156 to completion
+/craft:ci:watch #156         # watch PR #156 to completion
 /craft:ci:watch --bg         # print a copy-paste background-poll snippet, exit now
 /craft:ci:watch --json       # {run_id, workflow, conclusion, next_action}
 ```

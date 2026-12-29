@@ -336,13 +336,13 @@ Works with all craft commands:
 - Routes to `/craft:code:*` for implementation
 - Routes to `/craft:test` for testing
 - Routes to `/craft:docs:changelog` for documentation (docs building/linting/tutorials moved to `/folio:docs:*`)
-- Routes to `/brainstorm` for context gathering
+- Routes to `/craft:brainstorm` for context gathering
 
 ---
 
 ## Orchestrating Brainstorm Sessions
 
-The orchestrator coordinates complex workflows that include context gathering with `/brainstorm`:
+The orchestrator coordinates complex workflows that include context gathering with `/craft:brainstorm`:
 
 ### Example
 
@@ -418,4 +418,4 @@ Flow:
 - **Simple routing:** `/craft:do` - Simpler task routing (no monitoring)
 - **Pre-flight:** `/craft:check` - Validation before actions
 - **Discovery:** `/craft:hub` - Find all commands
-- **Brainstorm:** `/brainstorm` - Context gathering
+- **Brainstorm:** `/craft:brainstorm` - Context gathering

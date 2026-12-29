@@ -270,14 +270,14 @@ class DocsDetector:
         Detect broken internal links
 
         Note: This is a placeholder - actual implementation should use
-        /craft:docs:check-links or lychee
+        /folio:docs:check or lychee
         """
         # Placeholder - would normally integrate with linkcheck tool
         return DetectionResult(
             "Broken Links",
             False,
             0,
-            details="Use /craft:docs:check-links for link validation"
+            details="Use /folio:docs:check for link validation"
         )
 
     def detect_stale_examples(self) -> DetectionResult:

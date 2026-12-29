@@ -56,7 +56,7 @@ Open any project directory in Claude Code. Craft auto-detects your project type 
 │    /craft:do <task>     AI routes to best workflow       │
 │    /craft:check         Pre-flight validation            │
 ├──────────────────────────────────────────────────────────┤
-│ CODE (13)  ARCH (4)  TEST (0)  PLAN (1)  DIST (2)        │
+│ CODE (13)  ARCH (4)  TEST (1)  PLAN (1)  DIST (2)        │
 │ CI (8)     DOCS (2)  SITE (1)  ...                       │
 └──────────────────────────────────────────────────────────┘
 ```

@@ -234,7 +234,11 @@ GitHub context values like `${{ github.event.inputs.version }}` in `run:` blocks
 
 ```bash
 # Uses sha256sum (not shasum) — standard on Ubuntu CI runners
-SHA256=$(curl -sL --retry 3 --retry-delay 2 "$URL" | sha256sum | cut -d' ' -f1)
+# Download to a file first, so an error page is never hashed
+TARBALL=$(mktemp)
+curl -fsSL --retry 3 --retry-delay 2 -o "$TARBALL" "$URL" && tar -tzf "$TARBALL" >/dev/null ||
+    { echo "ERROR: could not download a valid tarball"; exit 1; }
+SHA256=$(sha256sum "$TARBALL" | cut -d' ' -f1)
 
 # Guard: validate 64 hex characters
 if [ -z "$SHA256" ] || [ ${#SHA256} -ne 64 ]; then

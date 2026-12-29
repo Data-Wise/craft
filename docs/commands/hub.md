@@ -54,7 +54,7 @@ The hub reads the current project before it draws the menu:
 │   /craft:code:refactor             /craft:arch:review                   │
 │   /craft:code:test-gen             /craft:arch:diagram                  │
 │   /craft:code:deps-audit                                                │
-│   /craft:code:deps-check         TEST (0)                               │
+│   /craft:code:deps-check         TEST (1)                               │
 │   /craft:code:docs-check           /craft:test [mode]                   │
 │   /craft:code:demo                                                      │
 │   /craft:code:release            PLAN (1)                               │
@@ -233,7 +233,7 @@ Command                  | Description                    | Modes
 ### `/craft:hub test`
 
 ```
-TEST COMMANDS (0) - Unified Testing
+TEST COMMANDS (1) - Unified Testing
 ─────────────────────────────────────────────────────────────────────────
 Command                  | Description                    | Modes
 ─────────────────────────┼────────────────────────────────┼─────────────
@@ -479,7 +479,7 @@ Pipeline: pre-flight -> bump -> commit -> PR -> merge ->
           GitHub release -> Homebrew tap -> docs deploy -> sync dev ->
           verify CI on main -> downstream verification
 
-Version bump: bump-version.sh syncs version across 13 files atomically
+Version bump: bump-version.sh syncs version across 15 files atomically
 ```
 
 ---

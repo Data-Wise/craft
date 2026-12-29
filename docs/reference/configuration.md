@@ -64,7 +64,7 @@ Execution modes can be customized per project.
 
 ## Version Sync
 
-Version is managed across 13 files atomically using `bump-version.sh`:
+Version is managed across 15 files atomically using `bump-version.sh`:
 
 ```bash
 ./scripts/bump-version.sh 4.9.0        # Full bump

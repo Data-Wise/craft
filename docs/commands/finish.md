@@ -94,12 +94,13 @@ After Option A, automatically commits and pushes:
 - Stages specific changed files (never `git add -A`)
 - Generates commit message from session summary
 - Pushes to current branch with `-u` flag
-- If behind remote: attempts `git pull --rebase` first
+- If the remote has newer commits: fetches them and rebases your new commit on top first
 
 **Safety constraints:**
 
 - Never force-pushes
-- Skips entirely on `main` branch
+- Skips entirely on `main` and `master`, and when no branch is checked out
+- Never pushes when the commit failed; undoes a rebase that conflicts and keeps your commit
 - Only pushes current branch
 - Reports errors gracefully without blocking .STATUS update
 

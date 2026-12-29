@@ -74,7 +74,13 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
           TARBALL_URL="https://github.com/Data-Wise/craft/archive/refs/tags/v${VERSION}.tar.gz"
-          SHA256=$(curl -sL --retry 3 --retry-delay 2 "$TARBALL_URL" | sha256sum | cut -d' ' -f1)
+          TARBALL="$RUNNER_TEMP/craft.tar.gz"
+          # Save to a file and check it is a real archive, so an error page is never hashed
+          if ! curl -fsSL --retry 3 --retry-delay 2 -o "$TARBALL" "$TARBALL_URL" || ! tar -tzf "$TARBALL" > /dev/null; then
+            echo "::error::Could not download a valid tarball from $TARBALL_URL"
+            exit 1
+          fi
+          SHA256=$(sha256sum "$TARBALL" | cut -d' ' -f1)
 
           # Validate SHA256 is not empty (download failed)
           if [ -z "$SHA256" ] || [ ${#SHA256} -ne 64 ]; then
@@ -140,6 +146,9 @@ jobs:
           m = json.load(open('generator/manifest.json'))
           formulas = m.get('formulas', m)
           craft = formulas['craft']
+          # A formula revision only belongs to the version it was bumped for
+          if craft.get('version') != os.environ['VERSION']:
+              craft.pop('revision', None)
           craft['version'] = os.environ['VERSION']
           craft['sha256'] = os.environ['SHA256']
           craft['desc'] = f"Full-stack developer toolkit for Claude Code with {os.environ['CMD_COUNT']} commands"

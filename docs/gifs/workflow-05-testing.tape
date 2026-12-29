@@ -1,5 +1,5 @@
 # VHS Tape for Testing Workflow
-# Demonstrates /craft:test:run command
+# Demonstrates /craft:test command
 
 Output docs/gifs/workflow-05-testing.gif
 
@@ -20,7 +20,7 @@ Sleep 1s
 Enter
 Sleep 500ms
 
-Type "/craft:test:run debug"
+Type "/craft:test debug"
 Sleep 500ms
 Enter
 Sleep 2s

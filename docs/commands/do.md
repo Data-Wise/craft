@@ -57,7 +57,7 @@ Analyzes your natural language task description and automatically routes to the 
 
 **Memory + Insights aware (v2.31.0):** Before routing, checks MEMORY.md for relevant learnings and recent session facets for friction patterns. Both are advisory notes — they inform routing but never override user intent. Zero overhead when no data exists.
 
-**Pipeline suggestion (v2.31.0):** For complex features (score >= 6) with no existing spec, suggests the full pipeline: `/brainstorm` → spec → worktree. If a matching spec exists, offers to create a worktree with ORCHESTRATE plan. Suggestions are advisory — user can always decline.
+**Pipeline suggestion (v2.31.0):** For complex features (score >= 6) with no existing spec, suggests the full pipeline: `/craft:brainstorm` → spec → worktree. If a matching spec exists, offers to create a worktree with ORCHESTRATE plan. Suggestions are advisory — user can always decline.
 
 ---
 
@@ -209,7 +209,7 @@ Note: No spec found for "user authentication"
 | Be specific | "add OAuth2 login" vs "add auth" |
 | Use domain keywords | auth, api, ui, db |
 | Add mode hint if needed | "thoroughly test the api" |
-| Create specs for complex features | `/brainstorm f s "feature"` |
+| Create specs for complex features | `/craft:brainstorm f s "feature"` |
 
 ---
 
@@ -218,7 +218,7 @@ Note: No spec found for "user authentication"
 | Issue | Solution |
 |-------|----------|
 | Wrong commands selected | Be more specific in task description |
-| Spec not found | Create one with `/brainstorm save "topic"` |
+| Spec not found | Create one with `/craft:brainstorm save "topic"` |
 | Commands failing | Run individual commands for detailed errors |
 | Missing dependencies | Run `/craft:check` first |
 

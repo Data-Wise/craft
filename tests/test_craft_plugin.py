@@ -581,21 +581,20 @@ EXPECTED_CHECK_ARGUMENTS = [
     {
         "name": "version",
         "description": (
-            "Run version sync validator only (Tier 1 files: plugin.json + 12 mechanically-synced refs). "
-            "Use mode=thorough for Tier 2 sweep, mode=release for fatal-on-drift (NEW in v2.33.0)"
+            "Run version sync validator only (Tier 1 files: plugin.json + 14 mechanically-synced refs). "
+            "Drift is a warning; with --for release or --for deploy it fails the check (NEW in v2.33.0)"
         ),
         "required": False,
         "default": False,
     },
 ]
-# Re-pinned for a1fe6c62b (2026-07-29), the round-4 stale-reference sweep,
-# which edited check.md but left this constant stale. Reviewed: that commit
-# changed 4 prose lines only -- /craft:docs:lint -> /folio:docs:lint and
-# /craft:docs:check-links -> /folio:docs:check-links (both moved in the folio
-# split), plus rewording the insights pointer to the brainstorm-insights
-# skill. No change to the contract this tripwire guards (arguments,
-# replaced-by, absence of skills/check/), all of which still assert above.
-EXPECTED_NORMALIZED_CHECK_SHA256 = "28466b48d46cc73d40346352d774661bef1478f89e81ab51f578e9ab37c320c1"
+# Re-pinned 2026-12-29 for the website-audit text fixes. Reviewed: the `version`
+# argument description no longer names modes that do not exist and counts the 14
+# files bump-version.sh syncs besides plugin.json, the CRAFT_MODE
+# table drops the `release` mode, the validator run instruction says to run the
+# bash block, and /folio:docs:check-links became /folio:docs:check. Argument
+# names, defaults, and replaced-by are unchanged and still asserted below.
+EXPECTED_NORMALIZED_CHECK_SHA256 = "128171f8a01a652ac297b9e10c0049f136bc4bd1328aa3fb6397f735411e2720"
 
 
 def test_check_command_contract_only_changes_canonical_skill_path():

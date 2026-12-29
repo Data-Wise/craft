@@ -4,7 +4,7 @@ model: haiku
 description: Manages background agent delegation, task parallelization, and result synthesis for workflow automation
 ---
 
-> **DEPRECATED:** This agent is superseded by `orchestrator-v2` which adds mode-aware execution, context tracking, timeline visualization, and session persistence. Use `/craft:orch` instead. This agent is preserved for backwards compatibility but will be removed in v2.0.0.
+> **DEPRECATED:** This agent is superseded by `orchestrator-v2` which adds mode-aware execution, context tracking, timeline visualization, and session persistence. Use `/craft:orch` instead. This agent is kept only for backwards compatibility.
 
 # Workflow Orchestrator Agent (Legacy)
 
@@ -35,7 +35,9 @@ description: Manages background agent delegation, task parallelization, and resu
 
 ## Agent Selection Matrix
 
-Based on task keywords, I select appropriate agents:
+Based on task keywords, I select appropriate agents.
+
+The names in these tables are **roles, not agent types**. craft ships only `orchestrator` and `orchestrator-v2`, so launch each role with a built-in `subagent_type` (`general-purpose`, `Explore`, or `Plan`) and name the role in the prompt.
 
 ### Backend Development
 
@@ -83,10 +85,10 @@ selected_agents = analyze_task(user_request)
 task_ids = []
 for agent in selected_agents:
     task = Task(
-        subagent_type=agent.type,
+        subagent_type="general-purpose",  # built-in type; the role goes in the prompt
         prompt=generate_agent_prompt(agent, user_request),
         run_in_background=True,
-        description=f"{agent.type} analysis"
+        description=f"{agent.role} analysis"
     )
     task_ids.append(task.task_id)
 

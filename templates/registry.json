@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Template registry for /craft:test:gen — maps project types to templates and detection rules",
+  "description": "Template registry for /craft:code:test-gen — maps project types to templates and detection rules",
   "version": "1.0.0",
   "types": {
     "plugin": {

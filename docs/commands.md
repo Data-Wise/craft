@@ -173,7 +173,7 @@ Triage a failing or stuck CI check — classify it as diff-caused, pre-existing,
 Poll a CI run to completion, then route the next action — suggest a merge when green, or hand off to `/craft:ci:triage` when red. Supports `--bg` for a copy-paste background poll.
 
 ```bash
-/craft:ci:watch 154
+/craft:ci:watch #154
 /craft:ci:watch --bg
 /craft:ci:watch --json
 ```

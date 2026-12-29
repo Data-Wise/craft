@@ -527,7 +527,7 @@ flowchart TD
 ```
 Task: "add authentication with OAuth2, sessions, and comprehensive tests"
 Score: 6/10
-Factors: Multi-step (+2), Cross-category security/test (+2), Multi-file, inferred from scope (+2)
+Factors: Multi-step (+2), Cross-category security/test (+2), High-complexity keyword (+2)
 Routing: agent (the script's label for 4-7; /craft:do runs a command sequence)
 ```
 
@@ -563,7 +563,7 @@ python3 utils/complexity_scorer.py
 1. **Independent Factors:** Each factor is evaluated independently; multiple factors can trigger
 2. **Capped at 10:** Maximum score is 10 (multiple factors can exceed this)
 3. **Keyword-Based:** Uses regex and keyword matching (no external ML dependencies)
-4. **Explainability:** `explain_score()` lists the main factors (factors 6 and 7 count toward the score but are not listed)
+4. **Explainability:** `explain_score()` lists every factor that added to the score
 
 ---
 

@@ -109,7 +109,6 @@ Filter tests by tier or domain using pytest markers defined in `pyproject.toml`:
 
 ```bash
 /craft:test --coverage              # Coverage report to terminal
-/craft:test --coverage --report html  # HTML report (htmlcov/)
 /craft:test unit --coverage         # Coverage for unit tests only
 ```
 
@@ -137,8 +136,6 @@ Watch mode re-runs affected tests when source files change. Press `q` to quit.
 
 ```bash
 /craft:test debug                   # Full debug output
-/craft:test debug --pdb             # Drop into debugger on failure
-/craft:test debug --last            # Re-run last failed tests
 ```
 
 Debug mode enables:
@@ -171,8 +168,8 @@ When this command runs:
 ### pytest Command Construction
 
 ```python
-# Base command
-cmd = ["python3", "-m", "pytest", "tests/"]
+# Base command (a given path replaces the default tests/)
+cmd = ["python3", "-m", "pytest", path or "tests/"]
 
 # Add mode flags
 if mode == "default":
@@ -195,10 +192,6 @@ if filter:
 # Add coverage
 if coverage:
     cmd += ["--cov", "--cov-report=term"]
-
-# Add path
-if path:
-    cmd[-1] = path  # Replace tests/ with specific path
 ```
 
 ## Examples

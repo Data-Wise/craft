@@ -58,7 +58,7 @@ stages:
     agent: { role: verifier, output_schema: { confirmed: "boolean" } }
   - id: synthesize
     type: agent
-    role: docs-architect
+    role: synthesizer
     input: ${verify.*}
 ```
 
@@ -70,7 +70,7 @@ pipeline(
   agent("decompose", { role: "task-analyzer" }),
   parallel(map("decompose.dimensions", agent("cover", { role: "reviewer" }))),
   parallel(flatMap("cover[].findings", fan(2, agent("verify", { role: "verifier" })))),
-  agent("synthesize", { role: "docs-architect" })
+  agent("synthesize", { role: "synthesizer" })
 );
 ```
 
@@ -90,7 +90,7 @@ DRY RUN: code-review-sweep  (run-wide ceiling: 16)
   1. decompose: agent -> task-analyzer
   2. cover: parallel xN over ${decompose.dimensions} -> reviewer
   3. verify: parallel xN over ${cover[].findings}, fan 2 -> verifier
-  4. synthesize: agent -> docs-architect
+  4. synthesize: agent -> synthesizer
 ```
 
 `xN` means the fan-out width is **only known at runtime** (it depends on how

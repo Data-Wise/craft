@@ -34,7 +34,7 @@ Run continuous integration checks locally before pushing.
 /craft:ci:local                    # Full CI suite
 /craft:ci:local --quick            # Skip slow checks
 /craft:ci:local --fix              # Auto-fix issues
-/craft:ci:local --only tests       # Run specific check
+/craft:ci:local --only test        # Run specific check
 /craft:ci:local --dry-run          # Preview checks
 /craft:ci:local --quick -n         # Preview quick mode
 ```
@@ -176,7 +176,7 @@ Preview CI checks that will be performed:
 /craft:ci:local --fix
 
 # Run only tests
-/craft:ci:local --only tests
+/craft:ci:local --only test
 ```
 
 ## Output

@@ -24,9 +24,6 @@ replaced-by: "skills/workflow/prompt-refiner/"
    prompt. With no downstream command (standalone `/refine "..."`), stop
    after the confirm step regardless of which option is chosen — there is no
    caller to hand the result to.
-   > Note: `prompt-refiner` won't appear in the Skill tool's available-skill
-   > list (it's a nested, non-command-shaped skill) — invoke it by reading
-   > the file directly, not by guessing a Skill-tool name.
 2. **Do not reimplement here.** Any change to `/refine` behavior — including
    the optional `--explain` rationale mode — must be made in the skill, never
    duplicated into this shim.

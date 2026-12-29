@@ -1,9 +1,9 @@
 
-# /craft:docs:claude-md:init - Create Lean CLAUDE.md
+# CLAUDE.md init phase - Create Lean CLAUDE.md
 
 Generate a new CLAUDE.md file tailored to your project type with auto-populated values. Enforces < 150 line budget using lean templates and pointer architecture.
 
-**This command follows the "Show Steps First" pattern** - it always previews the generated content before creating the file.
+**This phase follows the "Show Steps First" pattern** - it always previews the generated content before creating the file.
 
 ## What It Does
 
@@ -32,7 +32,7 @@ else:
 
 ## Show Steps First Pattern
 
-This command ALWAYS shows a preview before creating files.
+This phase ALWAYS shows a preview before creating files.
 
 ### Step 1: Detect Project Type
 
@@ -134,8 +134,8 @@ Unpopulated variables (manual editing needed):
   - tagline (line 3)
 
 Next steps:
-  1. Edit unpopulated: /craft:docs:claude-md:edit
-  2. Validate: /craft:docs:claude-md:sync
+  1. Edit unpopulated: ask "edit CLAUDE.md"
+  2. Validate: ask "sync CLAUDE.md"
   3. Commit: git add CLAUDE.md
 ```
 
@@ -191,15 +191,15 @@ If CLAUDE.md already exists and `--force` is not set:
 File: $(pwd)/CLAUDE.md
 Lines: 329
 
-Use --force to overwrite, or use /craft:docs:claude-md:sync to update.
+Use --force to overwrite, or ask "sync CLAUDE.md" to update.
 ```
 
-The init command does NOT update existing files. Use `/craft:docs:claude-md:sync` instead.
+Init does NOT update existing files. Ask "sync CLAUDE.md" instead.
 
 ## Force Overwrite
 
-```bash
-/craft:docs:claude-md:init --force
+```text
+ask "create CLAUDE.md --force"
 ```
 
 Creates a backup at `.CLAUDE.md.backup` before overwriting.
@@ -208,8 +208,8 @@ Creates a backup at `.CLAUDE.md.backup` before overwriting.
 
 Preview template without creating file:
 
-```bash
-/craft:docs:claude-md:init --dry-run
+```text
+ask "create CLAUDE.md --dry-run"
 ```
 
 ## Detection Priority
@@ -224,22 +224,22 @@ Found indicators for:
   2. R Package (DESCRIPTION) [confidence: 70%]
 
 Using: Craft Plugin (highest confidence)
-Override with: /craft:docs:claude-md:init --type r-package
+Override with: ask "create CLAUDE.md --type r-package"
 ```
 
 ## Integration
 
 ### After Init
 
-```bash
+```text
 # Step 1: Create from lean template
-/craft:docs:claude-md:init
+ask "create CLAUDE.md"
 
 # Step 2: Edit any gaps
-/craft:docs:claude-md:edit
+ask "edit CLAUDE.md"
 
 # Step 3: Sync and validate
-/craft:docs:claude-md:sync
+ask "sync CLAUDE.md"
 
 # Step 4: Commit
 git add CLAUDE.md && git commit -m "docs: init CLAUDE.md from template"
@@ -279,15 +279,11 @@ Options:
 **Budget Validation:**
 
 - Post-creation check: if generated file > 150 lines, warns user
-- Suggests running `/craft:docs:claude-md:sync --optimize`
+- Suggests asking "sync CLAUDE.md --optimize"
 
-## Related Commands
+## Related Phases
 
-| Command | Purpose |
+| Ask | Purpose |
 |---------|---------|
-| `/craft:docs:claude-md:sync` | Update existing CLAUDE.md + audit + fix |
-| `/craft:docs:claude-md:edit` | Interactive editing with iA Writer |
-
-## Migration Note
-
-This command replaces `/craft:docs:claude-md:scaffold`. The old command still works as a deprecation alias but will be removed in v2.13.0.
+| "sync CLAUDE.md" | Update existing CLAUDE.md + audit + fix |
+| "edit CLAUDE.md" | Interactive editing with iA Writer |

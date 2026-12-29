@@ -1,6 +1,6 @@
 # Claude Code Token Reduction — Research & Plan
 
-**For:** Stat-Wise (Davood Tofighi) · **Date:** 2026-06-30 · **Scope:** craft plugin + dev-tools workflow
+**Date:** 2026-06-30 · **Scope:** craft plugin + dev-tools workflow
 
 ---
 

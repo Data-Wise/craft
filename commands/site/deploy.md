@@ -171,7 +171,7 @@ Live site: https://data-wise.github.io/craft/
 
 Note: It may take 1-2 minutes to update.
 
-💡 Check deployment status: /craft:ci:local
+💡 Check deployment status: /craft:ci:status
 ```
 
 ## GitHub Pages Setup
@@ -188,7 +188,7 @@ To enable:
 4. Branch: gh-pages / (root)
 5. Save
 
-Or run: gh repo edit --enable-pages
+Or run: gh api -X POST 'repos/{owner}/{repo}/pages' -f 'source[branch]=gh-pages' -f 'source[path]=/'
 ```
 
 ## Troubleshooting

@@ -40,7 +40,7 @@ Two complementary validations run:
 **What runs:**
 
 - Full pytest suite (unit + integration + e2e)
-- `pre-release-check.sh` validates version consistency across 13 files
+- `pre-release-check.sh` validates version consistency across 15 files
 
 ## Step 3: Version Bump
 
@@ -48,7 +48,7 @@ Two complementary validations run:
 ./scripts/bump-version.sh 2.28.0
 ```
 
-Updates 13 files atomically: `plugin.json`, `marketplace.json`, `package.json`, `CLAUDE.md`, `README.md`, `docs/index.md`, `docs/REFCARD.md`, `mkdocs.yml`, `.STATUS`, and more.
+Updates 15 files atomically: `plugin.json`, `marketplace.json`, `package.json`, `package-lock.json`, `CLAUDE.md`, `README.md`, `docs/index.md`, `docs/REFCARD.md`, `mkdocs.yml`, `.STATUS`, and more.
 
 ## Steps 4-5: Commit, Push, Create PR
 

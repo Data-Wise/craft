@@ -76,7 +76,7 @@ prompts.
 │                                                     │
 │ Release:                                            │
 │   /craft:code:release      CRAN submission prep    │
-│   /craft:site:build        pkgdown site            │
+│   /craft:site:deploy       deploy docs site        │
 │                                                     │
 ╰─────────────────────────────────────────────────────╯
 ```
@@ -264,21 +264,22 @@ prompts.
 → Use /craft:ci:local for full CI simulation
 
 /craft:smart-help "what commands are available?"
-→ Use /craft:hub to see all 115 commands
+→ Use /craft:hub to see all commands
 ```
 
 ## Quick Reference
 
 | Category | Commands | For |
 |----------|----------|-----|
-| **Code** | lint, coverage, deps-check, ci-local | Development |
-| **Test** | run, watch, coverage, debug | Testing |
+| **Code** | lint, debug, refactor, deps-check | Development |
+| **CI** | local, fix, status, watch | CI checks |
+| **Test** | `/craft:test` (`debug`, `--watch`, `--coverage`) | Testing |
 | **Arch** | analyze, plan, review, diagram | Design |
-| **Orchestrate** | orchestrate, drive, workflow | Multi-agent execution |
-| **Plan** | feature, sprint, roadmap | Planning |
-| **Docs** | sync, changelog, validate | Documentation |
-| **Site** | init, build, preview, deploy | Doc sites |
-| **Git** | branch, sync, clean, recap | Git workflow |
+| **Orchestrate** | orch, drive, workflow | Multi-agent execution |
+| **Plan** | plan, feature | Planning |
+| **Docs** | update, changelog | Documentation |
+| **Site** | deploy | Doc sites |
+| **Git** | issue-check (branch, sync, clean, recap: ask the dev/git skill) | Git workflow |
 
 ## Integration
 

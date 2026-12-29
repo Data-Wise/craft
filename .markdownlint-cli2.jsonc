@@ -1,6 +1,7 @@
 {
   // Ignore patterns for markdownlint-cli2
   "ignores": [
+    "templates/claude-md/plugin-template.md",
     ".pytest_cache/**",
     "node_modules/**"
   ]

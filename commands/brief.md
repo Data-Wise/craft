@@ -139,7 +139,7 @@ Examples — CORRECT:
 ```
 ssh hopper && sbatch submit_p4.sh
 Open missingmed/R/bound_estimator.R:89 and add NULL guard before lapply
-git rebase origin/dev && git push --force-with-lease feature/wasserstein-pmed
+git rebase origin/dev && git push --force-with-lease origin feature/wasserstein-pmed
 ```
 
 Examples — WRONG:

@@ -1,5 +1,8 @@
 
-# /craft:dist:marketplace - Marketplace Distribution
+# Marketplace Distribution
+
+> There is no slash command for this. Ask for the action by name (for example "marketplace validate")
+> and the `dist-extras` skill runs it.
 
 ## Table of Contents
 
@@ -18,21 +21,21 @@ Claude Code marketplace distribution management. Generate, validate, test, and p
 
 ## Quick Start
 
-```bash
+```text
 # Validate marketplace config (default)
-/craft:dist:marketplace
+marketplace
 
 # Initialize marketplace.json for first time
-/craft:dist:marketplace init
+marketplace init
 
 # Test local install cycle
-/craft:dist:marketplace test
+marketplace test
 
 # Publish to marketplace
-/craft:dist:marketplace publish
+marketplace publish
 ```
 
-## /craft:dist:marketplace init
+## marketplace init
 
 Generate `.claude-plugin/marketplace.json` from existing `plugin.json`.
 
@@ -85,7 +88,7 @@ Generate `.claude-plugin/marketplace.json` from existing `plugin.json`.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ /craft:dist:marketplace init                                │
+│ marketplace init                                            │
 ├─────────────────────────────────────────────────────────────┤
 │ Plugin: craft v2.18.0                                       │
 │ Author: Data-Wise <dt@stat-wise.com>                        │
@@ -101,7 +104,7 @@ Generate `.claude-plugin/marketplace.json` from existing `plugin.json`.
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## /craft:dist:marketplace validate
+## marketplace validate
 
 Validate marketplace configuration and plugin structure.
 
@@ -111,7 +114,7 @@ Validate marketplace configuration and plugin structure.
 
    ```
    ERROR: .claude-plugin/marketplace.json not found
-   Run /craft:dist:marketplace init to create it
+   Run marketplace init to create it
    ```
 
 2. **Run plugin validation** - Execute `claude plugin validate .` and capture output
@@ -136,7 +139,7 @@ Validate marketplace configuration and plugin structure.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ /craft:dist:marketplace validate                            │
+│ marketplace validate                                        │
 ├─────────────────────────────────────────────────────────────┤
 │ marketplace.json .......................... FOUND            │
 │ claude plugin validate . .................. PASSED           │
@@ -152,7 +155,7 @@ Validate marketplace configuration and plugin structure.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ /craft:dist:marketplace validate                            │
+│ marketplace validate                                        │
 ├─────────────────────────────────────────────────────────────┤
 │ marketplace.json .......................... FOUND            │
 │ claude plugin validate . .................. 2 ERRORS         │
@@ -167,7 +170,7 @@ Validate marketplace configuration and plugin structure.
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## /craft:dist:marketplace test
+## marketplace test
 
 Run a local install/uninstall cycle to verify the plugin works via marketplace.
 
@@ -176,7 +179,7 @@ Run a local install/uninstall cycle to verify the plugin works via marketplace.
 1. **Run validate** - Execute the validate subcommand first (fail fast on errors)
 
    ```
-   Running /craft:dist:marketplace validate ...
+   Running marketplace validate ...
    ```
 
    If validate fails, stop and report errors. Do not proceed to install.
@@ -213,7 +216,7 @@ Run a local install/uninstall cycle to verify the plugin works via marketplace.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ /craft:dist:marketplace test                                │
+│ marketplace test                                            │
 ├─────────────────────────────────────────────────────────────┤
 │ Step 1: Validate ......................... PASSED            │
 │ Step 2: Install (local) .................. PASSED            │
@@ -231,7 +234,7 @@ Run a local install/uninstall cycle to verify the plugin works via marketplace.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ /craft:dist:marketplace test                                │
+│ marketplace test                                            │
 ├─────────────────────────────────────────────────────────────┤
 │ Step 1: Validate ......................... PASSED            │
 │ Step 2: Install (local) .................. PASSED            │
@@ -254,7 +257,7 @@ Run a local install/uninstall cycle to verify the plugin works via marketplace.
 - Local install uses `./` path, not the remote GitHub URL
 - If `claude` CLI is not available, report and skip Steps 2-6
 
-## /craft:dist:marketplace publish
+## marketplace publish
 
 Push to GitHub to make the plugin available via marketplace.
 
@@ -263,7 +266,7 @@ Push to GitHub to make the plugin available via marketplace.
 1. **Run validate** - Execute the validate subcommand first (fail fast)
 
    ```
-   Running /craft:dist:marketplace validate ...
+   Running marketplace validate ...
    ```
 
    If validate fails, stop and report errors.
@@ -280,7 +283,7 @@ Push to GitHub to make the plugin available via marketplace.
    ERROR: Working tree is not clean
    Uncommitted changes:
      M .claude-plugin/marketplace.json
-     M commands/dist/marketplace.md
+     M README.md
    Commit changes before publishing.
    ```
 
@@ -324,7 +327,7 @@ Push to GitHub to make the plugin available via marketplace.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ /craft:dist:marketplace publish                             │
+│ marketplace publish                                         │
 ├─────────────────────────────────────────────────────────────┤
 │ Validate ............................... PASSED              │
 │ Working tree ........................... CLEAN               │
@@ -387,4 +390,4 @@ The `/release` skill handles marketplace automatically:
 - `/craft:dist:homebrew` - Homebrew formula automation
 - `/craft:check` - Pre-flight validation
 - `/release` - End-to-end release pipeline
-- `/craft:dist:curl-install` - Generate curl-based installation scripts for GitHub releases
+- `curl-install` - Generate curl-based installation scripts for GitHub releases

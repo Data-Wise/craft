@@ -338,7 +338,7 @@ User invokes /craft:check
 - `lint-check.md` - Multi-language linting
 - `skill-standards-check.md` - Audit skills/**/SKILL.md against Anthropic's skill standards (advisory below release, blocking at the release tier)
 - `test-coverage.md` - Mode-aware coverage thresholds
-- `version-check.md` - Validate version string consistency across all Tier 1 files (13 files, plugin.json is source of truth)
+- `version-check.md` - Validate version string consistency across all Tier 1 files (15 files, plugin.json is source of truth)
 
 **Example:**
 

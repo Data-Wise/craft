@@ -1,5 +1,5 @@
 
-# /craft:check:gen-validator - Validator Template Generator
+# Validator Template Generator
 
 ## Table of Contents
 
@@ -9,15 +9,18 @@ Generate a custom validator template for the `/craft:check` hot-reload system.
 
 ## Usage
 
-```bash
+There is no command for this. Ask in plain words and the `preflight-check` skill
+writes the file:
+
+```text
 # Generate basic validator template
-/craft:check:gen-validator security-audit
+create a validator called security-audit
 
 # Generate multi-language validator
-/craft:check:gen-validator performance-check --languages "python,javascript,go"
+create a validator called performance-check for python, javascript, and go
 
-# Interactive mode with guided prompts
-/craft:check:gen-validator my-validator --interactive
+# Guided prompts
+create a validator, and ask me for the details
 ```
 
 ## What Gets Generated
@@ -74,7 +77,7 @@ tools:
 
 ## Interactive Mode
 
-When using `--interactive`, you'll be prompted for:
+When you ask for guided prompts, you'll be asked for:
 
 ```
 ╭─ Validator Generator (Interactive Mode) ────────────╮
@@ -93,9 +96,8 @@ When using `--interactive`, you'll be prompted for:
 │    (Comma-separated, e.g., bandit, semgrep)         │
 │                                                      │
 │ 5. Mode thresholds:                                 │
-│    debug: _______ (default: low)                    │
 │    default: _____ (default: medium)                 │
-│    optimize: ____ (default: high)                   │
+│    thorough: ____ (default: medium)                 │
 │    release: _____ (default: very-high)              │
 │                                                      │
 │ 6. Auto-detect logic:                               │
@@ -109,8 +111,8 @@ When using `--interactive`, you'll be prompted for:
 
 ## Example: Security Audit Validator
 
-```bash
-/craft:check:gen-validator security-audit --languages "python,javascript"
+```text
+create a validator called security-audit for python and javascript
 ```
 
 Generates:
@@ -164,13 +166,10 @@ if command -v bandit &> /dev/null; then
     echo "Running bandit security scan..."
 
     case "$CRAFT_MODE" in
-        debug)
-            bandit -r . -ll  # Low severity and above
+        default|thorough)
+            bandit -r . -ll  # Medium severity and above
             ;;
-        default)
-            bandit -r . -l   # Medium severity and above
-            ;;
-        optimize|release)
+        release)
             bandit -r . -lll # High severity only
             ;;
     esac
@@ -191,13 +190,10 @@ if [ -f "package.json" ]; then
     echo "Running npm audit..."
 
     case "$CRAFT_MODE" in
-        debug)
-            npm audit --audit-level=low
-            ;;
-        default)
+        default|thorough)
             npm audit --audit-level=moderate
             ;;
-        optimize|release)
+        release)
             npm audit --audit-level=high
             ;;
     esac
@@ -229,9 +225,8 @@ fi
 
 | Mode | Severity Level | Fail On |
 |------|----------------|---------|
-| debug | Low+ | No (report only) |
 | default | Medium+ | Yes (medium+) |
-| optimize | High | Yes (high only) |
+| thorough | Medium+ | Yes (medium+) |
 | release | High | Yes (high only) |
 
 ```
@@ -253,19 +248,15 @@ fi
 ### 2. Mode-Aware Behavior
 
 ```bash
-# Adjust behavior based on mode
+# Adjust behavior based on mode (/craft:check sends default, thorough, or release)
 case "$CRAFT_MODE" in
-    debug)
-        # Verbose, all issues, non-blocking
-        mytool --all --verbose || true
-        ;;
     default)
         # Standard checks
         mytool --warnings
         ;;
-    optimize)
-        # Fast checks, errors only
-        mytool --errors-only --fast
+    thorough)
+        # All issues
+        mytool --all --verbose
         ;;
     release)
         # Comprehensive, strict
@@ -375,8 +366,8 @@ curl -o .claude-plugin/skills/validation/<name>.md \
 # Verify frontmatter
 head -20 .claude-plugin/skills/validation/<name>.md
 
-# Test validator
-CRAFT_MODE=default bash .claude-plugin/skills/validation/<name>.md
+# Read the bash block in its Implementation section before you run it.
+# Test it by running that block with CRAFT_MODE=default exported.
 
 # Use with /craft:check
 /craft:check  # Auto-detects new validator
@@ -426,5 +417,5 @@ Generated validators are automatically discovered:
 
 - `/craft:check` - Run all validators
 - `/craft:check --dry-run` - Preview validators
-- [Validator Best Practices](https://data-wise.github.io/craft/validators/)
+- [Validator Best Practices](https://data-wise.github.io/craft/VALIDATOR-BEST-PRACTICES/)
 - [GitHub Validator Marketplace](https://github.com/topics/craft-plugin-validator)

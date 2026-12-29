@@ -34,7 +34,9 @@ path. Three values to settle first, and use in every step:
 - `<dir>`: a new folder from `mktemp -d`, so that two runs never mix their files.
 - `<base>`: the repo's integration branch, the branch its feature branches merge into
   (often `dev`, otherwise `main`). It must be a branch name (`dev`, `origin/dev`), never a
-  commit, a tag or an expression such as `dev~0`.
+  commit, a tag or an expression such as `dev~0`. Either form means the branch on `origin`: Step 2
+  fetches it first, because a local copy may miss a revert, or hold a merge that was never pushed.
+  Only a repo without a remote called `origin` is checked against its local `<base>`.
 - `<owner/name>`: from `gh repo view --json nameWithOwner -q .nameWithOwner`. If that fails or
   prints nothing, skip the issue steps and say so. Never run them with an empty name.
 
@@ -68,16 +70,26 @@ silent-skip gap where `gh pr merge --delete-branch` fails on a
 worktree-locked branch with no clear error:
 
 ```bash
-bash -c 'source "$1/lib/git-utils.sh" &&
-  worktree_clean_dry_run "$2" > "$3/worktrees.jsonl" &&   # FIRST
-  branch_cleanup_dry_run "$2" > "$3/branches.jsonl"       # SECOND
+bash -c 'base="$2"
+  if git remote get-url origin >/dev/null 2>&1; then
+    base="refs/remotes/origin/${2#origin/}"
+    GIT_TERMINAL_PROMPT=0 git fetch --quiet --prune origin ||
+      { echo "not checked: could not fetch origin" >&2; exit 1; }
+    git show-ref --verify --quiet "$base" ||
+      { echo "not checked: origin has no branch ${2#origin/}" >&2; exit 1; }
+  fi
+  source "$1/lib/git-utils.sh" &&
+  worktree_clean_dry_run "$base" > "$3/worktrees.jsonl" &&   # FIRST
+  branch_cleanup_dry_run "$base" > "$3/branches.jsonl"       # SECOND
 ' _ "${CLAUDE_PLUGIN_ROOT}" "<base>" "<dir>"
 ```
 
 If this command fails, report the reason it prints and skip the branch steps: an empty
 `branches.jsonl` then means "not checked", never "nothing to clean up".
 
-Both are collection-only (no `git worktree remove`, no `git branch -D`).
+Both are collection-only (no `git worktree remove`, no `git branch -D`). The fetch updates only the
+remote-tracking refs (`--prune` drops those whose branch is gone from `origin`); local branches and
+files stay as they are.
 Never listed as branches: `<base>`, `main`, `master`, `dev`, `develop`, `draft`, the current branch, and a name
 that is only an alias (a symbolic ref) of another branch.
 `branch_cleanup_dry_run` emits evidence only — merge evidence plus typed PR,
@@ -143,8 +155,8 @@ bash -c 'source "$1/lib/repo-triage-utils.sh" && verdict_command_blocks < "$2/ve
 ' _ "${CLAUDE_PLUGIN_ROOT}" "<dir>"
 ```
 
-**Confirm UX** — group the *eligible* `DELETE-SAFE` candidates by source (issues / branches /
-worktrees), sort each group by evidence strength (an `ancestor_result: "ancestor"`
+**Confirm UX** — group the candidates by source (`moot` issues / `DELETE-SAFE` branches; a branch
+with a worktree reads `KEEP`, so worktrees are only listed, never offered), sort each group by evidence strength (an `ancestor_result: "ancestor"`
 item ranks above a PR-evidence one), and present via `AskUserQuestion`:
 
 - Max 4 options per call (harness limit — same pattern as
@@ -152,14 +164,21 @@ item ranks above a PR-evidence one), and present via `AskUserQuestion`:
   the top 4 highest-confidence items and chain additional `AskUserQuestion`
   calls for the remainder — never truncate silently.
 - Each option's description cites the evidence: issue items show
-  `classify_issue()`'s `reasoning` string; branch/worktree items show the
+  `classify_issue()`'s `reasoning` string; branch items show the
   verdict's `evidence` string plus the structured fields from Step 2
   (`merge_evidence`, `ancestor_result`, `pr_head_match`, `pr_merge_in_base`)
   under a one-line-summary-plus-detail template.
-- On confirm, execute the approved deletion/closure directly — Operation
-  4/5's own interactive confirms are bypassed (already collected via
-  `--dry-run` mode in Step 2), so there is exactly one confirm gate per
-  item, not two.
+- There is exactly one confirm gate per item: do not ask again after the yes.
+- On confirm, close each approved issue with `gh issue close`. For the approved branches:
+  1. Scan again, because time has passed since the question: repeat Step 2, the verdict
+     command, the comparison and the report above, with a third new folder as `<rescan dir>`.
+  2. For each approved branch that still reads `DELETE-SAFE`, run exactly the line that the new
+     report prints for it, never `git branch -D` or another form: that line checks the worktrees
+     and the tip once more. Report the other approved branches as kept, with their new evidence.
+  3. Check each one with `git show-ref --verify "refs/heads/<branch>"`. The line may refuse
+     without a message, so if the branch is still there, report it as kept, not deleted. The
+     usual reason is a worktree that has it checked out, even one whose folder is gone: name
+     `git worktree prune` for the user to run, then a new triage.
 - Visibly flag any items skipped due to a Step 1/2 collection error in the
   confirm output — e.g. "2 issues skipped due to error: #114 (gh timeout),
   #201 (malformed body)" — never present a partial list as if it were
@@ -168,8 +187,7 @@ item ranks above a PR-evidence one), and present via `AskUserQuestion`:
 ### Step 4 — Bucket the remainder
 
 Everything not actioned in Step 3 (i.e. `moot`-classified issues that were
-closed, and `merged`/`squash-merged` branches+worktrees that were deleted,
-drop out of scope here) gets bucketed:
+closed, and branches that were deleted, drop out of scope here) gets bucketed:
 
 ```bash
 bash -c 'set -o pipefail; source "$1/lib/repo-triage-utils.sh" &&
@@ -198,9 +216,9 @@ top-4-plus-remainder pattern from Step 3):
 
 ## Non-Goals
 
-- Never calls `git branch -D`, `git worktree remove`/`prune`, or
-  `gh issue close` without a preceding explicit confirm captured in the
-  same run (verified by `tests/test_repo_triage_utils.sh`'s and
+- Never calls `git branch -D` or `git worktree remove`/`prune`, and never runs the
+  printed delete line or `gh issue close` without a preceding explicit confirm captured
+  in the same run (the collectors' part is verified by `tests/test_repo_triage_utils.sh`'s and
   `tests/test_git_dryrun.sh`'s "never mutates" checks on the underlying
   helper functions).
 - Never prints or runs a command that deletes a remote branch, and never

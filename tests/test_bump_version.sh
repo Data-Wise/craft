@@ -327,7 +327,7 @@ test_cli_conflicting_flags() {
 }
 
 test_dry_run_lists_all_files() {
-    log_test "DRY-RUN" "lists all 13 files"
+    log_test "DRY-RUN" "lists all 15 files"
     local output
     output=$(cd "$PROJECT_ROOT" && bash "$BUMP_SCRIPT" 99.99.99 --dry-run 2>&1)
     local stripped
@@ -368,10 +368,10 @@ test_verify_passes_on_clean() {
 }
 
 test_verify_file_count() {
-    log_test "VERIFY" "checks all 13 files"
-    # Verify mode checks: 3 JSON loop + CLAUDE.md + README.md + mkdocs.yml + .STATUS
+    log_test "VERIFY" "checks all 15 files"
+    # Verify mode checks: 3 JSON loop + package-lock.json + CLAUDE.md + README.md + mkdocs.yml + .STATUS
     #   + DEPENDENCY-ARCHITECTURE.md + configuration.md + REFCARD.md + index.md
-    #   + commands/hub.md + docs/commands/hub.md = 13
+    #   + commands/hub.md + docs/commands/hub.md + docs/skills-agents.md = 15
     # We can't easily count checks from output on a clean project,
     # but we can verify the script contains all the grep patterns
     local script_content
@@ -610,10 +610,10 @@ test_configuration_example_updated() {
     fi
 
     ((TOTAL_TESTS++))
-    if grep -q 'across 13 files' "$SANDBOX/docs/reference/configuration.md"; then
-        pass "configuration.md file count is 13"
+    if grep -q 'across 15 files' "$SANDBOX/docs/reference/configuration.md"; then
+        pass "configuration.md file count is 15"
     else
-        fail "configuration.md file count is 13" "File count not found or wrong"
+        fail "configuration.md file count is 15" "File count not found or wrong"
     fi
 
     destroy_sandbox

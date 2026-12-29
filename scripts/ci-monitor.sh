@@ -20,7 +20,7 @@
 set -euo pipefail
 
 # ============================================================================
-# Configuration (defaults, overridden by config file or CLI args)
+# Configuration (defaults, overridden by config file, then CLI args)
 # ============================================================================
 
 CI_TIMEOUT=600          # 10 minutes default
@@ -35,12 +35,15 @@ CI_ASK_BEFORE_FIX=("test_failure" "security_audit" "build_failure")
 
 PR_NUMBER=""
 CONFIG_FILE=""
+CLI_TIMEOUT=""
+CLI_POLL_INTERVAL=""
+CLI_MAX_RETRIES=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --timeout) CI_TIMEOUT="$2"; shift 2 ;;
-        --interval) CI_POLL_INTERVAL="$2"; shift 2 ;;
-        --max-retries) CI_MAX_RETRIES="$2"; shift 2 ;;
+        --timeout) CLI_TIMEOUT="$2"; shift 2 ;;
+        --interval) CLI_POLL_INTERVAL="$2"; shift 2 ;;
+        --max-retries) CLI_MAX_RETRIES="$2"; shift 2 ;;
         --config) CONFIG_FILE="$2"; shift 2 ;;
         --help|-h)
             echo "Usage: ci-monitor.sh <pr-number> [--timeout N] [--interval N] [--config file]"
@@ -71,12 +74,23 @@ if [[ -z "$CONFIG_FILE" ]]; then
     done
 fi
 
+config_value() {
+    # Print a config key, or the fallback when the key is missing or unreadable
+    local value
+    value=$(jq -r --arg key "$1" '.[$key] // empty' "$CONFIG_FILE" 2>/dev/null) || value=""
+    echo "${value:-$2}"
+}
+
 if [[ -n "$CONFIG_FILE" ]] && [[ -f "$CONFIG_FILE" ]]; then
-    CI_TIMEOUT=$(jq -r '.ci_timeout // empty' "$CONFIG_FILE" 2>/dev/null || echo "$CI_TIMEOUT")
-    CI_MAX_RETRIES=$(jq -r '.ci_max_retries // empty' "$CONFIG_FILE" 2>/dev/null || echo "$CI_MAX_RETRIES")
-    CI_POLL_INTERVAL=$(jq -r '.ci_poll_interval // empty' "$CONFIG_FILE" 2>/dev/null || echo "$CI_POLL_INTERVAL")
+    CI_TIMEOUT=$(config_value ci_timeout "$CI_TIMEOUT")
+    CI_MAX_RETRIES=$(config_value ci_max_retries "$CI_MAX_RETRIES")
+    CI_POLL_INTERVAL=$(config_value ci_poll_interval "$CI_POLL_INTERVAL")
     echo "Loaded config from $CONFIG_FILE" >&2
 fi
+
+CI_TIMEOUT="${CLI_TIMEOUT:-$CI_TIMEOUT}"
+CI_POLL_INTERVAL="${CLI_POLL_INTERVAL:-$CI_POLL_INTERVAL}"
+CI_MAX_RETRIES="${CLI_MAX_RETRIES:-$CI_MAX_RETRIES}"
 
 # Colors for stderr output
 if [[ -t 2 ]]; then

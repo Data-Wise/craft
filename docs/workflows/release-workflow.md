@@ -342,7 +342,7 @@ The sweep uses a three-tier detection model:
 
 | Tier | What It Catches | Action |
 |------|----------------|--------|
-| 1 | Core file drift (13 files) | Delegates to `bump-version.sh --verify` |
+| 1 | Core file drift (15 files) | Delegates to `bump-version.sh --verify` |
 | 2 | Stale version refs in secondary docs | `--fix` auto-corrects |
 | 3 | Content staleness (CHANGELOG vs index.md) | Manual review |
 

@@ -1,5 +1,5 @@
 
-# /craft:docs:claude-md:sync - Unified CLAUDE.md Sync
+# CLAUDE.md sync phase - Unified CLAUDE.md Sync
 
 ## Table of Contents
 
@@ -7,7 +7,7 @@
 
 Synchronize CLAUDE.md with project state. Runs a 4-phase pipeline: detect project type → update metrics → audit for issues → optionally fix and optimize.
 
-**This command replaces** `update`, `audit`, and `fix` as separate commands. Audit always runs after updates. Fix and optimize are flag-controlled.
+Audit always runs after updates. Fix and optimize are flag-controlled.
 
 ## What It Does
 
@@ -19,7 +19,7 @@ Synchronize CLAUDE.md with project state. Runs a 4-phase pipeline: detect projec
 
 ## Anti-Pattern Blocking
 
-The sync command **refuses** to add these to CLAUDE.md:
+Sync **refuses** to add these to CLAUDE.md:
 
 | Pattern | Detection | Action |
 |---------|-----------|--------|
@@ -48,7 +48,7 @@ else:
 ### Default Flow (no flags)
 
 ```
-/craft:docs:claude-md:sync
+ask "sync CLAUDE.md"
 
 Phase 1: Detect
   Project type: craft-plugin
@@ -67,31 +67,31 @@ Phase 3: Audit
   ⚠️ Contains release history (174 lines)
   ⚠️ 21 anti-patterns detected
 
-2 warnings found. Run with --fix to auto-fix, or --optimize to enforce budget.
+2 warnings found. Run with --optimize to enforce budget.
 ```
 
 ### With --fix flag
 
 ```
-/craft:docs:claude-md:sync --fix
+ask "sync CLAUDE.md --fix"
 
-[Phase 1-2 same as above]
+[Phase 1-2 same as above; Phase 2 already updated the version]
 
 Phase 3: Audit
-  ⚠️ Version mismatch (fixable)
-  ⚠️ 2 stale command references (fixable)
+  ❌ 2 stale command references (fixable)
 
 Phase 4: Fix
-  ✅ Updated version: v2.11.0 → v2.12.0
   ✅ Removed 2 stale command references
 
-Applied 2 fixes. Run audit clean.
+Applied 2 fixes.
 ```
+
+By default `--fix` repairs errors only (stale commands, broken links). Warnings are reported, not fixed.
 
 ### With --optimize flag
 
 ```
-/craft:docs:claude-md:sync --optimize
+ask "sync CLAUDE.md --optimize"
 
 [Phase 1-2 same as above]
 
@@ -120,7 +120,7 @@ Phase 4: Optimize
 ### With --dry-run flag
 
 ```
-/craft:docs:claude-md:sync --dry-run
+ask "sync CLAUDE.md --dry-run"
 
 Phase 1: Detect
   Project type: craft-plugin
@@ -137,7 +137,7 @@ Phase 3: Would report:
 ### With --section flag
 
 ```
-/craft:docs:claude-md:sync --section status
+ask "sync CLAUDE.md --section status"
 
 Phase 1: Detect
   Project type: craft-plugin
@@ -151,7 +151,7 @@ Phase 2: Update Metrics (section: status)
 
 ## Phased Output
 
-The sync command always shows progress through each phase:
+Sync always shows progress through each phase:
 
 ```
 Phase 1: Detect ─────────────────────────
@@ -197,7 +197,7 @@ else:
     target = Path.cwd() / "CLAUDE.md"
 
 if not target.exists():
-    print("❌ CLAUDE.md not found. Use /craft:docs:claude-md:init to create.")
+    print("❌ CLAUDE.md not found. Ask \"create CLAUDE.md\" to create it.")
     sys.exit(1)
 
 # Parse flags
@@ -241,7 +241,7 @@ When CLAUDE.md exceeds the 150-line budget, sync reports it as a warning:
 ```
 ⚠️ CLAUDE.md is 280 lines (budget: 150)
    Run with --optimize to enforce budget
-   Or edit manually: /craft:docs:claude-md:edit
+   Or edit manually: ask "edit CLAUDE.md"
 ```
 
 The budget is resolved from:
@@ -254,15 +254,15 @@ The budget is resolved from:
 
 ## Section-Specific Updates
 
-```bash
+```text
 # Update only version/status
-/craft:docs:claude-md:sync --section status
+ask "sync CLAUDE.md --section status"
 
 # Update only commands
-/craft:docs:claude-md:sync --section commands
+ask "sync CLAUDE.md --section commands"
 
 # Update only testing
-/craft:docs:claude-md:sync --section testing
+ask "sync CLAUDE.md --section testing"
 ```
 
 ## Pointer Architecture
@@ -282,17 +282,17 @@ Claude Code naturally follows markdown links when users ask about those topics.
 
 ### Pre-Commit Workflow
 
-```bash
+```text
 # Before committing
-/craft:docs:claude-md:sync
+ask "sync CLAUDE.md"
 # Shows any drift
 
 # If issues found
-/craft:docs:claude-md:sync --fix
+ask "sync CLAUDE.md --fix"
 # Auto-fixes what it can
 
 # If over budget
-/craft:docs:claude-md:sync --optimize
+ask "sync CLAUDE.md --optimize"
 # Moves bloat to detail files
 ```
 
@@ -306,7 +306,7 @@ The check command calls sync internally as part of its validation pipeline.
 
 ```
 ❌ CLAUDE.md not found.
-Use /craft:docs:claude-md:init to create one.
+Ask "create CLAUDE.md" to create one.
 ```
 
 ### Project Type Unknown
@@ -316,19 +316,9 @@ Use /craft:docs:claude-md:init to create one.
 Sync will check basic structure only (version, links, sections).
 ```
 
-## Related Commands
+## Related Phases
 
-| Command | Purpose |
+| Ask | Purpose |
 |---------|---------|
-| `/craft:docs:claude-md:init` | Create new CLAUDE.md from lean template |
-| `/craft:docs:claude-md:edit` | Interactive editing with iA Writer |
-
-## Migration Note
-
-This command replaces three old commands:
-
-- `/craft:docs:claude-md:update` → `/craft:docs:claude-md:sync`
-- `/craft:docs:claude-md:audit` → `/craft:docs:claude-md:sync` (audit runs automatically)
-- `/craft:docs:claude-md:fix` → `/craft:docs:claude-md:sync --fix`
-
-Old commands still work as deprecation aliases but will be removed in v2.13.0.
+| "create CLAUDE.md" | Create new CLAUDE.md from lean template |
+| "edit CLAUDE.md" | Interactive editing with iA Writer |

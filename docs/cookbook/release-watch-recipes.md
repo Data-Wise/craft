@@ -104,7 +104,7 @@ Or ask "sync features" (the `sync-features` skill), which chains both and presen
 
 ## Recipe 7: Auto-Fix Workflow
 
-Generate safe fixes, then add them by hand:
+Generate safe fixes, then apply them:
 
 ```bash
 # Generate patch
@@ -113,8 +113,8 @@ python3 scripts/release-watch.py --auto-fix
 # Review what it proposes
 cat ~/.claude/release-watch-fixes.patch
 
-# Add the "+" lines to MODEL_PATTERNS in scripts/release-watch.py by hand
-# (git apply rejects the file: its hunk header has no line numbers)
+# Apply it from the craft checkout root
+git apply ~/.claude/release-watch-fixes.patch
 
 # Commit
 git add scripts/release-watch.py

@@ -1,11 +1,11 @@
 ---
 name: insights-apply
-description: This skill should be used when the user asks to "apply insights", "insights to rules", "update rules from insights", "apply suggestions", or mentions updating CLAUDE.md from insights data. Extracts suggestions from the /insights report and applies them to the global CLAUDE.md via the sync pipeline.
+description: This skill should be used when the user asks to "apply insights", "insights to rules", "update rules from insights", "apply suggestions", or mentions updating CLAUDE.md from insights data. Extracts suggestions from the /insights report and appends the approved ones to the global CLAUDE.md.
 ---
 
 # Insights Apply
 
-Extract CLAUDE.md improvement suggestions from the /insights report and apply them through the sync pipeline. Targets the global CLAUDE.md only (insights are cross-project).
+Extract CLAUDE.md improvement suggestions from the /insights report and append the approved ones. Targets the global CLAUDE.md only (insights are cross-project).
 
 ## When to Use
 
@@ -18,7 +18,7 @@ Extract CLAUDE.md improvement suggestions from the /insights report and apply th
 
 - Insights report must exist (`~/.claude/usage-data/report.html` or facets data)
 - Global CLAUDE.md at `~/.claude/CLAUDE.md`
-- Python3 available (for sync pipeline)
+- Python3 available (for the budget check)
 
 ## Insights Apply Pipeline
 
@@ -97,19 +97,12 @@ For each suggestion, ask the user:
 }
 ```
 
-### Step 3: Apply via Sync Pipeline
+### Step 3: Append Approved Suggestions
 
-For each approved suggestion, use the CLAUDE.md sync pipeline:
-
-```bash
-# Apply using the sync pipeline
-python3 utils/claude_md_sync.py ~/.claude/CLAUDE.md --add-section "<title>" "<content>"
-```
-
-If sync pipeline is not available, fall back to direct append:
+For each approved suggestion, append the section to the file. The sync pipeline has no
+option for adding a section:
 
 ```bash
-# Fallback: Direct append to CLAUDE.md
 echo "" >> ~/.claude/CLAUDE.md
 echo "## <Title>" >> ~/.claude/CLAUDE.md
 echo "" >> ~/.claude/CLAUDE.md
@@ -121,13 +114,9 @@ echo "<content>" >> ~/.claude/CLAUDE.md
 After applying all approved suggestions, verify the CLAUDE.md stays within budget:
 
 ```bash
-# Run budget enforcer
-python3 utils/claude_md_optimizer.py ~/.claude/CLAUDE.md --check
-
-# If over budget, the optimizer will:
-# 1. Report which sections exceed limits
-# 2. Suggest P2 content to move to detail files
-# 3. Offer to auto-optimize
+# Report only: line count against the budget, and what would move to detail files
+PYTHONPATH="${CLAUDE_PLUGIN_ROOT}" python3 "${CLAUDE_PLUGIN_ROOT}/utils/claude_md_optimizer.py" \
+    ~/.claude/CLAUDE.md --budget 200 --dry-run
 ```
 
 If the CLAUDE.md exceeds the line budget after additions:
@@ -188,7 +177,6 @@ Use craft box-drawing format throughout. Show step progress:
 |-------|----------|
 | No insights data | Suggest running `/insights` first |
 | CLAUDE.md not found | Suggest the docs/claude-md skill (init) |
-| Sync pipeline fails | Fall back to direct append |
 | Over budget | Offer optimizer or manual edit |
 | Parse error | Show raw data for manual review |
 
@@ -199,6 +187,5 @@ Use craft box-drawing format throughout. Show step progress:
 ## See Also
 
 - `/insights` — Generate the insights report
-- docs/claude-md skill (sync) — CLAUDE.md sync pipeline
-- `utils/claude_md_sync.py` — 4-phase sync pipeline
+- docs/claude-md skill (sync, `utils/claude_md_sync.py`) — audit and fix CLAUDE.md after the additions
 - `utils/claude_md_optimizer.py` — Budget enforcement

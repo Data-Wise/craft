@@ -179,16 +179,19 @@ Facets older than 90 days are automatically deleted during cleanup.
 | Rule | Why |
 |------|-----|
 | Never force-push | Protects shared history |
-| Skip on `main` | Branch is protected |
+| Skip on `main` and `master` | Branch is protected |
+| Skip when no branch is checked out | There is nothing to push to |
 | Specific `git add` only | Never `git add -A` or `.` |
 | Current branch only | Never pushes to other branches |
-| Rebase before push | Attempts `git pull --rebase` if behind |
+| Rebase before push | Fetches first, then puts your commit on top of newer remote commits |
 
 ### What Happens on Failure
 
-- **Rebase conflicts**: Reports error, skips push, continues with .STATUS update
+- **Commit fails** (for example, a commit hook refuses): Nothing is pushed
+- **Rebase conflicts**: Undoes the rebase, keeps your commit, skips push
+- **Rebase cannot start** (other uncommitted edits): Keeps your commit and those edits, skips push
 - **Push fails**: Reports error, notes changes are committed locally
-- **On main**: Skips entirely with message
+- **On `main` or `master`**: Skips entirely with message; nothing is staged, committed or pushed
 
 ### Opt-Out
 

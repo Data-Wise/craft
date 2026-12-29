@@ -129,6 +129,8 @@ If no known manifest is found, version-sync exits 0 with the message `No version
 
 - `plugin.json`, `package.json`, `pyproject.toml`, `Cargo.toml`, `DESCRIPTION`
 
+**`.STATUS`** — the `version:` field
+
 **CLAUDE.md version references** — inline version strings in the plugin header block:
 
 ```
@@ -266,6 +268,8 @@ bump-version.sh
     +-- sed (text: CLAUDE.md, README.md, docs/index.md, docs/REFCARD.md,
     |         docs/DEPENDENCY-ARCHITECTURE.md, docs/reference/configuration.md,
     |         mkdocs.yml, .STATUS)
+    |
+    +-- package-lock.json (version fields)
 ```
 
 **Integration with release pipeline:** Step 3 of `/release` calls `bump-version.sh <version>` instead of manual file-by-file edits. The release skill then runs `bump-version.sh --verify` to confirm consistency.

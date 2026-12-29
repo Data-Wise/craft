@@ -54,11 +54,11 @@ Modes are orthogonal to `--for` — they tune verbosity, fail-fast, and threshol
 | Mode | Budget | Behavior |
 |---|---|---|
 | `default` | < 30s | Fast path, fail-fast, summary output |
-| `debug` | < 120s | Verbose output, no fail-fast, surface all warnings |
 | `thorough` | < 180s | Full lint + types + security + docs sweep |
-| `release` | < 300s | Strictest thresholds (coverage ≥ 90%, version drift = fatal) |
 
-Mode applies to the hot-reload validators too via `$CRAFT_MODE` — see the validator template generator output for the per-mode threshold table.
+There is no `release` mode argument: the strictest thresholds (coverage ≥ 90%, version drift = fatal) come from `--for release` and `--for deploy`.
+
+The hot-reload validators get their tier via `$CRAFT_MODE`: `release` for `--for release` and `--for deploy`, otherwise the mode argument. See `references/gen-validator.md` for a sample threshold table.
 
 ## Recommended Flow
 
@@ -67,7 +67,7 @@ Mode applies to the hot-reload validators too via `$CRAFT_MODE` — see the vali
 3. **Run the appropriate command.** Invoke `/craft:check --for <context> [mode]`. Let the command's Step 0 plan + AskUserQuestion gate handle confirmation.
 4. **On failure, route specifically.** Don't just dump errors — point at the right follow-up:
    - Lint failures → suggest `/craft:ci:fix` or `/craft:code:lint`
-   - Version drift → suggest `/craft:check --version release` for the focused validator
+   - Version drift → suggest `/craft:check --version` for the focused validator
    - Stale refs from a rename → list the files that need updating
    - CLAUDE.md staleness → suggest the docs/claude-md skill (sync)
    - Hook-conflict false positives → route to `guard-audit` skill
@@ -89,7 +89,7 @@ In that flow:
 
 1. Generate the validator file directly under `.claude-plugin/skills/validation/<name>.md`
    with `hot_reload: true` (see `references/gen-validator.md` for the full template).
-2. After generation, suggest a smoke test: `CRAFT_MODE=default bash .claude-plugin/skills/validation/<name>.md` then `/craft:check` to confirm auto-discovery.
+2. After generation, suggest a smoke test: run the bash block from its `## Implementation` section with `CRAFT_MODE=default` exported, then `/craft:check` to confirm auto-discovery.
 
 **Do not** auto-generate a validator while the user is running checks — these are independent concerns. If both are in flight, finish the check pass first.
 

@@ -299,7 +299,7 @@ Only spawn agents after the user selects "Yes - Start Wave 1".
     "options": [
       {
         "label": "Yes use :workflow (Recommended)",
-        "description": "Route to /craft:orch:drive using the detected spec/workflow file."
+        "description": "Route to /craft:orch:workflow for a WORKFLOW file, or to /craft:orch:drive for a SPEC or ORCHESTRATE file."
       },
       {
         "label": "No use fanout instead",
@@ -367,4 +367,4 @@ management, worktree types, swarm deep config, performance tips, and token instr
 - `/craft:do` — Simpler task routing (no monitoring)
 - `/craft:check` — Pre-flight validation
 - `/craft:hub` — Discover all commands
-- `/brainstorm` — Context gathering (v2.4.0)
+- `/craft:brainstorm` — Context gathering (v2.4.0)

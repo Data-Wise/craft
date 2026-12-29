@@ -1,8 +1,6 @@
 # Craft - Full Stack Developer Toolkit Plugin
 
 [![Documentation](https://img.shields.io/badge/docs-98%25%20complete-brightgreen.svg)](https://data-wise.github.io/craft/)
-[![Docs Sync](https://github.com/Data-Wise/craft/actions/workflows/docs-sync.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/docs-sync.yml)
-[![Docs](https://github.com/Data-Wise/craft/actions/workflows/docs.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/docs.yml)
 [![Homebrew Release](https://github.com/Data-Wise/craft/actions/workflows/homebrew-release.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/homebrew-release.yml)
 [![Validate Dependencies](https://github.com/Data-Wise/craft/actions/workflows/validate-dependencies.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/validate-dependencies.yml)
 
@@ -13,9 +11,9 @@
 > **Docs/publishing commands moved to [`folio`](https://github.com/Data-Wise/folio)** — see
 > [MIGRATION-v4.md](docs/MIGRATION-v4.md) for the old-command → new-location table.
 >
-> **v4.7.0 — Craft OpenAI workflow skills + branch-guard updates** 🚀
+> **v4.9.0 — nested skills load, safer branch cleanup** 🚀
 > **48 commands** | **41 skills** | **2 agents**
-> Adds skills-first Codex workflows for restoring context, doing project work, and finishing sessions; synchronizes branch-guard improvements; and raises release-gate test coverage above 90%. See [NEWS.md](docs/NEWS.md).
+> Skills in nested folders now load, leftover stashes are reported, `/craft:finish` works in any repo, and branch triage offers a delete only when the work is proven to be in the base branch. See [NEWS.md](docs/NEWS.md).
 
 A comprehensive production-ready toolkit for Claude Code featuring smart orchestration, ADHD-friendly workflows, multi-agent coordination, and complete documentation coverage.
 
@@ -106,13 +104,13 @@ cat ~/.claude/plugins/craft/.claude-plugin/plugin.json
 
 # Test a command
 claude
-/craft:help
+/craft:smart-help
 ```
 
 **Expected output:**
 
 ```
-Craft v4.0.0 loaded
+Craft vX.Y.Z loaded
 48 commands available
 ```
 
@@ -177,8 +175,8 @@ Craft is a pure plugin that uses built-in Claude Code capabilities. No external 
 /craft:check --for release      # Full release audit
 
 # Context-aware help
-/craft:help                     # Suggestions for your project
-/craft:help testing             # Deep dive into testing
+/craft:smart-help               # Suggestions for your project
+/craft:smart-help testing       # Deep dive into testing
 
 # Discover all commands
 /craft:hub

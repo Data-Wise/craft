@@ -17,7 +17,7 @@ arguments:
     description: "Pre-process a natural-language workflow request through prompt-refiner before synthesizing a definition (execution engine — defaults OFF per prompt-refiner SKILL.md Default Policy)"
     required: false
     default: false
-related_commands: orchestrate, orchestrate:drive
+related_commands: orch, orch:drive
 tutorial_file: docs/cookbook/recipes/run-a-coded-workflow.md
 tags: workflow, orchestration, parallel, fan-out, yaml
 ---

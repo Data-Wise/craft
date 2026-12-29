@@ -109,7 +109,7 @@ If safe fixes are found, the script writes them to a file in your home folder:
 cat ~/.claude/release-watch-fixes.patch
 ```
 
-Add the listed patterns to `MODEL_PATTERNS` in `scripts/release-watch.py` by hand. `git apply` rejects this file because its hunk header has no line numbers.
+If you agree with the new patterns, apply the file from the root of your craft checkout with `git apply ~/.claude/release-watch-fixes.patch`. It adds them to `MODEL_PATTERNS` in `scripts/release-watch.py`.
 
 Items requiring manual review are listed separately — these need human judgment.
 

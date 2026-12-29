@@ -2,9 +2,8 @@
 
 > **Evolution of Craft**: From command automation tool to intelligent orchestration platform
 
-**Latest Release:** v2.61.1 (2026-07-08)
-**Total Releases:** 68+ versions | **Development Time:** 2+ years
-**Community:** 115 commands documented, 1994+ tests passing, 90%+ coverage
+**This timeline stops at v2.61.1 (2026-07-08).** For later releases, including 3.x and 4.x, see
+[CHANGELOG.md](CHANGELOG.md) and [NEWS.md](NEWS.md). Command names below are the ones in use at the time.
 
 ---
 

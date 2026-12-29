@@ -8,7 +8,7 @@ This file documents known broken links in the documentation that are:
 
 ## Usage
 
-This file is parsed by `/craft:docs:check-links` to distinguish between:
+This file is parsed by `/folio:docs:check` and craft's broken-links validator to distinguish between:
 - **Critical broken links** (not in this file) → Exit code 1, blocks CI
 - **Expected broken links** (documented here) → Exit code 0, shown as warnings
 
@@ -38,7 +38,7 @@ Targets: `target/pattern/*.md`
 
 ### 1. Test Violation Files (Intentional)
 File: `docs/test-violations.md`
-- Purpose: Test data for `craft:docs:check-links` and `craft:docs:lint`
+- Purpose: Test data for `/folio:docs:check` and `/folio:docs:lint`
 - Contains intentionally broken links to verify linting works
 - Should NOT be fixed
 
