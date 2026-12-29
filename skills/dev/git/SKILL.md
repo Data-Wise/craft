@@ -170,7 +170,7 @@ Pull and push with conflict-handling guidance.
 **Steps:**
 
 1. `git fetch <remote> --quiet` to refresh remote-tracking refs — divergence in step 3 is only accurate against a freshly-fetched ref, never a cached one.
-2. Check for an upstream: `git rev-parse --abbrev-ref '@{upstream}'`. If it fails on a branch, report `No upstream: not linked to an existing remote branch` instead of leaving ahead/behind blank, and skip steps 3-6. Do not say "never pushed": the branch may have been pushed without `-u`, or its remote branch deleted after a merge. If its PR has not merged, offer `git push -u <remote> <branch>`.
+2. Check for an upstream: `git rev-parse --abbrev-ref '@{upstream}'`. If it fails on a branch, report `No upstream: not linked to an existing remote branch` instead of leaving ahead/behind blank, and skip steps 3-6. Do not say "never pushed": the branch may have been pushed without `-u`, or its remote branch deleted after a merge. If its PR has not merged, offer `git push -u <remote> refs/heads/<branch>:refs/heads/<branch>` (the full form still works when a tag has the same name).
 3. Detect divergence: ahead/behind counts against upstream.
 4. Fast-forward pull if behind only.
 5. If both ahead and behind: prompt for `rebase` vs `merge` (default rebase for feature branches, merge for `dev`/`main`).

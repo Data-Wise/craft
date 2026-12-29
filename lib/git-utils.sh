@@ -1,6 +1,9 @@
 #!/bin/bash
 # lib/git-utils.sh — Shared git utility functions for craft hooks
-# Sourced by branch-guard.sh and other scripts. Requires git.
+# Sourced by branch-guard.sh and other scripts, and into the user's own shell, so it
+# must work in bash 3.2 and in zsh. zsh differs in four ways that matter here: `status`
+# is read-only, a bare `local x` inside a loop prints the old value of x, an unquoted
+# $var is not split into words, and traps on RETURN do not exist. Requires git.
 
 # is_squash_merged <base> <branch>
 # Returns "SAFE" if all commits in <branch> are already in <base> (squash-merged).
@@ -80,20 +83,20 @@ is_squash_merged() {
 worktree_clean_dry_run() {
   local base="${1:-dev}"
   local main_worktree
-  main_worktree=$(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{print $2; exit}')
+  main_worktree=$(git worktree list --porcelain 2>/dev/null | awk '/^worktree /{print substr($0, 10); exit}')
   local merged_list
   merged_list=$(git branch --merged "$base" 2>/dev/null | sed 's/^[* ]*//')
 
+  local evidence
   git worktree list --porcelain 2>/dev/null | awk '
-    /^worktree / { if (path != "") print path"\t"branch"\t"locked; path=$2; branch=""; locked="unlocked" }
+    function emit() { if (path != "" && branch != "") print branch"\t"locked"\t"path }
+    /^worktree / { emit(); path=substr($0, 10); branch=""; locked="unlocked" }
     /^branch /   { b=$2; sub("refs/heads/","",b); branch=b }
     /^locked/    { locked="locked" }
-    END          { if (path != "") print path"\t"branch"\t"locked }
-  ' | while IFS=$'\t' read -r wpath wbranch wlocked; do
+    END          { emit() }
+  ' | while IFS=$'\t' read -r wbranch wlocked wpath; do # path last: it may hold a tab
     [[ "$wpath" == "$main_worktree" ]] && continue
-    [[ -z "$wbranch" ]] && continue
 
-    local evidence
     if echo "$merged_list" | grep -Fxq -- "$wbranch"; then
       evidence="merged"
     else
@@ -113,8 +116,9 @@ worktree_clean_dry_run() {
 # "not-ancestor" would turn "could not check" into a confident negative.
 _ancestry_state() {
   [[ -n "${1:-}" && -n "${2:-}" ]] || { echo "unknown"; return; }
-  git merge-base --is-ancestor "$1" "$2" 2>/dev/null
-  case $? in
+  local rc=0
+  git merge-base --is-ancestor "$1" "$2" 2>/dev/null || rc=$? # a bare "no" would end a `set -e` shell
+  case $rc in
     0) echo "ancestor" ;;
     1) echo "not-ancestor" ;;
     *) echo "unknown" ;;
@@ -122,7 +126,8 @@ _ancestry_state() {
 }
 
 # _upstream_status <branch>
-# "none"    — no upstream configured, or the upstream branch is gone (deleted).
+# "none"    — no upstream configured, the upstream branch is gone (deleted), or the
+#             upstream is a local branch, which is no copy on a remote.
 # "ahead"   — an upstream exists but the local tip is not on it (unpushed commits).
 # "present" — an upstream exists and already holds the local tip.
 # "unknown" — the query failed. "none" and "ahead" both mean the tip's only copy
@@ -134,7 +139,7 @@ _upstream_status() {
   [[ -n "$info" ]] || { echo "unknown"; return; }
   up="${info%%|*}"
   track="${info#*|}"
-  if [[ -z "$up" || "$track" == *gone* ]]; then
+  if [[ "$up" != refs/remotes/* || "$track" == *gone* ]]; then
     echo "none"
   elif [[ "$track" == *ahead* ]]; then
     echo "ahead"
@@ -157,24 +162,43 @@ _remote_copy() {
   if [[ -n "$refs" ]]; then echo "yes"; else echo "no"; fi
 }
 
+# _branches_in_progress
+# Prints the branches that a rebase or bisect in any worktree will still write to, one
+# per line, as refs/heads/<name> (rebase) or <name> (bisect). During either one HEAD is
+# detached, so `git worktree list` does not name the branch. Fails if the state cannot
+# be read. The delete line printed by verdict_command_blocks (lib/repo-triage-utils.sh)
+# reads the same files: keep the two lists equal. `-H` follows a .git that is a symlink.
+_branches_in_progress() {
+  local common
+  common=$(git rev-parse --git-common-dir 2>/dev/null) || return 1
+  [[ -d "$common" ]] || return 1
+  find -H "$common" -maxdepth 4 \( -path '*/rebase-*/head-name' -o -path '*/rebase-merge/update-refs' \
+    -o -name BISECT_START \) -type f -exec awk 1 {} + 2>/dev/null
+}
+
 # _worktree_status <branch>
-# "live" if the branch is checked out in a worktree whose directory still
-# exists; "none" otherwise (a record whose directory was deleted is stale, not
-# live); "unknown" if the worktree list cannot be read. Directory existence is
+# "live" if the branch is in use: checked out in a worktree whose directory still
+# exists, or being rebased or bisected in one (see _branches_in_progress). "none"
+# otherwise (a record whose directory was deleted is stale, not live); "unknown" if
+# either lookup fails and the other did not find the branch. Directory existence is
 # tested directly rather than via the `prunable` annotation, which older git
-# versions do not emit.
+# versions do not emit. Names are compared without regard to case: on a
+# case-insensitive disk `Topic` and `topic` are one branch, and elsewhere a false
+# "live" only keeps a branch.
 _worktree_status() {
-  local listing line wpath="" status="none"
+  local listing paths busy hit wpath
   listing=$(git worktree list --porcelain 2>/dev/null) || { echo "unknown"; return; }
-  while IFS= read -r line; do
-    case "$line" in
-      "worktree "*) wpath="${line#worktree }" ;;
-      "branch refs/heads/"*)
-        if [[ "${line#branch refs/heads/}" == "$1" && -d "$wpath" ]]; then status="live"; fi
-        ;;
-    esac
-  done <<<"$listing"
-  echo "$status"
+  paths=$(awk -v want="branch refs/heads/$1" '
+    /^worktree / { p = substr($0, 10) }
+    tolower($0) == tolower(want) { print p }' <<<"$listing" 2>/dev/null) || { echo "unknown"; return; }
+  while IFS= read -r wpath; do
+    if [[ -n "$wpath" && -d "$wpath" ]]; then echo "live"; return; fi
+  done <<<"$paths"
+  busy=$(_branches_in_progress) || { echo "unknown"; return; }
+  hit=$(awk -v want="$1" '
+    { line = $0; sub(/^refs\/heads\//, "", line) }
+    tolower(line) == tolower(want) { print }' <<<"$busy" 2>/dev/null) || { echo "unknown"; return; }
+  if [[ -n "$hit" ]]; then echo "live"; else echo "none"; fi
 }
 
 # _owner_hint <branch>
@@ -182,10 +206,12 @@ _worktree_status() {
 # (space-separated; default "codex/ dependabot/"; set but empty disables the
 # hint), else "none". Advisory only: unlisted tool prefixes read "none".
 _owner_hint() {
-  local prefix
+  local prefix rest="${CRAFT_TRIAGE_TOOL_PREFIXES-codex/ dependabot/} "
   [[ -n "${1:-}" ]] || { echo "unknown"; return; }
-  for prefix in ${CRAFT_TRIAGE_TOOL_PREFIXES-codex/ dependabot/}; do
-    if [[ "$1" == "$prefix"* ]]; then echo "tool"; return; fi
+  while [[ -n "$rest" ]]; do
+    prefix="${rest%% *}"
+    rest="${rest#* }"
+    if [[ -n "$prefix" && "$1" == "$prefix"* ]]; then echo "tool"; return; fi
   done
   echo "none"
 }
@@ -234,8 +260,11 @@ _pr_evidence() {
   local merge_in_base="na"
   if [[ "$head_match" == "match" ]]; then
     merge_in_base="no"
-    local oid st saw_unknown=0
-    for oid in ${oids//,/ }; do
+    local oid st saw_unknown=0 rest="${oids},"
+    while [[ -n "$rest" ]]; do
+      oid="${rest%%,*}"
+      rest="${rest#*,}"
+      [[ -n "$oid" ]] || continue
       if [[ "$oid" == "-" ]]; then saw_unknown=1; continue; fi
       st=$(_ancestry_state "$oid" "$base")
       case "$st" in
@@ -272,14 +301,16 @@ _pr_evidence() {
 #    "ahead" = upstream exists but the tip is unpushed),
 #    "remote_copy": "yes"|"no"|"unknown" (some remote-tracking ref contains the tip,
 #    under any name; as of the last fetch),
-#    "worktree_status": "live"|"none"|"unknown" (checked out in a worktree whose
-#    directory exists),
+#    "worktree_status": "live"|"none"|"unknown" (checked out, being rebased or
+#    being bisected in a worktree; see _worktree_status),
 #    "owner_hint": "tool"|"none"|"unknown" (branch-name prefix list, advisory),
 #    "scoped_diff_result": "clean"|"has-diff"|"unknown"
 #    ("unknown" when `git diff` itself fails — e.g. a broken ref — never
 #    treated as equivalent to a clean diff)}
 #
-# Skips the base branch, `main`, and the current branch.
+# Skips the base branch (also when base is given as an alias or a remote-tracking name), `main`, `master`, the current branch, and aliases (symbolic
+# refs such as `develop` -> `dev`): an alias has no commits of its own, and deleting
+# through one would delete the branch it points to.
 branch_cleanup_dry_run() {
   local base="${1:-dev}"
   local current
@@ -287,24 +318,46 @@ branch_cleanup_dry_run() {
   local merged_list
   merged_list=$(git branch --merged "$base" 2>/dev/null | sed 's/^[* ]*//')
 
-  git for-each-ref --format='%(refname:short)' refs/heads/ 2>/dev/null | while read -r branch; do
-    [[ "$branch" == "$base" || "$branch" == "main" || "$branch" == "$current" ]] && continue
+  local merge_evidence ancestor_result tip pr_state pr_open pr_head_match pr_merge_in_base
+  local diff_out scoped_diff_result upstream_status worktree_status owner_hint remote_copy
+  local ref_line branch base_name local_names remote remote_prefix
+  # The local branch that base really names: `develop` -> dev, `origin/dev` -> dev.
+  base_name=$(git rev-parse --symbolic-full-name "$base" 2>/dev/null) || base_name=""
+  case "$base_name" in
+    refs/heads/*) base_name="${base_name#refs/heads/}" ;;
+    refs/remotes/*/*)
+      base_name="${base_name#refs/remotes/}"
+      remote_prefix="${base_name%%/*}"
+      while IFS= read -r remote; do # a remote name may contain a slash: the longest one wins
+        [[ "$base_name" == "$remote"/* && ${#remote} -gt ${#remote_prefix} ]] && remote_prefix="$remote"
+      done <<<"$(git remote 2>/dev/null)"
+      base_name="${base_name#"$remote_prefix"/}"
+      ;;
+    *) base_name="$base" ;;
+  esac
+  # On a Mac, DEV also opens the branch dev. Only without an exact match, or a different
+  # branch (dev and Dev) would be hidden.
+  local_names=$(git for-each-ref --format='%(refname:short)' refs/heads/ 2>/dev/null) || local_names=""
+  if ! grep -Fxq -- "$base_name" <<<"$local_names"; then
+    base_name=$(grep -Fix -- "$base_name" <<<"$local_names") || base_name=""
+    base_name="${base_name%%$'\n'*}"
+  fi
+  git for-each-ref --format='%(symref)|%(refname:short)' refs/heads/ 2>/dev/null | while IFS= read -r ref_line; do
+    [[ "$ref_line" == "|"* ]] || continue # an alias: the symref target comes first
+    branch="${ref_line#|}"
+    [[ "$branch" == "$base_name" || "$branch" == "main" || "$branch" == "master" || "$branch" == "$current" ]] && continue
 
-    local merge_evidence
     if echo "$merged_list" | grep -Fxq -- "$branch"; then
       merge_evidence="merged"
     else
       merge_evidence=$(normalize_merge_evidence "$(is_squash_merged "$base" "$branch")")
     fi
 
-    local ancestor_result
     ancestor_result=$(_ancestry_state "$branch" "$base")
 
-    local tip pr_state pr_open pr_head_match pr_merge_in_base
     tip=$(git rev-parse --verify --quiet "refs/heads/${branch}^{commit}" 2>/dev/null) || tip=""
     read -r pr_state pr_open pr_head_match pr_merge_in_base <<<"$(_pr_evidence "$branch" "$tip" "$base")"
 
-    local diff_out scoped_diff_result
     if diff_out=$(git diff "${base}..${branch}" 2>/dev/null); then
       if [[ -z "$diff_out" ]]; then
         scoped_diff_result="clean"
@@ -315,7 +368,6 @@ branch_cleanup_dry_run() {
       scoped_diff_result="unknown"
     fi
 
-    local upstream_status worktree_status owner_hint remote_copy
     remote_copy=$(_remote_copy "$tip")
     upstream_status=$(_upstream_status "$branch")
     worktree_status=$(_worktree_status "$branch")

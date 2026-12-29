@@ -226,9 +226,10 @@ def check_instructions(root):
 def memory_folder(root):
     base = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
     # Exact names only: a partial match could pick another project (proj, proj-wt).
-    # A linked worktree may have none of its own: then use the main checkout's.
+    # Claude Code uses the main checkout's folder, also in a worktree or subfolder,
+    # so that comes first; the others are for repos where it does not exist.
     main_checkout = git(root, "worktree", "list", "--porcelain").partition("\n")[0]
-    for place in (os.getcwd(), str(root), main_checkout.replace("worktree ", "", 1)):
+    for place in (main_checkout.replace("worktree ", "", 1), str(root), os.getcwd()):
         folder = base / re.sub(r"[^a-zA-Z0-9]", "-", place) / "memory"
         if (folder / "MEMORY.md").is_file():
             return folder

@@ -524,6 +524,190 @@ run_test "worktree_release_dot_1_is_not_merged_by_regex_collision" "not-merged" 
 rm -rf "${REPO_RX}-wt"
 
 # ============================================================================
+# Group 9: 4.9.0 release review — alias branches, operations in progress, case
+# variants, local upstreams, and the same output from zsh as from bash
+# ============================================================================
+
+echo ""
+echo -e "${T_BLUE}--- Group 9: release review findings ---${T_NC}"
+
+REPO9=$(make_repo)
+git -C "$REPO9" branch master dev
+git -C "$REPO9" symbolic-ref refs/heads/develop refs/heads/dev
+for b in feature/tracks-local tool-x codex/y 'pipe|name|'; do git -C "$REPO9" branch -q "$b" dev; done
+git -C "$REPO9" branch -q --set-upstream-to=dev feature/tracks-local
+
+# A stack of two branches that conflicts with dev, so a rebase stops half way.
+git -C "$REPO9" checkout -q -b feature/lower dev
+echo lower > "$REPO9/conflict.txt"; git -C "$REPO9" add conflict.txt; git -C "$REPO9" commit -q -m lower
+git -C "$REPO9" checkout -q -b feature/upper
+add_commit "$REPO9" "upper" "upper.txt"
+git -C "$REPO9" checkout -q dev
+echo dev > "$REPO9/conflict.txt"; git -C "$REPO9" add conflict.txt; git -C "$REPO9" commit -q -m dev-side
+git -C "$REPO9" branch feature/bisected dev
+git -C "$REPO9" branch feature/idle dev
+WT9_REBASE="${RUN_TMP}/wt9 rebase"; WT9_BISECT="${RUN_TMP}/wt9-bisect"
+git -C "$REPO9" worktree add -q "$WT9_REBASE" feature/upper
+git -C "$WT9_REBASE" rebase -q --update-refs dev >/dev/null 2>&1
+git -C "$REPO9" worktree add -q "$WT9_BISECT" feature/bisected
+git -C "$WT9_BISECT" bisect start >/dev/null 2>&1
+git -C "$WT9_BISECT" bisect bad HEAD >/dev/null 2>&1
+git -C "$WT9_BISECT" bisect good HEAD~1 >/dev/null 2>&1
+git -C "$WT9_BISECT" checkout -q --detach 2>/dev/null
+
+OUT9=$( (cd "$REPO9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c \
+    'source "$1"; branch_cleanup_dry_run dev' _ "$GIT_UTILS") )
+f9() { echo "$OUT9" | jq -r --arg b "$1" --arg f "$2" 'select(.branch == $b) | .[$f]'; }
+
+run_test "alias_branch_is_not_a_candidate"       "" "$(f9 develop branch)"
+run_test "master_is_not_a_candidate"             "" "$(f9 master branch)"
+run_test "branch_name_with_pipes_is_read_whole" "pipe|name|" "$(f9 "pipe|name|" branch)"
+# Fixture controls: both operations really are in progress and neither branch is checked out.
+run_test "fixture_no_worktree_lists_the_busy_branches" "0" \
+    "$(git -C "$REPO9" worktree list --porcelain | grep -cE 'refs/heads/feature/(upper|lower|bisected)$' | tr -d ' ')"
+run_test "worktree_live_while_branch_is_rebased"      "live" "$(f9 feature/upper worktree_status)"
+run_test "worktree_live_while_rebase_updates_the_ref" "live" "$(f9 feature/lower worktree_status)"
+run_test "worktree_live_while_branch_is_bisected"     "live" "$(f9 feature/bisected worktree_status)"
+run_test "worktree_none_for_an_idle_branch"           "none" "$(f9 feature/idle worktree_status)"
+run_test "upstream_none_when_it_tracks_a_local_branch" "none" "$(f9 feature/tracks-local upstream_status)"
+
+# On a case-insensitive disk `git worktree add <dir> Feature/Case` checks out feature/case
+# under the other spelling. Feed that listing directly, so the test also runs on Linux.
+WT9_CASE=$(make_tmpdir)
+CASE_SHIM=$(make_tmpdir)
+cat > "$CASE_SHIM/git" <<SHIM
+#!/bin/bash
+if [[ "\$1" == worktree && "\$2" == list ]]; then
+    printf 'worktree %s\nHEAD 0\nbranch refs/heads/Feature/Idle\n\n' "$WT9_CASE"; exit 0
+fi
+exec "$(command -v git)" "\$@"
+SHIM
+chmod +x "$CASE_SHIM/git"
+run_test "worktree_live_for_a_case_variant" "live" \
+    "$(cd "$REPO9" && PATH="$CASE_SHIM:$PATH" bash -c 'source "$1"; _worktree_status feature/idle' _ "$GIT_UTILS")"
+
+FIND_SHIM=$(make_tmpdir); printf '#!/bin/bash\nexit 1\n' > "$FIND_SHIM/find"; chmod +x "$FIND_SHIM/find"
+run_test "worktree_unknown_when_operations_cannot_be_read" "unknown" \
+    "$(cd "$REPO9" && PATH="$FIND_SHIM:$PATH" bash -c 'source "$1"; _worktree_status feature/idle' _ "$GIT_UTILS")"
+AWK_SHIM=$(make_tmpdir); printf '#!/bin/bash\nexit 2\n' > "$AWK_SHIM/awk"; chmod +x "$AWK_SHIM/awk"
+run_test "worktree_unknown_when_the_listing_cannot_be_searched" "unknown" \
+    "$(cd "$REPO9" && PATH="$AWK_SHIM:$PATH" bash -c 'source "$1"; _worktree_status dev' _ "$GIT_UTILS")"
+run_test "worktree_live_wins_when_operations_cannot_be_read" "live" \
+    "$(cd "$REPO9" && PATH="$FIND_SHIM:$PATH" bash -c 'source "$1"; _worktree_status dev' _ "$GIT_UTILS")"
+
+# git accepts a .git that is a symlink to the real folder; `find` does not follow one by itself.
+LINK9="${RUN_TMP}/link9"; mkdir -p "$LINK9"; ln -s "$(git -C "$WT9_BISECT" rev-parse --path-format=absolute --git-common-dir)" "$LINK9/.git"
+run_test "worktree_live_when_dot_git_is_a_symlink" "live" \
+    "$(cd "$LINK9" && bash -c 'source "$1"; _worktree_status feature/bisected' _ "$GIT_UTILS")"
+
+# The base itself is never a candidate, whatever name it is given by. dev must not be the
+# current branch here, because that one is skipped anyway.
+BASE9=$(make_repo)
+git -C "$BASE9" symbolic-ref refs/heads/develop refs/heads/dev
+git -C "$BASE9" update-ref refs/remotes/origin/dev dev
+git -C "$BASE9" branch feature/landed dev
+git -C "$BASE9" checkout -q -b feature/now
+for base9 in dev develop origin/dev refs/heads/dev refs/heads/develop; do
+    run_test "base_is_not_a_candidate_as_${base9}" "feature/landed" \
+        "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run "$2"' _ "$GIT_UTILS" "$base9" | jq -r .branch | tr '\n' ' ' | sed 's/ $//')"
+done
+# On a Mac DEV and dev are one branch; on Linux DEV is a second one, so dev is listed.
+git -C "$BASE9" update-ref refs/heads/DEV dev
+other_case=$(git -C "$BASE9" for-each-ref --format='%(refname:short)' refs/heads/ | grep -x dev)
+[[ $(git -C "$BASE9" for-each-ref --format='%(refname:short)' refs/heads/ | grep -icx dev) -gt 1 ]] || other_case=""
+run_test "base_is_not_a_candidate_in_other_case" "$other_case" \
+    "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run DEV' _ "$GIT_UTILS" | jq -r 'select(.branch | ascii_downcase == "dev") | .branch')"
+
+[[ -z "$other_case" ]] || git -C "$BASE9" update-ref -d refs/heads/DEV
+
+# A different branch whose name differs from the base only in case is listed, not hidden.
+# Only a case-sensitive ref store can hold both, so this needs reftable on a Mac.
+CASE9="${RUN_TMP}/case9"
+if git init -q -b dev --ref-format=reftable "$CASE9" 2>/dev/null || git init -q -b dev "$CASE9"; then
+    c9() { git -C "$CASE9" -c user.name=t -c user.email=t@example.com "$@"; }
+    c9 commit -q --allow-empty -m x
+    other9=$(c9 commit-tree -p dev -m unique "$(c9 rev-parse 'dev^{tree}')")
+    c9 update-ref refs/heads/Dev "$other9"
+    if [[ "$(c9 rev-parse refs/heads/dev)" != "$other9" ]]; then
+        run_test "case_variant_of_base_is_listed" "Dev" \
+            "$(cd "$CASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run dev' _ "$GIT_UTILS" | jq -r .branch)"
+    fi
+fi
+
+# A remote name may contain a slash.
+git -C "$BASE9" remote add team/up "$RUN_TMP/none"
+git -C "$BASE9" update-ref refs/remotes/team/up/dev dev
+git -C "$BASE9" branch up/dev dev
+run_test "base_on_a_remote_with_a_slash" "feature/landed up/dev" \
+    "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run team/up/dev' _ "$GIT_UTILS" | jq -r .branch | tr '\n' ' ' | sed 's/ $//')"
+
+TAB9="${RUN_TMP}/tab"$'\t'"9"; mkdir -p "$TAB9"
+git -C "$TAB9" init -q -b dev
+git -C "$TAB9" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m x
+git -C "$TAB9" worktree add -q "${TAB9} tree" -b feature/tab
+run_test "worktree_path_with_a_tab" "feature/tab unlocked" \
+    "$(cd "$TAB9" && bash -c 'source "$1"; worktree_clean_dry_run dev' _ "$GIT_UTILS" | jq -r '"\(.branch) \(.lock_status)"')"
+
+# Worktree paths with spaces are whole, and a detached worktree is not a branch.
+SPACE9="${RUN_TMP}/main 9"; mkdir -p "$SPACE9"
+git -C "$SPACE9" init -q -b dev
+git -C "$SPACE9" -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m x
+git -C "$SPACE9" worktree add -q "${RUN_TMP}/main 9 tree" -b feature/space
+git -C "$SPACE9" worktree add -q --detach "${RUN_TMP}/detached9"
+run_test "worktree_paths_with_spaces_are_whole" "feature/space main 9 tree" \
+    "$(cd "$SPACE9" && bash -c 'source "$1"; worktree_clean_dry_run dev' _ "$GIT_UTILS" | jq -r '"\(.branch) \(.path | sub(".*/"; ""))"')"
+
+# In zsh, errexit stays on inside $(...): a "no" from git must not end the scan early.
+if command -v zsh >/dev/null 2>&1; then
+    git -C "$BASE9" branch feature/a-unmerged "$(git -C "$BASE9" -c user.name=t -c user.email=t@example.com commit-tree -p dev -m u "$(git -C "$BASE9" rev-parse 'dev^{tree}')")"
+    for base9 in dev origin/dev team/up/dev; do
+        run_test "zsh_errexit_lists_every_branch_${base9}" "feature/a-unmerged feature/landed up/dev" \
+            "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 zsh -fec 'source "$1"; branch_cleanup_dry_run "$2"' _ "$GIT_UTILS" "$base9" | jq -r .branch | tr '\n' ' ' | sed 's/ $//')"
+    done
+fi
+
+# The library is sourced into the user's shell, and on a Mac that is zsh.
+SHELLS9="bash"
+if command -v zsh >/dev/null 2>&1; then SHELLS9="bash zsh"; else echo "  (zsh not installed: zsh checks skipped)"; fi
+hint9() { # <shell> <branch> [ENV=VAL]
+    local sh="$1" br="$2"; shift 2
+    env -u CRAFT_TRIAGE_TOOL_PREFIXES "$@" "$sh" -c 'source "$1"; _owner_hint "$2"' _ "$GIT_UTILS" "$br" 2>&1
+}
+for sh in $SHELLS9; do
+    run_test "owner_default_first_prefix_${sh}"  "tool" "$(hint9 "$sh" codex/y)"
+    run_test "owner_default_second_prefix_${sh}" "tool" "$(hint9 "$sh" dependabot/z)"
+    run_test "owner_default_other_name_${sh}"    "none" "$(hint9 "$sh" feature/a)"
+    run_test "owner_empty_list_disables_${sh}"   "none" "$(hint9 "$sh" codex/y CRAFT_TRIAGE_TOOL_PREFIXES=)"
+    run_test "owner_single_prefix_${sh}"         "tool" "$(hint9 "$sh" bot/a CRAFT_TRIAGE_TOOL_PREFIXES=bot/)"
+    run_test "owner_extra_spaces_match_${sh}"    "tool" "$(hint9 "$sh" bot/a 'CRAFT_TRIAGE_TOOL_PREFIXES=  ci/  bot/ ')"
+    run_test "owner_extra_spaces_no_match_${sh}" "none" "$(hint9 "$sh" feature/a 'CRAFT_TRIAGE_TOOL_PREFIXES=  ci/  bot/ ')"
+done
+
+if [[ "$SHELLS9" == *zsh* ]]; then
+    # Two merged PRs for one tip: the first merge commit is not in dev, the second is, so the
+    # list of merge commits has to be walked past its first entry.
+    TIP9=$(git -C "$REPO9" rev-parse feature/idle)
+    NOT_IN_DEV9=$(git -C "$REPO9" rev-parse feature/upper)
+    PR_SHIM9=$(make_tmpdir)
+    cat > "$PR_SHIM9/gh" <<SHIM
+#!/bin/bash
+echo '[{"number":1,"state":"MERGED","headRefOid":"$TIP9","mergeCommit":{"oid":"$NOT_IN_DEV9"},"isCrossRepository":false},{"number":2,"state":"MERGED","headRefOid":"$TIP9","mergeCommit":{"oid":"$TIP9"},"isCrossRepository":false}]'
+SHIM
+    chmod +x "$PR_SHIM9/gh"
+    run9() { (cd "$REPO9" && env PATH="${PR_SHIM9}:${PATH}" "$1" -c 'source "$1"; "$2" dev' _ "$GIT_UTILS" "$2" 2>&1); }
+    BASH9=$(run9 bash branch_cleanup_dry_run)
+    run_test "zsh_parity_fixture_walks_the_merge_commits" "yes" \
+        "$(echo "$BASH9" | jq -r 'select(.branch == "feature/idle") | .pr_merge_in_base')"
+    run_test "zsh_branch_output_equals_bash"   "$BASH9" "$(run9 zsh branch_cleanup_dry_run)"
+    git -C "$REPO9" worktree add -q "${RUN_TMP}/wt9-a" feature/idle
+    git -C "$REPO9" worktree add -q "${RUN_TMP}/wt9-b" tool-x
+    WBASH9=$(run9 bash worktree_clean_dry_run)
+    assert_ge2=$(echo "$WBASH9" | jq -s 'length >= 2' 2>/dev/null)
+    run_test "zsh_parity_fixture_has_two_worktrees" "true" "$assert_ge2"
+    run_test "zsh_worktree_output_equals_bash" "$WBASH9" "$(run9 zsh worktree_clean_dry_run)"
+fi
+
+# ============================================================================
 # Summary
 # ============================================================================
 

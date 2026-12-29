@@ -5,8 +5,12 @@ encodes the project's memory folder name. Each of these used to fail silently
 outside craft. These tests run the documented snippets in an empty directory.
 """
 import os
+import pathlib
 import re
 import subprocess
+import sys
+
+import pytest
 
 CRAFT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DONE = os.path.join(CRAFT, "skills", "workflow", "adhd-workflow", "references", "done.md")
@@ -179,3 +183,94 @@ def test_step_1_reports_stashes_only_when_there_are_some(tmp_path):
 
     assert _run("echo b > f && git stash push -q", tmp_path, tmp_path).returncode == 0
     assert _run(block, tmp_path, tmp_path).stdout.startswith("1 stash")
+
+
+def _memory_dirs_from_done(cwd, home):
+    """The memory folder each documented snippet uses when run in cwd."""
+    bash = next(b for b in _bash_blocks(_section("Step 1.11")) if "memory_file=" in b)
+    r = _run(f'{bash}\necho "$memory_file"', cwd, home)
+    assert r.returncode == 0, r.stderr
+    python = next(b for b in re.findall(r"```python\n(.*?)```", _body(), flags=re.S) if "memory_dir =" in b)
+    p = subprocess.run(["python3", "-c", f"{python}\nprint(memory_dir)"], cwd=cwd, text=True,
+                       capture_output=True, env={"PATH": os.environ["PATH"], "HOME": str(home)})
+    assert p.returncode == 0, p.stderr
+    return os.path.dirname(r.stdout.strip()), p.stdout.strip()
+
+
+def test_memory_steps_use_the_main_checkout(tmp_path):
+    """Claude Code keeps one memory folder per repo, named after its main checkout."""
+    root = os.path.realpath(tmp_path)
+    main, tree = os.path.join(root, "my proj"), os.path.join(root, "tree")
+    setup = ("git init -q . && git -c user.email=t@example.com -c user.name=t commit -q --allow-empty -m x"
+             ' && git worktree add -q -b wt "$TREE" && mkdir -p sub "$TREE/sub"')
+    os.makedirs(main)
+    r = _run(setup, main, tmp_path, {"TREE": tree})
+    assert r.returncode == 0, r.stderr
+    expected = f"{tmp_path}/.claude/projects/{re.sub(r'[^a-zA-Z0-9]', '-', main)}/memory"
+    for cwd in (main, f"{main}/sub", tree, f"{tree}/sub"):
+        assert _memory_dirs_from_done(cwd, tmp_path) == (expected, expected), cwd
+
+
+def test_memory_steps_in_a_submodule_use_its_own_folder(tmp_path):
+    """There the first `git worktree list` entry is .git/modules/<name>, not a checkout."""
+    root = os.path.realpath(tmp_path)
+    sub = os.path.join(root, "super", "sub")
+    setup = ("export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com;"
+             " git init -q lib && git -C lib commit -q --allow-empty -m x && git init -q super && cd super"
+             ' && git -c protocol.file.allow=always submodule --quiet add "$PWD/../lib" sub && mkdir sub/deep')
+    r = _run(setup, root, tmp_path)
+    assert r.returncode == 0, r.stderr
+    expected = f"{tmp_path}/.claude/projects/{re.sub(r'[^a-zA-Z0-9]', '-', sub)}/memory"
+    for cwd in (sub, f"{sub}/deep"):
+        assert _memory_dirs_from_done(cwd, tmp_path) == (expected, expected), cwd
+
+
+@pytest.mark.parametrize("layout", ["bare", "linked"])
+def test_memory_steps_agree_on_a_folder_that_has_memory(tmp_path, layout):
+    """Steps 1.10.5 and 1.11 use the folder that Step 1.12's script finds."""
+    root = os.path.realpath(tmp_path)
+    tree = os.path.join(root, "tree")
+    setup = ("export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.com GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.com;"
+             " git init -q norm && git -C norm commit -q --allow-empty -m x && git clone -q --bare norm bare.git"
+             f" && git -C {'bare.git' if layout == 'bare' else 'norm'} worktree add -q -b wt \"$PWD/tree\"")
+    r = _run(setup, root, tmp_path)
+    assert r.returncode == 0, r.stderr
+    owner = os.path.join(root, "bare.git") if layout == "bare" else tree
+    memory = f"{tmp_path}/.claude/projects/{re.sub(r'[^a-zA-Z0-9]', '-', owner)}/memory"
+    os.makedirs(memory)
+    pathlib.Path(memory, "MEMORY.md").write_text("# Memory\n")
+    assert _memory_dirs_from_done(tree, tmp_path) == (memory, memory)
+    scripts = os.path.join(CRAFT, "skills", "workflow", "adhd-workflow", "scripts")
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
+    r = subprocess.run([sys.executable, "-c", "import os, sys; sys.path.insert(0, sys.argv[1]);"
+                        "import project_files_check as p; print(p.memory_folder(os.getcwd()))", scripts],
+                       cwd=tree, env={**env, "HOME": str(tmp_path)}, capture_output=True, text=True)
+    assert r.stdout.strip() == memory, r.stderr
+
+
+def test_memory_steps_agree_in_a_symlinked_folder(tmp_path):
+    root = os.path.realpath(tmp_path)
+    os.mkdir(f"{root}/plain")
+    os.symlink(f"{root}/plain", f"{root}/link")
+    bash = next(b for b in _bash_blocks(_section("Step 1.11")) if "memory_file=" in b)
+    r = _run(f'cd "{root}/link"\n{bash}\necho "$memory_file"', root, tmp_path)
+    assert os.path.dirname(r.stdout.strip()) == _memory_dirs_from_done(f"{root}/plain", tmp_path)[1]
+
+
+def test_memory_steps_work_outside_git(tmp_path):
+    plain = os.path.realpath(tmp_path)
+    expected = f"{tmp_path}/.claude/projects/{re.sub(r'[^a-zA-Z0-9]', '-', plain)}/memory"
+    assert _memory_dirs_from_done(plain, tmp_path) == (expected, expected)
+
+
+def test_protected_branch_guards_cover_master(tmp_path):
+    sync = _bash_blocks(_section("Step 1.10:"))[0]
+    push = next(b for b in _bash_blocks(_body()) if "Skipping auto-git (on" in b)
+    guard = push[:push.index("fi", push.index("Skipping auto-git (on")) + 2]
+    for branch, protected in (("main", True), ("master", True), ("dev", False)):
+        repo = tmp_path / branch
+        (repo / "utils").mkdir(parents=True)
+        (repo / "utils" / "claude_md_sync.py").write_text("print('SYNCED')\n")
+        assert _run(f"git init -q . && git symbolic-ref HEAD refs/heads/{branch}", repo, tmp_path).returncode == 0
+        assert ("SYNCED" in _run(sync, repo, tmp_path).stdout) is not protected, branch
+        assert ("Skipping auto-git (on" in _run(guard, repo, tmp_path).stdout) is protected, branch

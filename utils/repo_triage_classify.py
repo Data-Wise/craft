@@ -54,7 +54,10 @@ def local_repo_slug():
 
 
 def fetch_repo_files(repo):
-    """Return the set of repo-relative file paths for `repo`.
+    """Return the set of repo-relative file paths for `repo`, or None if unknown.
+
+    None (lookup failed, or GitHub cut the list short) is not an empty repo:
+    triage_issues() must not conclude from it that a cited command is missing.
 
     `git ls-files` in REPO_ROOT only reflects THIS checkout (always
     Data-Wise/craft) -- using it for a different `repo` argument silently
@@ -69,17 +72,20 @@ def fetch_repo_files(repo):
             )
             return set(out.stdout.splitlines())
         except (subprocess.CalledProcessError, FileNotFoundError):
-            return set()
+            return None
 
     try:
+        # --method GET: `gh api` sends a POST as soon as a -f field is present.
         out = subprocess.run(
-            ["gh", "api", f"repos/{repo}/git/trees/HEAD", "-f", "recursive=true",
-             "-q", ".tree[] | select(.type == \"blob\") | .path"],
+            ["gh", "api", "--method", "GET", f"repos/{repo}/git/trees/HEAD", "-f", "recursive=true"],
             capture_output=True, text=True, check=True,
         )
-        return set(out.stdout.splitlines())
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return set()
+        tree = json.loads(out.stdout)
+        if tree["truncated"]:
+            return None
+        return {entry["path"] for entry in tree["tree"] if entry["type"] == "blob"}
+    except (subprocess.CalledProcessError, FileNotFoundError, ValueError, KeyError):
+        return None
 
 
 def fetch_open_issues(repo):
@@ -94,17 +100,34 @@ def fetch_open_issues(repo):
 
 
 def triage_issues(issues, repo_files, classify_issue):
-    """Classify every issue; skip-and-record on a per-issue failure."""
+    """Classify every issue; skip-and-record on a per-issue failure.
+
+    With repo_files None (unknown), a verdict that rests on whether a cited
+    file exists becomes "unclear"; the other verdicts do not need the list.
+    """
     results = []
     errors = []
     for issue in issues:
         try:
-            verdict = classify_issue(issue, repo_files)
+            verdict = classify_issue(issue, repo_files or set())
         except Exception as exc:  # noqa: BLE001 -- deliberate skip-and-continue, Decision 14
             errors.append({"number": issue.get("number"), "error": str(exc)})
             continue
+        if repo_files is None and any(e.get("file") for e in verdict["evidence"]):
+            verdict = {
+                "status": "unclear",
+                "evidence": [{**e, "note": "not checked, file list unavailable"} for e in verdict["evidence"]],
+                "reasoning": "The repo's file list could not be read, so whether the cited command(s) exist is unknown.",
+            }
         results.append({"number": issue.get("number"), "title": issue.get("title"), **verdict})
     return results, errors
+
+
+def _stop(reason):
+    """Report why nothing was classified: in the JSON, and on stderr because stdout may go to a file."""
+    print(json.dumps({"results": [], "errors": [], "fatal": reason}))
+    print(reason, file=sys.stderr)
+    return 1
 
 
 def main(argv):
@@ -115,13 +138,13 @@ def main(argv):
     try:
         issues = fetch_open_issues(repo)
     except subprocess.CalledProcessError as exc:
-        print(json.dumps({"results": [], "errors": [], "fatal": f"gh issue list failed: {exc.stderr}"}))
-        return 1
+        return _stop(f"gh issue list failed: {exc.stderr}")
     except FileNotFoundError:
-        print(json.dumps({"results": [], "errors": [], "fatal": "gh CLI not found"}))
-        return 1
+        return _stop("gh CLI not found")
 
     results, errors = triage_issues(issues, repo_files, classify_issue)
+    if repo_files is None:
+        errors.append({"number": None, "error": f"file list of {repo} unavailable or incomplete; cited commands not checked"})
     print(json.dumps({"results": results, "errors": errors}))
     return 0
 

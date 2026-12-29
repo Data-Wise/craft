@@ -75,7 +75,7 @@ These hold for every step that reads or changes `CLAUDE.md`, `AGENTS.md`, memory
   git history shows (`git log --follow --name-status -- <new path>`).
 - **Ask first: everything else.** Changed wording, removed lines, merged or deleted
   memory notes. Collect them and ask once (Step 3), never one by one.
-- **On `main`: report only.** Change no tracked file there.
+- **On `main` or `master`: report only.** Change no tracked file there.
 - **One fact, one place.** Project state goes in `.STATUS`, conventions in `CLAUDE.md`,
   lasting lessons in memory, plans in the roadmap; elsewhere point to it.
 - **No change, no edit.** Never bump a date on a file where nothing else changed.
@@ -358,13 +358,14 @@ done
 ### Step 1.10: CLAUDE.md Auto-Sync
 
 Sync CLAUDE.md counts and version before committing. **Run this block in Step 3, Option A
-(item 1), not here**, so that "Cancel" changes nothing. On `main` it does nothing:
+(item 1), not here**, so that "Cancel" changes nothing. On `main` or `master` it does nothing:
 
 **Opt-out:** Set `SKIP_CLAUDE_MD_SYNC=1` to skip this step.
 
 ```bash
-# Guard: skip if SKIP_CLAUDE_MD_SYNC is set, and on main
-if [ -n "$SKIP_CLAUDE_MD_SYNC" ] || [ "$(git branch --show-current 2>/dev/null)" = main ]; then
+# Guard: skip if SKIP_CLAUDE_MD_SYNC is set, and on main or master
+branch=$(git branch --show-current 2>/dev/null)
+if [ -n "$SKIP_CLAUDE_MD_SYNC" ] || [ "$branch" = main ] || [ "$branch" = master ]; then
     :
 elif [ -f utils/claude_md_sync.py ]; then
     # Run sync pipeline (fix mode — updates counts in-place)
@@ -415,7 +416,7 @@ Detect drift between global and project-level Claude settings, and flag rules fi
 
 ```python
 # Example detection logic (Python for portability)
-import json, os, pathlib, re, time
+import json, os, pathlib, re, subprocess, time
 
 global_settings = pathlib.Path.home() / '.claude/settings.json'
 project_settings = pathlib.Path('.claude/settings.json')
@@ -438,9 +439,21 @@ STALE_DAYS = 14
 now = time.time()
 threshold = now - STALE_DAYS * 86400
 
-memory_slug = re.sub(r'[^a-zA-Z0-9]', '-', str(pathlib.Path.cwd()))
+# Claude Code names the folder after the main checkout, also in a worktree or subfolder.
+# A folder that has a MEMORY.md wins, in the order Step 1.12's script uses.
 config_dir = pathlib.Path(os.environ.get('CLAUDE_CONFIG_DIR') or pathlib.Path.home() / '.claude')
-memory_dir = config_dir / 'projects' / memory_slug / 'memory'
+def memory_folder(place):
+    return config_dir / 'projects' / re.sub(r'[^a-zA-Z0-9]', '-', place) / 'memory'
+
+worktrees = subprocess.run(['git', 'worktree', 'list', '--porcelain'], capture_output=True, text=True).stdout
+main_checkout = worktrees.partition('\n')[0].replace('worktree ', '', 1)
+toplevel = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.rstrip('\n')
+cwd = str(pathlib.Path.cwd())
+# In a submodule the first entry is a folder inside .git, not a checkout
+is_checkout = main_checkout and pathlib.Path(main_checkout, '.git').exists()
+default_root = main_checkout if is_checkout else toplevel or cwd
+memory_dir = next((memory_folder(p) for p in (main_checkout, toplevel, cwd)
+                   if p and (memory_folder(p) / 'MEMORY.md').is_file()), memory_folder(default_root))
 remember_dir = pathlib.Path('.remember')
 
 candidates = []
@@ -488,8 +501,22 @@ Scan the session for learnings worth persisting to MEMORY.md:
 **Deduplication check:**
 
 ```bash
-# Read existing MEMORY.md Key Learnings section
-memory_file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(pwd | sed 's|[^a-zA-Z0-9]|-|g')/memory/MEMORY.md"
+# Read existing MEMORY.md Key Learnings section. Claude Code names the folder after
+# the main checkout, also in a worktree or subfolder; outside git, after this folder.
+main_checkout=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+toplevel=$(git rev-parse --show-toplevel 2>/dev/null)
+# In a submodule the first entry is a folder inside .git, not a checkout
+memory_root=$main_checkout
+[ -e "$main_checkout/.git" ] || memory_root=$toplevel
+# A folder that has a MEMORY.md wins, in the order Step 1.12's script uses
+for place in "$main_checkout" "$toplevel" "$(pwd -P)"; do
+    slug=$(printf '%s\n' "$place" | sed 's|[^a-zA-Z0-9]|-|g')
+    if [ -n "$slug" ] && [ -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$slug/memory/MEMORY.md" ]; then
+        memory_root=$place
+        break
+    fi
+done
+memory_file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(printf '%s\n' "${memory_root:-$(pwd -P)}" | sed 's|[^a-zA-Z0-9]|-|g')/memory/MEMORY.md"
 if [ -f "$memory_file" ]; then
     existing_headings=$(grep '^### ' "$memory_file" | tr '[:upper:]' '[:lower:]')
 fi
@@ -561,7 +588,8 @@ fi
 ```
 
 It uses the active profile's folder (`CLAUDE_CONFIG_DIR`, otherwise `~/.claude`), only
-under this project's exact name (in a linked worktree without memory, the main checkout's), and prints the folder first when it finds something.
+under this project's exact name (the main checkout's, also in a linked worktree or subfolder; the
+current checkout's or folder's only if that has no memory), and prints the folder first when it finds something.
 Use that path as `memory_dir` below.
 
 **Audit checks:**
@@ -850,7 +878,7 @@ Present findings and ask user to confirm/edit:
    - Add completion timestamp
    - Link to commit/PR if available
 
-1. **Update the project files** (unless on `main`; see
+1. **Update the project files** (unless on `main` or `master`; see
    [Rules for project files](#rules-for-project-files))
 
    Apply the mechanical fixes, in craft with the block of Step 1.10. If anything needs a yes, ask once, naming each change
@@ -924,7 +952,7 @@ After Option A completes (summary confirmed, .STATUS updated), automatically com
 **Safety constraints (MANDATORY):**
 
 - Never force-push (`git push` only, never `--force`)
-- Skip entirely if on `main` branch (protected)
+- Skip entirely if on `main` or `master` (protected)
 - Only `git add` specific changed files (never `git add -A` or `git add .`)
 - Only push current branch (never push to other branches)
 
@@ -937,10 +965,10 @@ if [ -n "$SKIP_GIT_SYNC" ]; then
     # Continue to next steps
 fi
 
-# Guard: skip if on main
+# Guard: skip if on main or master
 current_branch=$(git branch --show-current 2>/dev/null)
-if [ "$current_branch" = "main" ]; then
-    echo "Skipping auto-git (on main, protected)"
+if [ "$current_branch" = "main" ] || [ "$current_branch" = "master" ]; then
+    echo "Skipping auto-git (on $current_branch, protected)"
     # Continue to next steps
 fi
 
