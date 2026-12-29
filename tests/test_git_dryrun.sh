@@ -600,25 +600,26 @@ LINK9="${RUN_TMP}/link9"; mkdir -p "$LINK9"; ln -s "$(git -C "$WT9_BISECT" rev-p
 run_test "worktree_live_when_dot_git_is_a_symlink" "live" \
     "$(cd "$LINK9" && bash -c 'source "$1"; _worktree_status feature/bisected' _ "$GIT_UTILS")"
 
-# The base itself is never a candidate, whatever name it is given by. dev must not be the
-# current branch here, because that one is skipped anyway.
+# The base itself is never a candidate, whatever name it is given by. trunk must not be the
+# current branch here, and must not be called dev, because those are skipped anyway.
 BASE9=$(make_repo)
-git -C "$BASE9" symbolic-ref refs/heads/develop refs/heads/dev
-git -C "$BASE9" update-ref refs/remotes/origin/dev dev
-git -C "$BASE9" branch feature/landed dev
+git -C "$BASE9" branch -m dev trunk
+git -C "$BASE9" symbolic-ref refs/heads/mainline refs/heads/trunk
+git -C "$BASE9" update-ref refs/remotes/origin/trunk trunk
+git -C "$BASE9" branch feature/landed trunk
 git -C "$BASE9" checkout -q -b feature/now
-for base9 in dev develop origin/dev refs/heads/dev refs/heads/develop; do
+for base9 in trunk mainline origin/trunk refs/heads/trunk refs/heads/mainline; do
     run_test "base_is_not_a_candidate_as_${base9}" "feature/landed" \
         "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run "$2"' _ "$GIT_UTILS" "$base9" | jq -r .branch | tr '\n' ' ' | sed 's/ $//')"
 done
-# On a Mac DEV and dev are one branch; on Linux DEV is a second one, so dev is listed.
-git -C "$BASE9" update-ref refs/heads/DEV dev
-other_case=$(git -C "$BASE9" for-each-ref --format='%(refname:short)' refs/heads/ | grep -x dev)
-[[ $(git -C "$BASE9" for-each-ref --format='%(refname:short)' refs/heads/ | grep -icx dev) -gt 1 ]] || other_case=""
+# On a Mac TRUNK and trunk are one branch; on Linux TRUNK is a second one, so trunk is listed.
+git -C "$BASE9" update-ref refs/heads/TRUNK trunk
+other_case=$(git -C "$BASE9" for-each-ref --format='%(refname:short)' refs/heads/ | grep -x trunk)
+[[ $(git -C "$BASE9" for-each-ref --format='%(refname:short)' refs/heads/ | grep -icx trunk) -gt 1 ]] || other_case=""
 run_test "base_is_not_a_candidate_in_other_case" "$other_case" \
-    "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run DEV' _ "$GIT_UTILS" | jq -r 'select(.branch | ascii_downcase == "dev") | .branch')"
+    "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run TRUNK' _ "$GIT_UTILS" | jq -r 'select(.branch | ascii_downcase == "trunk") | .branch')"
 
-[[ -z "$other_case" ]] || git -C "$BASE9" update-ref -d refs/heads/DEV
+[[ -z "$other_case" ]] || git -C "$BASE9" update-ref -d refs/heads/TRUNK
 
 # A different branch whose name differs from the base only in case is listed, not hidden.
 # Only a case-sensitive ref store can hold both, so this needs reftable on a Mac.
@@ -636,10 +637,10 @@ fi
 
 # A remote name may contain a slash.
 git -C "$BASE9" remote add team/up "$RUN_TMP/none"
-git -C "$BASE9" update-ref refs/remotes/team/up/dev dev
-git -C "$BASE9" branch up/dev dev
-run_test "base_on_a_remote_with_a_slash" "feature/landed up/dev" \
-    "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run team/up/dev' _ "$GIT_UTILS" | jq -r .branch | tr '\n' ' ' | sed 's/ $//')"
+git -C "$BASE9" update-ref refs/remotes/team/up/trunk trunk
+git -C "$BASE9" branch up/trunk trunk
+run_test "base_on_a_remote_with_a_slash" "feature/landed up/trunk" \
+    "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 bash -c 'source "$1"; branch_cleanup_dry_run team/up/trunk' _ "$GIT_UTILS" | jq -r .branch | tr '\n' ' ' | sed 's/ $//')"
 
 TAB9="${RUN_TMP}/tab"$'\t'"9"; mkdir -p "$TAB9"
 git -C "$TAB9" init -q -b dev
@@ -659,9 +660,9 @@ run_test "worktree_paths_with_spaces_are_whole" "feature/space main 9 tree" \
 
 # In zsh, errexit stays on inside $(...): a "no" from git must not end the scan early.
 if command -v zsh >/dev/null 2>&1; then
-    git -C "$BASE9" branch feature/a-unmerged "$(git -C "$BASE9" -c user.name=t -c user.email=t@example.com commit-tree -p dev -m u "$(git -C "$BASE9" rev-parse 'dev^{tree}')")"
-    for base9 in dev origin/dev team/up/dev; do
-        run_test "zsh_errexit_lists_every_branch_${base9}" "feature/a-unmerged feature/landed up/dev" \
+    git -C "$BASE9" branch feature/a-unmerged "$(git -C "$BASE9" -c user.name=t -c user.email=t@example.com commit-tree -p trunk -m u "$(git -C "$BASE9" rev-parse 'trunk^{tree}')")"
+    for base9 in trunk origin/trunk team/up/trunk; do
+        run_test "zsh_errexit_lists_every_branch_${base9}" "feature/a-unmerged feature/landed up/trunk" \
             "$(cd "$BASE9" && env PATH="${SHIM_DIR}:${PATH}" GH_SHIM_FAIL=1 zsh -fec 'source "$1"; branch_cleanup_dry_run "$2"' _ "$GIT_UTILS" "$base9" | jq -r .branch | tr '\n' ' ' | sed 's/ $//')"
     done
 fi
@@ -768,6 +769,7 @@ git -C "$ODD10" update-ref refs/heads/heads/dev HEAD
 git -C "$ODD10" update-ref refs/heads/refs/heads/dev HEAD
 git -C "$ODD10" update-ref refs/tags/origin/dev refs/heads/dev
 
+git -C "$TAG10" worktree add -q "${RUN_TMP}/tag10 tree" feature/unmerged10
 for sh in $SHELLS9; do
     # A base that is a commit and not a branch: which branch must be left out is unknown.
     for base10 in 'dev~0' 'origin/dev~0' "$AHEAD10"; do
@@ -804,6 +806,9 @@ for sh in $SHELLS9; do
     run_test "tag_named_as_base_keeps_base_out_${sh}" "0" "$(echo "$TAGOUT10" | jq -r .branch | grep -cE '^(heads/)?dev$' | tr -d ' ')"
     run_test "branch_with_the_name_of_a_tag_is_read_${sh}" "$(git -C "$TAG10" rev-parse refs/heads/v1) not-ancestor" \
         "$(echo "$TAGOUT10" | jq -r 'select(.branch == "v1") | "\(.tip) \(.ancestor_result)"')"
+
+    run_test "worktree_tag_named_as_base_does_not_replace_it_${sh}" "not-merged" \
+        "$(scan10 "$sh" "$TAG10" worktree_clean_dry_run dev 2>/dev/null | field10 feature/unmerged10 is_merged_evidence)"
 
     HEXOUT10=$(scan10 "$sh" "$HEX10" branch_cleanup_dry_run dev 2>/dev/null)
     run_test "branch_named_as_object_id_is_judged_by_its_tip_${sh}" "$ONLY10 not-ancestor not-merged has-diff" \
