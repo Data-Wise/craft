@@ -581,8 +581,11 @@ at_prompt() { # <branch> <line> -> kept | deleted, entered after another command
     (cd "$REVIEW_REPO" && printf 'set -o history\nset -H\necho before\n%s\n' "$2" | /bin/bash --norc) >/dev/null 2>&1
     git -C "$REVIEW_REPO" rev-parse --verify -q "refs/heads/$1" >/dev/null && echo kept || echo deleted
 }
-run_test "prompt_fixture_expands_history" "before xecho before" \
-    "$(printf 'set -o history\nset -H\necho before\necho "$(echo '"'x!!'"')"\n' | /bin/bash --norc 2>/dev/null | tr '\n' ' ' | sed 's/ $//')"
+# Newer bash leaves single quotes inside `"$(...)"` alone; 3.2 (macOS) does not.
+if [[ "$(/bin/bash -c 'echo "${BASH_VERSINFO[0]}"')" == 3 ]]; then
+    run_test "prompt_fixture_expands_history" "before xecho before" \
+        "$(printf 'set -o history\nset -H\necho before\necho "$(echo '"'x!!'"')"\n' | /bin/bash --norc 2>/dev/null | tr '\n' ' ' | sed 's/ $//')"
+fi
 run_test "prompt_keeps_checked_out_bang_branch" "kept" "$(at_prompt 'wip!!' "$(review_line 'wip!!')")"
 run_test "prompt_deletes_idle_bang_branch" "deleted" "$(at_prompt 'idle!!' "$(review_line 'idle!!')")"
 
@@ -636,7 +639,7 @@ all_combos \
 DEL_ITEMS=$(jq -c 'select(.verdict == "DELETE-SAFE")' "$ALLV" | wc -l | tr -d ' ')
 DEL_CMDS=$(verdict_command_blocks < "$ALLV" | grep -cE 'git update-ref --no-deref -d ' | tr -d ' ')
 run_test "delete_commands_equal_delete_safe_items" "$DEL_ITEMS" "$DEL_CMDS"
-assert_true "exhaustive_set_has_delete_safe_items" "$( [[ "$DEL_ITEMS" -gt 0 ]] && echo 1 || echo 0)"
+run_test "exhaustive_set_has_delete_safe_items" "1" "$( [[ "$DEL_ITEMS" -gt 0 ]] && echo 1 || echo 0)"
 run_test "exhaustive_never_remote_delete" "0" "$(verdict_command_blocks < "$ALLV" | grep -cE -- '--delete|push [^ ]+ :' | tr -d ' ')"
 
 # ============================================================================
