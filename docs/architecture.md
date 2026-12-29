@@ -30,9 +30,9 @@ User-Friendly Output
 The `/craft:do` command uses AI to route tasks to appropriate workflows:
 
 ```
-"add authentication" → category-based command sequence (arch:plan, test-gen, git:branch)
+"add authentication" → category-based command sequence (arch:plan, code:test-gen, dev/git skill)
 "optimize queries" → category-based command sequence (code:refactor, test)
-"prepare release" → orchestrator (release mode, multi-agent)
+"prepare release" → category-based command sequence (code:deps-audit, test, code:lint, docs:changelog, code:release)
 ```
 
 (Medium-complexity tasks route through chained craft commands, not named
@@ -93,7 +93,7 @@ async def orchestrate(task, mode):
 
 ## Command Organization
 
-Commands organized in 13 categories:
+Commands organized in 10 categories (nine folders plus the top-level commands):
 
 ```
 craft/commands/
@@ -103,13 +103,23 @@ craft/commands/
 ├── dist/          # Distribution
 ├── docs/          # Documentation
 ├── git/           # Git operations
+├── orch/          # Spec-driven and coded workflows
 ├── plan/          # Planning
-├── site/          # Static sites
-├── test/          # Testing
+├── site/          # Site deployment
+├── brainstorm.md  # Ideation and spec capture
+├── brief.md       # 3-line action block
 ├── check.md       # Pre-flight checks
 ├── do.md          # Smart routing
+├── finish.md      # Session completion
+├── grill.md       # Plan interrogation
 ├── hub.md         # Discovery
-└── orchestrate.md # Orchestration
+├── next.md        # Next task
+├── orch.md        # Orchestration
+├── plan.md        # Planning entry point
+├── refine.md      # Prompt optimizer
+├── restore.md     # Session context
+├── smart-help.md  # Context-aware help
+└── test.md        # Unified test runner
 ```
 
 ## Python Testing Framework
@@ -118,18 +128,18 @@ Craft includes comprehensive Python-based testing:
 
 ```
 tests/
-├── unit/              # Unit tests
-├── integration/       # Integration tests
-├── performance/       # Performance benchmarks
-└── test_craft.py      # Main test suite
+├── cli/                  # CLI test scripts
+├── fixtures/             # Test data
+├── test_craft_plugin.py  # Main test suite
+├── test_*.py             # Other Python suites
+└── *.sh                  # Shell test suites
 ```
 
 **Run tests:**
 
 ```bash
-cd craft
-pytest tests/
-pytest tests/ --cov=craft
+python3 -m pytest tests/
+python3 tests/test_craft_plugin.py
 ```
 
 ## Performance
@@ -209,7 +219,7 @@ operation completes
 
 **Why the catalog is narrow.** Tier 1 is a prose-rule classifier — it cannot evaluate upstream pipelines or context-dependent commands (`xargs rm`, `find . -delete` with filters, `git reset --hard origin/main` on a feature branch). Those remain in Tier 2's smart-mode where the full command string and current branch are visible. The catalog at `scripts/hard-deny-rules.json` documents which patterns were considered and rejected for Tier 1, with rationale per entry.
 
-**Installation.** Asking "protect" (dev/git skill; folded from `/craft:git:protect`, 2026-07 v4 consolidation) runs an idempotent check and offers to merge craft's rules into `~/.claude/settings.json`, prepending `"$defaults"` so Claude Code's built-in catastrophic protections are inherited. The installer (`scripts/install-hard-deny.sh`) preserves any user-added entries and writes atomically. Opt out with `--no-hard-deny`.
+**Installation.** Asking "protect" (dev/git skill) runs an idempotent check and offers to merge craft's rules into `~/.claude/settings.json`, prepending `"$defaults"` so Claude Code's built-in catastrophic protections are inherited. The installer (`scripts/install-hard-deny.sh`) preserves any user-added entries and writes atomically. Opt out with `--no-hard-deny`.
 
 Asking "protect-baseline" (dev/git skill) provides a one-step way to apply the GitHub-side layer (Tier 3) to any repo with craft's standard baseline (PR required with 0 reviews, no force-push, no delete, optional status checks). The three install operations are deliberately separate because:
 

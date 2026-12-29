@@ -74,7 +74,7 @@ reports is computed by one of the two source skills. This mirrors the
 `commands/finish.md` convention already used across the plugin: the slash
 command is a routing/discovery entry point; behavior changes happen in the
 skill, never duplicated into the shim. See
-[`SPEC-craft-restore-2026-07-17.md`](../specs/SPEC-craft-restore-2026-07-17.md)
+[`SPEC-craft-restore-2026-07-17.md`](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-craft-restore-2026-07-17.md)
 for the decision record (combined output, no `--sync`, git-side-only modes).
 
 ## Boundaries (unchanged from the spec)

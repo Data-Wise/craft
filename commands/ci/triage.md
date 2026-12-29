@@ -12,7 +12,7 @@ arguments:
     description: Output structured JSON instead of the verdict box
     required: false
     default: false
-related_commands: ci:status, code:ci-fix, git:unprotect
+related_commands: ci:status, ci:fix
 tags: ci, triage, debugging, release
 ---
 

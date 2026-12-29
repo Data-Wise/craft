@@ -12,12 +12,12 @@ The Guard Suite uses two PreToolUse hooks (`branch-guard.sh` and `no-switch-guar
 
 **`branch-guard.sh` — model-mediated confirm pattern**
 
-Branch-guard protects commit/push operations. When it fires, it writes a `[CONFIRM]` block to stderr and exits with a non-zero status code. The Claude Code runtime sees the non-zero exit and surfaces the stderr content to the model. The model then presents the confirmation to the user in natural language.
+Branch-guard protects commit/push operations. When it fires, it writes a `[CONFIRM]` block to stderr and exits with code 2. The Claude Code runtime sees exit code 2, blocks the call, and surfaces the stderr content to the model. The model then presents the confirmation to the user in natural language.
 
 ```bash
-# branch-guard emission (stderr + exit 1)
-echo "[CONFIRM] Direct commit to main is blocked." >&2
-exit 1
+# branch-guard emission (stderr + exit 2)
+echo "[CONFIRM] Force push on dev. Allow?" >&2
+exit 2
 ```
 
 This pattern is correct for commit/push because the model needs to synthesize context (what branch, what files, why blocked) before presenting the decision.
@@ -28,29 +28,23 @@ No-switch-guard protects branch-switch, checkout, restore, and worktree operatio
 
 ```bash
 # no-switch-guard emission (stdout JSON)
-jq -n '{
-  "decision": "ask",
-  "message": "git switch main with dirty tree — allow?"
-}'
+jq -nc --arg r "$1" \
+  '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"ask",permissionDecisionReason:($r + "...")}}'
 ```
 
 This pattern is correct for switch/restore operations because they need a low-latency yes/no without model round-trip overhead. Dirty-tree switches and destructive restores are time-sensitive: the user needs to respond before the operation has a chance to proceed.
 
 **Why merging them would break things**
 
-If both guards were merged into one script, the script would need to choose one emission contract. Choosing stderr+exit-1 would make switch/restore confirmations go through the model (slower, wordy). Choosing stdout JSON would make commit/push confirmations bypass model context (less informative). Keeping them separate preserves the right contract for each operation class.
+If both guards were merged into one script, the script would need to choose one emission contract. Choosing stderr + exit 2 would make switch/restore confirmations go through the model (slower, wordy). Choosing stdout JSON would make commit/push confirmations bypass model context (less informative). Keeping them separate preserves the right contract for each operation class.
 
 ---
 
 ## Hook Precedence
 
-Both hooks are registered as PreToolUse hooks in Claude Code settings. The registration order determines which fires first.
+Both hooks are registered as PreToolUse hooks in Claude Code settings. Claude Code runs matching hooks in parallel, so neither one runs "first", and one hook's block does not stop the other from running. A block from either hook stops the command.
 
-**Order:** `branch-guard.sh` fires BEFORE `no-switch-guard.sh`.
-
-The reason: branch-guard covers the broader class of "any dangerous git operation" and has been in production longer. If branch-guard blocks an operation, no-switch-guard never runs — the operation is already stopped. Firing branch-guard first avoids redundant permission prompts when an operation would be blocked by both guards.
-
-For operations that only no-switch-guard covers (branch switches, restores), branch-guard runs first and exits 0 (GREEN), then no-switch-guard fires and makes the actual decision.
+Because of this, each operation class belongs to one guard. For operations that only no-switch-guard covers (branch switches, restores), branch-guard exits 0 and no-switch-guard makes the decision.
 
 ---
 
@@ -70,12 +64,12 @@ true   # WRONG — this would ignore an explicit false
 **The fix:** guards read `enabled` without any fallback:
 
 ```bash
-enabled=$(jq -r '.guards["no-switch-guard"].enabled // empty' ~/.claude/guards.json 2>/dev/null)
+enabled=$(jq -r '.guards["no-switch-guard"].enabled' ~/.claude/guards.json)
 ```
 
-`// empty` causes jq to output nothing (rather than `null`) when the field is missing, which the shell treats as an unset variable. The guard then falls through to the fail-open path.
+The guard turns itself off only when the value is exactly `false`.
 
-Missing field → fail-open (allow). Explicit `false` → disabled. Explicit `true` → active. The three cases are distinguishable.
+Missing field: guard stays active. Explicit `false`: disabled. Explicit `true`: active.
 
 ---
 
@@ -86,16 +80,18 @@ Missing field → fail-open (allow). Explicit `false` → disabled. Explicit `tr
 | Invocation | What it does | Harm tier |
 |------------|--------------|-----------|
 | `git restore --staged <file>` | Moves file from staging area back to working tree (un-stages). Does NOT touch working-tree content. | GREEN |
-| `git restore <file>` | Discards working-tree changes from `<file>` (restores to HEAD). Irreversible without stash. | RED |
+| `git restore --staged --worktree <file>` | Un-stages the file and discards its working-tree changes. | RED |
+| `git restore <file>` | Discards working-tree changes from `<file>` (restores them from the index). Irreversible without stash. | RED |
 
-No-switch-guard detects the `--staged` flag explicitly:
+No-switch-guard allows `--staged` (or `-S`) only when `--worktree` (or `-W`) is absent:
 
 ```bash
-if echo "$args" | grep -q -- '--staged'; then
-  # Safe unstage — GREEN, allow silently
-  exit 0
+if printf '%s' "$cmd" | grep -Eq 'restore[[:space:]].*(--staged|[[:space:]]-S)' \
+   && ! printf '%s' "$cmd" | grep -Eq 'restore[[:space:]].*(--worktree|[[:space:]]-[A-Za-z]*W)'; then
+  : # staged-only restore — not destructive, allow
+else
+  ask "Destructive restore detected ..."
 fi
-# Otherwise RED — ask
 ```
 
 This distinction is important for daily use. The model frequently runs `git restore --staged` to un-stage files before a commit (a benign, reversible operation). Without the `--staged` exclusion, every un-stage would trigger a RED confirmation prompt, making the guard annoying in normal workflows.
@@ -125,7 +121,7 @@ The Guard Suite shipped in two phases. Phase A is what is currently in the codeb
 
 ## The `muted_until` Timestamp Format
 
-The `muted_until` field uses ISO 8601 UTC format, specifically the subset that BSD `date` and GNU `date` both parse without flags:
+The `muted_until` field uses ISO 8601 UTC format:
 
 ```
 YYYY-MM-DDTHH:MM:SSZ
@@ -138,16 +134,16 @@ Example: `"2026-06-19T14:30:00Z"`
 **Comparison logic:**
 
 ```bash
-now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-muted_until=$(jq -r '.guards["no-switch-guard"].muted_until' ~/.claude/guards.json)
-
-if [[ "$muted_until" != "null" && "$now" < "$muted_until" ]]; then
-  # Still muted — string comparison works for ISO 8601 UTC
+_now=$(date -u +%s)
+# BSD date first, GNU `date -d` fallback (Linux/CI)
+_until=$(date -u -j -f "%Y-%m-%dT%H:%M:%SZ" "$_guard_muted" +%s 2>/dev/null || date -u -d "$_guard_muted" +%s 2>/dev/null || echo 0)
+if [[ "$_now" -lt "$_until" ]]; then
+  # Still muted
   exit 0
 fi
 ```
 
-ISO 8601 UTC strings sort lexicographically in the same order as their temporal order, so string comparison (`<`) is valid for both BSD and GNU environments. No `date -d` (GNU-only) required.
+The guard converts both times to epoch seconds before comparing. It tries BSD `date` first and falls back to GNU `date -d`. A value neither can parse becomes `0`, so the guard is treated as not muted.
 
 ---
 
@@ -157,7 +153,7 @@ ISO 8601 UTC strings sort lexicographically in the same order as their temporal 
 
 - Guard preferences are personal (one developer's `yolo` profile should not affect a teammate)
 - The registry persists across worktrees and repos without needing to be committed
-- The fail-open guarantee means a missing registry is safe — it does not need to be tracked
+- A missing registry is safe because the guards stay active — it does not need to be tracked
 
 If a future Phase B adds per-repo overrides, the merge order will be: global `~/.claude/guards.json` → repo `.claude/guards.json` → CLI flags.
 
@@ -165,7 +161,7 @@ If a future Phase B adds per-repo overrides, the merge order will be: global `~/
 
 ## Relationship to `branch-guard.sh` Smart Mode
 
-`branch-guard.sh` has a "smart mode" that activates when the repo has a `dev` or `draft` branch. In smart mode, the guard blocks new file creation on `dev`/`draft` (forcing work to feature branches) while allowing edits to existing files.
+`branch-guard.sh` has a "smart mode" that activates when the repo has a `dev` or `draft` branch. In smart mode, the guard notes new code files on `dev`/`draft` once per session and allows them. It asks before destructive commands such as a force push, `git reset --hard`, `git clean -f`, or a remote branch delete. Commits to `main` stay blocked.
 
 Smart mode is entirely within `branch-guard.sh` and is unaffected by the Guard Suite split. No-switch-guard does not participate in smart-mode decisions. The two guards have orthogonal scopes:
 

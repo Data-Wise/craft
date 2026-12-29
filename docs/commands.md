@@ -4,15 +4,15 @@ Complete reference for all 48 Craft commands organized by category. Craft provid
 
 ## Quick Reference
 
-**Smart Commands:** `/craft:do`, `/craft:check`, `/craft:help`, `/craft:hub`
-**Dry-Run Support:** 27 of 48 commands support `--dry-run` / `-n` preview mode
-**Prompt Refinement (default-on):** `/brainstorm`, `/craft:do`, `/craft:plan:feature`, `/craft:grill` run the `prompt-refiner` skill automatically before acting. Use `--no-refine` to skip; pass `--yes` to auto-accept the refined prompt without a confirm step.
+**Smart Commands:** `/craft:do`, `/craft:check`, `/craft:smart-help`, `/craft:hub`
+**Dry-Run Support:** 17 of 48 commands declare a `--dry-run` preview mode
+**Prompt Refinement (default-on):** `/brainstorm`, `/craft:do`, `/craft:plan`, `/craft:plan:feature`, `/craft:grill` run the `prompt-refiner` skill automatically before acting. Use `--no-refine` to skip; pass `--yes` to auto-accept the refined prompt without a confirm step.
 **9 Namespaces:** arch, ci, code, dist, docs, git, orch, plan, site — plus 14 top-level commands (brainstorm, brief, check, do, finish, grill, hub, next, orch, plan, refine, restore, smart-help, test). Note: much of `git`'s prior surface (worktree, sync, recap, protect/unprotect, status, clean, branch, guard) moved to the `dev/git` skill (2026-07 v4 consolidation); `discovery-usage`, `orchestrate`, `utils`, and `workflow` are legacy pre-v4 namespace names, not current ones.
 
 Use `/craft:hub` to discover all available commands interactively.
 
 !!! tip "Preview Before Executing"
-    48 commands support dry-run mode. Add `--dry-run` or `-n` to preview actions before executing. See [Dry-Run Commands](#dry-run-commands) below.
+    17 of 48 commands declare a dry-run mode. Add `--dry-run` to preview actions before executing. See [Dry-Run Commands](#dry-run-commands) below.
 
 ## Smart Commands
 
@@ -77,19 +77,33 @@ Pre-flight validation for commits, PRs, and releases.
 
 **Dry-run:** Preview which checks will be performed without executing them.
 
-### /craft:help
+### /craft:smart-help
 
 Context-aware help and suggestions.
 
 ```bash
-/craft:help                   # Project-specific suggestions
-/craft:help testing           # Deep dive into testing
+/craft:smart-help             # Project-specific suggestions
+/craft:smart-help testing     # Deep dive into testing
 ```
 
 ### Validator generation
 
 `check:gen-validator` was folded into the `skills/preflight-check/` skill in the v4 consolidation — no
 standalone command remains. See the skill's "Validator Generation" section.
+
+### Other entry points
+
+| Command | Description |
+|---------|-------------|
+| [`/craft:brainstorm`](commands/brainstorm.md) | Brainstorming with depth and focus modes, plus spec capture |
+| [`/craft:brief`](commands/brief.md) | 3-line action block: next step, watch out for, connects to |
+| [`/craft:finish`](commands/finish.md) | Session completion and context capture |
+| [`/craft:hub`](commands/hub.md) | Command discovery hub |
+| [`/craft:next`](commands/next.md) | Suggests one clear next task |
+| [`/craft:plan`](commands/plan.md) | Planning entry point that routes to the right planning tier |
+| [`/craft:plan:feature`](commands/plan/feature.md) | Plan and scope a feature with a structured breakdown |
+| [`/craft:restore`](commands/restore.md) | Restore git and session context |
+| [`/craft:orch:workflow`](commands/orch/workflow.md) | Run a coded, fixed-control-flow workflow with resumable replay |
 
 ## Architecture Commands (arch/)
 
@@ -101,6 +115,12 @@ Analyze codebase architecture with mode support.
 /craft:arch:analyze
 /craft:arch:analyze optimize   # Performance analysis
 ```
+
+| Command | Description |
+|---------|-------------|
+| [`/craft:arch:diagram`](commands/arch/diagram.md) | Generate Mermaid architecture diagrams |
+| [`/craft:arch:plan`](commands/arch/plan.md) | Design architecture for a new feature or refactor |
+| [`/craft:arch:review`](commands/arch/review.md) | Review changes for architectural consistency |
 
 ## CI/CD Commands (ci/)
 
@@ -120,7 +140,7 @@ Generate GitHub Actions workflow from project detection.
 
 ```bash
 /craft:ci:generate
-/craft:ci:generate --template node-typescript
+/craft:ci:generate node
 ```
 
 **Generates:** .github/workflows/ci.yml with tests, linting, build steps
@@ -153,7 +173,7 @@ Triage a failing or stuck CI check — classify it as diff-caused, pre-existing,
 Poll a CI run to completion, then route the next action — suggest a merge when green, or hand off to `/craft:ci:triage` when red. Supports `--bg` for a copy-paste background poll.
 
 ```bash
-/craft:ci:watch 154
+/craft:ci:watch #154
 /craft:ci:watch --bg
 /craft:ci:watch --json
 ```
@@ -166,6 +186,13 @@ Validate existing CI workflow against project configuration.
 /craft:ci:validate
 ```
 
+### Other CI commands
+
+| Command | Description |
+|---------|-------------|
+| [`/craft:ci:fix`](commands/ci/fix.md) | Diagnose and fix common CI failures |
+| [`/craft:ci:local`](commands/ci/local.md) | Run CI checks locally before pushing |
+
 ## Code Quality Commands (code/)
 
 ### /craft:code:lint
@@ -177,16 +204,43 @@ Code style and quality checks with mode support.
 /craft:code:lint debug        # Verbose with suggestions
 ```
 
+### Other code commands
+
+| Command | Description |
+|---------|-------------|
+| [`/craft:code:command-audit`](commands/code/command-audit.md) | Validate command frontmatter and report a health score |
+| [`/craft:code:debug`](commands/code/debug.md) | Help diagnose and fix bugs |
+| [`/craft:code:demo`](commands/code/demo.md) | Create working code demonstrations |
+| [`/craft:code:deps-audit`](commands/code/deps-audit.md) | Check dependencies for known vulnerabilities |
+| [`/craft:code:deps-check`](commands/code/deps-check.md) | Find outdated, missing, or unused dependencies |
+| [`/craft:code:docs-check`](commands/code/docs-check.md) | Documentation and website check before deployment |
+| [`/craft:code:fewer-prompts`](commands/code/fewer-prompts.md) | Install a curated read-only Bash allowlist |
+| [`/craft:code:refactor`](commands/code/refactor.md) | Improve structure without changing behavior |
+| [`/craft:code:release`](commands/code/release.md) | Guide the release process |
+| [`/craft:code:release-watch`](commands/code/release-watch.md) | Track Claude Code and Desktop releases for plugin-relevant changes |
+| [`/craft:code:skill-standards`](commands/code/skill-standards.md) | Audit skills against Anthropic authoring standards |
+
+`/craft:code:test-gen` is described under [Test Commands](#test-commands-test).
+
 ## Distribution Commands (dist/)
 
 ### curl-based installers (moved to the `dist-extras` skill, v4 consolidation)
 
-> `/craft:dist:curl-install` no longer exists as a slash command. Ask naturally
+> The former `curl-install` command no longer exists. Ask naturally
 > ("generate an install script", "curl install") — the `dist-extras` skill
 > covers curl-based GitHub-release installers. See
 > [`skills/distribution/dist-extras/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/distribution/dist-extras/SKILL.md).
 
 **Generates:** install.sh with release detection, platform support
+
+### /craft:dist:homebrew
+
+Homebrew automation: formulas, casks, release workflows, audits, and dependency graphs. See the [command reference](commands/dist/homebrew.md).
+
+```bash
+/craft:dist:homebrew setup     # Full setup wizard
+/craft:dist:homebrew audit     # Validate a formula or cask
+```
 
 ### /craft:dist:surfaces
 
@@ -194,14 +248,14 @@ Read-only view of the multi-surface release registry — verify gate states and 
 
 ```bash
 /craft:dist:surfaces           # verify + full matrix
-/craft:dist:surfaces --json    # raw registry.json
+/craft:dist:surfaces --json    # live surface matrix as JSON
 ```
 
 **Shows:** Code / Cowork / Desktop surface gate states; exits 1 on BLOCK mismatch
 
 ## Documentation Commands (docs/)
 
-2 commands for documentation updates and changelog automation. The remaining 17 rows below are
+2 commands for documentation updates and changelog automation. The 15 folio docs commands below are
 kept as migration pointers — documentation generation, validation, and site management moved to
 the [folio plugin](MIGRATION-v4.md) in v4.
 
@@ -212,9 +266,8 @@ the [folio plugin](MIGRATION-v4.md) in v4.
 | `/folio:docs:sync` | Change detection and classification | (moved to folio) |
 | `/folio:docs:check` | Documentation health check with auto-fix | (moved to folio) |
 | `/folio:docs:lint` | Markdown quality validation with auto-fix | (moved to folio) |
-| `/folio:docs:check-links` | Internal link validation | (moved to folio) |
 | `/craft:docs:changelog` | Auto-update CHANGELOG from commits | [Ref](commands/docs/changelog.md) |
-| `/folio:docs:nav-update` | Update mkdocs.yml navigation | (moved to folio) |
+| Navigation updates (ask "update nav") | Update mkdocs.yml navigation | folio's `nav-sync` skill |
 | `/folio:docs:guide` | Feature guide + demo + refcard generator | (moved to folio) |
 | `/folio:docs:tutorial` | Interactive tutorial generator | (moved to folio) |
 | `/folio:docs:workflow` | Workflow documentation generator | (moved to folio) |
@@ -237,9 +290,19 @@ the [folio plugin](MIGRATION-v4.md) in v4.
 
 ## Git Commands (git/)
 
-All git commands — worktree, clean, protect, unprotect, guard, protect-baseline,
-status, and branch — were folded into the `dev/git` skill in the 2026-07 v4
-consolidation. There are no remaining `/craft:git:*` slash commands; ask
+### /craft:git:issue-check
+
+Check whether an open GitHub issue's premise still holds against current code, before implementing the fix it asks for. Read-only: it never edits or comments on the issue.
+
+```bash
+/craft:git:issue-check 199
+```
+
+**See:** [Command Reference](commands/git/issue-check.md)
+
+This is the only `/craft:git:*` slash command. The rest — worktree, clean,
+protect, unprotect, guard, protect-baseline, status, and branch — were folded
+into the `dev/git` skill in the 2026-07 v4 consolidation. Ask
 naturally ("create a worktree for feature-x", "clean up merged branches",
 "protect this branch", "unprotect for a merge conflict", "manage guards",
 "apply baseline protection to this repo", "show git status") or see
@@ -263,19 +326,17 @@ Unified test runner with category filtering and modes.
 
 ### /craft:code:test-gen
 
-Generate test suites with project-type detection. (Renamed from `/craft:test:gen` in the v4 consolidation.)
+Generate test cases for existing code. (Renamed from the old `test:gen` in the v4 consolidation.)
 
 ```bash
-/craft:code:test-gen              # Auto-detect and generate
-/craft:code:test-gen plugin       # Force plugin type
-/craft:code:test-gen --tier unit  # Unit tests only
+/craft:code:test-gen
 ```
 
-### /craft:test:template — removed (v4 consolidation)
+### Test templates — removed (v4 consolidation)
 
-`/craft:test:template` was dropped in the v4 consolidation; there is no replacement command or skill for Jinja2 template management.
+The `test:template` command was dropped in the v4 consolidation; there is no replacement command or skill for Jinja2 template management.
 
-## Workflow Commands (workflow/)
+## Prompt Refinement
 
 ### /craft:refine
 
@@ -285,15 +346,22 @@ Prompt optimizer — improve and refine prompts interactively.
 /craft:refine "my prompt text"
 ```
 
-## Site Documentation Commands (site/docs/)
+## Site Commands (site/)
 
-### /craft:site:docs:frameworks
+### /craft:site:deploy
 
-Documentation framework comparison — evaluate MkDocs, Quarto, Docusaurus, etc.
+Deploy a documentation site (MkDocs, Quarto, or pkgdown) to GitHub Pages.
+
+```bash
+/craft:site:deploy             # Deploy
+/craft:site:deploy --dry-run   # Preview without pushing
+```
+
+**See:** [Command Reference](commands/site/deploy.md). Site creation, themes, and framework choice are covered by folio's `site-lifecycle` skill.
 
 ## Mode System
 
-All applicable commands support 4 execution modes:
+`/craft:arch:analyze`, `/craft:code:lint`, `/craft:test`, and `/craft:orch` take 4 execution modes. `/craft:check` takes only `default` and `thorough`. Typical time budgets:
 
 | Mode | Time | Use Case |
 |------|------|----------|
@@ -312,76 +380,56 @@ All applicable commands support 4 execution modes:
 
 ## Category Breakdown
 
-- **Smart (4):** do, orchestrate, check, help, hub
-- **Architecture (1):** analyze
-- **CI/CD (3):** detect, generate, validate
-- **Code (1):** lint
-- **Distribution:** curl-install and PyPI publishing moved to the `dist-extras` skill (v4 consolidation)
-- **Documentation (22):** update, sync, check, lint, check-links, changelog, nav-update, guide, tutorial, workflow, demo, mermaid, website, api, help, prompt, quickstart, site, claude-md (+ edit, init, sync)
-- **Git (2):** worktree, clean
-- **Test (3):** run, cli-gen, cli-run
+- **Top-level (14):** brainstorm, brief, check, do, finish, grill, hub, next, orch, plan, refine, restore, smart-help, test
+- **Architecture (4):** analyze, diagram, plan, review
+- **CI/CD (8):** detect, fix, generate, local, status, triage, validate, watch
+- **Code (13):** command-audit, debug, demo, deps-audit, deps-check, docs-check, fewer-prompts, lint, refactor, release, release-watch, skill-standards, test-gen
+- **Distribution (2):** homebrew, surfaces (PyPI, curl installers, and marketplace are in the `dist-extras` skill)
+- **Documentation (2):** changelog, update (the rest moved to folio)
+- **Git (1):** issue-check (the rest is in the `dev/git` skill)
+- **Orchestration (2):** drive, workflow
+- **Planning (1):** feature
+- **Site (1):** deploy
 
 ## Dry-Run Commands
 
-27 of 48 commands support `--dry-run` / `-n` preview mode. **Target exceeded:** 57% of target commands vs 52% goal.
+17 of 48 commands declare a `--dry-run` preview mode (most also accept `-n`). `ci:fix` and the `cask` and `update-resources` subcommands of `dist:homebrew` accept `--dry-run` too.
 
-### Git Commands (6/6) — 100% ✅
-
-- `git:branch` - Preview branch operations
-- `git:clean` - Preview merged branch deletion (CRITICAL)
-- `git:worktree` - Preview worktree operations (HIGH)
-
-### CI/CD Commands (3/3) — 100% ✅
-
-- `ci:detect` - Preview project type detection
-- `ci:generate` - Preview workflow generation (CRITICAL)
-- `ci:status` - CI dashboard (read-only, no dry-run needed)
-- `ci:validate` - Preview CI validation
-
-### Site Commands (4/6) — 67%
-
-- `site:build` - Preview site build
-- `site:check` - Preview validation checks
-- `site:deploy` - Preview GitHub Pages deployment (CRITICAL)
-- `site:update` - Preview site content updates
-
-### Documentation Commands (5/10) — 50%
-
-- `docs:changelog` - Preview changelog generation
-- `/folio:docs:check` - Preview health check (moved to folio)
-- `docs:claude-md` - Preview CLAUDE.md generation
-- `docs:nav-update` - Preview navigation updates
-- `/folio:docs:sync` - Preview documentation sync (moved to folio)
-
-### Code Commands (3/12) — 25%
-
-- `code:ci-local` - Preview local CI checks (6 checks)
-- `code:deps-audit` - Preview security vulnerability scanning
-- `code:lint` - Preview linting plan (mode-aware)
-
-### Test Commands (1/3) — 33%
-
-- `test` - Preview test execution plan (mode-aware)
-
-### Distribution Commands — moved to the `dist-extras` skill (v4 consolidation)
-
-- PyPI publishing (formerly `dist:pypi`) - ask "publish to PyPI" (`dist-extras` skill); preview via the skill's own dry-run guidance (CRITICAL - IRREVERSIBLE warnings)
-
-### Smart Routing (3/3) — 100% ✅
+### Smart Commands
 
 - `check` - Preview validation plan
 - `do` - Preview routing plan
-- `orchestrate` - Preview orchestration plan
+- `orch` - Preview orchestration plan
+- `orch:drive` - Preview the derived condition and preconditions
+- `orch:workflow` - Preview a coded workflow
+- `plan` - Preview planning route
+- `test` - Preview test execution plan (mode-aware)
+
+### CI/CD Commands
+
+- `ci:detect` - Preview project type detection
+- `ci:generate` - Preview workflow generation
+- `ci:local` - Preview local CI checks (6 checks)
+- `ci:validate` - Preview CI validation
+
+### Code Commands
+
+- `code:deps-audit` - Preview security vulnerability scanning
+- `code:fewer-prompts` - Preview the allowlist changes
+- `code:lint` - Preview linting plan (mode-aware)
+
+### Documentation and Site Commands
+
+- `docs:changelog` - Preview changelog generation
+- `docs:update` - Preview documentation updates
+- `site:deploy` - Preview GitHub Pages deployment
 
 **Example usage:**
 
 ```bash
-# ask "clean up merged branches --dry-run" (dev/git skill) — preview branch cleanup
 /craft:code:lint release -n          # Preview comprehensive linting
-# ask "publish to PyPI --dry-run" (dist-extras skill) — preview PyPI publish (CRITICAL)
+/craft:site:deploy --dry-run         # Preview a deployment
 ```
-
-See [DRY-RUN-SUMMARY.md](https://github.com/Data-Wise/craft/blob/dev/DRY-RUN-SUMMARY.md) for complete details.
 
 ## See Also
 

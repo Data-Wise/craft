@@ -46,7 +46,7 @@ python3 scripts/release-watch.py -f markdown > report.md
 ```bash
 /craft:code:release-watch              # Full unified check
 /craft:code:release-watch --product desktop  # Desktop only
-/craft:code:sync-features              # Audit + release watch + action plan
+# ask "sync features"  (skill: audit + release watch + action plan)
 ```
 
 ## Finding Categories

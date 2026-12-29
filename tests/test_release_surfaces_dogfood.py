@@ -101,7 +101,7 @@ def _run_verify(sandbox_dir: str, env_overrides: dict, extra_args: list | None =
 @pytest.mark.e2e
 @pytest.mark.dogfood
 def test_block_surface_mismatch_exits_1():
-    """A mismatched BLOCK surface (brew leg here) → exit 1.
+    """A mismatched BLOCK surface (git tag leg here) → exit 1.
 
     This validates the baseline BLOCK contract that must remain unaffected
     by the Task 2 additions.
@@ -112,9 +112,9 @@ def test_block_surface_mismatch_exits_1():
         cowork_store = _make_cowork_store(tmp, "2.37.0")  # cowork aligned
 
         exit_code, output = _run_verify(tmp, {
-            "SURFACES_GIT_TAG": "v2.37.0",
+            "SURFACES_GIT_TAG": "v2.36.0",  # WRONG — triggers BLOCK
             "SURFACES_TAP_FORMULA": "/nonexistent/craft.rb",
-            "SURFACES_BREW_VERSION": "2.36.0",  # WRONG — triggers BLOCK
+            "SURFACES_BREW_VERSION": "2.37.0",
             "SURFACES_INSTALLED_PLUGINS": installed,
             "SURFACES_COWORK_STORE": cowork_store,
         })

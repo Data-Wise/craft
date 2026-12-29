@@ -1,6 +1,11 @@
-# API Reference - Dependency Management System
+# Demo Dependency Scripts: API
 
-Complete reference for all scripts, functions, and interfaces in the dependency management system.
+Reference for the scripts, functions, and data formats that check, install, and repair demo recording tools.
+
+The scripts read tool requirements from the `dependencies` block in the frontmatter of a
+demo command file. Set `CRAFT_DEMO_SPEC` to a trusted file that has that block (for example,
+`tests/fixtures/dependency-spec.md`) before you run them. See
+[Dependency Management](DEPENDENCY-MANAGEMENT.md).
 
 ---
 
@@ -90,7 +95,7 @@ check_dependencies <method> -> JSON
 
 **Parameters**:
 
-- `method` (string): Method name (`asciinema` or `vhs`)
+- `method` (string): Method name (`asciinema`, `vhs`, or `all`)
 
 **Returns**:
 
@@ -133,17 +138,13 @@ display_status_table <method> <status_json>
 
 **Output**:
 
-```
-╔════════════════════════════════════════════════════╗
-║  DEPENDENCY STATUS - asciinema method              ║
-╚════════════════════════════════════════════════════╝
+A boxed table titled `DEPENDENCY STATUS: asciinema method`, then a summary line. The columns are:
 
-Tool         Status    Version    Health    Required
-──────────────────────────────────────────────────────
-asciinema    ✅        2.3.0      ok        yes
-agg          ❌        -          n/a       yes
-gifsicle     ✅        1.96       ok        yes
-```
+- **Tool**: Tool name
+- **Status**: `✅ OK`, `❌ MISSING` (required), or `⚠️ OPTIONAL` (not installed, not required)
+- **Version**: Detected version
+- **Health**: `✅ OK` or `❌ FAIL` for installed tools
+- **Install**: Install command
 
 ---
 
@@ -154,13 +155,13 @@ Outputs dependency status as JSON for CI/CD.
 **Signature**:
 
 ```bash
-display_status_json <method> [status_json] -> JSON
+display_status_json <method> <status_json> -> JSON
 ```
 
 **Parameters**:
 
 - `method` (string): Method name
-- `status_json` (string, optional): Pre-computed status
+- `status_json` (string): JSON from `check_dependencies` (computed for you when you run the script directly)
 
 **Returns**:
 
@@ -168,7 +169,6 @@ display_status_json <method> [status_json] -> JSON
 {
   "status": "ok",
   "method": "asciinema",
-  "timestamp": "2026-01-17T16:00:00Z",
   "tools": [...]
 }
 ```
@@ -176,8 +176,7 @@ display_status_json <method> [status_json] -> JSON
 **Status Values**:
 
 - `ok`: All required tools installed and healthy
-- `issues`: Missing or broken tools
-- `unknown`: Could not determine status
+- `issues`: Missing or broken required tools
 
 **Example**:
 
@@ -189,7 +188,7 @@ display_status_json <method> [status_json] -> JSON
 
 ### tool-detector.sh
 
-**Purpose**: Detect installed tools and their paths
+**Purpose**: Detect installed tools, their versions, and their paths
 
 **Usage**:
 
@@ -201,29 +200,32 @@ source scripts/tool-detector.sh
 
 #### `detect_tool`
 
-Detects if a tool is installed and returns its path.
+Detects if a tool is on `PATH` and returns its version, health, and path.
 
 **Signature**:
 
 ```bash
-detect_tool <tool_name> <search_cmd> -> string
+detect_tool <tool_name> <tool_spec> -> JSON
 ```
 
 **Parameters**:
 
 - `tool_name` (string): Name of the tool
-- `search_cmd` (string): Command to locate tool (e.g., `which asciinema`)
+- `tool_spec` (JSON): Tool entry from the frontmatter, with version and health checks (`{}` for none)
 
 **Returns**:
 
-- Tool path if found (e.g., `/usr/local/bin/asciinema`)
-- Empty string if not found
+```json
+{"installed": true, "version": "2.3.0", "version_ok": true, "health": "ok", "path": "/usr/local/bin/asciinema"}
+```
+
+If the tool is not found, `installed` is `false` and `path` is `null`.
 
 **Example**:
 
 ```bash
 source scripts/tool-detector.sh
-path=$(detect_tool "asciinema" "which asciinema")
+path=$(detect_tool "asciinema" '{}' | jq -r '.path // empty')
 if [ -n "$path" ]; then
     echo "Found at: $path"
 fi
@@ -244,7 +246,7 @@ source scripts/session-cache.sh
 **Configuration**:
 
 - Cache TTL: 60 seconds
-- Cache location: `$TMPDIR/.craft-demo-cache-$$`
+- Cache location: `/tmp/craft-deps-$SESSION_ID/`
 
 **Functions**:
 
@@ -269,17 +271,17 @@ init_cache
 
 #### `get_cached_status`
 
-Retrieves cached dependency status if valid.
+Retrieves the cached status of one tool if it is still valid.
 
 **Signature**:
 
 ```bash
-get_cached_status <method> -> JSON | empty
+get_cached_status <tool_name> -> JSON | empty
 ```
 
 **Parameters**:
 
-- `method` (string): Method name
+- `tool_name` (string): Tool name, such as `asciinema`
 
 **Returns**:
 
@@ -300,17 +302,17 @@ fi
 
 #### `store_cache`
 
-Stores dependency status in cache.
+Stores the status of one tool in the cache.
 
 **Signature**:
 
 ```bash
-store_cache <method> <status_json>
+store_cache <tool_name> <status_json>
 ```
 
 **Parameters**:
 
-- `method` (string): Method name
+- `tool_name` (string): Tool name
 - `status_json` (string): Status to cache
 
 **Example**:
@@ -353,22 +355,23 @@ install_tool <tool_name> <install_spec> -> exit_code
 
 **Installation Strategies** (tried in order):
 
-1. **Homebrew** (`brew install`)
-2. **Cargo** (`cargo install`)
-3. **Binary download** (GitHub releases)
-4. **APT** (`apt install`) - Linux only
-5. **YUM** (`yum install`) - Linux only
+1. **`brew`**: Homebrew
+2. **`cargo_git`**: Cargo from a Git repository
+3. **`cargo`**: Cargo crate
+4. **`binary`**: binary download
+
+Only strategies listed under `install` in the tool's specification are tried.
 
 **Exit Codes**:
 
 - `0`: Installation successful
-- `1`: Installation failed (all strategies exhausted)
+- `1`: Declined, or no strategy worked
 
 **Example**:
 
 ```bash
 source scripts/dependency-installer.sh
-install_spec='{"brew":"asciinema","apt":"asciinema"}'
+install_spec='{"purpose":"Record terminal sessions","install":{"brew":"asciinema"}}'
 install_tool "asciinema" "$install_spec"
 ```
 
@@ -386,31 +389,33 @@ source scripts/consent-prompt.sh
 
 **Functions**:
 
-#### `prompt_consent`
+#### `prompt_user_consent`
 
 Prompts user for installation consent.
 
 **Signature**:
 
 ```bash
-prompt_consent <tool_name> <install_cmd> -> boolean
+prompt_user_consent <tool_name> <purpose> <strategies> -> exit_code
 ```
 
 **Parameters**:
 
 - `tool_name` (string): Name of tool
-- `install_cmd` (string): Command that will be executed
+- `purpose` (string): Why the tool is needed
+- `strategies` (string): Strategies to try, in order
 
 **Returns**:
 
 - `0`: User consented (yes)
-- `1`: User declined (no)
+- `1`: User declined (no), or skip-all is active
+- `2`: User chose to skip all missing tools
 
 **Example**:
 
 ```bash
 source scripts/consent-prompt.sh
-if prompt_consent "agg" "cargo install agg"; then
+if prompt_user_consent "agg" "Convert .cast to GIF" "cargo_git binary"; then
     echo "Installing agg..."
 fi
 ```
@@ -426,13 +431,14 @@ fi
 **Usage**:
 
 ```bash
-./scripts/convert-cast.sh <input.cast> [output.gif]
+./scripts/convert-cast.sh <input.cast> [output.gif] [--force]
 ```
 
 **Parameters**:
 
 - `input.cast` (required): Path to .cast file
 - `output.gif` (optional): Output path (default: same name as input)
+- `--force` (optional): Overwrite an existing output file
 
 **Process**:
 
@@ -469,6 +475,7 @@ fi
 
 - `0`: Conversion successful
 - `1`: File not found or conversion failed
+- `2`: Output file exists (use `--force` to overwrite)
 
 ---
 
@@ -487,7 +494,8 @@ fi
 - `--search-path <path>`: Directory to search (default: `docs/`)
 - `--dry-run`: Preview without converting
 - `--force`: Overwrite existing GIFs
-- `--method <method>`: Conversion method (default: `asciinema`)
+- `--verbose`, `-v`: Detailed output
+- `--help`, `-h`: Show usage
 
 **Process**:
 
@@ -498,15 +506,7 @@ fi
 
 **Output**:
 
-```
-Found 5 .cast files
-Converting: demo1.cast → demo1.gif... ✓ (2.3s, 145KB)
-Converting: demo2.cast → demo2.gif... ✓ (1.8s, 98KB)
-...
-Summary: 5/5 converted, 0 failed
-Total time: 12.4s
-Total size: 567KB
-```
+Progress for each file, then a `CONVERSION SUMMARY` with the files processed, failed, and skipped, the total size before and after, the compression ratio, and the total and average time.
 
 **Example**:
 
@@ -527,8 +527,9 @@ Total size: 567KB
 **Exit Codes**:
 
 - `0`: All conversions successful
-- `1`: One or more conversions failed
-- `2`: File exists (use `--force` to overwrite)
+- `1`: Some conversions failed
+- `2`: All conversions failed
+- `3`: `convert-cast.sh` not found
 
 ---
 
@@ -566,25 +567,23 @@ run_health_check <tool_name> <check_cmd> <expected_exit> -> JSON
 
 ```json
 {
-  "tool": "asciinema",
-  "health": "ok",
-  "exit_code": 0,
-  "message": "Health check passed"
+  "status": "ok",
+  "message": "Health check passed",
+  "exit_code": 0
 }
 ```
 
 **Health States**:
 
 - `ok`: Tool responds correctly
-- `broken`: Tool installed but fails health check
-- `n/a`: Tool not installed
+- `broken`: Command did not return the expected exit code (also the result when the tool is not installed)
 
 **Example**:
 
 ```bash
 source scripts/health-check.sh
 result=$(run_health_check "asciinema" "asciinema --help" 0)
-echo "$result" | jq '.health'
+echo "$result" | jq '.status'
 ```
 
 ---
@@ -601,15 +600,15 @@ validate_all_health <method> -> JSON
 
 **Parameters**:
 
-- `method` (string): Method name
+- `method` (string): `asciinema`, `vhs`, or `all`
 
 **Returns**:
 
 ```json
 {
-  "asciinema": {"health": "ok", "exit_code": 0},
-  "agg": {"health": "ok", "exit_code": 0},
-  "gifsicle": {"health": "ok", "exit_code": 0}
+  "asciinema": {"status": "ok"},
+  "agg": {"status": "ok"},
+  "gifsicle": {"status": "ok"}
 }
 ```
 
@@ -645,7 +644,7 @@ extract_version <tool_name> <version_cmd> -> string
 **Returns**:
 
 - Version string (e.g., `2.3.0`)
-- `null` if not found
+- `unknown` if it cannot be parsed
 
 **Example**:
 
@@ -664,7 +663,7 @@ Parses version string into major.minor.patch components.
 **Signature**:
 
 ```bash
-parse_version <version_string> -> array
+parse_version <version_string> -> JSON
 ```
 
 **Parameters**:
@@ -673,14 +672,13 @@ parse_version <version_string> -> array
 
 **Returns**:
 
-- Space-separated string: `major minor patch`
+- JSON object with `major`, `minor`, `patch`, and `prerelease`
 
 **Example**:
 
 ```bash
 source scripts/version-check.sh
-read major minor patch <<< $(parse_version "2.3.0")
-echo "Major: $major, Minor: $minor, Patch: $patch"
+parse_version "2.3.0" | jq '.major'  # Output: 2
 ```
 
 ---
@@ -738,12 +736,14 @@ check_version_requirement <tool> <current> <min> -> JSON
 
 ```json
 {
-  "tool": "asciinema",
+  "status": "ok",
+  "message": "Version meets requirement",
   "current": "2.3.0",
-  "required": "2.0.0",
-  "satisfied": true
+  "required": "2.0.0"
 }
 ```
+
+`status` is `ok`, `outdated`, or `unknown` (the current version could not be determined).
 
 ---
 
@@ -766,35 +766,22 @@ Identifies tools that need repair.
 **Signature**:
 
 ```bash
-detect_repair_candidates <method> -> JSON
+detect_repair_candidates <method> [json_mode] -> JSON lines
 ```
 
 **Parameters**:
 
 - `method` (string): Method name
+- `json_mode` (optional): `1` prints only JSON; the default `0` can add a plain-text message
 
-**Returns**:
+**Returns** (one JSON object per line):
 
 ```json
-{
-  "candidates": [
-    {
-      "tool": "agg",
-      "issue": "not_installed",
-      "recommendation": "Install via: cargo install agg"
-    },
-    {
-      "tool": "gifsicle",
-      "issue": "outdated",
-      "current": "1.88",
-      "required": "1.90",
-      "recommendation": "Upgrade via: brew upgrade gifsicle"
-    }
-  ]
-}
+{"tool": "agg", "status": "not_installed", "reason": "Tool not found in PATH"}
+{"tool": "gifsicle", "status": "broken", "reason": "Health check failed"}
 ```
 
-**Issue Types**:
+**Status Values**:
 
 - `not_installed`: Tool missing
 - `broken`: Health check fails
@@ -819,10 +806,10 @@ repair_tool <tool_name> <method> -> exit_code
 
 **Process**:
 
-1. Detect issue type
-2. Uninstall if needed
+1. Look up the tool specification
+2. Check whether the tool is installed
 3. Reinstall using dependency-installer
-4. Validate installation
+4. Validate the result
 
 **Exit Codes**:
 
@@ -843,7 +830,7 @@ tool_name:
   install:
     brew: string             # Homebrew formula
     cargo: string            # Cargo crate
-    apt: string              # APT package
+    cargo_git: string        # Git repository for cargo install
     binary:
       url: string            # Binary download URL
       target: string         # Install location
@@ -873,11 +860,10 @@ tool_name:
 
 ```json
 {
-  "status": "ok|issues|unknown",
+  "status": "ok|issues",
   "method": "string",
-  "timestamp": "ISO8601",
   "tools": [
-    // Array of Tool Status objects
+    // Tool Status objects with name, installed, version, and health only
   ]
 }
 ```
@@ -886,14 +872,14 @@ tool_name:
 
 ## Exit Codes
 
-Standard exit codes across all scripts:
+Common exit codes (see each script for details):
 
 | Code | Meaning | Usage |
 |------|---------|-------|
 | `0` | Success | All operations completed successfully |
 | `1` | Dependency Issues | Missing required dependencies or health check failed |
-| `2` | File Exists | Batch conversion blocked by existing files (use `--force`) |
-| `3` | Missing Scripts | Required supporting scripts not found |
+| `2` | File Exists / All Failed | `convert-cast.sh`: output exists (use `--force`); `batch-convert.sh`: all conversions failed |
+| `3` | Missing Script | `batch-convert.sh`: `convert-cast.sh` not found |
 | `127` | Command Not Found | Tool not installed or not in PATH |
 
 ---
@@ -902,35 +888,16 @@ Standard exit codes across all scripts:
 
 | Variable | Purpose | Default |
 |----------|---------|---------|
-| `TMPDIR` | Cache directory location | System default |
-| `DEBUG` | Enable debug output | `false` |
-| `NO_COLOR` | Disable colored output | `false` |
+| `CRAFT_DEMO_SPEC` | Path to the demo command file with the tool requirements | `commands/docs/demo.md` (no longer in craft) |
+| `DEBUG` | Set to `1` for debug output | `0` |
 
 ---
 
 ## Error Handling
 
-All scripts follow this error handling pattern:
+Shell options differ by script: `dependency-manager.sh` uses `set -e`; `health-check.sh`, `repair-tools.sh`, and `batch-convert.sh` use `set -euo pipefail`. Sourcing a script applies its options to your shell.
 
-```bash
-set -uo pipefail  # Strict mode (no set -e for tests)
-
-# Function-level error handling
-function_name() {
-    local result
-    result=$(some_command) || {
-        log_error "Command failed"
-        return 1
-    }
-    echo "$result"
-}
-```
-
-**Error Propagation**:
-
-- Functions return non-zero on error
-- Main scripts exit with appropriate code
-- JSON responses include error details
+`check_dependencies` and `run_health_check` return non-zero when they find a problem, so guard those calls (for example with `|| true`) if you want to read the JSON.
 
 ---
 
@@ -944,8 +911,10 @@ function_name() {
 
 set -euo pipefail
 
-# Check dependencies
-status_json=$(./scripts/dependency-manager.sh display_status_json asciinema)
+export CRAFT_DEMO_SPEC=tests/fixtures/dependency-spec.md
+
+# Check dependencies (exits 1 when there are issues, so keep going to read the JSON)
+status_json=$(./scripts/dependency-manager.sh display_status_json asciinema || true)
 
 # Parse status
 status=$(echo "$status_json" | jq -r '.status')
@@ -966,25 +935,17 @@ exit 0
 #!/bin/bash
 # my-workflow.sh
 
-source scripts/dependency-manager.sh
+export CRAFT_DEMO_SPEC=tests/fixtures/dependency-spec.md
 source scripts/repair-tools.sh
 
-# Check dependencies
-if ! check_dependencies "asciinema" > /dev/null; then
-    echo "Issues detected. Attempting repair..."
-
-    # Detect candidates
-    candidates=$(detect_repair_candidates "asciinema")
-
-    # Repair each
-    echo "$candidates" | jq -r '.candidates[].tool' | while read -r tool; do
-        echo "Repairing $tool..."
-        repair_tool "$tool" "asciinema"
-    done
-fi
+# Repair each candidate
+for tool in $(detect_repair_candidates "asciinema" 1 | jq -r '.tool'); do
+    echo "Repairing $tool..."
+    repair_tool "$tool" "asciinema"
+done
 
 # Proceed with main workflow
-echo "All dependencies ready!"
+echo "Repair finished"
 ```
 
 ---

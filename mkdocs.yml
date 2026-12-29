@@ -18,9 +18,14 @@ exclude_docs: |
   # Anchored: an unanchored `orch/` also excluded docs/commands/orch/, 404ing
   # the /craft:orch:drive and /craft:orch:workflow pages the nav links to.
   /orch/
+  # Internal working reports, not reader documentation
+  /ideas/
+  /reports/
   dev/
   # Internal working proposals (not yet through spec review)
-  internal/PROPOSAL-*.md
+  internal/PROPOSAL-*
+  # Personal session-start prompt
+  internal/GROUNDING-*.md
   # Internal session artifacts - not published content
   internal/HOOKS-TOKEN-AUDIT-*.md
   internal/TUTORIAL-rtk-cli-token-proxy.md
@@ -106,24 +111,31 @@ nav:
   - 🚀 Getting Started:
     - Home: index.md
     - Quick Start: QUICK-START.md
+    - Your First 10 Minutes: tutorials/TUTORIAL-first-10-minutes.md
+    - Check Command Beginner Tutorial: tutorials/check-tutorial-beginner.md
+    - Smart Routing Tutorial: tutorials/smart-routing-tutorial.md
     - ADHD Guide: ADHD-QUICK-START.md
     - Choose Your Path: getting-started/choose-path.md
     - Visual Workflows: workflows/index.md
     - Playground: PLAYGROUND.md
     - Migrating to v4 (folio split): MIGRATION-v4.md
-    - v4 Release Rollback Runbook: RUNBOOK-v4-release-rollback.md
 
   # 2. GUIDES & TUTORIALS - Task-oriented learning
   - 📖 Guides & Tutorials:
+    - Tutorial Overview: tutorials/index.md
     - Getting Started: guide/getting-started.md
     - What's New:
+      - News: NEWS.md
+      - Changelog: CHANGELOG.md
+      - Version History: VERSION-HISTORY.md
+      - Release Notes v2.8.0: RELEASE-v2.8.0.md
+    - Claude Code 2.1:
       - Claude Code 2.1.0 Enhancements: tutorials/TUTORIAL-claude-code-2.1-enhancements.md
       - Claude Code 2.1 Integration: guide/claude-code-2.1-integration.md
       - Complexity Scoring Algorithm: guide/complexity-scoring-algorithm.md
       - Testing Guide: TESTING-CLAUDE-CODE-2.1.md
       - API Reference: API-REFERENCE-CLAUDE-CODE-2.1.md
       - Architecture: ARCHITECTURE-CLAUDE-CODE-2.1.md
-      - Claude Code 2.1 Guide: guide/claude-code-2.1-guide.md
     - Core Workflows:
       - Documentation Automation: guide/documentation-quality.md
       - Interactive Docs Update: tutorials/interactive-docs-update-tutorial.md
@@ -181,18 +193,15 @@ nav:
       - "ADR-007: Pattern-Scoped Prose Staleness Gating": adr/ADR-007-pattern-scoped-prose-staleness-gating.md
       - Brainstorm Power User Guide: tutorials/TUTORIAL-brainstorm-power-user.md
       - CRAFT-001 Emoji Spacing Tutorial: tutorials/TUTORIAL-craft-001-emoji-spacing.md
-      - Your First 10 Minutes: tutorials/TUTORIAL-first-10-minutes.md
-      - Check Command Beginner Tutorial: tutorials/check-tutorial-beginner.md
-      - Smart Routing Tutorial: tutorials/smart-routing-tutorial.md
       - Refine Flag Tutorial: tutorials/TUTORIAL-refine-flag.md
       - Refine Flag Help: help/refine-flag.md
       - Workflow Brief Tutorial: tutorials/TUTORIAL-workflow-brief.md
       - Plan Feature Tutorial: tutorials/TUTORIAL-plan-feature.md
-      - Orchestrate Drive Tutorial: tutorials/TUTORIAL-orch-drive.md
-      - Orchestrate Drive Help: help/orch-drive.md
-      - Orchestrate Workflow Tutorial: tutorials/TUTORIAL-orch-workflow.md
-      - Orchestrate Workflow Help: help/orch-workflow.md
-      - Done Optimization Tutorial: tutorials/TUTORIAL-done-optimization.md
+      - Orch Drive Tutorial: tutorials/TUTORIAL-orch-drive.md
+      - Orch Drive Help: help/orch-drive.md
+      - Orch Workflow Tutorial: tutorials/TUTORIAL-orch-workflow.md
+      - Orch Workflow Help: help/orch-workflow.md
+      - Finish Optimization Tutorial: tutorials/TUTORIAL-done-optimization.md
       - Memory Optimization Reference: help/memory-optimization.md
       - Mermaid Authoring Guide: guide/mermaid-authoring.md
       - Mermaid Troubleshooting: guide/mermaid-troubleshooting.md
@@ -202,7 +211,7 @@ nav:
         - Test Architecture: guide/test-architecture.md
         - Test Migration Guide: guide/test-migration.md
       - Test Wrapper Pattern Guide: guide/test-wrapper-pattern.md
-      - Orchestrate Pipeline Guide: guide/pipeline-orchestrate-guide.md
+      - Orch Pipeline Guide: guide/pipeline-orchestrate-guide.md
       - Orchestration & Agents: guide/orchestrator.md
       - --orch Flag Quick Start: guide/orch-flag-usage.md
       - Marketplace Distribution: guide/marketplace-distribution.md
@@ -214,7 +223,6 @@ nav:
       - Skill-Ecosystem Governance: guide/governance.md
       - Integration Testing: guide/integration-testing.md
       - Markdown List Spacing: guide/markdown-list-spacing.md
-      - Dependency Management Advanced: guide/dependency-management-advanced.md
       - Accessibility: ACCESSIBILITY.md
     - Ecosystem Tool Cheat Sheets:
       - Codex Delegation Plugin for Claude: tutorials/TUTORIAL-codex-plugin.md
@@ -247,12 +255,12 @@ nav:
       - dist:homebrew Tutorial: tutorials/TUTORIAL-dist-homebrew.md
       - dist:surfaces Tutorial: tutorials/TUTORIAL-dist-surfaces.md
       - docs:changelog Tutorial: tutorials/TUTORIAL-docs-changelog.md
-      - git:guard Tutorial: tutorials/TUTORIAL-git-guard.md
+      - Guard Management Tutorial: tutorials/TUTORIAL-git-guard.md
       - git:issue-check Tutorial: tutorials/TUTORIAL-git-issue-check.md
       - site:deploy Tutorial: tutorials/TUTORIAL-site-deploy.md
       - smart-help Tutorial: tutorials/TUTORIAL-smart-help.md
 
-  # 4. COMMANDS & REFERENCE - Command documentation
+  # 3. COMMANDS & REFERENCE - Command documentation
   - ⚙️ Commands & Reference:
     - Command Overview: commands/overview.md
     - By Category:
@@ -263,7 +271,6 @@ nav:
       - Git & CI: commands/git.md
       - Architecture: commands/arch.md
       - Distribution: commands/dist.md
-      - Planning: commands/plan.md
     - Complete A-Z Reference: commands.md
     - Help & Examples:
       - /craft:check: commands/check.md
@@ -288,7 +295,6 @@ nav:
       - /craft:ci:local: commands/ci/local.md
       - /craft:code:command-audit: commands/code/command-audit.md
       - /craft:code:release-watch: commands/code/release-watch.md
-      - /craft:code:sync-features: commands/code/sync-features.md
       - /craft:test: commands/test.md
       - /craft:git:issue-check: commands/git/issue-check.md
       - /craft:arch:diagram: commands/arch/diagram.md
@@ -310,14 +316,14 @@ nav:
       - /craft:code:demo: commands/code/demo.md
       - /craft:dist:homebrew: commands/dist/homebrew.md
       - /craft:dist:surfaces: commands/dist/surfaces.md
-      - /craft:orch:drive: commands/orch/drive.md
-      - /craft:orch:workflow: commands/orch/workflow.md
       - /craft:plan: commands/plan.md
       - /craft:plan:feature: commands/plan/feature.md
       - /craft:site:deploy: commands/site/deploy.md
       - /craft:smart-help: commands/smart-help.md
+      - /craft:next: commands/next.md
+      - /craft:refine: commands/refine.md
 
-  # 5. COOKBOOK & EXAMPLES - Use case driven recipes
+  # 4. COOKBOOK & EXAMPLES - Use case driven recipes
   - 📚 Cookbook & Examples:
     - Cookbook Home: cookbook/index.md
     - Common Recipes:
@@ -359,8 +365,8 @@ nav:
       - CLAUDE.md Out of Sync: cookbook/troubleshooting/claude-md-out-of-sync.md
       - MkDocs Build Fails: cookbook/troubleshooting/mkdocs-build-fails.md
 
-  # 6. REFERENCE & ARCHITECTURE - Technical deep-dive
-  - Reference & Architecture:
+  # 5. REFERENCE & ARCHITECTURE - Technical deep-dive
+  - 🏗️ Reference & Architecture:
     - Configuration: reference/configuration.md
     - Design Presets: reference/presets.md
     - Orchestrator Deep Dive: orchestrator.md
@@ -373,10 +379,6 @@ nav:
     - CLAUDE.md API Reference: API-REFERENCE-CLAUDE-MD.md
     - Commands API Reference: API-REFERENCE-COMMANDS.md
     - Instruction Enforcement: reference/claude-code-instruction-enforcement.md
-    - News: NEWS.md
-    - Changelog: CHANGELOG.md
-    - Version History: VERSION-HISTORY.md
-    - Release Notes v2.8.0: RELEASE-v2.8.0.md
     - Enhancement Guides:
       - Formatting Library Reference: reference/REFCARD-FORMATTING.md
       - Claude Code 2.1 Quick Reference: reference/REFCARD-claude-code-2.1-enhancements.md
@@ -397,30 +399,22 @@ nav:
       - Post-Release Sweep Reference: reference/REFCARD-POST-RELEASE-SWEEP.md
       - Release Watch Quick Reference: reference/REFCARD-RELEASE-WATCH.md
       - Docs Staleness Quick Reference: reference/REFCARD-DOCS-STALENESS.md
-      - Command Examples: reference/COMMAND-EXAMPLES.md
-      - Command Parameters: reference/COMMAND-PARAMETERS.md
-      - Error Scenarios: reference/ERROR-SCENARIOS.md
       - Skill Standards Reference: reference/SKILL-STANDARDS.md
     - GIF Recording & Documentation:
       - GIF Recording Workflow (2026): GIF-RECORDING-WORKFLOW-2026.md
       - GIF Regeneration Guide: GIF-REGENERATION-GUIDE.md
       - Dependency Management:
         - Documentation Index: DEPENDENCY-MANAGEMENT.md
-        - Tutorials:
-          - Tutorial Overview: tutorials/index.md
-          - Getting Started: tutorials/dependency-management-getting-started.md
-        - API Reference: API-REFERENCE.md
-        - Architecture Diagrams: DEPENDENCY-ARCHITECTURE.md
-        - Developer Guide: DEVELOPER-GUIDE.md
+        - Getting Started: tutorials/dependency-management-getting-started.md
+        - "Demo Dependency Scripts: API": API-REFERENCE.md
+        - "Demo Dependency Scripts: Architecture": DEPENDENCY-ARCHITECTURE.md
     - Runbooks:
       - Parity Gate Protocol: runbooks/parity-gate.md
       - Release Rollback: runbooks/release-rollback.md
 
-  # 7. FOR CONTRIBUTORS - Development resources
-  - For Contributors:
-    - Documentation Quality Development: guide/documentation-quality-development.md
+  # 6. FOR CONTRIBUTORS - Development resources
+  - 🛠️ For Contributors:
     - CI/CD Templates: CI-TEMPLATES.md
-    - CI Detection Rollout: CI-DETECTION-ROLLOUT.md
     - Validator Best Practices: VALIDATOR-BEST-PRACTICES.md
     - Internal Conventions:
       - Overview: internal/README.md
@@ -428,7 +422,6 @@ nav:
       - Test Conventions: internal/TEST-CONVENTIONS.md
       - Python Conventions: internal/PYTHON-CONVENTIONS.md
       - Command & Spec Conventions: internal/COMMAND-SPEC-CONVENTIONS.md
-      - Session Grounding Prompt: internal/GROUNDING-craft.md
       - Token Efficiency: internal/TOKEN-EFFICIENCY-craft.md
       - Discovery Engine Usage: internal/DISCOVERY-ENGINE-USAGE.md
 

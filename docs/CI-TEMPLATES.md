@@ -272,12 +272,23 @@ jobs:
           # Install Claude Code (adjust based on installation method)
           curl -fsSL https://claude.com/install.sh | sh
 
-      - name: Check Documentation Links
+      - name: Install the folio plugin
         run: |
-          # Checks all documentation links
-          # - Critical broken links (not in .linkcheck-ignore) → Exit 1
-          # - Expected broken links (in .linkcheck-ignore) → Exit 0 (warning)
-          claude "/folio:docs:check-links"
+          claude plugin marketplace add Data-Wise/claude-plugins
+          claude plugin install folio@data-wise
+
+      - name: Report documentation problems
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          # Report only: this step does not change files or gate the build
+          claude -p "/folio:docs:check --report-only"
+
+      - name: Build the site (gate)
+        run: |
+          # Fails the job on broken links between pages in the site
+          pip install mkdocs-material
+          mkdocs build --strict
 
       - name: Comment PR with results (optional)
         if: failure() && github.event_name == 'pull_request'
@@ -288,23 +299,23 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '❌ Documentation link check failed. Run `/folio:docs:check-links` locally to see details.'
+              body: '❌ Documentation link check failed. Run `/folio:docs:check --report-only` locally to see details.'
             })
 ```
 
 **Features:**
 
-- ✅ Validates internal markdown links
+- ✅ Reports broken links, stale docs, navigation and mermaid problems
 - ✅ Respects `.linkcheck-ignore` patterns
-- ✅ Only fails on critical broken links
 - ✅ Expected broken links shown as warnings
-- ✅ Fast (< 10s for typical projects)
+- ✅ `mkdocs build --strict` decides whether the job passes, because the exit code of `claude -p` may not reflect link failures
 
 **Setup:**
 
 1. Create `.linkcheck-ignore` in project root (optional but recommended)
 2. Add workflow file to `.github/workflows/docs-quality.yml`
-3. Expected broken links won't block CI
+3. Add an `ANTHROPIC_API_KEY` repository secret
+4. Add any other packages your `mkdocs.yml` needs to the build step
 
 **Example .linkcheck-ignore:**
 

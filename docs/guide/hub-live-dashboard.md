@@ -15,7 +15,7 @@ Since v2.31.0, `/craft:hub` displays a live dashboard that pulls data from multi
 ### Banner Line (Live Counts)
 
 ```
-CRAFT - Full Stack Developer Toolkit v2.29.0
+CRAFT - Full Stack Developer Toolkit v4.9.0
 {stats['total']} commands | {skill_count} skills | {agent_count} agents | {test_count} tests passing
 ```
 
@@ -24,7 +24,7 @@ CRAFT - Full Stack Developer Toolkit v2.29.0
 | Count | Source | How It's Loaded |
 |-------|--------|-----------------|
 | Commands | `commands/_discovery.py` | `get_command_stats()['total']` |
-| Skills | `skills/*.md` | Glob count of `.md` files |
+| Skills | `skills/**/SKILL.md` | Glob count of `SKILL.md` files |
 | Agents | `agents/*.md` | Glob count of `.md` files |
 | Tests | `CLAUDE.md` or `.STATUS` | Regex: `(\d+)\s+tests?\s+pass` |
 
@@ -69,7 +69,7 @@ If no worktrees exist besides the main working tree, this section is hidden.
 
 ```
 Recently Used:
-   /craft:do (3x) - /craft:check (2x) - /workflow:done (2x)
+   /craft:do (3x) - /craft:check (2x) - /craft:finish (2x)
 ```
 
 **Data source:** `~/.claude/usage-data/facets/session-*.json`
@@ -88,7 +88,7 @@ SMART COMMANDS (Start Here):
    /craft:check               Pre-flight validation
    /craft:hub                 You are here
 
-CODE (12)                   DOCS (22)
+CODE (13)                   DOCS (2)
    /craft:code:lint            /craft:docs:update
    ...                         ...
 ```
@@ -102,7 +102,7 @@ Command counts next to category names are live from `stats['categories']`.
 ```
 Quick Actions:
    /craft:do "fix bug"          /craft:check --for pr
-   /brainstorm d f s "auth"     ask "create a worktree for feat/x"
+   /craft:brainstorm d f s "auth"  ask "create a worktree for feat/x"
    /craft:test debug            /release --dry-run
    ask "git status"             ask "generate insights report for the last 7 days"
 ```
@@ -125,7 +125,7 @@ WORKTREES:
    feature/workflow-enhancements  +4 ahead  0 uncommitted  1h ago
 
 Recently Used:
-   /craft:do (5x) - /workflow:done (3x) - /craft:check (2x)
+   /craft:do (5x) - /craft:finish (3x) - /craft:check (2x)
 ```
 
 Everything populated, no staleness warnings.
@@ -166,6 +166,6 @@ The hub always displays the command grid — dynamic sections are additive.
 
 ## See Also
 
-- [Learning Loop Guide](learning-loop-session-completion.md) — How `/done` produces the data hub displays
+- [Learning Loop Guide](learning-loop-session-completion.md) — How `/craft:finish` produces the data hub displays
 - [/craft:hub Reference](../commands/hub.md) — Full command reference
-- [Memory-Aware Routing](../cookbook/common/memory-aware-routing.md) — How `/do` uses the same data
+- [Memory-Aware Routing](../cookbook/common/memory-aware-routing.md) — How `/craft:do` uses the same data

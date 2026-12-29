@@ -10,6 +10,7 @@ Requires: gh CLI (authenticated), curl (for Desktop)
 
 import argparse
 import base64
+import difflib
 import json
 import os
 import re
@@ -793,11 +794,9 @@ def generate_patch(safe_items, craft_state):
     """Generate a unified diff patch for safe auto-fix items.
 
     Currently handles: new model pattern additions to MODEL_PATTERNS.
-    Writes to .claude/release-watch-fixes.patch.
+    Writes to ~/.claude/release-watch-fixes.patch.
     Returns the patch content string, or empty string if nothing to patch.
     """
-    patch_lines = []
-
     # Extract model names mentioned in safe findings that aren't already tracked
     existing_patterns = set()
     for p in MODEL_PATTERNS:
@@ -825,21 +824,24 @@ def generate_patch(safe_items, craft_state):
     if not new_models:
         return ""
 
-    # Generate patch for release-watch.py MODEL_PATTERNS
+    # Diff this file against a copy with the new patterns added at the end of
+    # the literal names in MODEL_PATTERNS, so `git apply` accepts the result.
     script_path = "scripts/release-watch.py"
-    patch_lines.append(f"--- a/{script_path}")
-    patch_lines.append(f"+++ b/{script_path}")
-
-    # Find the last model pattern line and add after it
-    last_pattern = MODEL_PATTERNS[-2] if len(MODEL_PATTERNS) > 1 else MODEL_PATTERNS[-1]
-    patch_lines.append("@@ MODEL_PATTERNS additions @@")
-    patch_lines.append(f'     r"{last_pattern}",')
+    old_lines = Path(__file__).read_text(encoding="utf-8").splitlines(keepends=True)
+    start = old_lines.index("MODEL_PATTERNS = [\n")
+    insert_at = next(
+        i for i in range(start + 1, len(old_lines))
+        if old_lines[i].startswith(("    # Future-proofing", "]"))
+    )
+    additions = []
     for model in sorted(new_models):
         escaped = model.replace(".", r"\.")
-        patch_lines.append(f'+    r"{escaped}",')
-    patch_lines.append('     # Future-proofing: catch claude-{family}-{version} patterns')
+        additions.append(f'    r"{escaped}",\n')
+    new_lines = old_lines[:insert_at] + additions + old_lines[insert_at:]
 
-    patch_content = "\n".join(patch_lines) + "\n"
+    patch_content = "".join(difflib.unified_diff(
+        old_lines, new_lines, fromfile=f"a/{script_path}", tofile=f"b/{script_path}"
+    ))
 
     # Write patch file
     CACHE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -1214,7 +1216,7 @@ examples:
             print(f"Patch written to: {PATCH_FILE}", file=sys.stderr)
             print(f"  Safe items: {len(safe)}", file=sys.stderr)
             print(f"  Review items: {len(review)}", file=sys.stderr)
-            print(f"  Apply with: git apply {PATCH_FILE}", file=sys.stderr)
+            print(f"  Apply from the craft repo root with: git apply {PATCH_FILE}", file=sys.stderr)
         else:
             print("No safe auto-fix items found.", file=sys.stderr)
         if review:

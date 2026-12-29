@@ -162,7 +162,6 @@ DOCS_EXCLUDE_RELPATHS = {
     "cookbook/troubleshooting/claude-md-out-of-sync.md",  # deliberately shows a stale-vs-current example
     "dev/CONTRIBUTING-HUB-V2.md",  # example git commit message in a contributing guide
     "examples/docs-update-interactive-example.md",  # interactive-session transcript example
-    "reference/ERROR-SCENARIOS.md",  # dated snapshot: Version v1.24.0, 2026-01-17
     "reference/REFCARD-DOCS-STALENESS.md",  # documents the detector's own exclusion-pattern examples
     "reference/REFCARD-DOCS-UPDATE.md",  # detector example table + sample transcript
     "tutorials/TUTORIAL-post-merge-pipeline.md",  # "'97 commands' when you now have 100" — illustrative

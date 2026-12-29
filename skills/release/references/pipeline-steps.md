@@ -103,14 +103,14 @@ For **Craft plugin projects**, use the automated bump script:
 # Preview what will change
 ./scripts/bump-version.sh <version> --dry-run
 
-# Apply version bump + count sync across all 13 files
+# Apply version bump + count sync across all 15 files
 ./scripts/bump-version.sh <version>
 
 # Verify consistency
 ./scripts/bump-version.sh --verify
 ```
 
-This atomically updates 13 files: `plugin.json`, `marketplace.json`, `package.json`, `CLAUDE.md`, `README.md`, `docs/index.md`, `docs/REFCARD.md`, `mkdocs.yml`, `.STATUS`, `docs/DEPENDENCY-ARCHITECTURE.md`, `docs/reference/configuration.md`, `commands/hub.md`, `docs/commands/hub.md`.
+This updates 15 files: `plugin.json`, `marketplace.json`, `package.json`, `package-lock.json`, `CLAUDE.md`, `README.md`, `docs/index.md`, `docs/REFCARD.md`, `docs/skills-agents.md`, `mkdocs.yml`, `.STATUS`, `docs/DEPENDENCY-ARCHITECTURE.md`, `docs/reference/configuration.md`, `commands/hub.md`, `docs/commands/hub.md`.
 
 ## Step 3b: Semantic Doc Updates
 
@@ -149,7 +149,7 @@ For **other project types**, update manually:
 **Verification** (run after bump):
 
 ```bash
-# Verify automated files (13 files)
+# Verify automated files (15 files)
 ./scripts/bump-version.sh --verify
 
 # Sweep for stale refs in long-tail files (comments, CI, examples, brainstorms)
@@ -216,7 +216,7 @@ done
 
 ## Step 6.5: CI Monitoring
 
-After creating the PR (Step 5) but before merging (Step 7), monitor CI status and auto-fix safe failures.
+After creating the PR (Step 5) but before merging (Step 7), monitor CI status. The script only polls and diagnoses; Claude makes the fixes.
 
 **Script:** `scripts/ci-monitor.sh`
 
@@ -229,14 +229,18 @@ bash scripts/ci-monitor.sh <pr-number>
 
 1. Poll `gh run list` every 30s (configurable via `.claude/release-config.json`)
 2. On **success**: proceed to Step 7 (merge)
-3. On **failure**: diagnose, categorize, and attempt fix
-4. Max 3 retry cycles before reporting to user
+3. On **failure**: print a `needs_fix` JSON line with the category and summary, then poll again after one interval
+4. Claude fixes the failure as below, commits and pushes
+5. After 3 retries the script prints `failed_after_retries` and exits 1; report to user
 
-**Auto-fix categories** (applied without asking):
+The script does not wait for the push, so a slow fix can use up retries. With `--max-retries 0` it
+stops at the first failure; run it again after the push.
+
+**Safe categories** (Claude fixes without asking):
 
 | Category | Fix Strategy |
 |----------|-------------|
-| `version_mismatch` | Run `scripts/version-sync.sh --fix`, update files, commit + push |
+| `version_mismatch` | Run `scripts/version-sync.sh --fix` (prints the fix commands, changes nothing), run them, commit + push |
 | `lint_failure` | Run linter with `--fix` flag, commit + push |
 | `changelog_format` | Reformat CHANGELOG entries, commit + push |
 
@@ -254,11 +258,11 @@ bash scripts/ci-monitor.sh <pr-number>
 {
     "ci_timeout": 600,
     "ci_max_retries": 3,
-    "ci_poll_interval": 30,
-    "ci_auto_fix_categories": ["version_mismatch", "lint_failure", "changelog_format"],
-    "ci_ask_before_fix": ["test_failure", "security_audit", "build_failure"]
+    "ci_poll_interval": 30
 }
 ```
+
+These are the only keys the script reads; the categories above are fixed in the script.
 
 **Output format:**
 
@@ -276,7 +280,7 @@ bash scripts/ci-monitor.sh <pr-number>
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**Autonomous mode:** Auto-fixes are applied without prompts. Ask-before-fix categories abort with a report.
+**Autonomous mode:** Claude applies safe fixes without prompts. Ask-before-fix categories abort with a report.
 
 **Timeout:** If CI doesn't complete within `ci_timeout` seconds, report to user and ask whether to wait longer or merge with `--admin`.
 

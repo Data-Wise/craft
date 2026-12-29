@@ -4,7 +4,7 @@
 
 **Available Since:** v1.23.0 (Claude Code 2.1.0 Integration)
 **Commands:** /craft:do, /craft:check, /craft:orch
-**Features:** Complexity scoring, hot-reload validators, agent delegation
+**Features:** Complexity scoring, hot-reload validators, orchestrator delegation
 
 ---
 
@@ -13,9 +13,9 @@
 Craft integrates Claude Code 2.1.0 advanced features to provide intelligent task routing and multi-agent orchestration:
 
 1. **Complexity Scoring** - Automatic task classification (0-10 scale)
-2. **Smart Routing** - Command vs Agent vs Orchestrator routing
+2. **Smart Routing** - Command vs Command Sequence vs Orchestrator routing
 3. **Hot-Reload Validators** - Dynamic validation skills without restart
-4. **Agent Delegation** - Specialized agents for different task types
+4. **Orchestrator Delegation** - High-scoring tasks go to the `orchestrator-v2` agent
 5. **Forked Context** - Isolated execution to keep chat clean
 
 ---
@@ -28,7 +28,7 @@ Craft integrates Claude Code 2.1.0 advanced features to provide intelligent task
 # Simple task → Routes to commands
 /craft:do "lint code"
 
-# Moderate task → Routes to agent
+# Moderate task → Runs a command sequence
 /craft:do "add feature with tests and documentation"
 
 # Complex task → Routes to orchestrator
@@ -53,7 +53,12 @@ Craft integrates Claude Code 2.1.0 advanced features to provide intelligent task
 
 ## Complexity Scoring Algorithm
 
-The heart of smart routing is the 7-factor complexity scoring system.
+The heart of smart routing is a 0-10 complexity score.
+
+!!! note "Five factors or seven?"
+    `/craft:do` scores factors 1-5 below. The helper script
+    `utils/complexity_scorer.py` adds factors 6 and 7, so its score can be
+    higher. The routing zones are the same.
 
 ### Algorithm at a Glance
 
@@ -61,7 +66,7 @@ The heart of smart routing is the 7-factor complexity scoring system.
 flowchart TD
     A["Task Input<br/>e.g. 'add feature with tests and docs'"] -->|Analyze| B["Score: 0-10"]
     B -->|0-3| C["Commands<br/>Specific tools<br/>< 30 sec"]
-    B -->|4-7| D["Agent<br/>Specialist agent<br/>5-30 min"]
+    B -->|4-7| D["Command sequence<br/>Chained commands<br/>5-30 min"]
     B -->|8-10| E["Orchestrator<br/>Multi-agent<br/>30 min+"]
 
     style A fill:#e1f5ff
@@ -88,7 +93,7 @@ flowchart TD
 #### Example 1: Simple Task (0 points)
 
 ```
-Task: "Fix typo in README"
+Task: "Lint code"
 Score: 0/10 → Commands
 Time: < 30 sec
 ```
@@ -97,7 +102,7 @@ Time: < 30 sec
 
 ```mermaid
 flowchart LR
-    A["Fix typo"] -->|Multi-step?| B["No"]
+    A["Lint code"] -->|Multi-step?| B["No"]
     A -->|Cross-category?| C["No"]
     A -->|Planning?| D["No"]
     A -->|Research?| E["No"]
@@ -113,7 +118,7 @@ flowchart LR
     G --> I
     H --> I
 
-    I --> J["→ /craft:docs:update"]
+    I --> J["→ /craft:code:lint"]
 
     style A fill:#e1f5ff
     style I fill:#fff3e0
@@ -174,16 +179,15 @@ flowchart LR
     A -->|Cross-category?| C["✓ 5 areas +4"]
     A -->|Planning?| D["✓ 'design' +2"]
     A -->|Research?| E["No"]
-    A -->|Multi-file?| F["✓ Multi +2"]
+    A -->|Multi-file?| F["✓ 'system' +2"]
     A -->|Complex KW?| G["✓ 'comprehensive' +2"]
-    A -->|Architecture?| H["✓ 'design system' +2"]
+    A -->|Architecture?| H["No"]
 
     B --> I["Score: 10/10<br/>CAPPED"]
     C --> I
     D --> I
     F --> I
     G --> I
-    H --> I
 
     I --> J["→ Orchestrator v2<br/>Multi-Agent Coordination"]
 
@@ -193,7 +197,6 @@ flowchart LR
     style D fill:#fff9c4
     style F fill:#fff9c4
     style G fill:#fff9c4
-    style H fill:#fff9c4
     style I fill:#fff3e0
     style J fill:#ffccbc
 ```
@@ -262,10 +265,10 @@ split. Craft's own `agents/` directory holds only `orchestrator.md` and
 flowchart TD
     A["Task Routed<br/>Score 4-7"] --> B{{"Determine category<br/>from Step 1"}}
 
-    B -->|"add", "feature", "implement"| C["/craft:arch:plan<br/>/craft:code:test-gen<br/>dev/git skill: create branch"]
-    B -->|"fix", "bug", "issue", "investigate"| D["/craft:code:debug<br/>/craft:test"]
-    B -->|"doc", "guide", "tutorial"| E["/craft:docs:changelog<br/>(building/linting moved to /folio:docs:*)"]
-    B -->|"quality", "lint", "improve"| F["/craft:code:lint<br/>/craft:code:refactor"]
+    B -->|"add, feature, implement"| C["/craft:arch:plan<br/>/craft:code:test-gen<br/>dev/git skill: create branch"]
+    B -->|"fix, bug, issue, investigate"| D["/craft:code:debug<br/>/craft:test"]
+    B -->|"doc, guide, tutorial"| E["/craft:docs:changelog<br/>(building/linting moved to /folio:docs:*)"]
+    B -->|"quality, lint, improve"| F["/craft:code:lint<br/>/craft:code:refactor"]
     B -->|No match| G["Default category<br/>command sequence"]
 
     C --> I["Commands execute<br/>in sequence<br/>No agent dispatch"]
@@ -283,7 +286,6 @@ flowchart TD
     style E fill:#dcedc8
     style F fill:#dcedc8
     style G fill:#dcedc8
-    style H fill:#dcedc8
     style I fill:#c8e6c9
     style J fill:#f1f8e9
 ```
@@ -296,11 +298,15 @@ flowchart TD
 
 ### Available Validators
 
-| Validator | Purpose | Trigger |
-|-----------|---------|---------|
-| **test-coverage** | Verify test coverage thresholds | When code changes detected |
-| **broken-links** | Check for broken documentation links | Before site deploy |
-| **lint-check** | Run language-specific linting | Code commit checks |
+| Validator | Purpose |
+|-----------|---------|
+| **test-coverage** | Verify test coverage thresholds |
+| **broken-links** | Check for broken internal documentation links |
+| **lint-check** | Run project-appropriate linting |
+| **ci-bash-suites** | Run the shell test suites that CI runs |
+| **guard-consistency** | Check for duplicate guard matchers and rules |
+| **skill-standards-check** | Audit skills against Anthropic's skill standards |
+| **version-check** | Check that version strings agree |
 
 ### How Hot-Reload Works
 
@@ -308,8 +314,8 @@ flowchart TD
 flowchart TD
     A["/craft:check command"] --> B["Scan for validators<br/>with hot_reload: true"]
     B --> C["Load validator metadata<br/>from frontmatter YAML"]
-    C --> D["Discover 3 validators"]
-    D --> E["Run all validators<br/>in parallel"]
+    C --> D["Discover validators"]
+    D --> E["Run each validator<br/>in a forked context"]
     E --> F["Return results<br/>without restart needed"]
 
     style A fill:#b3e5fc
@@ -322,12 +328,12 @@ flowchart TD
 
 ### Creating Custom Validators
 
-```bash
-# Generate validator template
-/craft:check:gen-validator my-validator
+Ask Claude to "generate a validator template named my-validator". The
+`preflight-check` skill writes the file; then edit and run it:
 
+```bash
 # Edit and customize
-vim .claude-plugin/skills/validators/my-validator.md
+vim .claude-plugin/skills/validation/my-validator.md
 
 # Run to test (no restart needed!)
 /craft:check
@@ -337,11 +343,12 @@ vim .claude-plugin/skills/validators/my-validator.md
 
 ```yaml
 ---
-name: my-validator
-type: skill
+name: check:my-validator
+description: Check custom requirements
+category: validation
+context: fork
 hot_reload: true        # Enable dynamic loading
-description: "Check custom requirements"
-categories: [validation]
+version: 1.0.0
 ---
 
 # Your validator implementation
@@ -421,12 +428,12 @@ Orchestrator v2 handles failures with 9 recovery strategies:
 
 ## Integration Testing
 
-Craft includes 27+ integration tests validating Claude Code 2.1.0 features:
+These test files cover the Claude Code 2.1.0 features:
 
 ### Test Coverage
 
 ```bash
-# Run all integration tests
+# Test orchestrator workflows
 python3 tests/test_integration_orchestrator_workflows.py
 
 # Test complexity scoring
@@ -439,15 +446,15 @@ python3 tests/test_hot_reload_validators.py
 python3 tests/test_agent_hooks.py
 ```
 
-### Test Results
+### Test Suites
 
-| Test Suite | Tests | Pass | Coverage |
-|-----------|-------|------|----------|
-| Complexity Scoring | 15 | 15 | 100% |
-| Hot-Reload Validators | 9 | 9 | 95% |
-| Agent Hooks | 13 | 13 | 100% |
-| Integration Orchestrator | 13 | 13 | 100% |
-| **Total** | **37+** | **37+** | **98%+** |
+| Test Suite | Tests |
+|-----------|-------|
+| Complexity Scoring | 15 |
+| Hot-Reload Validators | 9 |
+| Agent Hooks | 13 |
+| Integration Orchestrator | 13 |
+| **Total** | **50** |
 
 ---
 
@@ -464,8 +471,8 @@ Configure execution mode based on task requirements:
 
 ```bash
 # Explicit mode selection
-/craft:do "add feature" optimize
-/craft:do "debug issue" debug
+/craft:do "add feature" --orch=optimize
+/craft:do "debug issue" --orch=debug
 /craft:orch "complex task" release
 ```
 
@@ -489,15 +496,15 @@ Better: "Add OAuth2 authentication with PKCE flow, session management, extensive
 # Check all validators without restart
 /craft:check
 
-# Run specific validator
-/craft:check test-coverage
+# Deep validation
+/craft:check thorough
 ```
 
 ### 4. Monitor Agent Execution
 
 ```bash
-# See agent delegation happening
-/craft:do "complex task" --verbose
+# Preview the routing plan
+/craft:do "complex task" --dry-run
 
 # Check session state
 /craft:orch status
@@ -510,9 +517,8 @@ Better: "Add OAuth2 authentication with PKCE flow, session management, extensive
 | Issue | Cause | Fix |
 |-------|-------|-----|
 | Task routes to command but seems complex | Low keyword match | Use more specific task description |
-| Agent takes too long | Task too complex for agent | Break into smaller tasks or use orchestrator |
+| Command sequence takes too long | Task covers too much | Break into smaller tasks or use `/craft:orch` |
 | Validator not running | Not marked with hot_reload: true | Add to validator frontmatter |
-| Session not resuming | Device not synced | Check cloud sync status |
 
 ---
 
@@ -525,12 +531,10 @@ Pure scoring: < 2ms
 With routing decision: < 5ms
 ```
 
-### Agent Delegation
+### Command Sequence
 
 ```
-Single agent: 5-30 minutes
-Discovery: < 100ms
-Execution: variable by task
+Score 4-7: 5-30 minutes, variable by task
 ```
 
 ### Orchestrator v2

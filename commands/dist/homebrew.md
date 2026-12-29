@@ -877,13 +877,14 @@ jobs:
           echo "version=$VERSION" >> $GITHUB_OUTPUT
 
           TARBALL_URL="https://github.com/${{ github.repository }}/archive/refs/tags/v${VERSION}.tar.gz"
-          SHA256=$(curl -sL --retry 3 --retry-delay 2 "$TARBALL_URL" | sha256sum | cut -d' ' -f1)
+          TARBALL="$RUNNER_TEMP/release.tar.gz"
 
-          # Validate SHA256 is not empty (download failed)
-          if [ -z "$SHA256" ] || [ ${#SHA256} -ne 64 ]; then
-            echo "::error::SHA256 calculation failed. Got: '$SHA256'"
+          # Save to a file first: hashing a failed download still gives a valid-looking SHA256
+          if ! curl -fsSL --retry 3 --retry-delay 2 -o "$TARBALL" "$TARBALL_URL" || ! tar -tzf "$TARBALL" >/dev/null; then
+            echo "::error::Could not download a valid tarball from $TARBALL_URL"
             exit 1
           fi
+          SHA256=$(sha256sum "$TARBALL" | cut -d' ' -f1)
           echo "sha256=$SHA256" >> $GITHUB_OUTPUT
 
   update-homebrew:
@@ -1068,9 +1069,9 @@ When issues are found, the audit command automatically applies known fixes:
 ```ruby
 # Fix 1: Description too long (> 80 chars)
 # Before:
-desc "Full-stack developer toolkit - 46 commands, 2 agents, 41 skills - Claude Code plugin"
+desc "Full-stack developer toolkit with commands, agents, skills and hooks for the Claude Code CLI"
 # After:
-desc "Full-stack developer toolkit for Claude Code with 46 commands"
+desc "Full-stack developer toolkit for Claude Code"
 
 # Fix 2: Array comparison (use Array#include?)
 # Before:
@@ -1155,17 +1156,24 @@ Full guided setup for Homebrew automation.
 ║  ✓ Name: myapp                                                ║
 ║  ✓ Version: 0.3.5                                             ║
 ║                                                               ║
-║  Step 2: Generate Formula                                     ║
+║  Step 2: Get Git Remote & Determine Source                    ║
+║  ───────────────────────────────────────                      ║
+║  ✓ Remote: github.com/YOUR-ORG/myapp                          ║
+║                                                               ║
+║  Step 3: Generate Formula                                     ║
 ║  ───────────────────────────────────────                      ║
 ║  ✓ Created: Formula/myapp.rb                                  ║
+║                                                               ║
+║  Step 4: Validate Formula                                     ║
+║  ───────────────────────────────────────                      ║
 ║  ✓ Validated: brew audit passed                               ║
 ║                                                               ║
-║  Step 3: Generate Workflow                                    ║
+║  Step 5: Generate Workflow                                    ║
 ║  ───────────────────────────────────────                      ║
 ║  ✓ Created: .github/workflows/homebrew-release.yml            ║
 ║  ✓ Configured for: Data-Wise/homebrew-tap                     ║
 ║                                                               ║
-║  Step 4: Auth Setup (GitHub App, recommended)                 ║
+║  Step 6: Check Auth (GitHub App, recommended)                 ║
 ║  ───────────────────────────────────────                      ║
 ║  ⚠ APP_ID / APP_PRIVATE_KEY not found                         ║
 ║                                                               ║
@@ -1178,7 +1186,7 @@ Full guided setup for Homebrew automation.
 ║  Run: gh secret set APP_ID --body "<app-id>"                  ║
 ║       gh secret set APP_PRIVATE_KEY < private-key.pem         ║
 ║                                                               ║
-║  Step 5: Commit Changes                                       ║
+║  Step 7: Summary & Commit                                     ║
 ║  ───────────────────────────────────────                      ║
 ║  ✓ Staged: Formula/myapp.rb                                   ║
 ║  ✓ Staged: .github/workflows/homebrew-release.yml             ║
@@ -1191,11 +1199,12 @@ Full guided setup for Homebrew automation.
 ### What It Does
 
 1. **Detects** project type and metadata
-2. **Generates** Homebrew formula
-3. **Validates** formula with `brew audit`
-4. **Creates** GitHub Actions workflow
-5. **Sets up auth** — checks for `APP_ID` / `APP_PRIVATE_KEY`, guides GitHub App creation if missing (recommended over PAT — short-lived per-run tokens, no calendar expiration, scoped to tap-only). See craft's `homebrew-release.yml` for the inline `actions/create-github-app-token@v1` pattern.
-6. **Commits** all changes (with confirmation)
+2. **Reads** the git remote and picks the release source
+3. **Generates** Homebrew formula
+4. **Validates** formula with `brew audit`
+5. **Creates** GitHub Actions workflow
+6. **Sets up auth** — checks for `APP_ID` / `APP_PRIVATE_KEY`, guides GitHub App creation if missing (recommended over PAT — short-lived per-run tokens, no calendar expiration, scoped to tap-only). See craft's `homebrew-release.yml` for the inline `actions/create-github-app-token@v1` pattern.
+7. **Commits** all changes (with confirmation)
 
 ### Post-Setup
 
@@ -1698,4 +1707,4 @@ echo "  Expected version: $(jq -r .version .claude-plugin/plugin.json)"
 ## See Also
 
 - curl-based install scripts - ask "generate an install script" (`dist-extras` skill, moved from `/craft:dist:curl-install` in the v4 consolidation)
-- `/craft:dist:marketplace` - Claude Code marketplace distribution - init, validate, test, and publish
+- Claude Code marketplace distribution - ask "publish to Claude Code marketplace" (`dist-extras` skill, moved from `/craft:dist:marketplace` in the v4 consolidation)

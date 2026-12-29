@@ -1,16 +1,19 @@
 
-# /craft:dist:curl-install - Installation Script Generator
+# Installation Script Generator
+
+> There is no slash command for this. Ask for the action by name (for example "curl-install preview")
+> and the `dist-extras` skill runs it.
 
 Generate `install.sh` scripts for direct GitHub installation.
 
 ## Usage
 
-```bash
-/craft:dist:curl-install                  # Auto-detect and create
-/craft:dist:curl-install --type binary    # Binary installation only
-/craft:dist:curl-install --type source    # Source installation only
-/craft:dist:curl-install --update-readme  # Add to README.md
-/craft:dist:curl-install preview          # Show without writing
+```text
+curl-install                  # Auto-detect and create
+curl-install --type binary    # Binary installation only
+curl-install --type source    # Source installation only
+curl-install --update-readme  # Add to README.md
+curl-install preview          # Show without writing
 ```
 
 ## Generated Script
@@ -136,8 +139,8 @@ echo "Installed! Run: $PACKAGE --help"
 
 ## README Integration
 
-```bash
-/craft:dist:curl-install --update-readme
+````text
+curl-install --update-readme
 
 # Adds to README.md:
 ## Installation
@@ -159,7 +162,7 @@ brew install user/tap/myapp
 pip install myapp
 ```
 
-```
+````
 
 ## Platform Detection
 
@@ -183,8 +186,9 @@ pip install myapp
 ## Workflow
 
 ### 1. Generate Script
-```bash
-/craft:dist:curl-install
+
+```text
+curl-install
 
 ## Output:
 ✓ Detected: Python project
@@ -198,16 +202,16 @@ Test with:
 
 ### 2. Preview Before Writing
 
-```bash
-/craft:dist:curl-install preview
+```text
+curl-install preview
 
 ## Shows script without writing files
 ```
 
 ### 3. Update README
 
-```bash
-/craft:dist:curl-install --update-readme
+```text
+curl-install --update-readme
 
 ## Output:
 ✓ Generated: install.sh
@@ -231,4 +235,4 @@ Works with other craft commands:
 
 ## See Also
 
-- `/craft:dist:marketplace` - Claude Code marketplace distribution - init, validate, test, and publish
+- `marketplace` - Claude Code marketplace distribution - init, validate, test, and publish

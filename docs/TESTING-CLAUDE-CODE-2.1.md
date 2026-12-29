@@ -11,7 +11,7 @@
 
 The Claude Code 2.1.0 integration includes comprehensive unit tests covering all implemented features across Waves 1-4:
 
-- **Wave 1**: Complexity scoring, validation skills, orchestration hooks
+- **Wave 1**: Complexity scoring, validation skills, orchestration hooks (script only; craft does not register them)
 - **Wave 2**: Agent delegation, validator discovery, forked context
 - **Wave 3**: Agent resilience, validator ecosystem, session teleportation
 - **Wave 4**: Unit tests for all above features
@@ -58,11 +58,14 @@ python3 tests/test_complexity_scoring.py
 **What's Tested**:
 
 - Scoring algorithm with 5 factors (multi-step, cross-category, planning, research, multi-file)
-- Routing decisions (0-3 → commands, 4-7 → agent, 8-10 → orchestrator)
+- Routing values returned by the utility (0-3 → `"commands"`, 4-7 → `"agent"`, 8-10 → `"orchestrator"`)
 - Boundary conditions (scores 3, 4, 7, 8)
 - Individual factor detection
 - Edge cases (empty task, score capping at 10)
 - Explain function output format
+
+These are the utility's return values. `/craft:do` itself runs a longer command sequence for scores 4-7, without
+delegating to an agent; only scores 8-10 go to the `orchestrator-v2` agent.
 
 ### 2. Hot-Reload Validator Tests
 
@@ -260,7 +263,6 @@ pytest tests/test_complexity_scoring.py \
 ### Complexity Scorer Utility
 
 **File**: `utils/complexity_scorer.py`
-**Lines**: 210
 **Purpose**: Calculate complexity scores for task routing
 
 ```python
@@ -276,14 +278,12 @@ print(f"Score: {score}/10")  # 4
 
 # Get routing decision
 routing = get_routing_decision(score)
-print(f"Route to: {routing}")  # "agent"
+print(f"Route to: {routing}")  # "agent" (/craft:do runs a longer command sequence)
 
 # Get detailed explanation
 result = explain_score("design auth system with OAuth2 and tests")
 print(result["explanation"])
-# "Score 8/10 → Route to orchestrator (Multi-step task (+2),
-#  Cross-category task (architecture, security, test, code) (+2),
-#  Comprehensive task (4 categories) (+2), Requires planning (+2))"
+# "Score 8/10 → Route to orchestrator"
 ```
 
 **Features**:

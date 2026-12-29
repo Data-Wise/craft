@@ -32,26 +32,18 @@ I want to check code quality, run tests, and validate my changes before committi
 
    **Example output:**
 
-   ```
-   ╭─ Pre-Flight Validation Plan ─────────────────╮
-   │ Mode: default                                 │
-   │ Estimated time: 5-10 seconds                  │
-   ├───────────────────────────────────────────────┤
-   │                                               │
-   │ Steps to run:                                 │
-   │                                               │
-   │ 1. Code Quality (2s)                          │
-   │    • markdownlint (24 rules)                  │
-   │    • python linting (ruff)                    │
-   │                                               │
-   │ 2. Quick Tests (3s)                           │
-   │    • Unit tests (fast subset, ~200 tests)     │
-   │                                               │
-   │ 3. Basic Validation (2s)                      │
-   │    • Config files                             │
-   │    • Required files                           │
-   │                                               │
-   ╰───────────────────────────────────────────────╯
+   ```text
+   Pre-flight Check Plan:
+     Project: my-project (Python)
+     Mode: default
+     Branch: feature/my-change
+     Guard: <protection-status>
+     Context: general
+
+     Checks to run:
+     1. Lint (ruff)
+     2. Tests (pytest)
+     3. Git status (git)
    ```
 
 2. **Run validation checks**
@@ -63,9 +55,9 @@ I want to check code quality, run tests, and validate my changes before committi
    **What happens (v2.9.0 "Show Steps First" pattern):**
 
    - Shows you the plan (same as --dry-run)
-   - Asks: "Proceed with these checks? (y/n/switch-mode)"
-   - You confirm, cancel, or switch to thorough mode
-   - Runs the checks after confirmation
+   - Asks: "Run these pre-flight checks?"
+   - You run them all, skip lint, skip external links, or do a dry run
+   - Runs the checks you chose
 
    Why: Gives you control and visibility before running
 
@@ -93,37 +85,29 @@ I want to check code quality, run tests, and validate my changes before committi
 
 **For all projects:**
 
-- Git status check (clean working directory, on correct branch)
-- File count validation (no massive unintended changes)
-- Documentation links validation
+- Git status check
+- Documentation checks (if docs changed)
 
 **For Node.js projects:**
 
 - `npm run lint` or `eslint` checks code style
 - `npm test` runs unit tests
-- `package.json` validation
-- Dependency audit for security issues
 
 **For Python projects:**
 
-- `flake8` or `black` checks code formatting
+- `ruff` checks code style
 - `pytest` runs tests
 - `mypy` type checking (if configured)
-- `bandit` security scan
 
 **For R packages:**
 
 - `R CMD check` validates package structure
 - `lintr` checks code style
-- Test coverage check
-- Documentation completeness
 
 **For Quarto/Markdown projects:**
 
 - Link validation (no broken internal links)
-- Image reference checks
-- YAML frontmatter validation
-- Spell checking (if configured)
+- Markdown linting
 
 The command is smart about what to run and fails fast if critical issues are found.
 
@@ -140,19 +124,14 @@ The command is smart about what to run and fails fast if critical issues are fou
 - **Thorough validation before PR (v2.9.0):**
 
   ```bash
-  /craft:check --mode=thorough
+  /craft:check thorough
   ```
 
-  Runs full test suite, coverage analysis, link validation (~2-5 min)
+  Runs full lint, type, security, and docs checks
 
-- **Skip specific checks (v2.9.0):**
+- **Skip slow checks:**
 
-  ```bash
-  /craft:check --skip=tests        # Skip test execution
-  /craft:check --skip=lint,docs    # Skip multiple checks
-  ```
-
-  Use when you want to run most checks but skip time-consuming ones
+  Run `/craft:check`, then choose "Skip lint (faster)" or "Skip external links (faster)" at the confirmation prompt
 
 - **Run only lint checks:**
 
@@ -170,44 +149,28 @@ The command is smart about what to run and fails fast if critical issues are fou
 
   Use when you want to run tests without linting
 
-- **Verbose output for debugging:**
+- **Release checks:**
 
   ```bash
-  /craft:check debug
+  /craft:check --for release
   ```
 
-  Shows detailed information about what's being checked
-
-- **Optimize mode for faster checks:**
-
-  ```bash
-  /craft:check optimize
-  ```
-
-  Skips slow checks, focuses on critical validations
-
-- **Release mode for thorough validation:**
-
-  ```bash
-  /craft:check release
-  ```
-
-  Runs all possible checks, including slow ones (use before releases)
+  Runs the strictest check set (use before releases)
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| "Linter not found" | Install project-specific linter (eslint, flake8, lintr) |
+| "Linter not found" | Install project-specific linter (eslint, ruff, lintr) |
 | "Tests failed" | Fix failing tests before committing; use `/craft:test` to run tests only |
-| "Broken links detected" | Fix or remove broken links; use `/folio:site:check` for detailed link report |
-| "Command runs too slowly" | Use `optimize` mode: `/craft:check optimize` |
+| "Broken links detected" | Fix or remove broken links; use `/folio:docs:check` for a detailed link report |
+| "Command runs too slowly" | Use plain `/craft:check` (not `thorough`), or choose "Skip lint (faster)" at the prompt |
 | "Check passes but CI fails" | CI might run additional checks; use `/craft:ci:local` to match CI environment |
-| "Working directory not clean" | Commit or stash changes; `/craft:check` expects clean state |
+| "Working directory not clean" | Commit or stash changes, then re-run `/craft:check` |
 
 ## Related
 
 - [Check Command Reference](../../commands/check.md) — Full documentation
-- [Code Commands](../../commands/code.md) — Lint, test-gen, coverage, ci-local
+- [Code Commands](../../commands/code.md) — Lint, test-gen
 - [Smart Commands](../../commands/smart.md) — do, check, help overview
 - [Automate Release Workflow](automate-release-workflow.md) — Set up CI automation

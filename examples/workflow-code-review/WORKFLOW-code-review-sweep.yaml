@@ -1,4 +1,4 @@
-# Runnable example for /craft:orchestrate:workflow.
+# Runnable example for /craft:orch:workflow.
 #
 # A multi-dimensional code review as a coded, fixed-control-flow program:
 #   decompose -> cover each dimension (parallel) -> verify each finding
@@ -39,5 +39,5 @@ stages:
 
   - id: synthesize
     type: agent
-    role: docs-architect
+    role: synthesizer
     input: ${verify.*}

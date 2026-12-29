@@ -3,8 +3,8 @@
 By the end of this tutorial you will have:
 
 - Generated a complete GitHub Actions CI workflow for your project
-- Customized the output with a template flag
-- Used orchestration mode for multi-job workflows
+- Picked a template with `--template`
+- Used orchestration mode for larger setups
 
 **Prerequisites:** craft installed, `ci:detect` has been run (or will be run automatically).
 
@@ -56,14 +56,10 @@ Shows the generated YAML without writing the file. Review it before committing.
 ## Step 3: Use a Template
 
 ```
-/craft:ci:generate --template minimal
-/craft:ci:generate --template full
-/craft:ci:generate --template release
+/craft:ci:generate --template python
 ```
 
-- `minimal` — install + test only
-- `full` — lint, test, build, coverage upload (default)
-- `release` — full + publish step
+The default, `auto`, picks the template from project detection. To force one, pass `python`, `node`, `r`, `rust`, `go` or `plugin`.
 
 ---
 
@@ -79,13 +75,13 @@ Useful for generating a separate workflow for PRs vs. main branch.
 
 ## Step 5: Generate with Orchestration
 
-For complex multi-job setups:
+For larger setups:
 
 ```
 /craft:ci:generate --orch
 ```
 
-Uses the orchestrator to generate parallel job definitions, matrix strategies, and job dependency graphs.
+Hands workflow generation to the orchestrator. Add `--dry-run` to preview the plan first.
 
 ---
 

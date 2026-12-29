@@ -211,6 +211,7 @@ class CLAUDEMDSync:
         if self.path.exists():
             self.content = self.path.read_text()
             self.lines = self.content.split("\n")
+        self.original_content = self.content
 
         # Resolve budget
         self.budget = budget if budget is not None else self._resolve_budget()
@@ -1003,6 +1004,16 @@ class CLAUDEMDSync:
             )
 
         command = cmd_match.group(1)
+
+        # An earlier fix may have removed the line this command was on
+        if command not in self.content and command in self.original_content:
+            return FixResult(
+                success=True,
+                issue=issue,
+                description=f"Removed stale command: {command} (its line was already removed)",
+                lines_changed=0,
+            )
+
         lines_changed = 0
         new_lines = []
 

@@ -48,7 +48,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `UNKNOWN` verdict applies only when an unknown evidence field affects the outcome, so
   a `gh` outage no longer turns every branch into `UNKNOWN`: an ancestor branch is still
   `DELETE-SAFE` (the evidence notes that the open-PR check was unavailable) and a live
-  worktree is still `KEEP`, while an unmerged, pushed branch stays `UNKNOWN`.
+  worktree or an unmerged, pushed branch is still `KEEP`, while a squash-merged branch
+  whose PR lookup failed stays `UNKNOWN`.
 
 ### Fixed
 
@@ -112,12 +113,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/craft:finish` finds the project's memory from a worktree or a subfolder: it looks under the main
   checkout's folder name first, then under this folder's. All its memory steps now use the same folder.
 - `/craft:finish` (`done.md`) now works outside the craft repo. Steps 1.7 and 1.10 run
-  `utils/claude_md_sync.py` only where it exists and otherwise say "not applicable"
-  instead of failing silently; Step 1.6 no longer sources a detector library that is not
+  `utils/claude_md_sync.py` only where it exists and otherwise skip quietly; Step 1.6 no longer sources a detector library that is not
   installed and lists generic checks to do by hand. The memory-folder lookup in Steps 1.11
   and 1.12 encoded the project path with `_`, but Claude Code uses `-` (as Step 1.10.5
   already did), so memory capture and the audit never found the project's memory.
-  Step 1.7 now honors `SKIP_CLAUDE_MD_SYNC` (it ran `--fix` before Step 1.10 could check it), and the
+  Step 1.7 now only previews (it ran `--fix` before Step 1.10 could check `SKIP_CLAUDE_MD_SYNC`), and the
   memory lookups in Steps 1.11 and 1.12 match the project's exact folder instead of a substring (Step 1.11's
   `find -maxdepth 2` was also too shallow to see it), so a
   project and a similarly named worktree cannot select each other's index.
@@ -138,6 +138,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   7-subcommand table and the GitHub App setup docs. The homebrew suite no longer flakes:
   its `echo | grep -q` checks took SIGPIPE on an early match under `pipefail` (the #375
   pattern) and now use here-strings.
+- The step in `/craft:finish` that must not commit on `main` or `master` now stops there. Its check printed
+  the skip message and then went on to commit and push. `SKIP_GIT_SYNC=1` was ignored in the same way. A
+  failed commit is no longer followed by a push, and a branch named `+topic` is no longer pushed to `topic`.
+- `repo-triage` checks branches against the current base on the remote. It used the last fetched copy, so
+  work that had been reverted on the remote, or a merge that was never pushed, could read as
+  `DELETE-SAFE`. It now fetches first, and stops with `not checked: …` when that is not possible. After a
+  delete it reports any branch that is still there.
+- The version check that runs before a release could never report a mismatch, so it always passed. It now
+  compares the files that `bump-version.sh` manages, and that script also updates `package-lock.json`.
+- The Homebrew release workflow stops when the release archive cannot be downloaded. It used to hash the
+  error page. It also drops an old formula revision when the version changes.
+- `/craft:ci:watch` tells pull requests and runs apart: a bare number is a run id, and a pull request needs
+  `#`. It passed run ids and commit ids to the pull request lookup.
+- `verify-surfaces.sh` only warns about an outdated copy installed on this machine, which cannot be updated
+  before the release is out.
+- `ci-monitor.sh` accepts only whole numbers for its timeout, interval and retry settings. Other text in a
+  repo's `release-config.json` could run as a command.
+- `ci-monitor.sh` command-line options win over the config file. `docs-lint.sh` finds its folder when an
+  option comes first, and `--fix --dry` changes nothing. `repair-tools.sh` counts its repairs and returns
+  the right exit code, and the patch from `release-watch.py` applies with `git apply`.
+- The `CLAUDE.md` generator leaves out the test count, coverage, progress and release date that it used to
+  make up.
+- Commands, skills, validators and their pages no longer name commands, options and paths that do not exist.
 - `scripts/pre-release-check.sh` numbers its checks `[1/10]` to `[10/10]`; nine of them
   said `/9`.
 
@@ -300,7 +323,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Two prose-staleness checks in `docs-staleness-check.sh` Phase 7**
-  ([SPEC](docs/specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md),
+  ([SPEC](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md),
   [ADR-007](docs/adr/ADR-007-pattern-scoped-prose-staleness-gating.md),
   [#334](https://github.com/Data-Wise/craft/pull/334),
   [#335](https://github.com/Data-Wise/craft/pull/335)) — a release-date check and a count-prose
@@ -544,7 +567,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cross-plugin `/restore` dispatcher (routing to `savant:restore` for
   research projects) was investigated and explicitly descoped — craft's
   `/do`/`/hub` routers cannot dispatch into another plugin's namespace.
-  See [`docs/specs/SPEC-craft-restore-2026-07-17.md`](docs/specs/SPEC-craft-restore-2026-07-17.md)
+  See [`docs/specs/SPEC-craft-restore-2026-07-17.md`](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-craft-restore-2026-07-17.md)
   and [`docs/architecture/craft-restore-pipeline.md`](docs/architecture/craft-restore-pipeline.md).
 
 ### Fixed

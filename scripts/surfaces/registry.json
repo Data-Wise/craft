@@ -32,7 +32,7 @@
     },
     {
       "name": "code-registered",
-      "detect": "jq -r '.[] | select(.name==\"craft\") | .version' ~/.claude/installed_plugins.json 2>/dev/null",
+      "detect": "jq -r '.plugins[\"craft@data-wise\"][0].version // empty' ~/.claude/plugins/installed_plugins.json 2>/dev/null",
       "propagate": "marketplace-update then plugin-update (advisory)",
       "verify": "== plugin.json version",
       "gate": "WARN"

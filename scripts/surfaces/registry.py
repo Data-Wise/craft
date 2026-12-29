@@ -169,7 +169,7 @@ def cmd_report_live(surfaces: list[dict], as_json: bool = False) -> None:
         width = 64
         border = "─" * width
         print(f"┌{border}┐")
-        print(f"│ /craft:dist:surfaces{' ' * (width - 20)}│")
+        print(f"│ /craft:dist:surfaces{' ' * (width - 21)}│")
         print(f"├{border}┤")
         plugin_line = f" Plugin: {plugin}  Version: {version}"
         print(f"│{plugin_line}{' ' * (width - len(plugin_line))}│")

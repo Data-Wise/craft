@@ -5,6 +5,8 @@
 **Status:** Production Ready
 **Branch:** feature/hub-v2
 
+> **Historical v2 design.** Figures on this page were measured with 97 commands in 16 categories; the current totals are lower.
+
 ---
 
 ## Table of Contents
@@ -692,7 +694,7 @@ time python3 commands/_discovery.py  # Should be < 15ms
 
 - `commands/_discovery.py` (680 lines) - Core discovery engine
 - `commands/hub.md` - Hub command implementation
-- `commands/_discovery_usage.md` - Discovery API usage guide
+- `docs/internal/DISCOVERY-ENGINE-USAGE.md` - Discovery API usage guide
 - `commands/_schema.json` - Command frontmatter schema
 
 ---

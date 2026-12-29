@@ -166,11 +166,11 @@ git push origin feature/my-feature
 
 ## Quick One-Liner
 
-For experienced users, the entire flow in one sequence:
+For experienced users: run `/craft:check` in Claude Code. When it passes, run this in the shell:
 
 ```bash
-# Check, stage, commit, push
-/craft:check && git add . && git commit -m "feat: description" && git push
+# Stage, commit, push
+git add <files> && git commit -m "feat: description" && git push
 ```
 
 ---

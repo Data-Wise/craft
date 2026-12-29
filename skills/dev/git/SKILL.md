@@ -5,7 +5,7 @@ description: This skill should be used when the user asks to "init a repo", "set
 
 # Git Workflow
 
-End-to-end git lifecycle for craft users: initialize a repo, manage branches and worktrees, sync with remotes, protect (or temporarily bypass) main/dev, check whether an open issue's premise still holds, and surface the learning/safety reference material when users ask "how do I undo X?". Consolidates the 9 `commands/git/*.md` commands and 4 `commands/git/docs/*.md` reference docs into one coherent skill.
+End-to-end git lifecycle for craft users: initialize a repo, manage branches and worktrees, sync with remotes, protect (or temporarily bypass) main/dev, check whether an open issue's premise still holds, and surface the learning/safety reference material when users ask "how do I undo X?". Replaces 11 former `/craft:git:*` commands and holds 4 reference docs.
 
 ## When to Use
 
@@ -94,8 +94,8 @@ Remove merged feature branches that no longer have work in progress.
 
 **Steps:**
 
-1. Detect merged branches using a two-pass approach:
-   - **Pass 1 — `git branch --merged`**: catches normal fast-forward and merge-commit merges.
+1. Run `git fetch --prune origin` and compare with the integration branch on the remote (`origin/dev`, or `origin/main` without a `dev`), not with a local copy: that one may miss a revert or hold a merge that was never pushed. If the fetch fails, say so and stop. Detect merged branches using a two-pass approach:
+   - **Pass 1 — `git branch --merged origin/dev`**: catches normal fast-forward and merge-commit merges.
    - **Pass 2 — `is_squash_merged` (from `lib/git-utils.sh`)**: catches squash-merged branches that `--merged` misses. Uses `git cherry` (exact patch-ID match), confirmed against the current base tree so a squash that was later reverted is not treated as landed, with a tree-diff fallback for multi-commit squashes.
 2. Skip protected branches and the current branch.
 3. Skip branches with uncommitted changes or unpushed commits.
@@ -124,12 +124,12 @@ Parallel development via `git worktree` — each branch in its own folder, no st
 |--------|----------|
 | `setup` | One-time: create `~/.git-worktrees/<project>/`, configure conventions |
 | `create <branch>` | Add a worktree for a new or existing branch |
-| `move <branch>` | Relocate an existing worktree (e.g., into the shared root) |
+| `move <branch>` | Move an in-progress branch out of the main folder into a worktree |
 | `list` | Show all worktrees with branch + path |
 | `clean` | Remove stale/merged worktrees safely |
-| `finish` | Post-merge cleanup: delete worktree, delete branch, remove `ORCHESTRATE-*.md` |
-| `validate` | Check worktree health (orphaned dirs, locked refs, branch drift) |
-| `install` | Install the worktree helpers into a new project |
+| `finish` | Run tests, write a changelog entry, remove `ORCHESTRATE-*.md`, open the PR |
+| `validate` | Read-only check that CWD and branch match the expected worktree |
+| `install` | Install dependencies in the current worktree |
 
 **Convention:** `~/.git-worktrees/<project>/feature-<name>/`, branch named `feature/<name>`, base typically `dev`.
 
@@ -153,7 +153,7 @@ Parallel development via `git worktree` — each branch in its own folder, no st
 
 **`validate` — read-only environment check:** confirm CWD is inside the expected `~/.git-worktrees/<project>/<branch>` path and the branch name matches the folder name; no confirmation needed, no changes made.
 
-**`clean` — remove merged worktrees:** find worktrees for branches merged into `main`, confirm removal per-branch, then `git worktree prune` for stale references.
+**`clean` — remove merged worktrees:** fetch as in Operation 4, find worktrees for branches merged into the integration branch on the remote (`origin/dev`, or `origin/main` without a `dev`), confirm removal per-branch, then `git worktree prune` for stale references.
 
 **`clean --dry-run` / structured collection mode:** `worktree_clean_dry_run [base]` (in `lib/git-utils.sh`, same file as `is_squash_merged`) performs the collection step only — no `git worktree remove`, no `git worktree prune`. Emits one JSON object per line (JSONL), skipping the main worktree and any detached-HEAD worktree:
 
@@ -299,8 +299,8 @@ Each script's classify mode prints a single line — `ALLOW: <reason>` / `ASK: <
 ```
 Dry-run: git switch main
 ─────────────────────────────────
-branch-guard     → (not evaluated — Bash/switch is no-switch-guard's concern)
-no-switch-guard  → ASK: Switch ONTO 'main' detected. main/master is protected.
+branch-guard     → ALLOW: no rule matched (fell through to default allow)
+no-switch-guard  → ASK: Switch ONTO 'main' detected. main/master is protected — approve only if you intend to be on it (no edits/commits there).
 
 Result: would prompt for confirmation
 ```
@@ -310,7 +310,7 @@ Result: would prompt for confirmation
 **`enable <name|#>` / `disable <name|#> [--permanent|--session]` / `profile <focus|yolo|spec>`:** `jq`-mutate `guards.json` (`enabled`, `muted_until`), never raw `cat >`. `focus` enables all; `yolo` mutes all 30 min; `spec` enables branch-guard and mutes no-switch-guard 30 min. **Every write is lock-guarded** — `install-guards.sh` mutates the same file (its seed/merge-on-install path), so Operation 12 is no longer the sole writer and must coordinate:
 
 ```bash
-bash lib/guards-lock.sh acquire ~/.claude/guards.json.lock
+bash lib/guards-lock.sh acquire ~/.claude/guards.json.lock || exit 1   # not acquired: do not write
 trap 'bash lib/guards-lock.sh release ~/.claude/guards.json.lock' EXIT
 jq '<transform>' ~/.claude/guards.json > ~/.claude/guards.json.tmp \
   && mv ~/.claude/guards.json.tmp ~/.claude/guards.json

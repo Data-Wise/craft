@@ -11,11 +11,11 @@
 
 ## Overview
 
-The `/craft:dist:homebrew` command manages the full Homebrew formula lifecycle with 6 subcommands:
+The `/craft:dist:homebrew` command manages the full Homebrew formula lifecycle with 7 subcommands:
 
 | Subcommand | Purpose | When to Use |
 |------------|---------|-------------|
-| `setup` | 4-step wizard (formula/cask + workflow + token) | First time setting up Homebrew distribution |
+| `setup` | 5-step wizard (formula/cask + workflow + auth) | First time setting up Homebrew distribution |
 | `formula` | Generate or update Ruby formula | Adding new formula or changing install method |
 | `cask` | Generate or update Homebrew Cask for desktop apps | Tauri desktop app distribution |
 | `workflow` | Create hardened GitHub Actions automation | Setting up CI-based formula updates |
@@ -76,7 +76,7 @@ Without this file, formula updates during release may target the wrong formula n
 
 ## Setup Wizard
 
-The setup wizard walks through 4 steps:
+The setup wizard walks through 5 steps:
 
 ```bash
 /craft:dist:homebrew setup
@@ -107,9 +107,16 @@ Generates a Ruby formula file with:
 
 Creates `.github/workflows/homebrew-release.yml` with security hardening (see [Workflow Hardening](#workflow-hardening) below).
 
-### Step 4: Token Configuration
+### Step 4: Auth Setup
 
-Guides setting up `HOMEBREW_TAP_GITHUB_TOKEN`:
+Checks for GitHub App secrets, the recommended option (short-lived tokens, nothing to rotate):
+
+```bash
+gh secret set APP_ID --body "<app-id>"
+gh secret set APP_PRIVATE_KEY < private-key.pem
+```
+
+The fallback is a personal access token:
 
 ```bash
 # Create fine-grained token at github.com/settings/tokens
@@ -118,6 +125,10 @@ Guides setting up `HOMEBREW_TAP_GITHUB_TOKEN`:
 # Set as repository secret
 gh secret set HOMEBREW_TAP_GITHUB_TOKEN
 ```
+
+### Step 5: Commit Changes
+
+Stages the formula and workflow files, then asks before committing.
 
 ---
 
@@ -154,9 +165,10 @@ Common `brew audit` failures are fixed automatically:
 
 | Pattern | Fix Applied |
 |---------|------------|
-| `Array#include?` deprecation | Replace with `.include?` |
-| `assert_equal path` | Use `assert_path_exists` |
-| `rescue StandardError` | Use bare `rescue` (Homebrew style) |
+| Chained `==` comparisons | Use `Array#include?` |
+| Hash filtering with `select` | Use `Hash#slice` |
+| Single-line `if` body | Use modifier `if` |
+| `assert_predicate path, :exist?` | Use `assert_path_exists` |
 | Caveats after test block | Move `def caveats` before `test do` |
 | Description starts with "A/An" | Remove article prefix |
 | Description too long | Truncate to 80 characters |
@@ -222,7 +234,11 @@ GitHub context values like `${{ github.event.inputs.version }}` in `run:` blocks
 
 ```bash
 # Uses sha256sum (not shasum) — standard on Ubuntu CI runners
-SHA256=$(curl -sL --retry 3 --retry-delay 2 "$URL" | sha256sum | cut -d' ' -f1)
+# Download to a file first, so an error page is never hashed
+TARBALL=$(mktemp)
+curl -fsSL --retry 3 --retry-delay 2 -o "$TARBALL" "$URL" && tar -tzf "$TARBALL" >/dev/null ||
+    { echo "ERROR: could not download a valid tarball"; exit 1; }
+SHA256=$(sha256sum "$TARBALL" | cut -d' ' -f1)
 
 # Guard: validate 64 hex characters
 if [ -z "$SHA256" ] || [ ${#SHA256} -ne 64 ]; then
@@ -301,9 +317,9 @@ The `pre-release-check.sh` script includes **Check 8: Homebrew formula desc cons
 The check extracts the command count from the formula's `desc` string (e.g., `"Full-stack developer toolkit for Claude Code with 48 commands"`) and compares it against the actual count detected by `validate-counts.sh`. If they differ, a warning is raised.
 
 ```bash
-# Run Check 8 standalone
+# Runs all 10 checks, including Check 8
 ./scripts/pre-release-check.sh v2.32.1
-# Look for: [8/8] Homebrew formula desc consistency
+# Look for: [8/10] Homebrew formula desc consistency
 ```
 
 ### Formula Lookup Chain
@@ -387,7 +403,6 @@ echo '{"formula_name": "myapp", "tap": "my-org/tap", "source_type": "github"}' >
 | `brew audit` fails with "Description too long" | Keep description under 80 characters, no "A/An" prefix |
 | SHA256 mismatch | Recalculate: `curl -sL <url> \| shasum -a 256 \| cut -d' ' -f1` |
 | Wrong formula name in worktree | Add `.craft/homebrew.json` with explicit `formula_name` |
-| `rescue StandardError` style warning | Use bare `rescue` (Homebrew convention) |
 | Stale PyPI resource URLs | Run `/craft:dist:homebrew update-resources` |
 | Workflow fails with script injection | Check for unquoted `${{ }}` in `run:` blocks — use `env:` instead |
 

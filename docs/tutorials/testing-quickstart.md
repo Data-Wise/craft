@@ -5,7 +5,7 @@
 
 > **TL;DR** (30 seconds)
 >
-> - **What:** Unified test commands + 62-test validation suite (unit, e2e, dogfood)
+> - **What:** Unified test commands plus a validation suite (unit, e2e, dogfood)
 > - **Why:** One command to remember, with category filtering and execution modes
 > - **How:** `/craft:test unit` runs unit tests, `pytest -m "e2e"` runs cross-component validation
 > - **Next:** Read the [full reference](../guide/test-commands.md) or [architecture guide](../guide/test-architecture.md)
@@ -86,21 +86,13 @@ Combine category and mode:
 
 ## Step 5: Generate Tests for a New Project
 
-Auto-detect project type and generate a full test suite:
+Generate tests for a function or module:
 
 ```bash
-# Auto-detect and generate all tiers
 /craft:code:test-gen
-
-# Generate only unit tests
-/craft:code:test-gen --tier unit
-
-# Preview without writing
-/craft:code:test-gen --dry-run
-
-# Force a specific project type
-/craft:code:test-gen plugin
 ```
+
+Then name the function or module to test and the framework (pytest, testthat, Jest).
 
 (Renamed from `/craft:test:gen` in the 2026-07 v4 consolidation.)
 
@@ -118,13 +110,13 @@ Auto-detect project type and generate a full test suite:
 Beyond `/craft:test`, craft has dedicated test suites that validate the plugin against itself:
 
 ```bash
-# E2E: validates cross-component wiring (31 tests, ~0.6s)
+# E2E: validates cross-component wiring
 python3 -m pytest tests/test_plugin_e2e.py tests/test_mermaid_e2e.py -v
 
-# Dogfood: runs craft's own scripts against the live repo (38 tests, ~1.9s)
+# Dogfood: runs craft's own scripts against the live repo
 python3 -m pytest tests/test_plugin_dogfood.py tests/test_mermaid_dogfood.py -v
 
-# Both together with the unit suite (112 tests, ~3s)
+# Both together with the unit suite
 python3 -m pytest tests/test_craft_plugin.py tests/test_plugin_e2e.py tests/test_plugin_dogfood.py tests/test_mermaid_validation.py tests/test_mermaid_e2e.py tests/test_mermaid_dogfood.py -v
 ```
 
@@ -144,9 +136,9 @@ Every test file uses pytest markers for selective execution:
 
 ```bash
 # By tier
-python3 -m pytest -m "structure"     # 13 unit tests
-python3 -m pytest -m "e2e"           # 49 e2e + dogfood tests
-python3 -m pytest -m "dogfood"       # 28 dogfood-only tests
+python3 -m pytest -m "structure"     # Plugin structure tests
+python3 -m pytest -m "e2e"           # End-to-end tests
+python3 -m pytest -m "dogfood"       # Dogfood tests
 
 # By domain
 python3 -m pytest -m "branch_guard"  # Branch protection hook tests
@@ -170,7 +162,7 @@ Available markers are defined in `pyproject.toml` under `[tool.pytest.ini_option
 | `/craft:test:coverage` | `/craft:test --coverage` |
 | `/craft:test:debug` | `/craft:test debug` |
 | `/craft:test:watch` | `/craft:test --watch` |
-| `/craft:test:cli-gen` | `/craft:code:test-gen cli` (further renamed from `/craft:test:gen` in v4) |
+| `/craft:test:cli-gen` | `/craft:code:test-gen` (further renamed from `/craft:test:gen` in v4) |
 | `/craft:test:generate` | `/craft:code:test-gen` (further renamed from `/craft:test:gen` in v4) |
 
 See the [full migration guide](../guide/test-migration.md) for details.

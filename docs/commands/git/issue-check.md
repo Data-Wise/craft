@@ -66,7 +66,7 @@ otherwise mutates the issue — it only reads.
 │ Verdict:    VALID   (premise still holds)                         │
 │ Evidence:   commands/dist/cowork.md — cited command not found:    │
 │             "A craft command (e.g. `/craft:dist:cowork`...)"      │
-│ Reasoning:  6 of 6 acceptance criteria unchecked; cited            │
+│ Reasoning:  2 of 6 acceptance criteria unchecked; cited           │
 │             deliverable(s) not found in the repo.                 │
 └─────────────────────────────────────────────────────────────────┘
 ```

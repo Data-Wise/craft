@@ -1,8 +1,6 @@
 # Tutorial: CLAUDE.md Management Workflows
 
-> **Complete guide** to creating, maintaining, and optimizing CLAUDE.md files with craft's claude-md command suite.
-
-> **Note (2026-07 v4 consolidation):** `/craft:docs:claude-md:init`, `:sync`, and `:edit` were folded into the `claude-md-lifecycle` skill — none of the `/craft:docs:claude-md:*` commands used throughout this tutorial exist anymore. Replace any example below with a natural request (e.g. "create CLAUDE.md", "sync CLAUDE.md", "edit the CLAUDE.md testing section") and the skill runs the equivalent steps. The workflows and concepts below are still accurate. See [`skills/docs/claude-md/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/docs/claude-md/SKILL.md) for the current reference.
+> **Complete guide** to creating, maintaining, and optimizing CLAUDE.md files with craft's `claude-md-lifecycle` skill.
 
 **Table of Contents:**
 
@@ -29,19 +27,17 @@ CLAUDE.md is a knowledge file that provides Claude Code with project-specific co
 - Build/test/deployment instructions
 - Current status and progress
 
-### The claude-md Command Suite
+### The claude-md-lifecycle Skill
 
-Craft provides specialized commands for CLAUDE.md management:
+You manage CLAUDE.md with plain requests. Type the request in Claude Code and the skill picks the matching phase:
 
-| Command | Purpose | Interactive |
-|---------|---------|-------------|
-| `/craft:docs:claude-md:init` | Create from template | Yes |
-| `/craft:docs:claude-md:sync` | Unified sync pipeline (validate + update + fix) | Yes |
-| `/craft:docs:claude-md:edit` | Section-by-section editing | Yes |
+| Say | What it does |
+|-----|--------------|
+| "create a CLAUDE.md for this project" | Create the file from a template |
+| "sync CLAUDE.md" | Update version and counts, then audit; fix or optimize if you ask |
+| "edit the Testing section of CLAUDE.md" | Edit one section, with a preview |
 
-> **Note:** `scaffold` -> `init`, `update`/`audit`/`fix` -> `sync` (consolidated in v2.12.0, old aliases removed in v2.13.0).
-
-All commands follow the **"Show Steps First"** pattern - preview before executing.
+The skill previews new files and section edits before it writes them.
 
 ---
 
@@ -57,8 +53,8 @@ cd ~/projects/dev-tools/my-craft-plugin
 
 ### Step 2: Scaffold from Template
 
-```bash
-/craft:docs:claude-md:init
+```text
+create a CLAUDE.md for this project
 ```
 
 **What happens:**
@@ -106,7 +102,7 @@ Auto-populated: 18/18 variables (100%)
 3. **Preview Generated File**
 
 ```text
-Preview: CLAUDE.md (242 lines)
+Preview: CLAUDE.md (142 lines)
 
 # CLAUDE.md - My Craft Plugin
 
@@ -123,16 +119,16 @@ Preview: CLAUDE.md (242 lines)
 ...
 
   Proceed with file creation?
-  > Yes - Create CLAUDE.md (Recommended)
-    Customize - Edit before saving
-    Dry run - Show full content without creating
-    Cancel - Exit without changes
+  y            - Create the file
+  n            - Cancel without creating
+  edit         - Modify before creating
+  preview-full - Show the complete content
 ```
 
 4. **Confirmation and Creation**
 
 ```text
-Created: CLAUDE.md (242 lines)
+Created: CLAUDE.md (142 lines)
 
 Summary:
   18 variables populated automatically
@@ -141,14 +137,14 @@ Summary:
 
 Next steps:
   1. Review: cat CLAUDE.md
-  2. Customize: /craft:docs:claude-md:edit
-  3. Validate: /craft:docs:claude-md:sync
+  2. Customize: ask "edit the Quick Commands section of CLAUDE.md"
+  3. Validate: ask "sync CLAUDE.md"
 ```
 
 ### Step 3: Customize Key Sections
 
-```bash
-/craft:docs:claude-md:edit
+```text
+edit CLAUDE.md sections
 ```
 
 **Interactive section selection:**
@@ -174,20 +170,20 @@ Which section to edit? (1-8, all, cancel): 1
 Opening section: Quick Commands
 
 Editor: iA Writer (default)
-Tip: Use -e code flag for VS Code
+Tip: To use VS Code, say "open it in VS Code"
 
 [Opens in iA Writer...]
 
 When done:
   - Save file (⌘S)
-  - Return to terminal
-  - Press Enter
+  - Return to Claude Code
+  - Type "done"
 ```
 
 ### Step 4: Validate
 
-```bash
-/craft:docs:claude-md:sync
+```text
+sync CLAUDE.md
 ```
 
 **Validation results:**
@@ -195,7 +191,7 @@ When done:
 ```text
 AUDIT RESULTS
 
-File: CLAUDE.md (242 lines)
+File: CLAUDE.md (142 lines)
 Last modified: 30 seconds ago
 
 Checks:
@@ -203,12 +199,11 @@ Checks:
   Command coverage     (51/51 documented)
   Required sections    (8/8 present)
   Broken links         (0 found)
-  Template compliance  (matches plugin-template)
+  Status alignment     (matches .STATUS)
 
 Results:
   0 errors
   0 warnings
-  1 info (optimization available)
 
 Status: PASSED
 ```
@@ -237,8 +232,8 @@ git commit -m "docs: add CLAUDE.md with auto-populated template"
 
 ### Step 1: Check Current Status
 
-```bash
-/craft:docs:claude-md:sync
+```text
+sync CLAUDE.md, preview only
 ```
 
 **Typical results after active development:**
@@ -246,7 +241,7 @@ git commit -m "docs: add CLAUDE.md with auto-populated template"
 ```text
 AUDIT RESULTS
 
-File: CLAUDE.md (242 lines)
+File: CLAUDE.md (142 lines)
 Last modified: 2 weeks ago
 
 Issues Found:
@@ -261,13 +256,13 @@ WARNINGS (3):
   Missing commands: 3 new commands not documented
 
 INFO (1):
-  File length: 242 lines (optimization recommended if > 300)
+  File length: 142 lines (budget: 150)
 ```
 
 ### Step 2: Auto-Fix Common Issues
 
-```bash
-/craft:docs:claude-md:sync --fix
+```text
+sync CLAUDE.md and fix the issues you find
 ```
 
 **Fix process:**
@@ -299,7 +294,7 @@ Fix 4/5: Sync progress
 
 Fix 5/5: Add new commands (MANUAL)
   Missing: /craft:new-feature, /craft:validate, /craft:analyze
-  Action: Use /craft:docs:claude-md:sync to add
+  Action: Ask Claude to add them to Quick Commands
   Status: SKIPPED (manual)
 
 Summary:
@@ -309,8 +304,8 @@ Summary:
 
 ### Step 3: Update with New Commands
 
-```bash
-/craft:docs:claude-md:sync
+```text
+add the new commands to the Quick Commands section of CLAUDE.md, then sync CLAUDE.md
 ```
 
 **Update process with preview:**
@@ -336,13 +331,9 @@ Changes Detected:
    Current: 85% complete
    Actual: 92% complete (+7%)
 
-Net changes: +15 lines, -0 lines
+Net changes: +5 lines, -0 lines
 
-  Proceed with updates?
-  > Yes - Apply all changes (Recommended)
-    Interactive - Choose which sections to update
-    Dry run - Show preview without applying
-    Cancel - Exit without changes
+  Apply these changes? [y/n/edit-again]
 ```
 
 **After applying:**
@@ -358,7 +349,7 @@ Applied:
   Updated documentation status: 85% → 92%
 
 File changes:
-  Lines: 242 → 257 (+15)
+  Lines: 142 → 147 (+5)
   Sections: 8 (unchanged)
 
 Post-Update Validation:
@@ -378,8 +369,7 @@ Next steps:
 # Review changes
 git diff CLAUDE.md
 
-# Verify with audit
-/craft:docs:claude-md:sync
+# Verify: ask Claude to "sync CLAUDE.md, preview only"
 
 # Commit
 git add CLAUDE.md
@@ -403,8 +393,8 @@ git commit -m "docs: update CLAUDE.md for v1.2.0"
 
 ### Step 1: List Sections
 
-```bash
-/craft:docs:claude-md:edit
+```text
+edit CLAUDE.md sections
 ```
 
 **Section overview:**
@@ -412,14 +402,14 @@ git commit -m "docs: update CLAUDE.md for v1.2.0"
 ```text
 CLAUDE.md sections (8 total):
 
-1. Quick Commands           (45 lines, 12 commands)
-2. Project Structure        (38 lines, 5 directories)
-3. Git Workflow             (52 lines, 3 subsections)
-4. Development              (34 lines, 2 subsections)
-5. Testing                  (28 lines, 1 subsection)
-6. Troubleshooting          (41 lines, 5 items)
-7. Integration              (29 lines, 2 subsections)
-8. Links                    (15 lines, 4 links)
+1. Quick Commands           (22 lines, 12 commands)
+2. Project Structure        (20 lines, 5 directories)
+3. Git Workflow             (26 lines, 3 subsections)
+4. Development              (17 lines, 2 subsections)
+5. Testing                  (14 lines, 1 subsection)
+6. Troubleshooting          (20 lines, 5 items)
+7. Integration              (14 lines, 2 subsections)
+8. Links                    (8 lines, 4 links)
 
 Which section to edit? (1-8, all, cancel):
 ```
@@ -429,7 +419,7 @@ Which section to edit? (1-8, all, cancel):
 **Input:** `6` (Troubleshooting)
 
 ```text
-Selected: Section 6 - Troubleshooting (41 lines)
+Selected: Section 6 - Troubleshooting (20 lines)
 
 Current content preview:
   ## Troubleshooting
@@ -446,7 +436,7 @@ Opening in iA Writer...
 Edit instructions:
   1. Make your changes
   2. Save (⌘S)
-  3. Return to terminal
+  3. Return to Claude Code and type "done"
   4. Review diff before applying
 
 [Opens iA Writer with section content...]
@@ -469,7 +459,7 @@ Diff preview:
   | Lint errors | Run /craft:code:lint debug |
   | Build issues | Check dependencies with /craft:code:deps-check |
 + | Slow tests | Use /craft:test optimize for parallel execution |
-+ | Coverage gaps | Run /craft:code:coverage to identify untested code |
++ | Coverage gaps | Run /craft:test --coverage to identify untested code |
   ...
 
 Change statistics:
@@ -477,11 +467,7 @@ Change statistics:
   Lines removed: 0
   Net change: +2 lines
 
-  Apply these changes?
-  > Yes - Apply changes to CLAUDE.md
-    Edit more - Continue editing section
-    Discard - Abandon changes
-    Cancel - Exit without applying
+  Apply these changes? [y/n/edit-again]
 ```
 
 ### Step 4: Apply and Validate
@@ -490,10 +476,10 @@ Change statistics:
 Applied changes to section: Troubleshooting
 
 Updated:
-  CLAUDE.md (257 → 259 lines)
-  Section 6: Troubleshooting (41 → 43 lines)
+  CLAUDE.md (147 → 149 lines)
+  Section 6: Troubleshooting (20 → 22 lines)
 
-Backup created: .CLAUDE.md.backup
+Backup created: .CLAUDE.md.bak
 
 Validation:
   Structure intact
@@ -502,8 +488,8 @@ Validation:
 
 Next steps:
   1. Review full file: cat CLAUDE.md
-  2. Edit another section: /craft:docs:claude-md:edit
-  3. Validate: /craft:docs:claude-md:sync
+  2. Edit another section: ask "edit the <section> section of CLAUDE.md"
+  3. Validate: ask "sync CLAUDE.md"
   4. Commit: git add CLAUDE.md && git commit -m "docs: expand troubleshooting section"
 ```
 
@@ -552,15 +538,15 @@ code templates/claude-md/my-org-plugin.md
 **Template structure with variables:**
 
 ```markdown
-# CLAUDE.md - {{plugin_name}}
+# CLAUDE.md - {plugin_name}
 
-> {{tagline}}
+> {tagline}
 
-**{{command_count}} commands** · **{{skill_count}} skills** · **{{agent_count}} agents**
+**{command_count} commands** · **{skill_count} skills** · **{agent_count} agents**
 
 ## Quick Commands
 
-{{command_table}}
+{command_table}
 
 ## Organization Standards
 
@@ -579,42 +565,45 @@ All changes require:
 
 **Available variables:**
 
-- `{{plugin_name}}` - From plugin.json
-- `{{version}}` - From plugin.json
-- `{{tagline}}` - From plugin.json description
-- `{{command_count}}` - Auto-detected
-- `{{skill_count}}` - Auto-detected
-- `{{agent_count}}` - Auto-detected
-- `{{test_count}}` - Auto-detected
-- `{{command_table}}` - Auto-generated table
-- `{{repo_url}}` - From git remote
-- `{{docs_url}}` - From plugin.json
+- `{plugin_name}` - From plugin.json
+- `{version}` - From plugin.json
+- `{tagline}` - From plugin.json description
+- `{command_count}` - Auto-detected
+- `{skill_count}` - Auto-detected
+- `{agent_count}` - Auto-detected
+- `{test_count}` - Auto-detected
+- `{command_table}` - Auto-generated table
+- `{repo_url}` - From plugin.json `repository`
+- `{docs_url}` - From plugin.json `repository`
 
 ### Step 3: Use Custom Template
 
 **Option 1: Default for project type**
 
-Rename to match project type detection:
+Replace the template for that project type:
 
 ```bash
-mv templates/claude-md/my-org-plugin.md templates/claude-md/craft-plugin.md
+mv templates/claude-md/my-org-plugin.md templates/claude-md/plugin-template.md
 ```
 
 **Option 2: Explicit template selection**
 
-```bash
-# Force template when scaffolding
-/craft:docs:claude-md:init --template=my-org-plugin
+Name the template in your request:
+
+```text
+create a CLAUDE.md for this project from templates/claude-md/my-org-plugin.md
 ```
 
 ### Step 4: Test Template
 
 ```bash
-# Test in a sample project
+# Open Claude Code in a sample project
 cd ~/projects/test-plugin
-/craft:docs:claude-md:init
+claude
 
-# Verify variables populated correctly
+# Ask: "create a CLAUDE.md for this project"
+
+# Then verify variables populated correctly
 cat CLAUDE.md
 ```
 
@@ -624,7 +613,7 @@ cat CLAUDE.md
 
 ## Workflow 5: Layered Architecture
 
-**Goal:** Keep CLAUDE.md lean (~80 lines) by separating behavioral rules from reference material.
+**Goal:** Keep CLAUDE.md lean (under 150 lines) by separating behavioral rules from reference material.
 
 > **v2.22.0:** CLAUDE.md now uses a layered system that loads only behavioral rules every session. Reference material lives in `.claude/reference/` and loads on-demand.
 
@@ -632,7 +621,7 @@ cat CLAUDE.md
 
 | Layer | Loads | Contains | Budget |
 |-------|-------|----------|--------|
-| CLAUDE.md | Every session | Behavioral rules, workflow, troubleshooting | < 100 lines |
+| CLAUDE.md | Every session | Behavioral rules, workflow, troubleshooting | < 150 lines |
 | `.claude/rules/` | Every session | Imperatives (spec-only, brainstorm) | As needed |
 | `.claude/reference/` | On-demand | Agents, tests, project structure | Unlimited |
 
@@ -670,8 +659,8 @@ CLAUDE.md should answer "how should Claude behave?" not "what tools exist?"
 ### Step 3: Auto-Maintain with Workflow
 
 ```bash
-# Session end: auto-syncs counts and timestamps
-/workflow:done
+# Session end: auto-syncs counts and version (craft repo only)
+/craft:finish
 
 # Pre-flight: validates instruction health
 /craft:check
@@ -687,83 +676,53 @@ Both commands now include CLAUDE.md accuracy checks automatically.
 
 Always preview changes before committing:
 
-```bash
-# Update with dry-run first
-/craft:docs:claude-md:sync --dry-run
+```text
+sync CLAUDE.md, preview only
+```
 
-# Review what would change
-# Then apply if satisfied
-/craft:docs:claude-md:sync
+Review what would change, then apply it:
+
+```text
+sync CLAUDE.md
 ```
 
 ### Pattern 2: Interactive Section Updates
 
-Selectively update only changed sections:
-
-```bash
-/craft:docs:claude-md:sync --interactive
-```
-
-**Prompts for each section:**
+Update only one part of the file. Sync can be limited to the status, commands, or testing section:
 
 ```text
-Section: Quick Commands (3 new commands detected)
-  Add: /craft:new-feature, /craft:validate, /craft:analyze
-  Apply? (y/n/skip): y
-
-Section: Project Structure (no changes)
-  Apply? (y/n/skip): skip
-
-Section: Testing (test count changed)
-  Update: 127 → 145 tests
-  Apply? (y/n/skip): y
+sync only the testing section of CLAUDE.md
 ```
 
 ### Pattern 3: Optimization Pass
 
 Condense verbose CLAUDE.md files:
 
-```bash
-# Update and optimize in one step
-/craft:docs:claude-md:sync --optimize
+```text
+sync CLAUDE.md and optimize it to fit the line budget
 ```
 
 **Optimization actions:**
 
 ```text
-OPTIMIZATION APPLIED
+CLAUDE.md is 280 lines (budget: 150). Found cuts:
 
-Condensed:
-  Quick Commands: Shortened verbose descriptions
-  Project Structure: Grouped related directories
-  Code examples: Removed obvious comments
+  Release History (174 lines)
+    Move to docs/VERSION-HISTORY.md, leave a pointer line
 
-Before: 287 lines
-After: 231 lines (-56 lines, -19%)
+  Per-test breakdown (25 lines)
+    Collapse to a summary
 
-Quality maintained:
-  All essential info preserved
-  All links still valid
-  Structure unchanged
+  Apply optimizations? [y/n]
 ```
 
 ### Pattern 4: Pre-Release Validation
 
 Before releases, ensure CLAUDE.md is pristine:
 
-```bash
-# Comprehensive check
-/craft:docs:claude-md:sync --strict
-
-# Fix any issues
-/craft:docs:claude-md:sync --fix
-
-# Update to latest
-/craft:docs:claude-md:sync
-
-# Final validation
-/craft:docs:claude-md:sync --strict
-```
+1. Ask "sync CLAUDE.md, preview only" to see what is out of date.
+2. Ask "sync CLAUDE.md and fix the issues you find".
+3. Ask "sync CLAUDE.md, preview only" again and confirm that no issues remain.
 
 ### Pattern 5: Cross-Project Consistency
 
@@ -777,23 +736,11 @@ For monorepo or multiple related projects:
 ## Organization Standards
 
 [Shared content across all projects...]
-
-## Project-Specific
-
-{{project_specific_content}}
 ```
 
-**Inherit in project templates:**
+**Copy it into each project template:**
 
-```markdown
-# templates/claude-md/plugin-template.md
-
-{{include:org-base.md}}
-
-## Plugin-Specific Sections
-
-...
-```
+Templates have no include syntax, so paste the shared section into `plugin-template.md` and the other templates that need it.
 
 ### Pattern 6: Git Worktree Integration
 
@@ -806,15 +753,15 @@ git worktree add ~/.git-worktrees/craft/feature-xyz -b feature/xyz dev
 # Navigate to worktree
 cd ~/.git-worktrees/craft/feature-xyz
 
-# If no CLAUDE.md, scaffold offers to create
-/craft:docs:claude-md:init
-
-# During development, keep updated
-/craft:docs:claude-md:sync
-
-# Before merging, validate
-/craft:docs:claude-md:sync --strict
+# Start Claude Code there
+claude
 ```
+
+Then ask as you go:
+
+- No CLAUDE.md yet: "create a CLAUDE.md for this project"
+- During development: "sync CLAUDE.md"
+- Before merging: "sync CLAUDE.md, preview only"
 
 ---
 
@@ -825,7 +772,7 @@ cd ~/.git-worktrees/craft/feature-xyz
 **Symptoms:**
 
 ```text
-/craft:docs:claude-md:init
+You: create a CLAUDE.md for this project
 
 Error: Could not detect project type
 No valid project indicators found
@@ -848,14 +795,14 @@ ls DESCRIPTION NAMESPACE
 
 2. **Force template:**
 
-```bash
-/craft:docs:claude-md:init --template=plugin
+```text
+create a CLAUDE.md for this project with the plugin template
 ```
 
 3. **Use generic template:**
 
-```bash
-/craft:docs:claude-md:init --template=generic
+```text
+create a CLAUDE.md for this project with a generic template
 ```
 
 ### Issue: "Version mismatch not auto-fixing"
@@ -863,7 +810,7 @@ ls DESCRIPTION NAMESPACE
 **Symptoms:**
 
 ```text
-/craft:docs:claude-md:sync --fix
+You: sync CLAUDE.md and fix the issues you find
 
 Warning: Version mismatch
   CLAUDE.md: v1.0.0
@@ -888,20 +835,18 @@ cat pyproject.toml | grep version
 
 2. **Manual update:**
 
-```bash
-# Edit directly
-/craft:docs:claude-md:edit
-
-# Or use update command
-/craft:docs:claude-md:sync status
+```text
+sync only the status section of CLAUDE.md
 ```
+
+Or edit the version line in CLAUDE.md yourself.
 
 ### Issue: "New commands not being added"
 
 **Symptoms:**
 
 ```text
-/craft:docs:claude-md:sync
+You: sync CLAUDE.md
 
 Detected 3 new commands:
   /craft:new-feature
@@ -932,10 +877,10 @@ category: code
 ---
 ```
 
-3. **Force full update:**
+3. **Ask for them by name:**
 
-```bash
-/craft:docs:claude-md:sync commands
+```text
+add the new commands to the Quick Commands section of CLAUDE.md
 ```
 
 ### Issue: "Section editing changes entire file"
@@ -943,7 +888,7 @@ category: code
 **Symptoms:**
 
 ```text
-/craft:docs:claude-md:edit
+You: edit the Quick Commands section of CLAUDE.md
 
 Selected section: Quick Commands
 But diff shows changes across entire file
@@ -971,11 +916,12 @@ grep "^## " CLAUDE.md
 ```bash
 # Backup first
 cp CLAUDE.md CLAUDE.md.manual-backup
+```
 
-# Re-scaffold
-/craft:docs:claude-md:init --force
+Then ask Claude to overwrite the file, and merge your manual changes back:
 
-# Merge manual changes back
+```text
+create a new CLAUDE.md for this project and overwrite the existing one
 ```
 
 ### Issue: "Template variables not populating"
@@ -983,11 +929,11 @@ cp CLAUDE.md CLAUDE.md.manual-backup
 **Symptoms:**
 
 ```text
-/craft:docs:claude-md:init
+You: create a CLAUDE.md for this project
 
 Created CLAUDE.md with TODOs:
-  {{plugin_name}} not populated
-  {{version}} not populated
+  {plugin_name} not populated
+  {version} not populated
 ```
 
 **Solutions:**
@@ -1018,16 +964,15 @@ cat DESCRIPTION
 
 3. **Manual population:**
 
-```bash
-# Edit template variables directly
-/craft:docs:claude-md:edit
+```text
+edit CLAUDE.md sections and fill in the remaining {placeholders}
 ```
 
 ---
 
 ## See Also
 
-- **Skill Reference:** `skills/docs/claude-md/` (init/sync/edit folded into this skill in the v4 consolidation)
+- **Skill Reference:** [`claude-md-lifecycle`](https://github.com/Data-Wise/craft/blob/main/skills/docs/claude-md/SKILL.md)
 - **Quick Reference:** [REFCARD-CLAUDE-MD](../reference/REFCARD-CLAUDE-MD.md)
 - **Interactive Commands Guide:** [Interactive Commands](../guide/interactive-commands.md)
 - **Templates:** `templates/claude-md/`

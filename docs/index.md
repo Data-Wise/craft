@@ -1,8 +1,6 @@
 # Craft Plugin
 
 [![Documentation](https://img.shields.io/badge/docs-comprehensive-brightgreen.svg)](https://data-wise.github.io/craft/)
-[![Docs Sync](https://github.com/Data-Wise/craft/actions/workflows/docs-sync.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/docs-sync.yml)
-[![Docs](https://github.com/Data-Wise/craft/actions/workflows/docs.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/docs.yml)
 [![Homebrew Release](https://github.com/Data-Wise/craft/actions/workflows/homebrew-release.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/homebrew-release.yml)
 [![Validate Dependencies](https://github.com/Data-Wise/craft/actions/workflows/validate-dependencies.yml/badge.svg?branch=dev)](https://github.com/Data-Wise/craft/actions/workflows/validate-dependencies.yml)
 [![Version](https://img.shields.io/badge/version-4.9.0-brightgreen.svg)](https://github.com/Data-Wise/craft/releases)
@@ -40,10 +38,6 @@
 - :zap:{ .lg .middle } **Smart Orchestration**
 
     Enhanced orchestrator v2.1 with mode-aware execution, subagent monitoring, and timeline tracking
-
-- :art:{ .lg .middle } **8 ADHD-Friendly Presets**
-
-    Documentation site designs optimized for focus, calm, and quick comprehension
 
 - :books:{ .lg .middle } **Documentation Excellence**
 
@@ -89,7 +83,7 @@ The universal `/craft:do` command routes your task to the best workflow automati
 
 - :dart:{ .lg .middle } **Smart Command Routing**
 
-    `/craft:do` analyzes task complexity (0-10 scale), routes to the right commands or delegates to specialized agents. Simple tasks run instantly, complex ones get full orchestration.
+    `/craft:do` analyzes task complexity (0-10 scale) and routes to the right commands or the `orchestrator-v2` agent. Simple tasks run instantly, complex ones get full orchestration.
 
     → [How it works](commands/smart.md)
 
@@ -129,26 +123,12 @@ Reference documentation for all 48 Craft commands:
 
     Index into per-command pages ([docs/commands/](commands/overview.md)) and the [REFCARD](REFCARD.md) cheat sheet, organized by category
 
-- :gear:{ .lg .middle } **[Command Parameters](reference/COMMAND-PARAMETERS.md)**
-
-    Detailed parameter reference, types, defaults, aliases, and environment variables for every command
-
-- :warning:{ .lg .middle } **[Error Scenarios & Recovery](reference/ERROR-SCENARIOS.md)**
-
-    Comprehensive error handling guide with 50+ error scenarios, codes, causes, and recovery steps
-
-- :bulb:{ .lg .middle } **[Command Examples](reference/COMMAND-EXAMPLES.md)**
-
-    Real-world usage patterns, workflows, and practical examples for all command categories
-
 </div>
 
 **Quick Links:**
 
 - [All 48 Commands, Indexed by Category](API-REFERENCE-COMMANDS.md)
-- [Parameters Quick Reference](reference/COMMAND-PARAMETERS.md)
-- [Error Recovery Guide](reference/ERROR-SCENARIOS.md)
-- [Real-World Examples](reference/COMMAND-EXAMPLES.md)
+- [Quick Reference Card](REFCARD.md)
 
 ## Popular Workflows
 

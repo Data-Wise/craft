@@ -14,10 +14,11 @@
 # 1. Record real session
 asciinema rec docs/demos/teaching-workflow.cast
 
-# In Claude Code, run your commands:
-# ask "git status" (dev/git skill)
-# /folio:site:build
-# ... etc
+# In the recorded shell:
+#   mkdocs build --strict
+#   claude
+# Inside Claude Code:
+#   /craft:site:deploy --dry-run
 # Press Ctrl+D when done
 
 # 2. Convert to GIF (single file)
@@ -50,7 +51,7 @@ open docs/demos/teaching-workflow.gif
 
 **What batch conversion does:**
 
-- Finds all `.cast` files in `docs/demos/` and `docs/gifs/`
+- Finds all `.cast` files under the search path (`docs/` by default)
 - Skips existing `.gif` files (unless `--force`)
 - Shows progress bar with ETA
 - Uses optimized settings: `agg` (font-size 16, monokai) + `gifsicle` (optimize=3, 256 colors)
@@ -98,12 +99,17 @@ open docs/demos/*.gif docs/gifs/*.gif
 
 **Commands to test:**
 
+In the shell:
+
 ```bash
-# ask "git status" (dev/git skill)
-/folio:site:build
-/folio:site:progress
-/folio:site:publish --dry-run
-/folio:site:publish
+mkdocs build --strict
+```
+
+Inside Claude Code:
+
+```text
+/craft:site:deploy --dry-run
+/craft:site:deploy
 ```
 
 **What to capture:**
@@ -116,7 +122,7 @@ open docs/demos/*.gif docs/gifs/*.gif
 **How to test:**
 
 1. Open Claude Code in terminal
-2. Navigate to a teaching project (with `.flow/teach-config.yml`)
+2. Go to a project with an `mkdocs.yml`
 3. Run each command above
 4. Screenshot or copy-paste the output
 5. Note the format and timing
@@ -195,33 +201,37 @@ gifsicle -O3 --colors 128 --lossy=80 \
 #### Before (Simulated)
 
 ```tape
-Type "$ /folio:site:build"
+Type "$ /craft:site:deploy --dry-run"
 Enter
 Sleep 300ms
-Type "✓ Built successfully"
+Type "✓ Ready to deploy"
 ```
 
 #### After (Accurate)
 
 ```tape
-Type "$ /folio:site:build"
+Type "$ /craft:site:deploy --dry-run"
 Enter
 Sleep 500ms
 Type "┌─────────────────────────────────────────┐"
 Enter
-Type "│ 🏗️  Building Site                       │"
+Type "│ 🔍 DRY RUN: Deploy to GitHub Pages      │"
 Enter
 Type "│                                         │"
 Enter
-Type "│ Course: STAT 545 Fall 2024              │"
+Type "│ ✓ Detection:                            │"
 Enter
-Type "│ Week 8/15 (53%)                         │"
+Type "│   - Type: MkDocs                        │"
+Enter
+Type "│   - Config: mkdocs.yml                  │"
 Enter
 Type "│                                         │"
 Enter
-Type "│ ✓ Built successfully                    │"
+Type "│ ✓ Deployment Plan:                      │"
 Enter
-Type "│ Output: site/ (450 files, 2.3 MB)       │"
+Type "│   - Command: mkdocs gh-deploy           │"
+Enter
+Type "│   - Target branch: gh-pages             │"
 Enter
 Type "└─────────────────────────────────────────┘"
 Sleep 2s
@@ -230,8 +240,8 @@ Sleep 2s
 **Key differences:**
 
 - Shows actual box formatting
-- Includes course info
-- Shows file count and size
+- Shows the detected site type
+- Shows the deployment plan
 - Realistic timing (500ms + 2s)
 
 ---

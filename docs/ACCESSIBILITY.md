@@ -7,7 +7,7 @@
 > - **What:** craft documentation meets WCAG AA accessibility standards for all users
 > - **Why:** Everyone deserves equal access to documentation, including users with disabilities
 > - **How:** Keyboard navigation, screen reader support, high contrast, reduced motion
-> - **Next:** Report accessibility issues on [GitHub](https://github.com/Data-Wise/claude-plugins/issues)
+> - **Next:** Report accessibility issues on [GitHub](https://github.com/Data-Wise/craft/issues)
 
 This page documents the accessibility features built into craft's documentation.
 
@@ -292,7 +292,7 @@ Found an accessibility issue? We want to know!
 
 ### How to Report
 
-1. **Open an issue** on [GitHub](https://github.com/Data-Wise/claude-plugins/issues)
+1. **Open an issue** on [GitHub](https://github.com/Data-Wise/craft/issues)
 2. **Include:**
    - Page URL
    - Description of the issue

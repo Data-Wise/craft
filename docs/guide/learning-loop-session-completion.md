@@ -9,7 +9,7 @@
 The learning loop connects three commands into a unidirectional data flow:
 
 ```text
-/workflow:done (producer)
+/craft:finish (producer)
   |-- writes --> MEMORY.md        --> /craft:do reads (routing hints)
   |-- writes --> facets/*.json    --> /craft:do reads (friction avoidance)
   |                               --> /craft:hub reads (recent usage)
@@ -28,11 +28,11 @@ The learning loop connects three commands into a unidirectional data flow:
   '-- reads --> facets (recent usage)
 ```
 
-**Key principle:** `/done` writes, everything else reads. Data flows one direction.
+**Key principle:** `/craft:finish` writes, everything else reads. Data flows one direction.
 
 ---
 
-## Session Completion with `/workflow:done`
+## Session Completion with `/craft:finish`
 
 ### What Happens When You Run It
 
@@ -48,7 +48,7 @@ The learning loop connects three commands into a unidirectional data flow:
 ### The Fast Path (30 seconds)
 
 ```
-/workflow:done
+/craft:finish
   --> [auto-detect everything]
   --> [show summary]
   --> A (accept)
@@ -179,20 +179,23 @@ Facets older than 90 days are automatically deleted during cleanup.
 | Rule | Why |
 |------|-----|
 | Never force-push | Protects shared history |
-| Skip on `main` | Branch is protected |
+| Skip on `main` and `master` | Branch is protected |
+| Skip when no branch is checked out | There is nothing to push to |
 | Specific `git add` only | Never `git add -A` or `.` |
 | Current branch only | Never pushes to other branches |
-| Rebase before push | Attempts `git pull --rebase` if behind |
+| Rebase before push | Fetches first, then puts your commit on top of newer remote commits |
 
 ### What Happens on Failure
 
-- **Rebase conflicts**: Reports error, skips push, continues with .STATUS update
+- **Commit fails** (for example, a commit hook refuses): Nothing is pushed
+- **Rebase conflicts**: Undoes the rebase, keeps your commit, skips push
+- **Rebase cannot start** (other uncommitted edits): Keeps your commit and those edits, skips push
 - **Push fails**: Reports error, notes changes are committed locally
-- **On main**: Skips entirely with message
+- **On `main` or `master`**: Skips entirely with message; nothing is staged, committed or pushed
 
 ### Opt-Out
 
-Set `SKIP_GIT_SYNC=1` to skip auto-commit and push while keeping all other `/done` features.
+Set `SKIP_GIT_SYNC=1` to skip auto-commit and push while keeping all other `/craft:finish` features.
 
 ---
 

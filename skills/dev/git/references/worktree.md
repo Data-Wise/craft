@@ -1,25 +1,17 @@
 
-# /craft:git:worktree - Parallel Development with Git Worktrees
+# Worktree operation - Parallel Development with Git Worktrees
 
-> **This command is a thin(ner) shim.** The canonical operation logic —
-> what each action does, dependency auto-detection, scope-based
-> workflow-file creation — lives in the `git-workflow` skill
-> (`skills/dev/git/SKILL.md`, Operation 5: Worktree Management). This file
-> keeps the flag contract and the exact LLM-executable interaction
-> contract (Step 0/0.5, `AskUserQuestion` prompts, branch-guard hard block)
-> that Claude must follow regardless of skill-routing.
->
-> **Scope note:** the pre-consolidation version also carried a full
-> shell-aliases-for-`~/.zshrc` section, a decision-tree ASCII diagram,
-> per-action dry-run mockups, and duplicated box-drawing output for every
-> action. That's illustrative, not unique behavior — dropped rather than
-> ported. See the skill for the operation list if something looks missing.
+> **Reference for the worktree operation.** What each action does, dependency
+> auto-detection, and scope-based workflow-file creation live in the
+> `git-workflow` skill (`skills/dev/git/SKILL.md`, Operation 5: Worktree
+> Management). This file keeps the flags and the exact steps Claude must
+> follow (Step 0/0.5, `AskUserQuestion` prompts, branch-guard hard block).
 
 Manage git worktrees for working on multiple branches simultaneously without switching.
 
 ## Craft Worktrees vs Claude Code Native Isolation
 
-| Aspect | Craft (`/craft:git:worktree`) | Claude Code Native (`isolation: worktree`) |
+| Aspect | Craft (dev/git skill) | Claude Code Native (`isolation: worktree`) |
 |--------|-------------------------------|-------------------------------------------|
 | Location | `~/.git-worktrees/<project>/<branch>` | `.claude/worktrees/<hash>/` |
 | Lifetime | Persistent until manually removed | Temporary, auto-cleaned after agent finishes |
@@ -34,7 +26,7 @@ not competing.
 
 ## Execution Behavior (MANDATORY)
 
-When this command runs, Claude MUST follow these steps in order. Do NOT skip
+When a worktree action is asked for, Claude MUST follow these steps in order. Do NOT skip
 the setup plan or proceed without confirming with the user.
 
 ### Step 0: Show Setup Plan
@@ -101,20 +93,20 @@ After showing the plan, ask before proceeding (via `AskUserQuestion`):
   Next: cd <path> && claude
 ```
 
-**Exception:** the `list`, `install`, and `validate` actions are read-only
-— no confirmation needed, no changes made.
+**Exception:** `list` and `validate` are read-only, and `install` only installs
+dependencies in the current worktree — no confirmation needed.
 
 ## Usage
 
-```bash
-/craft:git:worktree setup              # First-time folder creation
-/craft:git:worktree create <branch>    # Create worktree for branch
-/craft:git:worktree move <branch>      # Move current branch to worktree
-/craft:git:worktree list               # Show all worktrees
-/craft:git:worktree clean              # Remove merged worktrees
-/craft:git:worktree install            # Install deps in current worktree
-/craft:git:worktree finish             # Complete feature: tests → changelog → cleanup ORCHESTRATE → PR
-/craft:git:worktree validate           # Verify CWD matches expected worktree
+```text
+ask "set up worktrees for this project"           # setup: first-time folder creation
+ask "create a worktree for <branch>"              # create
+ask "move this branch to a worktree"              # move
+ask "list worktrees"                              # list
+ask "remove merged worktrees"                     # clean
+ask "install dependencies in this worktree"       # install
+ask "finish this worktree"                        # finish: tests → changelog → cleanup ORCHESTRATE → PR
+ask "validate this worktree"                      # validate: CWD matches expected worktree
 ```
 
 ## Branch Guard (create)
@@ -160,10 +152,10 @@ branch. See the skill for the full stash → switch → worktree-add → restore
 Runs tests (auto-detected by project type), generates a changelog entry,
 removes stray `ORCHESTRATE-*.md` working artifacts, and opens a PR:
 
-```bash
-/craft:git:worktree finish --skip-tests    # Skip test step
-/craft:git:worktree finish --draft         # Create draft PR
-/craft:git:worktree finish --target main   # Target main instead of dev
+```text
+ask "finish this worktree --skip-tests"    # Skip test step
+ask "finish this worktree --draft"         # Create draft PR
+ask "finish this worktree --target main"   # Target main instead of dev
 ```
 
 Full step-by-step (test-command detection table, changelog section
@@ -173,7 +165,7 @@ inference, PR body template) lives in the skill.
 
 Auto-detects project type (`package.json`, `pyproject.toml`,
 `requirements.txt`, `Cargo.toml`, `go.mod`, `DESCRIPTION`/`renv.lock`) and
-runs the matching install command. Read-only otherwise (Rust/Go use global
+runs the matching install command. Nothing to install for Rust/Go (global
 caches).
 
 ## validate - Verify Worktree Environment
@@ -183,7 +175,8 @@ worktree and the branch matches the folder name. No confirmation needed.
 
 ## clean - Remove Merged Worktrees
 
-Finds worktrees for branches merged into `main`/`dev`, confirms per-branch
+Fetches first, finds worktrees for branches merged into the integration branch
+on the remote (`origin/dev`, or `origin/main` without a `dev`), confirms per-branch
 removal, then runs `git worktree prune` for stale references.
 
 ## Best Practices
@@ -199,26 +192,26 @@ removal, then runs `git worktree prune` for stale references.
 **Related commands:**
 
 - `/craft:check` - Detects worktree context
-- `/craft:git:sync` - Works in worktrees too
+- dev/git skill (ask "sync with remote") - Works in worktrees too
 - dev/git skill (ask "clean up merged branches") - Cleans branches (not worktrees); folded from `/craft:git:clean`, 2026-07 v4 consolidation
 
 **Workflow summary:**
 
 ```
-/craft:git:worktree create feat/my-feature   # Start
+ask "create a worktree for feature/my-feature"   # Start
         ↓
    [do your work]
         ↓
-/craft:git:worktree finish                   # Complete: tests → changelog → cleanup ORCHESTRATE → PR
+ask "finish this worktree"                       # Complete: tests → changelog → cleanup ORCHESTRATE → PR
         ↓
-/craft:git:worktree clean                    # Cleanup after merge
+ask "remove merged worktrees"                    # Cleanup after merge
 ```
 
 ## Dry-Run Mode
 
 Every state-changing action (`setup`, `create`, `move`, `clean`, `finish`)
-supports `--dry-run`/`-n` — preview the plan without executing. `list`,
-`install`, and `validate` are already read-only and don't need it.
+supports `--dry-run`/`-n` — preview the plan without executing. `list` and
+`validate` are read-only and don't need it.
 
 ## See Also
 

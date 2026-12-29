@@ -2,12 +2,12 @@
 
 > **TL;DR** (30 seconds)
 >
-> - **What:** 25 smart documentation commands from generation to ADHD-friendly enhancement
+> - **What:** Two craft commands (`docs:update`, `docs:changelog`), with the rest in the folio plugin
 > - **Why:** Automate docs updates, validation, and website optimization with one command
 > - **How:** Use `/craft:docs:update --interactive` for category-level prompts (NEW v2.7.0)
 > - **Next:** Try `/craft:docs:update --interactive --dry-run` to preview what would change
 
-Smart documentation generation, validation, and enhancement - 48 commands.
+Smart documentation generation, validation, and enhancement. Commands starting with `/folio:` need the folio plugin.
 
 ## Which Docs Command for What
 
@@ -17,10 +17,10 @@ Smart documentation generation, validation, and enhancement - 48 commands.
 | "What docs need updating?" | `/folio:docs:sync` | Detection only — reports what's stale |
 | "Are my docs valid?" | `/folio:docs:check` | Validates links + nav + staleness + mermaid, auto-fixes |
 | "Fix markdown formatting" | `/folio:docs:lint` | Markdownlint with auto-fix |
-| "Check only broken links" | `/folio:docs:check-links` | Internal link validation with .linkcheck-ignore |
+| "Check only broken links" | `/folio:docs:check --links-only` | Link validation only |
 | "Update CLAUDE.md" | `claude-md-lifecycle` skill | Sync CLAUDE.md with project state (folded into a skill, v4 consolidation) |
 | "Update changelog" | `/craft:docs:changelog` | Generate entries from git commits |
-| "Add page to nav" | `/folio:docs:nav-update` | Update mkdocs.yml navigation |
+| "Add page to nav" | folio `nav-sync` skill (ask "add a doc page") | Update mkdocs.yml navigation |
 
 **Decision flow:**
 
@@ -83,6 +83,8 @@ Smart documentation generation, validation, and enhancement - 48 commands.
 
 **Phase 5: Mermaid Validation** runs 5 regex pre-checks on all mermaid blocks, calculates a health score (0-100), and reports errors/warnings. See [Mermaid Authoring Guide](../guide/mermaid-authoring.md).
 
+**Expected broken links:** list them in a `.linkcheck-ignore` file in the project root. The check then reports them as warnings and does not fail on them.
+
 ### /folio:docs:mermaid
 
 **Diagram creation:** Templates, natural language, MCP validation, browser preview
@@ -120,55 +122,6 @@ See [Mermaid Authoring Guide](../guide/mermaid-authoring.md) for templates and s
 - `0` = No errors or all auto-fixed
 - `1` = Manual fixes required
 - `2` = Configuration error
-
-### /folio:docs:check-links
-
-**Internal link validation with .linkcheck-ignore support** ⭐ NEW
-
-```bash
-/folio:docs:check-links               # Validate all internal links
-/folio:docs:check-links release       # Include anchor validation
-/folio:docs:check-links docs/guide/   # Check specific directory
-/folio:docs:check-links --dry-run     # Preview checks
-```
-
-**Features:**
-
-- Relative and absolute path validation
-- Anchor/header existence checking (release mode)
-- **`.linkcheck-ignore` pattern support** - Document expected broken links
-- Categorized output: Critical vs Expected broken links
-- VS Code clickable error format
-- Ignores external URLs by default
-
-**Exit codes:**
-
-- `0` = All links valid OR only expected broken links
-- `1` = Critical broken links found
-- `2` = Invalid arguments
-
-**NEW: .linkcheck-ignore Support**
-
-Create a `.linkcheck-ignore` file to document expected broken links:
-
-```markdown
-# Known Broken Links
-
-### Test Files
-File: `docs/test-violations.md`
-- Purpose: Test data for validation
-
-### Brainstorm References
-Files: `docs/specs/*.md`
-Targets: `docs/brainstorm/*.md`
-```
-
-**Benefits:**
-
-- ✅ 100% reduction in CI false positives
-- ✅ Expected links don't block CI (exit code 0)
-- ✅ Critical links still fail properly (exit code 1)
-- ✅ Clear categorization in output
 
 ## NEW: ADHD-Friendly Website Enhancement
 
@@ -212,9 +165,8 @@ Targets: `docs/brainstorm/*.md`
 | `/folio:docs:sync` | Change detection and classification | (moved to folio) |
 | `/folio:docs:check` | Documentation health check with auto-fix | (moved to folio) |
 | `/folio:docs:lint` | Markdown quality validation with auto-fix | (moved to folio) |
-| `/folio:docs:check-links` | Internal link validation | (moved to folio) |
 | `/craft:docs:changelog` | Auto-update CHANGELOG from commits | [Help](docs/changelog.md) |
-| `/folio:docs:nav-update` | Update mkdocs.yml navigation | (moved to folio) |
+| `nav-sync` skill (ask "update nav") | Update mkdocs.yml navigation | (moved to folio) |
 | `/folio:docs:guide` | Feature guide + demo + refcard generator | (moved to folio) |
 | `/folio:docs:tutorial` | Interactive tutorial generator | (moved to folio) |
 | `/folio:docs:workflow` | Workflow documentation generator | (moved to folio) |

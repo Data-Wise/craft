@@ -8,18 +8,18 @@
 
 | Enhancement | What It Does | Your Benefit |
 |------------|--------------|--------------|
-| **Smart Routing** | `/craft:do` delegates to expert agents | Complex tasks handled automatically |
+| **Smart Routing** | `/craft:do` routes to the right commands or the orchestrator | Complex tasks handled automatically |
 | **Resilient Orchestration** | `/craft:orch` continues despite failures | Work doesn't stop if one step fails |
 | **Hot-Reload Validators** | `/craft:check` detects new validators instantly | Add checks without restarting |
 
 ---
 
-## 🚀 Enhancement 1: Smart Routing with Agents
+## 🚀 Enhancement 1: Smart Routing
 
 ### When to Use
 
 ```bash
-# Complex tasks → Let agents handle it
+# Complex tasks → Let craft pick the route
 /craft:do "add user authentication with OAuth"
 /craft:do "refactor database layer for performance"
 /craft:do "fix memory leak in API server"
@@ -49,7 +49,7 @@ Your Task → Complexity Analysis → Route Decision
 # See routing plan without executing
 /craft:do "your task" --dry-run
 
-# Execute with agent delegation
+# Execute the plan
 /craft:do "your task"
 ```
 
@@ -103,7 +103,7 @@ Wave 2: ✓ CONTINUES (uses Agent B results + fallback)
 ```bash
 # Check before commit/release
 /craft:check               # Default mode
-/craft:check release       # Thorough validation
+/craft:check --for release # Release checks
 /craft:check --for commit  # Pre-commit checks
 ```
 
@@ -112,7 +112,7 @@ Wave 2: ✓ CONTINUES (uses Agent B results + fallback)
 **Step 1:** Create validator file
 
 ```bash
-# Create in: ~/.craft/validators/my-check.md
+# Create in: .claude-plugin/skills/validation/my-check.md
 ---
 name: check:my-check
 description: My custom validation
@@ -133,9 +133,7 @@ context: fork
 
 | Location | Purpose | Example |
 |----------|---------|---------|
-| `.claude-plugin/skills/validation/` | Plugin validators | Core checks |
-| `~/.craft/validators/` | User custom | Your personal checks |
-| `.craft/validators/` | Project-specific | Team standards |
+| `.claude-plugin/skills/validation/` | Core and custom validators | `my-check.md` |
 
 ---
 
@@ -148,13 +146,13 @@ Need to do a task?
         │
         ├─ Complex task? → /craft:do "task description"
         │                   ↓
-        │                   Auto-routes to agent or orchestrator
+        │                   Auto-routes to commands or orchestrator
         │
         ├─ Multi-step workflow? → /craft:orch "workflow" mode
         │                          ↓
         │                          Handles dependencies & failures
         │
-        └─ Validate code? → /craft:check mode
+        └─ Validate code? → /craft:check [default|thorough]
                             ↓
                             Runs all validators (including custom)
 ```
@@ -176,7 +174,7 @@ ask "create feature branch feature/my-feature"  # dev/git skill
 
 # New Way (Automated)
 /craft:do "add user profile feature"
-# ✓ Agent handles architecture, tests, branch creation
+# ✓ Chains architecture, tests, branch creation
 ```
 
 ### Scenario 2: Release Preparation
@@ -205,7 +203,7 @@ ask "create feature branch feature/my-feature"  # dev/git skill
 4. Test
 
 # New Way (Drop File, Instant Use)
-1. Create ~/.craft/validators/api-keys.md
+1. Create .claude-plugin/skills/validation/api-keys.md
 2. Run /craft:check
 3. ✓ New validator auto-discovered!
 ```
@@ -214,7 +212,7 @@ ask "create feature branch feature/my-feature"  # dev/git skill
 
 ## 🔧 Troubleshooting
 
-### Agent Not Delegating
+### Task Not Reaching the Orchestrator
 
 ```bash
 # Check task complexity
@@ -228,20 +226,20 @@ ask "create feature branch feature/my-feature"  # dev/git skill
 
 ```bash
 # Check agent status
-cat .craft/logs/orchestration.log
+/craft:orch status
 
-# Review last session
-cat .craft/cache/last-orchestration.json
+# Review the session state
+cat .claude/orchestrator-session.json
 ```
 
 ### Validator Not Loading
 
 ```bash
 # Check file location
-ls ~/.craft/validators/
+ls .claude-plugin/skills/validation/
 
 # Verify frontmatter
-head -n 10 ~/.craft/validators/your-validator.md
+head -n 10 .claude-plugin/skills/validation/your-validator.md
 
 # Must include:
 # - hot_reload: true
@@ -270,7 +268,7 @@ head -n 10 ~/.craft/validators/your-validator.md
 
 ```bash
 /craft:check                    # Default checks
-/craft:check release           # All checks
+/craft:check --for release     # Release checks
 /craft:check --for commit      # Pre-commit
 ```
 
@@ -282,13 +280,13 @@ head -n 10 ~/.craft/validators/your-validator.md
 
 ```bash
 /craft:do "add a health check endpoint to the API" --dry-run
-# Watch it analyze complexity and suggest agent
+# Watch it analyze complexity and suggest a route
 ```
 
 ### 2. Add Custom Validator (5 minutes)
 
 ```bash
-# Create ~/.craft/validators/changelog-check.md
+# Create .claude-plugin/skills/validation/changelog-check.md
 # Run /craft:check
 # See it auto-discovered!
 ```
@@ -310,15 +308,14 @@ head -n 10 ~/.craft/validators/your-validator.md
 | Use `--dry-run` first | Preview before executing |
 | Start simple tasks manually | Save agents for complex work |
 | Create project validators | Enforce team standards |
-| Check logs after orchestration | Debug agent issues |
-| Use `release` mode before merging | Catch issues early |
+| Run `/craft:orch status` | Debug agent issues |
+| Run `/craft:check --for release` before releasing | Catch issues early |
 
 ---
 
 ## 📚 Related Documentation
 
 - Full Tutorial: `docs/tutorials/TUTORIAL-claude-code-2.1-enhancements.md`
-- Technical Proposal: `docs/brainstorm/PROPOSAL-craft-enhancements-2026-01-17.md`
 - Command Reference: `commands/do.md`, `commands/orch.md`, `commands/check.md`
 
 ---
@@ -328,7 +325,7 @@ head -n 10 ~/.craft/validators/your-validator.md
 | Issue | Solution |
 |-------|----------|
 | Agent not working | Check `--dry-run` output for routing |
-| Orchestration failed | Review `.craft/logs/orchestration.log` |
+| Orchestration failed | Run `/craft:orch status` or review `.claude/orchestrator-session.json` |
 | Validator not found | Verify file location and frontmatter |
 | Task too slow | Use simpler task description |
 

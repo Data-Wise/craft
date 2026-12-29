@@ -50,15 +50,21 @@ brew install gifsicle
 # Start recording
 asciinema rec teaching-workflow.cast
 
-# Now run your /craft commands in Claude Code:
-ask "git status" (dev/git skill)
-/folio:site:build
-/folio:site:progress
-# ... etc
+# Build the site in the shell
+mkdocs build --strict
 
-# Stop recording (Ctrl+D or exit)
-exit
+# Start Claude Code
+claude
 ```
+
+Inside Claude Code, run the commands you want to show:
+
+```text
+/craft:site:deploy --dry-run
+/craft:site:deploy
+```
+
+Then leave Claude Code and stop the recording with Ctrl+D or `exit`.
 
 **Recording captured to:** `teaching-workflow.cast`
 
@@ -131,12 +137,12 @@ asciinema play teaching-workflow.cast
 # 1. Record actual Claude Code session
 asciinema rec docs/demos/teaching-workflow.cast
 
-# In Claude Code, run:
-# ask "git status" (dev/git skill)
-# /folio:site:build
-# /folio:site:progress
-# /folio:site:publish --dry-run
-# /folio:site:publish
+# In the recorded shell:
+#   mkdocs build --strict
+#   claude
+# Inside Claude Code:
+#   /craft:site:deploy --dry-run
+#   /craft:site:deploy
 # Ctrl+D to stop
 
 # 2. Preview the recording
@@ -170,7 +176,7 @@ ls -lh docs/demos/teaching-workflow.gif
 # record-all-workflows.sh
 
 DEMOS=(
-    "teaching-workflow:ask git status (dev/git skill) /folio:site:build /folio:site:progress"
+    "teaching-workflow:/craft:site:deploy --dry-run"
     "workflow-01:/craft:docs:update"
     # ... etc
 )

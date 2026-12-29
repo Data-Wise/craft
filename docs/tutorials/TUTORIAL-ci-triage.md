@@ -18,21 +18,14 @@ By the end of this tutorial you will have:
 
 The command fetches the failing check logs, analyzes them, and classifies the failure:
 
-```
-CI Triage — PR #176 (dev → main)
-──────────────────────────────────
-Failing check: Craft CI / test (ubuntu-latest)
-
-Classification: PRE-EXISTING / INFRASTRUCTURE
-  Evidence:
-    • Failure is in `validate-plugin-structure` step
-    • This step was also failing on the prior green run (#1229)
-    • No files in the PR diff touch plugin structure
-    • Runner queue timeout pattern detected
-
-Recommendation: ✅ Safe to merge with --admin
-  Rationale: Failure is unrelated to PR diff; infrastructure queue issue.
-  Command:    gh pr merge 176 --merge --admin
+```text
+┌─ CI TRIAGE ─ Validate Plugin Structure ─────────────────────────┐
+│ Verdict:    PRE-EXISTING   (confidence: HIGH)                    │
+│ Evidence:   tests/test_mermaid_dogfood.py:42                     │
+│             tests/test_mermaid_e2e.py:45                         │
+│ Recommend:  --admin merge may be justified; confirm the         │
+│             failure is unrelated to your diff first.            │
+└─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -40,13 +33,13 @@ Recommendation: ✅ Safe to merge with --admin
 ## Step 2: Triage a Specific PR
 
 ```
-/craft:ci:triage --pr 176
+/craft:ci:triage 176
 ```
 
 Or specify a different repo:
 
 ```
-/craft:ci:triage --pr 176 --repo Data-Wise/craft
+/craft:ci:triage 176 --repo OWNER/NAME
 ```
 
 ---
@@ -55,10 +48,11 @@ Or specify a different repo:
 
 | Classification | Meaning | Recommended Action |
 |----------------|---------|-------------------|
-| `DIFF-CAUSED` | Failure introduced by this PR's changes | Fix the code |
-| `PRE-EXISTING` | Failure existed before this PR | Re-run or `--admin` |
-| `INFRASTRUCTURE` | Runner timeout, cache miss, flaky network | Re-run |
-| `UNKNOWN` | Cannot determine | Review logs manually |
+| `DIFF-CAUSED` | The failure is in files this PR changed | Fix the code, then re-push |
+| `PRE-EXISTING` | The failure is outside this PR's diff | `--admin` merge may be justified; confirm it is unrelated first |
+| `INFRA-FLAKE` | Runner or network problem, not the code | Re-run: `gh run rerun <run-id> --failed` |
+| `INFRA-STUCK` | The check is stuck pending | `--admin` candidate after about 3 minutes |
+| `PARTIAL` | Some failures are in the diff, some are not | Fix the diff-owned failures, then re-evaluate the rest |
 
 ---
 
@@ -72,11 +66,12 @@ Returns:
 
 ```json
 {
-  "pr": 176,
-  "classification": "PRE-EXISTING",
-  "recommendation": "admin_merge",
-  "evidence": ["..."],
-  "safe_to_merge": true
+  "checks": [
+    {"name": "...", "state": "FAILURE", "run_id": "123",
+     "class": "PRE-EXISTING", "confidence": "HIGH",
+     "evidence": ["tests/x.py:42"], "recommendation": "..."}
+  ],
+  "summary": {"diff_caused": 0, "pre_existing": 1, "infra_flake": 0, "partial": 0}
 }
 ```
 
@@ -85,5 +80,6 @@ Returns:
 ## What's Next
 
 - If `DIFF-CAUSED`, fix the failing code and push a new commit
-- If `PRE-EXISTING` or `INFRASTRUCTURE`, use `gh pr merge --admin` after confirming
+- If `PRE-EXISTING` or `INFRA-STUCK`, consider `gh pr merge --admin` after confirming the failure is unrelated to your diff
+- If `INFRA-FLAKE`, re-run the failed jobs
 - Use `/craft:ci:watch` to monitor a re-triggered run

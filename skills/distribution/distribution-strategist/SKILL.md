@@ -192,5 +192,5 @@ Reasoning:
 Use with:
 
 - `/craft:dist:homebrew` - Generate Homebrew formula
-- `/craft:dist:curl-install` - Generate install script
+- `dist-extras` skill - Generate install script (ask "generate an install script")
 - `/craft:check --for release` - Pre-release validation

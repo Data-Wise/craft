@@ -42,7 +42,6 @@ docs/architecture/HUB-V2-ARCHITECTURE.md:97 commands
 docs/tutorials/TUTORIAL-post-merge-pipeline.md:97 commands
 docs/demos/hub-v2.tape:97 commands
 docs/api/DISCOVERY-API.md:97 commands
-docs/reference/ERROR-SCENARIOS.md:97 commands
 docs/dev/CONTRIBUTING-HUB-V2.md:97 commands
 docs/REFCARD.md:99 commands
 docs/reference/REFCARD-DOCS-UPDATE.md:99 commands
@@ -75,7 +74,6 @@ docs/commands.md:4 agents
 docs/commands/hub.md:4 agents
 docs/commands/smart.md:4 agents
 docs/workflows/index.md:4 agents
-docs/reference/COMMAND-PARAMETERS.md:4 agents
 docs/cookbook/common/use-interactive-orchestration.md:4 agents
 docs/tutorials/interactive-orchestration.md:4 agents
 docs/tutorials/orchestrator-modes-compared.md:3 agents

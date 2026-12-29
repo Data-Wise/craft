@@ -14,10 +14,11 @@
 # Convention-based discovery: detects project type automatically.
 # Source of truth priority:
 #   1. .claude-plugin/plugin.json (Claude Code plugin)
-#   2. package.json (Node.js)
-#   3. pyproject.toml (Python)
-#   4. DESCRIPTION (R package)
-#   5. Cargo.toml (Rust)
+#   2. plugin.json (root-level)
+#   3. package.json (Node.js)
+#   4. pyproject.toml (Python)
+#   5. DESCRIPTION (R package)
+#   6. Cargo.toml (Rust)
 
 set -euo pipefail
 
@@ -125,6 +126,10 @@ check_file() {
             ;;
         *.toml)
             version=$(grep -m1 '^version' "$file" 2>/dev/null | sed 's/.*"\(.*\)"/\1/' || true)
+            ;;
+        .STATUS)
+            # Only the version: field; the prose below it names old releases
+            version=$(grep -m1 -E '^version:' "$file" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
             ;;
     esac
 

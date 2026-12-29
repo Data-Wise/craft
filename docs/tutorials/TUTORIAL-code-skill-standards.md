@@ -21,16 +21,10 @@ Scans every `skills/**/SKILL.md` against the vendored standards in
 `docs/reference/SKILL-STANDARDS.md`:
 
 ```
-Skill Standards Audit
-──────────────────────────────
-Scanning 41 skills...
+  🔴 [frontmatter] workflow/example/SKILL.md: missing 'description'
+  🟡 [size] workflow/long-example/SKILL.md: SKILL.md is 620 lines, exceeds 500 — move detail to references/
 
-  🔴 [missing-field] workflow/brainstorm/SKILL.md: missing required field 'description'
-  🟡 [overlong-desc] code/lint/SKILL.md: description is 247 chars (limit 200)
-  🟡 [size] release/SKILL.md: SKILL.md is 1308 lines, exceeds 500 — move detail to references/
-  🟡 [no-toc] docs/changelog-automation/SKILL.md: file > 300 lines and has no table of contents
-
-Score: 90/100  (1 error, 3 warnings)
+Score: 93/100  (1 errors, 1 warnings)
 ```
 
 ### Reading the Report
@@ -40,7 +34,7 @@ Score: 90/100  (1 error, 3 warnings)
 | 🔴     | Error    | Required field missing or kebab-case name violation — must fix before releasing |
 | 🟡     | Warning  | Size, hygiene, or length guidance — fix when practical |
 
-**Score** = 100 − (10 × errors) − (2 × warnings), floored at 0.
+**Score** = 100 − (5 × errors) − (2 × warnings), floored at 0.
 
 ---
 
@@ -50,8 +44,9 @@ Score: 90/100  (1 error, 3 warnings)
 /craft:code:skill-standards --fix
 ```
 
-Strips rot-prone version tags from description fields (e.g., `"(v2.3.0) "` prefixes).
-Does not rewrite content — only removes patterns that become stale as versions change.
+`--fix` strips version tags from headings in reference files, inserts table-of-contents
+stubs in long reference files and normalizes `SKILL.md` frontmatter keys. It never rewrites
+descriptions or prose.
 
 After `--fix` runs, verify the changes with `git diff`, then re-run without `--fix` to
 confirm the score improved.
@@ -61,7 +56,7 @@ confirm the score improved.
 ## Step 3: Machine-Readable Output
 
 ```
-/craft:code:skill-standards --json
+/craft:code:skill-standards --format json
 ```
 
 Emits a JSON array — one object per finding:
@@ -69,10 +64,10 @@ Emits a JSON array — one object per finding:
 ```json
 [
   {
-    "path": "release/SKILL.md",
-    "check": "size",
     "severity": "warning",
-    "message": "SKILL.md is 1308 lines, exceeds 500 — move detail to references/"
+    "category": "size",
+    "path": "/path/to/craft/skills/workflow/long-example/SKILL.md",
+    "message": "SKILL.md is 620 lines, exceeds 500 — move detail to references/"
   }
 ]
 ```
@@ -102,7 +97,7 @@ Run this once per quarter or whenever Anthropic announces skill-authoring change
 ## Step 5: Fix Qualitative Gaps
 
 Auto-fix handles structural issues. For content quality — rewriting a weak description,
-adding missing `trigger` examples, improving `when_to_use` specificity — delegate to the
+adding missing trigger phrases, improving `when_to_use` specificity — delegate to the
 skill-authoring tools:
 
 **Rewrite a single skill:**
@@ -110,7 +105,7 @@ skill-authoring tools:
 ```
 Use skill-creator to improve the description and trigger in skills/workflow/brainstorm/SKILL.md.
 Current description: "Brainstorming support" (too vague).
-Target: specific, action-oriented, ≤200 chars.
+Target: specific, action-oriented, well under the 1536-character limit.
 ```
 
 **Review a skill for overall quality:**
@@ -132,13 +127,13 @@ Add to your pre-release checklist:
 /craft:code:skill-standards
 ```
 
-The command exits non-zero when errors remain. CI can gate on this:
+The script exits 2 on errors, 1 on warnings only and 0 when clean. CI can gate on errors only:
 
 ```bash
 python3 scripts/skill_standards_audit.py --json | jq 'any(.[]; .severity == "error")' | grep -q false
 ```
 
-A clean run (0 errors) gives a score ≥ 90/100 with only warnings remaining.
+A clean run has no findings and scores 100/100.
 
 ---
 
@@ -146,9 +141,9 @@ A clean run (0 errors) gives a score ≥ 90/100 with only warnings remaining.
 
 | Flag                    | Effect                                                          |
 | ----------------------- | --------------------------------------------------------------- |
-| *(none)*                | Terminal report — errors + warnings, score, exit 1 if errors   |
-| `--fix`                 | Strip version tags from descriptions; exit 0 if no errors left |
-| `--json`                | Machine-readable array (pipe to `jq`)                          |
+| *(none)*                | Terminal report — errors + warnings, score; exits 2 on errors, 1 on warnings only, 0 when clean |
+| `--fix`                 | Apply the safe fixes from Step 2, then report what is left |
+| `--format json`         | Machine-readable array (pipe to `jq`)                          |
 | `--refresh-standards`   | Update provenance block in `docs/reference/SKILL-STANDARDS.md` |
 
 **Reference:** `docs/reference/SKILL-STANDARDS.md` — canonical Anthropic Skill Standards, vendored offline.

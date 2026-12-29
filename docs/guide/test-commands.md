@@ -1,13 +1,10 @@
 <!-- markdownlint-disable MD046 -->
 # Test Commands Reference
 
-> **Complete reference for `/craft:test`, `/craft:test:gen`, and `/craft:test:template`**
+> **Complete reference for `/craft:test` and `/craft:code:test-gen`**
 
-> **Note (2026-07 v4 consolidation):** `/craft:test:gen` was renamed to
-> `/craft:code:test-gen` — same behavior, new location. `/craft:test:template`
-> was removed with no replacement. Only `/craft:test` and `/craft:code:test-gen`
-> are real, runnable commands below; treat `/craft:test:gen` and
-> `/craft:test:template` mentions in this page as historical.
+> **Note:** For the names these commands had before v4, see the
+> [Migration Guide](test-migration.md).
 
 ---
 
@@ -59,7 +56,7 @@ Filter by tier (mutually exclusive) or domain (combinable with tiers):
 | `e2e` | `@pytest.mark.e2e` | ~333 | < 60s |
 | `smoke` | `@pytest.mark.smoke` | subset | < 30s |
 
-**Domains:** `hub`, `claude_md`, `branch_guard`, `orchestrator`, `teaching`, `commands`, `structure`, `docs`, `badge`, `brainstorm`, `release`, `marketplace`, `formatting`, `dependency`, `site`
+**Domains:** `hub`, `claude_md`, `branch_guard`, `orchestrator`, `commands`, `structure`, `docs`, `badge`, `brainstorm`, `release`, `marketplace`, `formatting`, `dependency`, `site`
 
 **Combining filters:**
 
@@ -87,80 +84,23 @@ Filter by tier (mutually exclusive) or domain (combinable with tiers):
 
 ---
 
-## /craft:code:test-gen — Unified Test Generator (renamed from `/craft:test:gen`, v4)
+## /craft:code:test-gen — Test Generator
 
-### Synopsis
+The command takes no arguments or flags. Describe the tests you want in plain words:
 
-```bash
-/craft:code:test-gen [project-type] [--tier TIER] [--output DIR]
-                    [--force] [--diff] [--dry-run]
-```
+- "Generate tests for my calculate_effect_size function"
+- "Create edge case tests for data validation"
+- "Write tests to achieve 90% coverage on this module"
+- "Add regression test for the bug I just fixed"
 
-### Quick Examples
+It helps to say which framework to use (testthat, Jest, pytest), what coverage you want, and where the existing tests are.
 
-```bash
-/craft:code:test-gen                     # Auto-detect project type, generate all
-/craft:code:test-gen plugin              # Force plugin type detection
-/craft:code:test-gen --tier unit         # Generate only unit test templates
-/craft:code:test-gen --diff              # Show diff of what would change
-/craft:code:test-gen --dry-run           # Preview generation plan
-```
-
-### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `project-type` | Force type: `plugin`, `zsh`, `cli`, `mcp` | Auto-detect |
-| `--tier TIER` | Filter templates: `smoke`, `unit`, `integration`, `e2e`, `all` | `all` |
-| `--output DIR` | Output directory for generated tests | `tests/` |
-| `--force` | Overwrite existing test files | `false` |
-| `--diff` | Show diff preview without writing | `false` |
-| `--dry-run`, `-n` | Preview generation plan | `false` |
-
-### Project Type Detection
-
-| Type | Detection Rule | Templates Generated |
-|------|---------------|-------------------|
-| `plugin` | `.claude-plugin/plugin.json` exists | structure, commands, skills, agents, content, lifecycle, conftest |
-| `zsh` | `*.plugin.zsh` file exists | sourcing, functions, completions, aliases, e2e |
-| `cli` | `pyproject.toml` with `[project.scripts]` | smoke, commands, args, errors, output, e2e, conftest |
-| `mcp` | `mcp-server/` directory exists | protocol, tools, resources, errors, conftest |
+To generate a starter suite from the Jinja2 templates instead, use the separate script `python3 utils/test_generator.py <path>`. See the [Test Architecture Guide](test-architecture.md).
 
 ### Replaces
 
-- `/craft:test:cli-gen` — Now `/craft:test:gen cli`
-- `/craft:test:generate` — Now `/craft:test:gen`
-
----
-
-## /craft:test:template — Template Lifecycle Manager (removed, v4 consolidation — no replacement)
-
-### Synopsis
-
-```bash
-/craft:test:template <action> [template] [--type TYPE] [--output PATH]
-```
-
-### Actions
-
-| Action | Description | Example |
-|--------|-------------|---------|
-| `list` | Show all available templates | `/craft:test:template list` |
-| `show` | Display template source | `/craft:test:template show plugin/test_structure` |
-| `validate` | Check template integrity | `/craft:test:template validate` |
-| `render` | Preview rendered output | `/craft:test:template render plugin/test_structure` |
-| `create` | Add a new template | `/craft:test:template create plugin/test_hooks` |
-| `edit` | Modify existing template | `/craft:test:template edit plugin/test_structure` |
-| `delete` | Remove a template | `/craft:test:template delete plugin/test_hooks` |
-
-### Options
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| `action` | Action to perform (required) | - |
-| `template` | Template path (e.g., `plugin/test_structure`) | - |
-| `--type TYPE` | Filter by project type: `plugin`, `zsh`, `cli`, `mcp`, `_base` | All |
-| `--output PATH` | Output path for `render` action | stdout |
+- `/craft:test:cli-gen` — Now `/craft:code:test-gen` (say that the project is a CLI)
+- `/craft:test:generate` — Now `/craft:code:test-gen`
 
 ---
 

@@ -40,9 +40,9 @@ Frontmatter (markdown bold fields, not YAML):
 
 Standard sections: Overview, Architecture, Flags, Test Strategy, Migration Plan, Resolved Questions.
 
-## Skills (`skills/*.md`)
+## Skills (`skills/**/SKILL.md`)
 
-Naming: `<skill-name>.md` (kebab-case). Frontmatter includes `name`, `description`, triggers.
+Naming: `skills/<category>/<name>/SKILL.md` (or `skills/<name>/SKILL.md`), kebab-case directories. Extra material goes in a `references/` folder next to `SKILL.md`. Frontmatter includes `name` and `description`; the trigger phrases go in the description.
 
 ## Agents (`agents/*.md`)
 
@@ -58,7 +58,7 @@ Naming: **kebab-case, verb-first**
 | `<verb>-<noun>-<detail>.sh` | `docs-lint-emoji.sh` |
 | `<noun>-<role>.sh` | `dependency-manager.sh`, `consent-prompt.sh` |
 
-All scripts start with `#!/usr/bin/env bash` and `set -euo pipefail`.
+Start new scripts with `#!/usr/bin/env bash` and `set -euo pipefail`.
 
 ## Naming Reference
 
@@ -66,7 +66,7 @@ All scripts start with `#!/usr/bin/env bash` and `set -euo pipefail`.
 |----------|--------|----------|
 | Commands | `<category>/<name>.md` | `commands/` |
 | Specs | `SPEC-<feature>-<date>.md` | `docs/specs/` |
-| Skills | `<name>.md` (kebab) | `skills/` |
+| Skills | `<category>/<name>/SKILL.md` (or `<name>/SKILL.md`) | `skills/` |
 | Agents | `<name>.md` (kebab) | `agents/` |
 | Scripts | `<verb>-<noun>.sh` (kebab) | `scripts/` |
 | Utils | `<noun>_<detail>.py` (snake) | `utils/` |

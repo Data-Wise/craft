@@ -33,7 +33,7 @@ Need to update version numbers?
 ## Usage
 
 ```bash
-# Full bump: version + counts across all 13 files
+# Full bump: version + counts across all 15 files
 ./scripts/bump-version.sh 2.28.0
 
 # Preview without writing
@@ -48,15 +48,17 @@ Need to update version numbers?
 
 ---
 
-## Files Updated (13)
+## Files Updated (15)
 
 | Category | File | What Changes |
 |----------|------|-------------|
 | JSON | `.claude-plugin/plugin.json` | `version`, description counts |
 | JSON | `.claude-plugin/marketplace.json` | `metadata.version`, `plugins[0].version`, description counts |
 | JSON | `package.json` | `version`, description counts |
+| JSON | `package-lock.json` | `version` fields |
 | Text | `CLAUDE.md` | `Current Version: vX.Y.Z`, bold counts |
 | Text | `README.md` | `version-X.Y.Z` badge, bold counts |
+| Text | `docs/skills-agents.md` | Command counts per category |
 | Text | `docs/index.md` | Version badge, `Latest: vX.Y.Z` info box, count strings |
 | Text | `docs/REFCARD.md` | Header version, box interior `Version: X.Y.Z` + `vX.Y.Z:` summary |
 | Text | `docs/DEPENDENCY-ARCHITECTURE.md` | `**Version**: X.Y.Z` footer |

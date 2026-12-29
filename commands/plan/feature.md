@@ -65,7 +65,8 @@ refine AFTER the topic is captured.
 - `--scope <level>` - MVP, full, or enterprise
 - `--format <type>` - markdown, jira, github
 - `--output <file>` - Save plan to file
-- `--include-tests` - Include test planning
+- `--no-tests` - Skip the test-plan section (on by default)
+- `--no-docs` - Skip the Documentation section (on by default)
 
 ## Examples
 
@@ -76,8 +77,8 @@ refine AFTER the topic is captured.
 # MVP scope only
 /craft:plan:feature "search functionality" --scope mvp
 
-# Include test planning
-/craft:plan:feature "payment integration" --include-tests
+# Skip the test-plan section
+/craft:plan:feature "payment integration" --no-tests
 
 # Export as GitHub issue
 /craft:plan:feature "notifications" --format github

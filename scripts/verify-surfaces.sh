@@ -8,14 +8,17 @@
 # --version when overridden):
 #   marketplace.json · git tag vX.Y.Z · tap Formula/<name>.rb · brew-installed
 #   · Code-registered (installed_plugins.json) · GitHub release · docs site.
-#   Desktop/Cowork is warn-only (one-time manual `claude plugin marketplace
+#   brew-installed, Code-registered and cowork are warn-only: they are copies on
+#   this Mac that can only be upgraded after the release is out.
+#   Desktop/Cowork is info-only (one-time manual `claude plugin marketplace
 #   add`, not auto-verifiable).
 #
 # Behavior (spec D1/D2 + absent-leg decision):
 #   present + match    -> ✅ aligned
-#   present + mismatch -> ❌ BLOCK (exit 1)   [craft-controlled legs only]
+#   present + mismatch -> ❌ BLOCK (exit 1)   [release surfaces]
+#                         ⚠️  warn            [the three warn-only legs]
 #   absent/unreadable  -> ⚠️  warn (does NOT block)
-#   Desktop/Cowork     -> ⚠️  warn (always manual)
+#   Desktop/Cowork     -> ℹ️  info (always manual)
 #
 # --report-only: runs the SAME checks but NEVER exits 1 — prints an
 #   ALIGNED/DRIFTED/ABSENT/WARN line per surface and always exits 0. Purely
@@ -46,7 +49,7 @@
 #   ./scripts/verify-surfaces.sh --report-only            # never blocks, exit 0
 #   ./scripts/verify-surfaces.sh --version v2.58.0 --report-only  # diagnose a past release
 #
-# Exit codes: 0 = all craft legs aligned (or absent/warn), 1 = a craft leg
+# Exit codes: 0 = all release legs aligned (or absent/warn), 1 = a release leg
 #             mismatched (block), 2 = usage error. --report-only always exits 0.
 
 set -uo pipefail
@@ -236,7 +239,23 @@ resolve_brew() {
 resolve_code_registered() {
     local store="${SURFACES_INSTALLED_PLUGINS:-$HOME/.claude/plugins/installed_plugins.json}"
     [[ -f "$store" ]] || return 0
-    json_get "$store" "next((e.get('version') for k,entries in d.get('plugins',{}).items() if k.split('@')[0]=='${PLUGIN_NAME}' for e in entries), '')"
+    # The plugin can be registered from several marketplaces. Prefer the entry
+    # enabled in settings.json, then @data-wise, then the first one listed.
+    python3 - "$store" "$PLUGIN_NAME" <<'PYEOF' 2>/dev/null
+import json, os, sys
+store, pname = sys.argv[1], sys.argv[2]
+plugins = json.load(open(store)).get('plugins', {})
+found = [(k, e['version']) for k, entries in plugins.items()
+         if k.split('@')[0] == pname for e in entries if e.get('version')]
+try:
+    settings = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(store))), 'settings.json')
+    enabled = json.load(open(settings)).get('enabledPlugins', {})
+except Exception:
+    enabled = {}
+found.sort(key=lambda f: (enabled.get(f[0]) is not True, f[0] != pname + '@data-wise'))
+if found:
+    print(found[0][1])
+PYEOF
 }
 
 # GitHub release: report the LATEST published release, not just "does a
@@ -353,7 +372,7 @@ add_leg() {
 }
 
 # add_warn_leg — identical display to add_leg but NEVER sets BLOCK=1.
-# Use for surfaces that are informational/manual (e.g. Cowork).
+# Use for local copies and manual surfaces (brew, Code, Cowork).
 add_warn_leg() {
     local label="$1" version="$2"
     local state
@@ -372,8 +391,8 @@ add_warn_leg() {
 add_leg "marketplace"     "$(resolve_marketplace)"
 add_leg "git tag"         "$(resolve_git_tag)"
 add_leg "tap formula"     "$(resolve_tap_formula)"
-add_leg "brew-installed"  "$(resolve_brew)"
-add_leg "Code-registered" "$(resolve_code_registered)"
+add_warn_leg "brew-installed"  "$(resolve_brew)"
+add_warn_leg "Code-registered" "$(resolve_code_registered)"
 add_leg "github release"  "$(resolve_github_release)"
 add_leg "docs site"       "$(resolve_docs_site)"
 [[ -n "$AGG_FILE" ]] && add_leg "aggregator" "$(resolve_aggregator)"
@@ -420,7 +439,7 @@ if [[ "$JSON_MODE" == true ]]; then
         fi
     done
     printf '  ],\n'
-    printf '  "desktop": "warn",\n'
+    printf '  "desktop": "info",\n'
     printf '  "reportOnly": %s,\n' "$([[ "$REPORT_ONLY" == true ]] && echo true || echo false)"
     printf '  "blocked": %s\n' "$([[ $BLOCK -eq 1 ]] && echo true || echo false)"
     printf '}\n'
@@ -436,7 +455,8 @@ else
             name-mismatch) note="  <- NAME MISMATCH (blocks release)" ;;
             absent)       note="  (unreadable — not verified)"; local_ver="N/A" ;;
             warn)
-                note="  (warn only — manual surface)"
+                note="  <- MISMATCH (warn only)"
+                [[ "${LEG_LABEL[$i]}" == "cowork" ]] && note="  (warn only — manual surface)"
                 if [[ "${LEG_LABEL[$i]}" == "cowork" && -n "$COWORK_BEHIND" ]]; then
                     note="  (warn only — manual surface, ${COWORK_BEHIND} release(s) behind)"
                 fi
@@ -445,15 +465,15 @@ else
         esac
         printf '  %b %-16s %s%s\n' "$(glyph_for "${LEG_STATE[$i]}")" "${LEG_LABEL[$i]}" "$local_ver" "$note"
     done
-    # Desktop/Cowork — always a warn (manual, one-time).
+    # Desktop/Cowork — always info (manual, one-time).
     add_target="${AGGREGATOR:-Data-Wise/${PLUGIN_NAME}}"
     printf '  %b %-16s manual — add once: claude plugin marketplace add %s\n' \
-        "$(printf '%b' "${YELLOW}[!]${NC}")" "Desktop/Cowork" "$add_target"
+        "$(printf '%b' "${CYAN}[i]${NC}")" "Desktop/Cowork" "$add_target"
     echo ""
     if [[ $BLOCK -eq 1 ]]; then
         echo -e "${RED}BLOCKED${NC} — a craft-controlled surface disagrees with plugin.json (v${SOT_VERSION})."
     else
-        echo -e "${GREEN}ALIGNED${NC} — all verifiable craft-controlled surfaces match v${SOT_VERSION}."
+        echo -e "${GREEN}ALIGNED${NC} — every release surface that could be read matches v${SOT_VERSION}."
     fi
 
     # --report-only: same checks, additive per-surface ALIGNED/DRIFTED/ABSENT/WARN
@@ -486,6 +506,12 @@ if [[ "$WRITE_STATUS" == true ]]; then
     done
     [[ -z "$code_ver" ]] && code_ver="n/a"
     drift="no"; [[ $BLOCK -eq 1 ]] && drift="yes"
+    # A stale local copy does not block, but the matrix still shows it as drift.
+    for i in "${!LEG_LABEL[@]}"; do
+        case "${LEG_LABEL[$i]}:${LEG_STATE[$i]}" in
+            brew-installed:warn|Code-registered:warn) drift="yes" ;;
+        esac
+    done
 
     block="## Surfaces (v${SOT_VERSION})
 

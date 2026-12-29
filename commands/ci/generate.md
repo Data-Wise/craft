@@ -606,7 +606,7 @@ Works with:
 
 - `/craft:ci:detect` - Run detection first
 - `/craft:ci:validate` - Validate generated workflow
-- `/craft:check ci` - Quick CI check
+- `/craft:check` - Quick pre-flight check
 - `dev/git` skill (ask "commit and push") - Commit and push
 
 ## Additional Templates
@@ -727,4 +727,4 @@ For more templates and best practices, see **[CI-TEMPLATES.md](../../docs/CI-TEM
 - `/craft:dist:homebrew workflow` - Generate Homebrew-specific release workflows (includes hardened SHA calculation, env indirection, and plugin metadata extraction)
 - Template: `templates/dry-run-pattern.md`
 - Utility: `utils/dry_run_output.py`
-- Specification: `docs/specs/SPEC-dry-run-feature-2026-01-15.md`
+- Specification: `docs/specs/_archive/SPEC-dry-run-feature-2026-01-15.md`

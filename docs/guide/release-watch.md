@@ -126,7 +126,7 @@ python3 scripts/release-watch.py --auto-fix
 
 - Auto-fix **never modifies files directly** — it only creates a `.patch` file
 - Desktop release data is **never used for auto-fix** — only GitHub data is trusted
-- You review and apply the patch manually: `git apply .claude/release-watch-fixes.patch`
+- You review `~/.claude/release-watch-fixes.patch` and, if you agree, apply it from the root of your craft checkout with `git apply ~/.claude/release-watch-fixes.patch`
 
 ## Integration with Craft
 
@@ -136,7 +136,7 @@ Release Watch integrates with the broader craft workflow:
 |---------|-------------|
 | `/craft:code:release-watch` | Full unified check |
 | `/craft:code:release-watch --product desktop` | Desktop only |
-| `/craft:code:sync-features` | Audit + release watch + interactive action plan |
+| `sync-features` skill (ask "sync features") | Audit + release watch + interactive action plan |
 | `/craft:do "check for updates"` | Routes to release-watch automatically |
 
 The **sync-features** skill chains command-audit with release-watch to give you a complete picture of craft's health and upstream changes in one pass.

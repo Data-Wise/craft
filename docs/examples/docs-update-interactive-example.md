@@ -15,7 +15,7 @@ Recent changes:
 
 ```bash
 /craft:docs:update --interactive
-```text
+```
 
 ## Step 2: Detection Phase
 
@@ -30,7 +30,7 @@ validator = HelpFileValidator('.')
 
 detection_results = detector.detect_all("v2.5.1")
 validation_issues = validator.validate_all()
-```text
+```
 
 **Detection Results:**
 
@@ -40,7 +40,7 @@ Command Counts: 4 items need updating
 Broken Links: 3 items need fixing
 Missing Help: 5 commands need help
 Outdated Status: 2 items need updating
-```text
+```
 
 ## Step 3: Interactive Prompts
 
@@ -68,7 +68,7 @@ Claude uses `AskUserQuestion`:
 │   Option C: Skip this category                              │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 **User Response:** A, A (update both)
 
@@ -91,7 +91,7 @@ Claude uses `AskUserQuestion`:
 │   Option C: Skip this category                              │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 **User Response:** A (fix all)
 
@@ -106,11 +106,11 @@ Claude uses `AskUserQuestion`:
 │                                                             │
 │ Should I add help documentation?                            │
 │   Commands without help:                                    │
-│   • /craft:code:test-gen [renamed from test:gen, v4]        │
-│   • /craft:test:template [removed 2026-07 v4, no replacement]│
-│   • /craft:git:worktree [removed 2026-07, now dev/git skill]│
+│   • /craft:code:test-gen                                    │
+│   • /craft:test                                             │
+│   • /craft:code:lint                                        │
 │   • /craft:hub                                              │
-│   • /craft:discovery-usage [demoted to internal doc, v4]    │
+│   • /craft:site:deploy                                      │
 │                                                             │
 │   Option A: Yes, add all (5 commands)                       │
 │   Option B: Select specific commands                        │
@@ -126,7 +126,7 @@ Claude uses `AskUserQuestion`:
 │   Option B: Skip this category                              │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 **User Response:** C, A (skip help, update status)
 
@@ -157,7 +157,7 @@ Claude applies selected updates:
 │   Feature Y: Draft → Active                                 │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 ## Step 5: Summary Report
 
@@ -197,7 +197,7 @@ Claude applies selected updates:
 │    • 5 commands still need help documentation               │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 ## Alternative Scenarios
 
@@ -205,7 +205,7 @@ Claude applies selected updates:
 
 ```bash
 /craft:docs:update --interactive --category=broken_links
-```text
+```
 
 Only prompts for broken links category, skips others.
 
@@ -213,7 +213,7 @@ Only prompts for broken links category, skips others.
 
 ```bash
 /craft:docs:update --auto-yes
-```text
+```
 
 Applies all updates without prompts (use with caution).
 
@@ -221,7 +221,7 @@ Applies all updates without prompts (use with caution).
 
 ```bash
 /craft:docs:update --interactive --dry-run
-```text
+```
 
 Shows what would be updated without applying changes.
 
@@ -230,8 +230,7 @@ Shows what would be updated without applying changes.
 1. **Grouping Logic:** Related categories are grouped into single prompts (max 4 questions each)
 2. **Preview Support:** Users can request detailed preview before applying
 3. **Selective Updates:** Users can choose specific items within categories
-4. **Error Handling:** Failed updates are reported but don't block other categories
-5. **Rollback:** Changes are applied atomically per category (can revert if needed)
+4. **Rollback:** Nothing is committed for you. Review with `git diff` and revert what you don't want
 
 ## Testing
 
@@ -249,6 +248,6 @@ python3 tests/test_docs_utilities.py
 
 # Test auto-yes
 /craft:docs:update --auto-yes --dry-run
-```text
+```
 
 All 7 integration tests should pass before deployment.

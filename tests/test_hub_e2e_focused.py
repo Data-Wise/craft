@@ -150,15 +150,15 @@ class E2EWorkflows:
         Discoverability: /craft:orch:workflow surfaces its cookbook recipes.
 
         Steps:
-        1. User views the orchestrate:workflow command detail
+        1. User views the orch:workflow command detail
         2. related_commands link to the other orchestration modes
         3. tutorial_file points at the primary cookbook recipe
         """
-        detail = get_command_detail('orchestrate:workflow')
-        assert detail is not None, "orchestrate:workflow not found in discovery"
+        detail = get_command_detail('orch:workflow')
+        assert detail is not None, "orch:workflow not found in discovery"
 
         related = detail.get('related_commands')
-        assert related == ['orchestrate', 'orchestrate:drive'], \
+        assert related == ['orch', 'orch:drive'], \
             f"Unexpected related_commands: {related!r}"
         # Both related commands must resolve.
         for rel_cmd in related:

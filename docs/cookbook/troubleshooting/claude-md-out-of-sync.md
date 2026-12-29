@@ -10,7 +10,7 @@ related:
 
 # Troubleshooting: CLAUDE.md Out of Sync
 
-> **Note (v4 consolidation):** `/craft:docs:claude-md:sync` was folded into the `claude-md-lifecycle` skill — the command itself no longer exists. Replace any `/craft:docs:claude-md:sync` example below with a natural request (e.g. "sync CLAUDE.md") and the skill runs the same detect → audit → fix → optimize pipeline. See [`skills/docs/claude-md/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/docs/claude-md/SKILL.md) for the current reference.
+> **Note (v4 consolidation):** `/craft:docs:claude-md:sync` was folded into the `claude-md-lifecycle` skill — the command itself no longer exists. Ask in plain words instead (e.g. "sync CLAUDE.md"): the skill detects the project, updates metrics, and audits the file. It fixes audit findings or optimizes the file only when you ask for that too. See [`skills/docs/claude-md/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/docs/claude-md/SKILL.md) for the current reference.
 
 **Level:** Beginner
 
@@ -24,7 +24,7 @@ Your `CLAUDE.md` contains outdated information -- wrong command counts, missing 
 **Current Version:** v2.61.0
 ```
 
-When the project is actually at v2.61.0 with 115 commands, 45 skills, and 8 agents.
+When the project is actually at v4.9.0 with 48 commands, 41 skills, and 2 agents.
 
 ## Common Causes & Solutions
 
@@ -38,7 +38,7 @@ When the project is actually at v2.61.0 with 115 commands, 45 skills, and 8 agen
 Ask: "sync CLAUDE.md"
 ```
 
-This runs the 4-phase pipeline: **detect** (scan project metrics) -> **audit** (compare against CLAUDE.md) -> **fix** (update stale values) -> **optimize** (enforce line budget and section priorities).
+This runs **detect** (project type and version source) -> **update** (stale metrics) -> **audit** (report remaining problems). Ask to "fix" to repair audit findings, or to "optimize" to enforce the line budget and section priorities.
 
 **Why:** CLAUDE.md references project metrics that change with every feature addition.
 
@@ -53,7 +53,7 @@ This runs the 4-phase pipeline: **detect** (scan project metrics) -> **audit** (
 grep "Current Version" CLAUDE.md   # verify fix
 ```
 
-**Why:** The sync pipeline extracts the version from git tags and `CHANGELOG.md`, then updates the CLAUDE.md header.
+**Why:** The sync pipeline reads the version from the project's version file (`plugin.json`, `package.json`, `pyproject.toml`, or `DESCRIPTION`), then updates CLAUDE.md.
 
 ### 3. Manual Edits That Drifted
 
@@ -62,7 +62,7 @@ grep "Current Version" CLAUDE.md   # verify fix
 **Solution:**
 
 ```text
-Ask: "sync CLAUDE.md"
+Ask: "sync, fix, and optimize CLAUDE.md"
 # Watch for optimizer warnings about bloated or duplicate sections
 ```
 
@@ -76,8 +76,8 @@ Ask: "sync CLAUDE.md"
 
 ```bash
 wc -l CLAUDE.md                          # check current size
-# Ask "sync CLAUDE.md" — optimizer trims low-priority content
-bash scripts/claude-md-budget-check.sh   # pre-commit budget check
+# Ask "sync and optimize CLAUDE.md" — optimizer trims low-priority content
+bash scripts/claude-md-budget-check.sh --all   # without --all, checks staged files only
 ```
 
 **Why:** CLAUDE.md is read at the start of every conversation. Lean files (< 150 lines for new projects) improve response quality and reduce token usage.
@@ -87,7 +87,7 @@ bash scripts/claude-md-budget-check.sh   # pre-commit budget check
 ```bash
 ./scripts/validate-counts.sh             # verify command count matches reality
 # Ask "sync CLAUDE.md" — should report "0 issues found"
-bash scripts/claude-md-budget-check.sh   # should pass without warnings
+bash scripts/claude-md-budget-check.sh --all   # should pass without warnings
 ```
 
 ## Related

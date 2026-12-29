@@ -2,7 +2,7 @@
 
 By the end of this tutorial you will have:
 
-- Audited all command files for frontmatter health
+- Audited all command, skill and agent files for frontmatter health
 - Identified deprecated fields and structural issues
 - Used `--fix` to auto-correct safe violations
 
@@ -16,22 +16,28 @@ By the end of this tutorial you will have:
 /craft:code:command-audit
 ```
 
-Scans all `commands/**/*.md` files for frontmatter validity:
+Scans `commands/`, `skills/` and `agents/` for frontmatter validity and prints a report like this:
 
 ```
-Command Audit — craft plugin
-──────────────────────────────
-Scanning 112 command files...
-
-Health Score: 97/100
-
-Issues found:
-  ⚠️  commands/ci/watch.md — deprecated field 'aliases' (use 'alias')
-  ⚠️  commands/dist/pypi.md — missing 'description' field
-  ❌  commands/arch/review.md — 'arguments' is not a valid YAML list (parsing error)
-
-Summary: 2 warnings, 1 error
+╔═════════════════════════════════════════════════════════════╗
+║  COMMAND AUDIT                                              ║
+╠═════════════════════════════════════════════════════════════╣
+║                                                             ║
+║  Scanning commands/, skills/, agents/...                    ║
+║                                                             ║
+║  ✓ 104 files scanned                                        ║
+║  ✗ 1 errors found                                           ║
+║  ⚠ 0 warnings found                                         ║
+║                                                             ║
+╠═════════════════════════════════════════════════════════════╣
+║  ERRORS                                                     ║
+║  ✗ commands/foo/bar.md: invalid field 'trigger'             ║
+╠═════════════════════════════════════════════════════════════╣
+║  Health Score: 95/100                                       ║
+╚═════════════════════════════════════════════════════════════╝
 ```
+
+The score is 100 − (5 × errors) − (2 × warnings), floored at 0.
 
 ---
 
@@ -41,7 +47,7 @@ Summary: 2 warnings, 1 error
 /craft:code:command-audit --strict
 ```
 
-Treats warnings as errors. Use before releases to ensure zero-tolerance compliance.
+Treats warnings as errors (exit code 2). Use before releases to ensure zero-tolerance compliance.
 
 ---
 
@@ -51,16 +57,16 @@ Treats warnings as errors. Use before releases to ensure zero-tolerance complian
 /craft:code:command-audit --fix
 ```
 
-Renames deprecated fields, adds missing defaults. Does not guess at content — only fixes structural issues it can determine safely.
+`--fix` removes invalid frontmatter fields and renames `args` to `arguments`. Other issues need a manual fix.
 
 ---
 
 ## Step 4: Choose Output Format
 
 ```
-/craft:code:command-audit --format table   # Default
-/craft:code:command-audit --format json    # Machine-readable
-/craft:code:command-audit --format minimal # Issues only, no summary
+/craft:code:command-audit --format terminal  # Default
+/craft:code:command-audit --format json      # Machine-readable
+/craft:code:command-audit --format markdown  # Markdown report
 ```
 
 ---
@@ -68,5 +74,5 @@ Renames deprecated fields, adds missing defaults. Does not guess at content — 
 ## What's Next
 
 - Run before every PR that adds or modifies commands
-- The audit feeds into `./scripts/docs-staleness-check.sh` Phase 8 (command coverage)
+- Run `./scripts/docs-staleness-check.sh` to check that each command is covered in the docs
 - Use `./scripts/validate-counts.sh` to verify command count consistency across all docs

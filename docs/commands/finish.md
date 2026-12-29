@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/workflow:done
+/craft:finish
 ```
 
 ---
@@ -94,12 +94,13 @@ After Option A, automatically commits and pushes:
 - Stages specific changed files (never `git add -A`)
 - Generates commit message from session summary
 - Pushes to current branch with `-u` flag
-- If behind remote: attempts `git pull --rebase` first
+- If the remote has newer commits: fetches them and rebases your new commit on top first
 
 **Safety constraints:**
 
 - Never force-pushes
-- Skips entirely on `main` branch
+- Skips entirely on `main` and `master`, and when no branch is checked out
+- Never pushes when the commit failed; undoes a rebase that conflicts and keeps your commit
 - Only pushes current branch
 - Reports errors gracefully without blocking .STATUS update
 
@@ -158,6 +159,7 @@ If 3+ friction events: shows summary and suggests asking "generate insights repo
 | `SKIP_DOC_DRIFT` | unset (runs) | Skip doc drift detection |
 | `SKIP_PROJECT_FILES_CHECK` | unset (runs) | Skip all project-file checks and the roadmap update |
 | `SKIP_CLAUDE_MD_SYNC` | unset (runs) | Skip the CLAUDE.md and AGENTS.md check and count sync |
+| `SKIP_SETTINGS_SYNC` | unset (runs) | Skip the check for drift between global and project Claude settings |
 | `SKIP_MEMORY_UPDATE` | unset (runs) | Skip memory capture |
 | `SKIP_MEMORY_OPTIMIZE` | unset (runs) | Skip the memory audit |
 | `SKIP_INSIGHTS` | unset (runs) | Skip insights facet write |
@@ -182,13 +184,13 @@ If 3+ friction events: shows summary and suggests asking "generate insights repo
 
 ```
         [work happens]
-END:    /workflow:done       # "Save context"
+END:    /craft:finish       # "Save context"
 ```
 
 **Emergency exit (30 seconds):**
 
 ```
-/workflow:done → A (accept auto-summary) → done
+/craft:finish → A (accept auto-summary) → done
 ```
 
 ---

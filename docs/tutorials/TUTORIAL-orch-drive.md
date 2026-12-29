@@ -9,7 +9,7 @@ to a verified-green handoff, on a tiny example. The golden rule —
 ```mermaid
 flowchart LR
     A[Have an approved SPEC] --> B{In a feature/* worktree?}
-    B -->|no| B1["craft:git:worktree or plan-orchestrator skill"]
+    B -->|no| B1["dev/git skill (create a worktree) or plan-orchestrator skill"]
     B1 --> C
     B -->|yes| C["craft:orch:drive --dry-run"]
     C --> D[Read derived /goal condition + precond report]

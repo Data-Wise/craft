@@ -76,3 +76,102 @@ def test_documented_commands_run_in_another_repo(tmp_path, shell):
 def test_no_repo_or_shared_path_is_built_in():
     text = "\n".join(_blocks())
     assert "Data-Wise/" not in text and "/tmp/" not in text
+
+
+# --- The base is what is on the remote, not a local copy that may be out of date -------------
+
+def _triage_env(tmp_path, prs="[]"):
+    """A repo on `dev` with a remote; `gh pr list` answers with <prs>."""
+    bin_dir, repo = tmp_path / "bin", tmp_path / "repo"
+    bin_dir.mkdir()
+    (bin_dir / "gh").write_text('#!/bin/bash\n[ "$1 $2" = "pr list" ] && cat "$GH_DATA/prs.json"\n')
+    (bin_dir / "gh").chmod(0o755)
+    (tmp_path / "prs.json").write_text(prs)
+    (tmp_path / "gitconfig").write_text("[user]\n name = t\n email = t@example.com\n")
+    env = {"PATH": f"{bin_dir}:{os.environ['PATH']}", "HOME": str(tmp_path), "GH_DATA": str(tmp_path),
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig")}
+
+    def git(*args, cwd=repo):
+        r = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True)
+        assert r.returncode == 0, (args, r.stderr)
+        return r.stdout.strip()
+
+    git("init", "-q", "--bare", "-b", "dev", "remote.git", cwd=tmp_path)
+    git("clone", "-q", "remote.git", "repo", cwd=tmp_path)
+    git("checkout", "-q", "-B", "dev")
+    git("commit", "-q", "--allow-empty", "-m", "start")
+    git("push", "-q", "-u", "origin", "dev")
+    return repo, env, git
+
+
+def _collect(repo, env, out, base="dev"):
+    """Runs the documented Step 2 and verdict commands. Returns (result of Step 2, {branch: verdict})."""
+    if not shutil.which("jq"):
+        pytest.skip("jq not installed")
+    out.mkdir()
+    collect, verdict = _blocks()[1:3]
+    results = []
+    for block in (collect, verdict):
+        for name, value in (("${CLAUDE_PLUGIN_ROOT}", CRAFT), ("<base>", base), ("<dir>", out)):
+            block = block.replace(name, str(value))
+        results.append(subprocess.run(["bash", "-c", block], cwd=repo, env=env, capture_output=True, text=True))
+        if results[0].returncode:
+            return results[0], {}
+    lines = (out / "verdicts.jsonl").read_text().splitlines()
+    return results[0], {v["branch"]: v["verdict"] for v in map(json.loads, lines)}
+
+
+@pytest.mark.parametrize("base", ["dev", "origin/dev"])
+def test_work_reverted_on_the_remote_is_not_offered_for_deletion(tmp_path, base):
+    """The squash merge is in the local dev, but a colleague has reverted it on origin/dev."""
+    repo, env, git = _triage_env(tmp_path)
+    git("checkout", "-q", "-b", "feature/x")
+    (repo / "x.txt").write_text("work\n")
+    git("add", ".")
+    git("commit", "-q", "-m", "x")
+    tip = git("rev-parse", "HEAD")
+    git("checkout", "-q", "dev")
+    git("merge", "-q", "--squash", "feature/x")
+    git("commit", "-q", "-m", "x (squashed)")
+    git("push", "-q", "origin", "dev")
+    (tmp_path / "prs.json").write_text(json.dumps([{
+        "number": 7, "state": "MERGED", "headRefOid": tip, "isCrossRepository": False,
+        "mergeCommit": {"oid": git("rev-parse", "HEAD")}}]))
+    assert _collect(repo, env, tmp_path / "before", base)[1] == {"feature/x": "DELETE-SAFE"}, "control"
+
+    git("clone", "-q", "remote.git", "other", cwd=tmp_path)
+    git("revert", "--no-edit", "HEAD", cwd=tmp_path / "other")
+    git("push", "-q", "origin", "HEAD:dev", cwd=tmp_path / "other")
+    assert _collect(repo, env, tmp_path / "after", base)[1]["feature/x"] != "DELETE-SAFE"
+
+
+def test_a_merge_that_was_never_pushed_is_not_landed(tmp_path):
+    repo, env, git = _triage_env(tmp_path)
+    git("checkout", "-q", "-b", "feature/y")
+    git("commit", "-q", "--allow-empty", "-m", "y")
+    git("checkout", "-q", "dev")
+    git("merge", "-q", "--no-ff", "--no-edit", "feature/y")
+    assert _collect(repo, env, tmp_path / "out")[1] == {"feature/y": "BACKUP-THEN-DECIDE"}
+
+
+@pytest.mark.parametrize("problem", ["remote unreachable", "no such branch on the remote"])
+def test_nothing_is_checked_without_a_current_base(tmp_path, problem):
+    repo, env, git = _triage_env(tmp_path)
+    git("branch", "feature/z")
+    base = "dev"
+    if problem == "remote unreachable":
+        git("remote", "set-url", "origin", str(tmp_path / "gone.git"))
+    else:
+        git("branch", "trunk")
+        base = "trunk"
+    result, _ = _collect(repo, env, tmp_path / "out", base)
+    assert result.returncode != 0
+    assert "not checked" in result.stderr
+
+
+def test_the_confirmed_delete_is_the_printed_command_after_a_new_scan():
+    text = SKILL.read_text(encoding="utf-8")
+    confirm = text[text.index("**Confirm UX**"):text.index("### Step 4")]
+    assert "execute the approved deletion/closure directly" not in confirm
+    for needed in ("third new folder", "exactly the line", "never `git branch -D`", "still there"):
+        assert needed in confirm, needed

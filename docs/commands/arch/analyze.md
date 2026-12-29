@@ -69,9 +69,9 @@ Architecture Analysis (default mode)
 ====================================
 
 Structure:
-  • Commands:       106 files
-  • Skills:         21 files
-  • Agents:         8 files
+  • Commands:       48 files
+  • Skills:         41 files
+  • Agents:         2 files
   • Utils:          12 Python modules
 
 Patterns Detected:

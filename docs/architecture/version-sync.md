@@ -41,27 +41,17 @@ Each layer operates independently. A mismatch caught by Layer 1 still proceeds t
 
 **File:** `~/.claude/hooks/version-sync-hook.sh`
 
-**Trigger:** Edit or Write operations during Claude Code sessions.
+**Trigger:** Edit or Write operations on version-bearing files during Claude Code sessions.
 
-**Behavior:** Walks up the directory tree from the file being modified to locate the project root (identified by `.git` or `.claude-plugin/`), then runs `scripts/version-sync.sh --quiet` against that root. If a mismatch is detected, prints a warning to stderr and exits 0 — work continues unblocked.
+**Behavior:** Walks up the directory tree from the file being modified to locate the project root (identified by a manifest such as `package.json` or `.claude-plugin/plugin.json`), then compares the first version number in the new text with the source of truth. If they differ, prints a warning and exits 0 — work continues unblocked.
 
 **Why exit 0:** This layer is an early-warning system, not a gate. Blocking edits mid-session would interrupt the very workflow that fixes mismatches. The user may be in the process of updating multiple files to a new version; blocking after the first file would make the fix impossible.
 
-**Example output:**
-
-```
-[version-sync] WARNING: version mismatch detected
-  plugin.json: 2.22.0
-  CLAUDE.md:   2.21.0
-  package.json: 2.22.0
-Run 'scripts/version-sync.sh --fix' to resolve.
-```
-
 **Implementation notes:**
 
-- Hook is installed globally in `~/.claude/hooks/`, not per-project
+- Hook lives globally in `~/.claude/hooks/`, not per-project; craft does not ship or install it
 - Project root walk stops at filesystem root with no false positive if no project found
-- Uses `--quiet` flag to suppress output when versions are in sync (zero noise on clean state)
+- Prints nothing when the versions match (zero noise on clean state)
 
 ---
 
@@ -69,7 +59,7 @@ Run 'scripts/version-sync.sh --fix' to resolve.
 
 **File:** `scripts/version-sync-precommit.sh`
 
-**Installation:** Symlinked to `.git/hooks/pre-commit` during project setup.
+**Installation:** `ln -sf ../../scripts/version-sync-precommit.sh .git/hooks/pre-commit`
 
 **Trigger:** Every `git commit` that includes version-bearing files in the staged set.
 
@@ -79,45 +69,36 @@ Run 'scripts/version-sync.sh --fix' to resolve.
 
 **Example block output:**
 
-```
-[version-sync] COMMIT BLOCKED: version mismatch in staged files
+```text
+❌ Version mismatch: CLAUDE.md has v2.21.0 (expected v2.22.0 from .claude-plugin/plugin.json)
 
-  Source of truth: .claude-plugin/plugin.json → 2.22.0
-
-  Mismatched files:
-    CLAUDE.md         found: 2.21.0  expected: 2.22.0
-    tests/test_*.py   found: 2.21.0  expected: 2.22.0
-
-  Fix: scripts/version-sync.sh --fix
-  Then: git add <files> && git commit
+Fix: Update the 1 file(s) above to v2.22.0
+Or update .claude-plugin/plugin.json if the version should change.
 ```
 
-**Version extraction patterns (BSD grep -oE):**
+**Version extraction patterns** (each reads the staged file from `git show ":$FILE"`):
 
 ```bash
-# plugin.json
-grep -oE '"version"[[:space:]]*:[[:space:]]*"[0-9]+\.[0-9]+\.[0-9]+"' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'
+# *.json
+jq -r '.version // empty'
 
 # CLAUDE.md
-grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -1
+grep -E 'Current Version:' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1
 
-# Source constants
-grep -oE 'PROJECT_VERSION[[:space:]]*=[[:space:]]*"[0-9]+\.[0-9]+\.[0-9]+"' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+'
+# *.py
+grep -E '(__version__|VERSION)\s*=' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1
 ```
 
 ---
 
 ### Layer 3: /craft:check Integration (Validation)
 
-**Trigger:** `/craft:check`, pre-PR validation, pre-release checks.
+**Trigger:** the preflight-check skill, by context.
 
-**Behavior:** Runs `scripts/version-sync.sh` as part of the standard validation suite. Reports with context-appropriate detail:
-
-| Context | Detail Level | Behavior on Mismatch |
-|---------|-------------|----------------------|
-| Commit check | File list + versions | Warning in check output |
-| PR validation | Full diff + fix command | Fails check, blocks PR recommendation |
-| Release validation | Full diff + severity rating | Hard fail, blocks release |
+| Context | Version check |
+|---------|---------------|
+| Commit (`--for commit`) | Basic version-sync |
+| Release (`--for release`) | Full version audit; drift is fatal |
 
 **Why this layer exists:** Catches anything that bypassed Layers 1 and 2 — for example, files modified outside Claude Code sessions, manual `git commit --no-verify`, or files that don't trigger the PreToolUse hook pattern.
 
@@ -125,28 +106,30 @@ grep -oE 'PROJECT_VERSION[[:space:]]*=[[:space:]]*"[0-9]+\.[0-9]+\.[0-9]+"' | gr
 
 ## Source of Truth Discovery
 
-When `source_of_truth` is set to `"auto"` (the default), the system resolves the authoritative version file using a priority-ordered convention scan:
+`version-sync.sh` resolves the authoritative version file using a priority-ordered convention scan:
 
 | Priority | File | Ecosystem |
 |----------|------|-----------|
 | 1 | `.claude-plugin/plugin.json` | Claude Code plugins |
-| 2 | `package.json` | Node.js |
-| 3 | `pyproject.toml` | Python |
-| 4 | `DESCRIPTION` | R packages |
-| 5 | `Cargo.toml` | Rust |
+| 2 | `plugin.json` (project root) | Claude Code plugins |
+| 3 | `package.json` | Node.js |
+| 4 | `pyproject.toml` | Python |
+| 5 | `DESCRIPTION` | R packages |
+| 6 | `Cargo.toml` | Rust |
 
 The first file found at project root wins. Version is extracted from the canonical field for each format (`version` for JSON/TOML, `Version:` for DESCRIPTION).
 
-If no known manifest is found, version-sync exits 0 with a `[version-sync] skipped: no source of truth found` message — it does not fail on projects that opt out of versioning.
+If no known manifest is found, version-sync exits 0 with the message `No version source of truth found. Skipping version sync check.` — it does not fail on projects that opt out of versioning.
 
 ---
 
 ## What Gets Checked
 
-**Manifest files** — any file in `version_files` config or auto-discovered via known patterns:
+**Manifest files** — a fixed list of known files at the project root:
 
 - `plugin.json`, `package.json`, `pyproject.toml`, `Cargo.toml`, `DESCRIPTION`
-- `CHANGELOG.md` (header version line)
+
+**`.STATUS`** — the `version:` field
 
 **CLAUDE.md version references** — inline version strings in the plugin header block:
 
@@ -154,55 +137,29 @@ If no known manifest is found, version-sync exits 0 with a `[version-sync] skipp
 **Current Version:** v2.22.0 | **Latest Release:** v2.22.0
 ```
 
-**Source code constants** — project-specific version constants in Python, JS, or shell:
+**Source code constants** — project-specific version constants in Python, TypeScript, JavaScript, or Ruby:
 
 ```python
 PROJECT_VERSION = "2.22.0"
 ```
 
-```bash
-readonly VERSION="2.22.0"
-```
-
-**Test expectations** — hardcoded expected versions in test files:
+**Test expectations** — lines in `tests/` or `test/` that name `expected_version`, `PROJECT_VERSION`, `current_version`, or `PLUGIN_VERSION`:
 
 ```python
-assert result["version"] == "2.22.0"
-```
-
-```bash
-assert_equals "$VERSION" "2.22.0"
+expected_version = "2.22.0"
 ```
 
 ---
 
 ## Configuration
 
-**File:** `.claude/release-config.json`
+`version-sync.sh` reads no config file. Discovery is convention-based, and these are the only options:
 
-**Schema:**
+- `--quiet`, `-q`: exit code only
+- `--fix`: list the files to update (it does not edit them)
+- `--root=<path>`: check another project root
 
-```json
-{
-  "version_sync": {
-    "enabled": true,
-    "source_of_truth": "auto",
-    "additional_files": [],
-    "exclude_patterns": [],
-    "monorepo_strategy": "root_is_truth"
-  }
-}
-```
-
-**Configuration fields:**
-
-- `enabled` (bool): Enable/disable version sync across all layers
-- `source_of_truth` (string): `"auto"` for convention-based discovery, or explicit path (e.g., `".claude-plugin/plugin.json"`)
-- `additional_files` (array): Extra files to check beyond auto-discovered set (e.g., `["docs/VERSION", "src/version.ts"]`)
-- `exclude_patterns` (array): Glob patterns to skip (e.g., `["docs/VERSION-HISTORY.md"]` to exclude changelog archives)
-- `monorepo_strategy` (string): `"root_is_truth"` uses root manifest; `"per_package"` validates each package independently
-
-**Minimal config (most projects):** No `.claude/release-config.json` needed — convention-based discovery works out of the box. Add config only to handle exceptions.
+To exempt a source constant, add a `# version-sync: ignore` comment on the same line.
 
 ---
 
@@ -220,23 +177,21 @@ sequenceDiagram
     participant Check as /craft:check
 
     Dev->>Hook: Edit file (Claude Code)
-    Hook->>Script: --quiet
-    Script-->>Hook: mismatch found
+    Hook->>Hook: compare versions, mismatch found
     Hook-->>Dev: WARNING (exit 0, work continues)
 
     Dev->>Git: git commit
     Git->>PreCommit: trigger pre-commit
-    PreCommit->>Script: check staged files
-    Script-->>PreCommit: mismatch in staged set
+    PreCommit->>PreCommit: check staged files, mismatch found
     PreCommit-->>Git: exit 1 (BLOCKED)
     Git-->>Dev: commit rejected + fix instructions
 
     Dev->>Script: --fix
-    Script-->>Dev: files updated
+    Script-->>Dev: list of files to update
+    Dev->>Dev: edit the listed files
     Dev->>Git: git add + git commit
     Git->>PreCommit: trigger pre-commit
-    PreCommit->>Script: check staged files
-    Script-->>PreCommit: all match
+    PreCommit->>PreCommit: check staged files, all match
     PreCommit-->>Git: exit 0
     Git-->>Dev: commit succeeds
 
@@ -248,25 +203,16 @@ sequenceDiagram
 
 ### /release Integration
 
-Version sync runs at two points in the release pipeline:
+Version consistency is handled at two points in the release pipeline:
 
+```text
+Step 3: Version bump
+   bump-version.sh <version>   (updates all version files)
+   bump-version.sh --verify    (confirms consistency)
+   ↓
+Step 6.5: CI monitoring loop
+   version_mismatch failure → version-sync.sh --fix lists the files to update
 ```
-Step 1: Pre-release validation
-   1.1: version-sync.sh (hard fail if mismatch)
-   ↓
-Step 2: Version bump
-   2.1: Update source of truth
-   2.2: version-sync.sh --fix (propagate to all files)
-   2.3: Commit version files
-   ↓
-Step 3: Build + test
-   ↓
-Step 4: Create PR
-   ↓
-Step 5: CI monitoring (may auto-fix version_mismatch category)
-```
-
-If version-sync fails at Step 1, the release is blocked before any files are modified. This prevents partial-version states from entering the repository.
 
 ---
 
@@ -290,19 +236,18 @@ Multi-step extraction (extract field, then extract number from field) is preferr
 
 | Issue | Diagnosis | Fix |
 |-------|-----------|-----|
-| Hook fires on every edit | `--quiet` not working | Verify hook passes `--quiet` flag |
-| Pre-commit fires on unrelated commits | Too broad file pattern | Tighten `additional_files` or add `exclude_patterns` |
-| Source of truth not detected | No known manifest at root | Set `source_of_truth` to explicit path in config |
+| A frozen constant is flagged | Test fixture with an old version | Add a `# version-sync: ignore` comment on that line |
+| Source of truth not detected | No known manifest at root | Pass the project root with `--root=<path>` |
 | Version extracted incorrectly | Pattern mismatch for format | Check extraction regex against actual file format |
-| `--fix` updates wrong files | Stale file discovery cache | Run `scripts/version-sync.sh --list` to inspect discovered files |
-| Hook not running in Claude Code | Hook not installed | Run `scripts/install-hooks.sh` |
+| `--fix` changed nothing | It only lists the files to update | Edit the listed files, or run `scripts/bump-version.sh <version>` |
+| Hook not running in Claude Code | Hook not present or not wired | Check `~/.claude/hooks/version-sync-hook.sh` and its entry in your settings |
 | Pre-commit hook not running | Hook not symlinked | `ln -s ../../scripts/version-sync-precommit.sh .git/hooks/pre-commit` |
 
 ## Layer 4: Atomic Version Bump (bump-version.sh)
 
 **File:** `scripts/bump-version.sh` + `scripts/bump-version-helper.py`
 
-**Role:** The *fix* layer — while Layers 1-3 detect drift, Layer 4 prevents it by updating all 11 version-bearing files atomically in a single invocation.
+**Role:** The *fix* layer — while Layers 1-3 detect drift, Layer 4 prevents it by updating all version-bearing files atomically in a single invocation.
 
 **Modes:**
 
@@ -323,9 +268,11 @@ bump-version.sh
     +-- sed (text: CLAUDE.md, README.md, docs/index.md, docs/REFCARD.md,
     |         docs/DEPENDENCY-ARCHITECTURE.md, docs/reference/configuration.md,
     |         mkdocs.yml, .STATUS)
+    |
+    +-- package-lock.json (version fields)
 ```
 
-**Integration with release pipeline:** Step 3 of `/release` calls `bump-version.sh <version>` instead of manual file-by-file edits. The `--verify` mode is used by `pre-release-check.sh` as an additional consistency gate.
+**Integration with release pipeline:** Step 3 of `/release` calls `bump-version.sh <version>` instead of manual file-by-file edits. The release skill then runs `bump-version.sh --verify` to confirm consistency.
 
 **Scoped replacements:** To avoid rewriting historical references (e.g., "NEW in v2.22.0"), text file updates use targeted patterns:
 
@@ -339,9 +286,8 @@ bump-version.sh
 ## Related Documentation
 
 - CI monitoring: `docs/architecture/ci-monitoring.md`
-- Branch guard: `docs/architecture/branch-guard.md`
+- Branch guard: `docs/guide/branch-guard-smart-mode.md`
 - Release pipeline: `skills/release/SKILL.md`
-- Configuration schema: `.claude/release-config.json`
 - Version sync script: `scripts/version-sync.sh`
 - Pre-commit hook: `scripts/version-sync-precommit.sh`
 - Bump version script: `scripts/bump-version.sh`

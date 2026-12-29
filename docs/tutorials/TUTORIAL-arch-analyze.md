@@ -2,7 +2,7 @@
 
 By the end of this tutorial you will have:
 
-- Run a full architecture analysis on your project
+- Run an architecture analysis on your project
 - Reviewed a scoped analysis on a subdirectory
 - Understood the output format and how to act on findings
 
@@ -10,33 +10,28 @@ By the end of this tutorial you will have:
 
 ---
 
-## Step 1: Run a Full Analysis
+## Step 1: Run a Quick Overview
 
 ```
 /craft:arch:analyze
 ```
 
-The command scans your codebase, identifies layers (controllers, services, models, utilities), and reports dependency patterns, coupling hotspots, and structural concerns.
+With no mode, the command gives a quick overview: project type, module structure, overall health and dependency counts.
 
 Example output:
 
+```text
+╭─ Architecture Overview ─────────────────────────────╮
+│ Project: aiterm | Type: Python CLI                 │
+│ Structure: src/aiterm/ (6 modules)                 │
+├─────────────────────────────────────────────────────┤
+│ cli/ terminal/ context/ claude/ opencode/ utils/   │
+├─────────────────────────────────────────────────────┤
+│ Health: Good | Dependencies: 4 external, 6 internal│
+╰─────────────────────────────────────────────────────╯
 ```
-Architecture Analysis — my-project
-────────────────────────────────────
-Layers detected:
-  • src/api/      → Controllers (12 files)
-  • src/services/ → Business logic (8 files)
-  • src/models/   → Data layer (5 files)
-  • src/utils/    → Utilities (14 files)
 
-Coupling concerns:
-  ⚠️  src/api/auth.ts imports from src/models/ directly (bypass service layer)
-  ⚠️  src/utils/ has 3 circular dependencies
-
-Recommendations:
-  1. Route auth.ts through AuthService to preserve layer boundaries
-  2. Extract shared constants to break circular dep in utils/
-```
+Use `debug` mode (Step 3) for patterns and a dependency map.
 
 ---
 
@@ -55,19 +50,23 @@ Useful for scoping analysis to a module you're about to refactor.
 ## Step 3: Choose an Analysis Mode
 
 ```
-/craft:arch:analyze --mode deep
-/craft:arch:analyze --mode quick
-/craft:arch:analyze --mode diagram
+/craft:arch:analyze             # default
+/craft:arch:analyze debug
+/craft:arch:analyze optimize
+/craft:arch:analyze release
 ```
 
-- `quick` — coupling summary only, fast
-- `deep` — full dependency graph with recommendations (default)
-- `diagram` — outputs a Mermaid architecture diagram
+- default — quick overview (< 15s)
+- `debug` — deep dive, all patterns (< 120s)
+- `optimize` — performance hotspots (< 180s)
+- `release` — full architectural audit (< 300s)
+
+For diagrams, use `/craft:arch:diagram`.
 
 ---
 
 ## What's Next
 
 - Use `/craft:arch:plan` to turn analysis findings into an implementation plan
-- Use `/folio:docs:mermaid` to render the diagram output
+- Use `/craft:arch:diagram` to draw the architecture
 - Run after large refactors to verify architectural integrity is maintained

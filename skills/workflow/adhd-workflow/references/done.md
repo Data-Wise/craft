@@ -952,50 +952,50 @@ After Option A completes (summary confirmed, .STATUS updated), automatically com
 **Safety constraints (MANDATORY):**
 
 - Never force-push (`git push` only, never `--force`)
-- Skip entirely if on `main` or `master` (protected)
+- Skip entirely if on `main` or `master` (protected), or if no branch is checked out
 - Only `git add` specific changed files (never `git add -A` or `git add .`)
 - Only push current branch (never push to other branches)
+- Never push when the commit failed, and never leave a rebase half done
 
 **Opt-out:** Set `SKIP_GIT_SYNC=1` to skip this step entirely.
 
+Run the block as one piece: every git write is in the last `else`, so a skip really skips.
+Stage `.STATUS` and the project files only if this session changed them (from Step 1
+detection); memory lives outside the repo and is never staged.
+
 ```bash
-# Guard: skip if SKIP_GIT_SYNC is set
+current_branch=$(git branch --show-current 2>/dev/null)
 if [ -n "$SKIP_GIT_SYNC" ]; then
     echo "Skipping auto-git (SKIP_GIT_SYNC set)"
-    # Continue to next steps
-fi
-
-# Guard: skip if on main or master
-current_branch=$(git branch --show-current 2>/dev/null)
-if [ "$current_branch" = "main" ] || [ "$current_branch" = "master" ]; then
+elif [ -z "$current_branch" ]; then
+    echo "Skipping auto-git (no branch checked out)"
+elif [ "$current_branch" = "main" ] || [ "$current_branch" = "master" ]; then
     echo "Skipping auto-git (on $current_branch, protected)"
-    # Continue to next steps
+else
+    remote_ref="refs/remotes/origin/${current_branch}"
+    if ! git add -- <list-of-changed-files>; then
+        echo "⚠️  Could not stage the files. Nothing was committed or pushed."
+    elif ! git commit -m "<generated-session-summary>"; then
+        echo "⚠️  No commit was made (the reason is above). Nothing was pushed."
+    elif ! git fetch origin; then
+        echo "⚠️  Could not reach origin. The commit is saved locally, not pushed."
+    # Put the new commit on top of what others pushed. No remote_ref: this is the first push.
+    elif git show-ref --verify --quiet "$remote_ref" &&
+        ! git merge-base --is-ancestor "$remote_ref" HEAD &&
+        ! git rebase "$remote_ref"; then
+        if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
+            git rebase --abort
+            echo "⚠️  Your commit conflicts with new commits on origin. The rebase was undone."
+        else
+            echo "⚠️  The rebase could not start (the reason is above, often other uncommitted edits)."
+        fi
+        echo "   The commit is saved locally, not pushed. When ready: git pull --rebase, then git push"
+    # Full names on both sides: a branch called +topic would otherwise be a forced push of topic.
+    elif ! git push -u origin "refs/heads/${current_branch}:refs/heads/${current_branch}"; then
+        echo "⚠️  Push failed (the reason is above). The commit is saved locally, not pushed."
+    fi
 fi
-
-# Stage specific changed files (from Step 1 detection)
-# List .STATUS and the project files only if this session changed them;
-# memory lives outside the repo and is never staged.
-git add <list-of-changed-files>
-
-# If behind remote, attempt rebase first
-behind=$(git rev-list --count HEAD..origin/$current_branch 2>/dev/null || echo 0)
-if [ "$behind" -gt 0 ]; then
-    git pull --rebase origin "$current_branch" || {
-        echo "⚠️  Rebase conflicts detected. Skipping push."
-        echo "   Resolve manually: git rebase --continue"
-        # Continue without pushing
-    }
-fi
-
-# Commit with generated session message
-git commit -m "<generated-session-summary>"
-
-# Push (set upstream if needed)
-git push origin "$current_branch" -u 2>/dev/null || {
-    echo "⚠️  Push failed. Changes are committed locally."
-    echo "   Try: git push origin $current_branch"
-    # Continue with .STATUS update regardless
-}
+# Whatever happened, continue with the next step
 ```
 
 **Update Option A label:**

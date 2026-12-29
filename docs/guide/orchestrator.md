@@ -55,9 +55,8 @@ The `--orch` flag enables orchestration directly from supported commands:
 | Command | Usage |
 |---------|-------|
 | `/craft:do` | `/craft:do "task" --orch=[mode]` |
-| `/craft:brainstorm` | `/brainstorm "topic" --orch=[mode]` |
+| `/craft:brainstorm` | `/craft:brainstorm "topic" --orch=[mode]` |
 | `/craft:check` | `/craft:check --orch=[mode]` |
-| `/folio:docs:sync` (moved to folio) | `/folio:docs:sync --orch=[mode]` |
 | `/craft:ci:generate` | `/craft:ci:generate --orch=[mode]` |
 
 **Benefits:**
@@ -172,7 +171,7 @@ Orchestrate complex features with structured context gathering:
 
 Flow:
 
-1. `/brainstorm d:8` gathers context (requirements, users, scope, technical)
+1. `/craft:brainstorm deep` gathers context (requirements, users, scope, technical)
 2. Routes architecture and implementation work through the category-based
    command sequence (`/craft:arch:plan`, `/craft:code:test-gen`, etc.) —
    no per-domain agent dispatch
@@ -184,15 +183,15 @@ Flow:
 ```bash
 # Focused categories for technical features
 /craft:orch "design API" optimize
-# → Brainstorm d:8 -C tech,requirements
+# → Brainstorm deep -C tech,req
 
 # User-focused for UX features
 /craft:orch "design dashboard" optimize
-# → Brainstorm d:8 -C users,scope,success
+# → Brainstorm deep -C users,scope,success
 
 # Risk-aware for critical systems
 /craft:orch "implement auth" release
-# → Brainstorm d:10 -C req,tech,risk,success
+# → Brainstorm deep -C req,tech,risks,success
 ```
 
 ## Monitoring
@@ -271,8 +270,8 @@ Choosing the right approach depends on your task scope and need for isolation:
 
 ### Reduce Context Usage
 
-1. **Use focused categories**: `/brainstorm d:5 -C req,tech`
-2. **Limit question count**: `d:5` instead of `d:20`
+1. **Use focused categories**: `/craft:brainstorm deep -C req,tech`
+2. **Use a lighter depth**: `quick` instead of `deep`
 3. **Compress early**: Run `compress` at 60% context
 4. **Archive completed**: Let auto-save handle checkpoints
 

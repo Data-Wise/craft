@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/craft:code:lint [mode] [path] [--dry-run|-n]
+/craft:code:lint [mode] [path] [--fix] [--strict] [--files <pattern>] [--dry-run|-n]
 ```
 
 **Quick examples:**
@@ -46,6 +46,9 @@ Runs code style and quality checks with configurable depth based on execution mo
 |--------|-------------|---------|
 | `mode` | Execution mode (default\|debug\|optimize\|release) | default |
 | `path` | File or directory to lint | Current directory |
+| `--fix` | Auto-fix issues where possible | false |
+| `--strict` | Treat warnings as errors | false |
+| `--files <pattern>` | Only lint matching files | - |
 | `--dry-run` / `-n` | Preview linting commands without executing | false |
 
 ---

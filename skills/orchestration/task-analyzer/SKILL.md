@@ -53,7 +53,7 @@ Identifies affected domain from context:
 | **Database** | db, database, model, schema | backend-designer skill |
 | **Auth** | auth, login, permission | arch:plan, code:test-gen |
 | **Testing** | test, coverage, spec | test, test --coverage |
-| **Docs** | docs, readme, changelog | docs:sync, docs:validate |
+| **Docs** | docs, readme, changelog | docs:update, docs:changelog |
 
 ### Workflow Selection
 
@@ -186,5 +186,5 @@ Analysis:
   - Complexity: Complex
   - Workflow: Feature Development
   - Skills: backend-designer, devops-helper
-  - Commands: arch:plan → code:test-gen → git:branch
+  - Commands: arch:plan → code:test-gen → dev/git skill
 ```

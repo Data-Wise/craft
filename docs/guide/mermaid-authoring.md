@@ -1,6 +1,6 @@
 # Mermaid Diagram Authoring Guide
 
-End-to-end guide for creating, validating, and deploying Mermaid diagrams in the craft docs pipeline. (These commands moved to the `folio` plugin.)
+End-to-end guide for creating, validating, and deploying Mermaid diagrams in the craft docs pipeline. (The `/folio:docs:*` commands and the `mermaid-linter` skill are in the `folio` plugin.)
 
 ## Quick Start
 
@@ -203,8 +203,7 @@ The mcp-mermaid server provides full syntax validation and SVG rendering. Config
 |------|---------|
 | `/folio:docs:mermaid` | Templates, NL creation, validation, preview |
 | `/folio:docs:check` | Phase 5: Mermaid Validation + health score |
-| `mermaid-linter` skill | Validation rules and best practices |
-| `mermaid-expert` agent | MCP-powered diagram generation |
+| `mermaid-linter` skill (folio) | Validation rules and best practices |
 | `scripts/mermaid-validate.py` | CLI: extract, validate, health score, gate |
 | `scripts/mermaid-autofix.py` | CLI: auto-fix safe patterns |
 | `scripts/hooks/pre-commit-mermaid.sh` | Pre-commit hook |

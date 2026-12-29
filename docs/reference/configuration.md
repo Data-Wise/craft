@@ -12,41 +12,12 @@ Craft plugin configuration and customization.
 
 | File | Purpose | Created By |
 |------|---------|-----------|
-| `.craft/site-design.yaml` | Site design preferences | Manual |
 | `.craft/homebrew.json` | Homebrew formula name and tap | Manual |
 | `.claude-plugin/plugin.json` | Plugin manifest (version, name) | Plugin init |
-| `.claude-plugin/marketplace.json` | Marketplace distribution metadata | `/craft:dist:marketplace init` |
+| `.claude-plugin/marketplace.json` | Marketplace distribution metadata | Ask "create marketplace.json" (`dist-extras` skill) |
 | `.claude-plugin/config.json` | Plugin custom config (budget, etc.) | Manual |
 | `.claude/release-config.json` | Release pipeline + version sync config | Manual |
 | `package.json` | Version source (Node projects) | `npm init` |
-
-### .craft/site-design.yaml
-
-Stores site design preferences:
-
-```yaml
-preset: "data-wise"
-
-branding:
-  name: "Your Project"
-  tagline: "Description"
-  logo: null
-
-colors:
-  primary: "#1a73e8"
-  accent: "#ff6b35"
-  scheme: "auto"
-
-navigation:
-  style: "tabs"
-  max_depth: 3
-
-features:
-  search: true
-  dark_mode: true
-  code_copy: true
-  edit_on_github: true
-```
 
 ### .craft/homebrew.json
 
@@ -93,7 +64,7 @@ Execution modes can be customized per project.
 
 ## Version Sync
 
-Version is managed across 13 files atomically using `bump-version.sh`:
+Version is managed across 15 files atomically using `bump-version.sh`:
 
 ```bash
 ./scripts/bump-version.sh 4.9.0        # Full bump

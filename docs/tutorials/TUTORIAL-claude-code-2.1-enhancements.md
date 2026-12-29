@@ -113,7 +113,7 @@ Imagine you're cooking in the kitchen and your friend offers to help by making a
 │                                             │
 │ Decision: Chain category commands           │
 │           (/craft:arch:plan → test-gen →    │
-│            git:branch), no agent dispatch   │
+│            dev/git skill), no agent dispatch│
 │ Estimated time: ~15 minutes                 │
 │                                             │
 │ Why? This is a multi-step feature that      │
@@ -277,7 +277,7 @@ Just drop a new validation file in the right folder. `/craft:check` automaticall
 
 When you run `/craft:check`, it:
 
-1. Scans for all validation skills (in multiple locations)
+1. Scans `.claude-plugin/skills/validation/` for validation skills
 2. Loads any new ones automatically
 3. Runs them in isolated "forked contexts" (remember the kitchen prep analogy?)
 4. Reports all results
@@ -286,7 +286,7 @@ When you run `/craft:check`, it:
 
 Let's say you want to ensure your CHANGELOG is always updated. Here's how simple it is:
 
-**Create file:** `~/.craft/validators/changelog-updated.md`
+**Create file:** `.claude-plugin/skills/validation/changelog-updated.md`
 
 ````markdown
 ---
@@ -321,49 +321,30 @@ fi
 
 ### Where to Put Validators
 
-The system looks in three places (in order):
-
-1. **`.claude-plugin/skills/validation/`** — Plugin's built-in validators
-2. **`~/.craft/validators/`** — Your personal custom validators
-3. **`.craft/validators/`** — Project-specific validators
+Put validators in `.claude-plugin/skills/validation/<name>.md` with `hot_reload: true`. This is the only folder `/craft:check` scans.
 
 ### What You See
 
-When you run `/craft:check release`:
+When you run `/craft:check --for release`, it runs the validators that ship with craft and any you added:
 
-```
-
+```text
 ┌─────────────────────────────────────────────────┐
-│ 🔍 /craft:check release                         │
+│ 🔍 /craft:check --for release                   │
 ├─────────────────────────────────────────────────┤
 │                                                 │
-│ Discovered validators: 11 (7 core + 4 custom)   │
-│   ℹ Custom validators from: ~/.craft/validators│
-│                                                 │
-│ 📋 Core Validators:                             │
-│   ✓ test-coverage (2.1s) - 87%                 │
-│   ✓ broken-links (0.8s) - 0 broken             │
-│   ✓ lint-check (1.2s) - All pass               │
-│   ✓ type-check (3.4s) - No errors              │
-│   ✓ security-scan (4.3s) - No vulnerabilities  │
-│   ✓ dependency-check (2.0s) - Up to date       │
-│   ✓ license-check (0.5s) - Compatible          │
-│                                                 │
-│ 🔧 Custom Validators:                           │
-│   ✓ api-keys (1.8s) - No secrets [NEW]         │
-│   ✓ changelog-updated (0.3s) - Current [NEW]   │
-│   ✓ version-bump (0.2s) - Incremented [NEW]    │
-│   ✓ pr-template (0.1s) - Exists [NEW]          │
-│                                                 │
-│ Results: 11/11 passed ✅                         │
-│ Total time: 16.7s                               │
-│                                                 │
-│ 💡 Add your own: ~/.craft/validators/           │
+│ Validators:                                     │
+│   ✓ broken-links                                │
+│   ✓ ci-bash-suites                              │
+│   ✓ guard-consistency                           │
+│   ✓ lint-check                                  │
+│   ✓ skill-standards-check                       │
+│   ✓ test-coverage                               │
+│   ✓ version-check                               │
+│   ✓ changelog-updated                           │
 └─────────────────────────────────────────────────┘
-
 ```
 
-Notice the **[NEW]** tags? Those validators were added without any code changes or restarts.
+`changelog-updated` is the validator you just created. It was picked up without a restart.
 
 ---
 
@@ -435,7 +416,7 @@ One skip didn't derail the whole release prep. You kept moving forward.
 
 **Steps:**
 
-1. Create `~/.craft/validators/no-console-log.md`:
+1. Create `.claude-plugin/skills/validation/no-console-log.md`:
 
 ````markdown
 ---
@@ -467,11 +448,8 @@ fi
 
 3. Next `/craft:check` run:
 
-```
-
-🔧 Custom Validators:
-  ✓ no-console-log (0.4s) - No console.log [NEW]
-
+```text
+✓ no-console-log
 ```
 
 **Your experience:**
@@ -520,7 +498,7 @@ You wanted a new check. You created a file. It works immediately.
 
 **Create this simple validator:**
 
-**File:** `~/.craft/validators/git-status-clean.md`
+**File:** `.claude-plugin/skills/validation/git-status-clean.md`
 
 ````markdown
 ---
@@ -553,7 +531,7 @@ fi
 
 - Your new validator appears automatically
 - It runs without any restart
-- Result shows in the custom validators section
+- Its result shows with the other validators
 
 ---
 
@@ -578,10 +556,7 @@ fi
 
 ### Q: Can I turn off agent delegation?
 
-**A:** Yes! Use the `--no-delegate` flag:
-`/craft:do "complex task" --no-delegate`
-
-This forces simple routing, even for complex tasks.
+**A:** There is no opt-out flag. Only tasks scoring 8-10 are delegated. Preview with `--dry-run`, or run the specific command directly.
 
 ---
 
@@ -599,7 +574,7 @@ This forces simple routing, even for complex tasks.
 
 ### Q: Can I share my validators with others?
 
-**A:** Absolutely! Validators are just markdown files. Share them with your team or post them online. Anyone can drop them into `~/.craft/validators/` and use them.
+**A:** Absolutely! Validators are just markdown files. Share them with your team or post them online. Anyone can drop them into `.claude-plugin/skills/validation/` and use them.
 
 ---
 
@@ -634,7 +609,6 @@ You spend less time managing tools and more time building great software.
 
 - **Craft Documentation:** [https://data-wise.github.io/craft/](https://data-wise.github.io/craft/)
 - **Claude Code 2.1.0 Release Notes:** Check the official changelog for all new features
-- **Technical Proposal:** `docs/brainstorm/PROPOSAL-craft-enhancements-2026-01-17.md` (if you want the nitty-gritty details)
 
 ---
 

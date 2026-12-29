@@ -72,4 +72,4 @@ the `gh-pages` branch.
 ## See Also
 
 - [/folio:docs:site](https://github.com/Data-Wise/folio) — build, audit, and manage documentation sites (moved to `folio`)
-- [/craft:ci:local](../ci/local.md) — check deployment/CI status locally
+- [/craft:ci:status](../ci/status.md) — check deployment/CI status

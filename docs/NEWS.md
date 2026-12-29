@@ -21,7 +21,7 @@ Release announcements and notable changes for the Craft plugin.
 - **Safer branch triage** — every branch gets a verdict with its evidence, and a delete is offered
   only when the work is proven to be in the base branch and the branch has not moved since the scan.
 - **Commands work outside the craft repo** — `repo-triage`, `brainstorm`, `finish`, `grill`, `refine`,
-  `code:command-audit` and `code:skill-standards` now find their own files in any repo.
+  `code:command-audit` and `code:skill-standards` now find their own instructions in any repo.
 - **Stricter CI** — Dependabot PRs merge only after CI passed on their exact commit, and 35
   branch-guard tests now also run on pull requests.
 

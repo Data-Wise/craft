@@ -72,45 +72,32 @@ I want to automate testing and validation before deployment so broken code never
 
 **For Node.js projects:**
 
-- `npm install` dependencies
+- `npm ci` installs dependencies
 - `npm test` runs tests
-- `npm run lint` checks code quality
-- Matrix testing across Node versions (14, 16, 18)
+- `npm run lint` checks code quality (if the script exists)
+- Matrix testing across Node versions (18, 20, 22)
 
 **For Python projects:**
 
-- `pip install` dependencies
+- `uv sync`, `poetry install` or `pip install` installs dependencies
 - `pytest` runs tests
-- `flake8`/`black` checks code style
-- Matrix testing across Python versions (3.8, 3.9, 3.10)
+- `ruff` checks code style (uv projects)
+- Matrix testing across Python versions (3.10, 3.11, 3.12)
 
 **For R packages:**
 
-- `R CMD check` validates package
-- `R CMD build` builds tarball
-- `covr::codecov()` reports coverage
-- Matrix testing across R versions
+- `R CMD check` validates the package
+- Matrix testing across R versions and operating systems
 
-**For Quarto projects:**
+**Common features across project types:**
 
-- `quarto check` validates syntax
-- `quarto render` builds site
-- Link validation
-- Deploy to GitHub Pages (optional)
-
-**Common features across all project types:**
-
-- Dependency caching for faster builds
-- Parallel job execution
-- Pull request checks
-- Branch protection support
-- Status badges for README
+- Push and pull request checks
+- Optional CI badge for the README
 
 The workflow runs on:
 
 - Every push to `main` or `dev` branches
-- Every pull request
-- Manual workflow dispatch
+- Pull requests to `main`
 
 ## Variations
 
@@ -130,23 +117,23 @@ The workflow runs on:
 
   Use to check if your current CI workflow follows best practices
 
-- **Generate with custom triggers:**
+- **Add custom triggers:**
 
-  ```bash
-  /craft:ci:generate --on push,pull_request,schedule
-  ```
-
-  Add scheduled runs (e.g., nightly builds)
+  Edit the `on:` block of the generated `.github/workflows/ci.yml`, for example to add a nightly `schedule`
 
 - **Multi-language projects:**
 
   ```bash
   /craft:ci:detect
   # Review detected languages
-  /craft:ci:generate --lang python,node
+  /craft:ci:generate python
   ```
 
-  Creates workflow for multiple languages
+  Each run uses one template. Give a second language its own file with `--output`:
+
+  ```bash
+  /craft:ci:generate node --output .github/workflows/node.yml
+  ```
 
 ## Troubleshooting
 
@@ -163,5 +150,5 @@ The workflow runs on:
 
 - [CI Generate Command](../../commands/ci/generate.md) — Full command reference
 - [Git & CI Commands](../../commands/git.md) — Branch, sync, and CI workflows
-- [Code Commands](../../commands/code.md) — Lint, test, and ci-local
+- [Code Commands](../../commands/code.md) — Lint, test-gen; run CI locally with `/craft:ci:local`
 - [GitHub Actions Documentation](https://docs.github.com/en/actions) — Official GitHub docs

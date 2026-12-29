@@ -4,6 +4,8 @@
 **Type:** Minor Release
 **Status:** Ready for Production
 
+> These are historical release notes. `/craft:docs:lint` now lives in the folio plugin as `/folio:docs:lint`.
+
 ## Summary
 
 This release implements the execution layer for `/craft:docs:lint`, bridging the gap between existing markdown linting configuration (30 rules in `.markdownlint.json`, pre-commit hook) and the aspirational command documentation. The MVP focuses on core functionality: basic linting and auto-fix capabilities.

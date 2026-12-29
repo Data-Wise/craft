@@ -1,5 +1,5 @@
 
-# /craft:docs:claude-md:edit - Interactive CLAUDE.md Editing
+# CLAUDE.md edit phase - Interactive CLAUDE.md Editing
 
 ## Table of Contents
 
@@ -8,7 +8,7 @@
 Edit CLAUDE.md sections interactively with optional Claude optimization suggestions.
 Enhanced with iA Writer TODO hints, sync-back validation, and budget display.
 
-**This command follows the "Show Steps First" pattern** - it shows available sections and lets you choose what to edit.
+**This phase follows the "Show Steps First" pattern** - it shows available sections and lets you choose what to edit.
 
 ## What It Does
 
@@ -99,7 +99,7 @@ else:
 
 ## Show Steps First Pattern
 
-This command ALWAYS shows available sections before editing.
+This phase ALWAYS shows available sections before editing.
 
 ### Step 1: Parse Document Structure
 
@@ -249,7 +249,7 @@ File: $(pwd)/CLAUDE.md
 Next steps:
   1. Review: git diff CLAUDE.md
   2. Continue editing: Select another section
-  3. Validate: /craft:docs:claude-md:audit
+  3. Validate: ask "audit CLAUDE.md"
   4. Commit if satisfied
 ```
 
@@ -278,15 +278,15 @@ Sections auto-detected by:
 
 Edit specific section directly:
 
-```bash
+```text
 # Edit Quick Commands section
-/craft:docs:claude-md:edit --section "quick commands"
+ask "edit the quick commands section of CLAUDE.md"
 
 # Edit Git Workflow section
-/craft:docs:claude-md:edit --section "git workflow"
+ask "edit the git workflow section of CLAUDE.md"
 
 # Edit with optimization
-/craft:docs:claude-md:edit --section testing --optimize
+ask "edit CLAUDE.md --section testing --optimize"
 ```
 
 ## Editor Support
@@ -300,12 +300,12 @@ Edit specific section directly:
 
 ### Change Default Editor
 
-```bash
+```text
 # Use VS Code
-/craft:docs:claude-md:edit --editor code
+ask "edit CLAUDE.md --editor code"
 
 # Use Cursor
-/craft:docs:claude-md:edit -e cursor
+ask "edit CLAUDE.md -e cursor"
 ```
 
 ## Optimization Mode
@@ -413,26 +413,26 @@ Open for editing? [y/n]
 
 ### After Scaffolding
 
-Scaffold creates template, edit fills gaps:
+Init creates the template, edit fills gaps:
 
-```bash
+```text
 # Step 1: Create from template
-/craft:docs:claude-md:scaffold
+ask "create CLAUDE.md"
 
 # Step 2: Edit unpopulated sections
-/craft:docs:claude-md:edit --section "quick commands"
+ask "edit the quick commands section of CLAUDE.md"
 ```
 
 ### Before Committing
 
 Edit to ensure accuracy:
 
-```bash
+```text
 # Update before commit
-/craft:docs:claude-md:edit --optimize
+ask "edit CLAUDE.md --optimize"
 
 # Validate
-/craft:docs:claude-md:audit
+ask "audit CLAUDE.md"
 
 # Commit
 git add CLAUDE.md
@@ -443,15 +443,15 @@ git commit -m "docs: update CLAUDE.md sections"
 
 Edit after fix suggestions:
 
-```bash
+```text
 # CI suggests improvements
-/craft:docs:claude-md:audit
+ask "audit CLAUDE.md"
 
 # Edit flagged sections
-/craft:docs:claude-md:edit --section "testing"
+ask "edit the testing section of CLAUDE.md"
 
 # Re-validate
-/craft:docs:claude-md:audit
+ask "audit CLAUDE.md"
 ```
 
 ## Error Handling
@@ -507,20 +507,20 @@ Available editors:
 Use different editor? [ia/code/cursor/cancel]
 ```
 
-## Related Commands
+## Related Phases
 
-| Command | Purpose |
+| Ask | Purpose |
 |---------|---------|
-| `/craft:docs:claude-md:init` | Create new CLAUDE.md from lean template |
-| `/craft:docs:claude-md:sync` | Update + audit + fix + optimize |
+| "create CLAUDE.md" | Create new CLAUDE.md from lean template |
+| "sync CLAUDE.md" | Update + audit + fix + optimize |
 
 ## Examples
 
 ### Example 1: Interactive Section Selection
 
-```bash
+```text
 cd ~/projects/dev-tools/my-plugin
-/craft:docs:claude-md:edit
+ask "edit CLAUDE.md"
 # Shows 8 sections
 # Select "2" for Quick Commands
 # Edit in iA Writer
@@ -530,8 +530,8 @@ cd ~/projects/dev-tools/my-plugin
 
 ### Example 2: Direct Section Edit
 
-```bash
-/craft:docs:claude-md:edit --section "testing"
+```text
+ask "edit the testing section of CLAUDE.md"
 # Opens Testing section directly
 # Edit content
 # Preview
@@ -540,8 +540,8 @@ cd ~/projects/dev-tools/my-plugin
 
 ### Example 3: Edit with Optimization
 
-```bash
-/craft:docs:claude-md:edit --optimize
+```text
+ask "edit CLAUDE.md --optimize"
 # Select section
 # Edit content
 # Claude suggests optimizations
@@ -551,8 +551,8 @@ cd ~/projects/dev-tools/my-plugin
 
 ### Example 4: Use Different Editor
 
-```bash
-/craft:docs:claude-md:edit --editor code
+```text
+ask "edit CLAUDE.md --editor code"
 # Opens in VS Code instead of iA Writer
 ```
 
@@ -584,11 +584,11 @@ After editing, verify:
 - [ ] Changes applied correctly
 - [ ] Section structure maintained
 - [ ] No broken formatting
-- [ ] Audit passes: `/craft:docs:claude-md:audit`
+- [ ] Audit passes: ask "audit CLAUDE.md"
 
 ## Migration Note
 
-This command is enhanced in v2.12.0 with:
+Added in v2.12.0:
 
 - TODO hint insertion for optimization guidance
 - iA Writer integration via AppleScript

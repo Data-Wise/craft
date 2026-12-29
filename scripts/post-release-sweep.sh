@@ -97,19 +97,27 @@ if [[ "$CHECK_VERSION" == "unknown" ]]; then
     exit 2
 fi
 
-# Derive previous version for stale-ref detection (decrement patch)
-MAJOR=$(echo "$CHECK_VERSION" | cut -d. -f1)
-MINOR=$(echo "$CHECK_VERSION" | cut -d. -f2)
-PATCH=$(echo "$CHECK_VERSION" | cut -d. -f3)
+# Previous version for stale-ref detection: the newest CHANGELOG release older
+# than CHECK_VERSION. Without one, fall back to decrementing patch, then minor.
+PREV_VERSION=$(python3 - "$CHECK_VERSION" <<'PY' 2>/dev/null || true
+import re
+import sys
 
-if (( PATCH > 0 )); then
-    PREV_VERSION="${MAJOR}.${MINOR}.$((PATCH - 1))"
-else
-    # If patch is 0, check previous minor
-    if (( MINOR > 0 )); then
+with open('CHANGELOG.md', encoding='utf-8') as f:
+    found = re.findall(r'^## \[?v?(\d+)\.(\d+)\.(\d+)\b', f.read(), re.M)
+current = tuple(map(int, sys.argv[1].split('.')))
+older = [v for v in (tuple(map(int, m)) for m in found) if v < current]
+if older:
+    print('.'.join(map(str, max(older))))
+PY
+)
+
+if [[ -z "$PREV_VERSION" ]]; then
+    IFS=. read -r MAJOR MINOR PATCH <<< "$CHECK_VERSION"
+    if (( PATCH > 0 )); then
+        PREV_VERSION="${MAJOR}.${MINOR}.$((PATCH - 1))"
+    elif (( MINOR > 0 )); then
         PREV_VERSION="${MAJOR}.$((MINOR - 1)).0"
-    else
-        PREV_VERSION=""
     fi
 fi
 
@@ -180,7 +188,7 @@ TIER2_VERSION_FILES=(
     "docs/guide/getting-started.md"
     "docs/guide/marketplace-distribution.md"
     # Note: docs/VERSION-HISTORY.md excluded — it legitimately lists all past versions
-    "docs/testing-quickstart.md"
+    "docs/tutorials/testing-quickstart.md"
 )
 
 if [[ -n "$PREV_VERSION" ]]; then
@@ -223,7 +231,7 @@ if [[ -n "$PREV_VERSION" ]]; then
     fi
 else
     if [[ "$JSON_MODE" != true ]]; then
-        echo -e "  ${YELLOW}SKIP${NC} — cannot derive previous version (patch=0, minor=0)"
+        echo -e "  ${YELLOW}SKIP${NC} — no previous version found (none in CHANGELOG.md, patch=0, minor=0)"
     fi
 fi
 
@@ -245,7 +253,7 @@ fi
 
 # Check docs that mention test counts
 TEST_COUNT_FILES=(
-    "docs/testing-quickstart.md"
+    "docs/tutorials/testing-quickstart.md"
     "docs/guide/test-architecture.md"
     "docs/guide/integration-testing.md"
 )
@@ -275,7 +283,7 @@ SKILL_COUNT=$(find skills -name "SKILL.md" 2>/dev/null | wc -l | tr -d ' ')
 AGENT_COUNT=$(find agents -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
 
 COUNT_CHECK_FILES=(
-    "docs/testing-quickstart.md"
+    "docs/tutorials/testing-quickstart.md"
     "docs/guide/getting-started.md"
 )
 

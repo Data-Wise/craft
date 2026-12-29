@@ -26,7 +26,7 @@ By the end of this tutorial, you'll know how to:
 1. Run pre-flight checks before committing
 2. Understand the check output
 3. Use different modes (default vs thorough)
-4. Skip specific checks when needed
+4. Answer the prompt that lets you skip lint or link checks
 5. Troubleshoot common failures
 
 ## Overview
@@ -51,44 +51,36 @@ Let's start with the simplest usage.
 
 **What happens (v2.9.0 "Show Steps First"):**
 
-```
-╭─ Pre-Flight Validation Plan ─────────────────╮
-│ Mode: default                                 │
-│ Estimated time: 5-10 seconds                  │
-├───────────────────────────────────────────────┤
-│                                               │
-│ Steps to run:                                 │
-│                                               │
-│ 1. Code Quality (2s)                          │
-│    • markdownlint (24 rules)                  │
-│    • python linting (ruff)                    │
-│                                               │
-│ 2. Quick Tests (3s)                           │
-│    • Unit tests (fast subset, ~200 tests)     │
-│                                               │
-│ 3. Basic Validation (2s)                      │
-│    • Config files                             │
-│    • Required files                           │
-│                                               │
-├───────────────────────────────────────────────┤
-│ Proceed with these checks? (y/n/switch-mode)  │
-╰───────────────────────────────────────────────╯
+The command shows its plan before it runs anything. The checks depend on your project:
+
+```text
+Pre-flight Check Plan:
+  Project: my-app (Python)
+  Mode: default
+  Branch: feature/new-auth
+  Guard: <protection-status>
+  Context: general
+
+  Checks to run:
+  1. Lint (ruff)
+  2. Tests (pytest)
+  3. Git status (git)
 ```
 
 **What you see:**
 
 - **Mode:** Which mode is running (default = quick checks)
-- **Time estimate:** How long it will take
-- **Steps:** What will be checked
-- **Prompt:** Choice to proceed, cancel, or switch modes
+- **Branch and Guard:** Where you are, and whether the branch is protected
+- **Checks to run:** What will be checked, and with which tool
 
-**Your options:**
+**Your options:** the command then asks "Run these pre-flight checks?"
 
-- Type `y` to proceed
-- Type `n` to cancel
-- Type `switch-mode` to use thorough mode instead
+- **Yes - Run all (Recommended)** — Run every check in the plan
+- **Skip lint (faster)** — Run everything except linting
+- **Skip external links (faster)** — Run everything except external link validation
+- **Dry run (show commands only)** — Show the exact commands without running them
 
-**Try it:** Type `y` and press Enter.
+**Try it:** Choose **Yes - Run all**.
 
 ## Step 2: Understanding the Output
 
@@ -96,32 +88,20 @@ After running, you'll see results like this:
 
 ### ✅ Successful Check
 
-```
-╭─ Pre-Flight Check Results ───────────────────╮
-│                                               │
-│ ✓ Code Quality (2.1s)                         │
-│   • markdownlint: 45 files, 0 issues          │
-│   • python linting: 12 files, 0 issues        │
-│                                               │
-│ ✓ Quick Tests (3.4s)                          │
-│   • Unit tests: 203 passed, 0 failed          │
-│                                               │
-│ ✓ Basic Validation (1.8s)                     │
-│   • Config files: valid                       │
-│   • Required files: all present               │
-│                                               │
-├───────────────────────────────────────────────┤
-│ Results: 3/3 checks passed                    │
-│ Issues: 0 warnings, 0 errors                  │
-│ Next steps: Ready to commit ✓                 │
-╰───────────────────────────────────────────────╯
+```text
+  [1/3] Lint... ✅ passed (0 issues)
+  [2/3] Tests... ✅ passed (0 issues)
+  [3/3] Git status... ✅ passed (0 issues)
+
+  Results: 3/3 checks passed
+  Issues: 0 warnings, 0 errors
+  Next steps: Ready to commit
 ```
 
 **What this means:**
 
-- ✓ Green checkmarks = everything passed
+- ✅ Green checkmarks = everything passed
 - Ready to commit safely
-- All checks completed in ~7 seconds
 
 **What to do next:**
 
@@ -133,32 +113,19 @@ git push
 
 ### ❌ Failed Check
 
-```
-╭─ Pre-Flight Check Results ───────────────────╮
-│                                               │
-│ ✓ Code Quality (2.1s)                         │
-│   • markdownlint: 44 files ok, 1 file failed  │
-│   • python linting: 12 files, 0 issues        │
-│                                               │
-│ ✗ Quick Tests (2.8s)                          │
-│   • Unit tests: 202 passed, 1 failed          │
-│     Failed: test_auth_flow (line 45)          │
-│     Error: AssertionError: Expected 200, got 401│
-│                                               │
-│ ✓ Basic Validation (1.8s)                     │
-│   • Config files: valid                       │
-│   • Required files: all present               │
-│                                               │
-├───────────────────────────────────────────────┤
-│ Results: 2/3 checks passed                    │
-│ Issues: 0 warnings, 2 errors                  │
-│ Next steps: Fix errors before committing ✗    │
-╰───────────────────────────────────────────────╯
+```text
+  [1/3] Lint... ❌ failed (1 errors)
+  [2/3] Tests... ❌ failed (1 errors)
+  [3/3] Git status... ✅ passed (0 issues)
+
+  Results: 1/3 checks passed
+  Issues: 0 warnings, 2 errors
+  Next steps: Fix the errors, then run /craft:check again
 ```
 
 **What this means:**
 
-- ✗ Red X = something failed
+- ❌ Red X = something failed
 - 2 errors found (1 markdown issue, 1 test failure)
 - **DO NOT commit** until fixed
 
@@ -169,8 +136,7 @@ git push
    - Run auto-fix: `npx markdownlint-cli2 --fix "**/*.md"`
 
 2. **Fix the test failure:**
-   - Open the test file
-   - Check line 45 (test_auth_flow)
+   - Open the failing test named in the output
    - Fix the assertion or the code being tested
 
 3. **Re-run check:**
@@ -191,31 +157,7 @@ Want to see what will be checked **without** actually running it?
 /craft:check --dry-run
 ```
 
-**Output:**
-
-```
-╭─ Pre-Flight Validation Plan (DRY RUN) ───────╮
-│ Mode: default                                 │
-│ Estimated time: 5-10 seconds                  │
-├───────────────────────────────────────────────┤
-│                                               │
-│ Would run these steps:                        │
-│                                               │
-│ 1. Code Quality (2s)                          │
-│    • markdownlint (24 rules)                  │
-│    • python linting (ruff)                    │
-│                                               │
-│ 2. Quick Tests (3s)                           │
-│    • Unit tests (fast subset, ~200 tests)     │
-│                                               │
-│ 3. Basic Validation (2s)                      │
-│    • Config files                             │
-│    • Required files                           │
-│                                               │
-├───────────────────────────────────────────────┤
-│ DRY RUN - No checks executed                  │
-╰───────────────────────────────────────────────╯
-```
+It shows the same check plan as Step 1, and runs no checks.
 
 **When to use:**
 
@@ -227,7 +169,7 @@ Want to see what will be checked **without** actually running it?
 
 There are 2 modes available:
 
-### Default Mode (Fast - 5-10 seconds)
+### Default Mode (Fast)
 
 ```bash
 /craft:check
@@ -237,14 +179,16 @@ There are 2 modes available:
 
 **What it checks:**
 
-- ✓ Basic code linting
-- ✓ Fast subset of tests
-- ✓ Config file syntax
-- ✓ Required files exist
+- ✓ Linting
+- ✓ Tests
+- ✓ Git status
+- ✓ Docs (if they changed)
+
+It targets under 30 seconds and prints a summary.
 
 **Use for:** Before every commit
 
-### Thorough Mode (Comprehensive - 2-5 minutes)
+### Thorough Mode (Comprehensive)
 
 ```bash
 /craft:check --mode=thorough
@@ -252,12 +196,12 @@ There are 2 modes available:
 
 **What it checks:**
 
-- ✓ All linters with strict rules
-- ✓ Full test suite
-- ✓ Coverage analysis (85%+ threshold)
-- ✓ Broken link detection
-- ✓ Dependency security audit
-- ✓ Build verification
+- ✓ Full lint
+- ✓ Type checks
+- ✓ Security checks
+- ✓ Docs sweep
+
+It targets under 3 minutes.
 
 **Use for:**
 
@@ -270,52 +214,42 @@ There are 2 modes available:
 
 | Feature | Default | Thorough |
 |---------|---------|----------|
-| Time | 5-10s | 2-5 min |
-| Lint rules | Basic | Strict |
-| Tests | Fast subset | Full suite |
-| Coverage | No | Yes (85%+) |
-| Links | No | Yes |
-| Dependencies | No | Yes (security audit) |
-| Build | No | Yes |
+| Target time | Under 30s | Under 3 min |
+| Extra checks | None | Types, security, docs sweep |
 | **Use case** | **Every commit** | **PR/Release** |
+
+### Say What You Are Preparing For
+
+Use `--for` to pick the checks for a specific goal:
+
+```bash
+/craft:check --for commit     # Fast lint, tests, version check, secrets scan
+/craft:check --for pr         # Full lint and tests, coverage, internal links
+/craft:check --for release    # Strictest checks
+/craft:check --for deploy     # Before deploying a docs site
+```
 
 ## Step 5: Skipping Checks
 
-Sometimes you want to skip specific checks.
+After showing the plan, `/craft:check` asks "Run these pre-flight checks?":
 
-### Skip Tests (Docs-Only Changes)
+- **Yes - Run all (Recommended)**
+- **Skip lint (faster)**
+- **Skip external links (faster)**
+- **Dry run (show commands only)**
 
-```bash
-/craft:check --skip=tests
-```
+There is no skip-tests choice.
 
-**Use when:**
+### Run One Check on Its Own
 
-- Only changed documentation
-- Changed README or markdown files
-- No code changes
+To run a single check, use its own command:
 
-**What runs:**
-
-- ✓ Linting
-- ✗ Tests (skipped)
-- ✓ Validation
-
-### Skip Multiple Checks
-
-```bash
-/craft:check --skip=lint,docs
-```
-
-**Available skip options:**
-
-| Flag | Skips | When to use |
-|------|-------|-------------|
-| `--skip=lint` | Code/markdown linting | Already ran linter manually |
-| `--skip=tests` | Test execution | Docs-only changes |
-| `--skip=docs` | Documentation validation | Code-only changes |
-| `--skip=build` | Build verification | Not ready to build yet |
-| `--skip=deps` | Dependency audit | No dependency changes |
+| Command | Runs |
+|---------|------|
+| `/craft:test` | Tests |
+| `/craft:code:lint` | Code linting |
+| `/craft:code:deps-audit` | Dependency security audit |
+| `/folio:docs:lint` | Markdown linting (folio plugin) |
 
 ⚠️ **Warning:** Only skip checks when you're **certain** they're not needed. When in doubt, run all checks.
 
@@ -336,8 +270,6 @@ git commit -m "docs: add new section to README"
 git push
 ```
 
-**Time:** 6-10 seconds total
-
 ### Scenario 2: Before PR
 
 ```bash
@@ -351,8 +283,6 @@ git checkout feature/new-auth
 gh pr create --base dev --title "Add JWT authentication"
 ```
 
-**Time:** 2-5 minutes
-
 ### Scenario 3: Docs-Only Change
 
 ```bash
@@ -360,8 +290,8 @@ gh pr create --base dev --title "Add JWT authentication"
 git status
 # modified: docs/tutorials/new-tutorial.md
 
-# Check (skip tests since no code changed)
-/craft:check --skip=tests
+# Check (or use /folio:docs:lint with the folio plugin)
+/craft:check
 
 # Commit
 git add docs/
@@ -369,18 +299,14 @@ git commit -m "docs: add new tutorial"
 git push
 ```
 
-**Time:** 3-5 seconds
-
 ## Step 7: Troubleshooting
 
 ### Issue 1: "Markdown lint failed"
 
 **Error:**
 
-```
-✗ Code Quality
-  • markdownlint: 1 file failed
-    docs/guide.md:15:1 MD022 Headings should be surrounded by blank lines
+```text
+docs/guide.md:15:1 MD022 Headings should be surrounded by blank lines
 ```
 
 **Solution:**
@@ -397,10 +323,8 @@ npx markdownlint-cli2 --fix "docs/guide.md"
 
 **Error:**
 
-```
-✗ Quick Tests
-  • Unit tests: 1 failed
-    test_api_auth: Expected 200, got 401
+```text
+test_api_auth: Expected 200, got 401
 ```
 
 **Solution:**
@@ -414,13 +338,10 @@ npx markdownlint-cli2 --fix "docs/guide.md"
 
 ### Issue 3: "Coverage below threshold"
 
-**Error (thorough mode only):**
+**Error:**
 
-```
-✗ Coverage Analysis
-  • Current: 82%
-  • Threshold: 85%
-  • Missing coverage in: src/auth.py
+```text
+❌ Coverage is below the threshold
 ```
 
 **Solution:**
@@ -428,12 +349,12 @@ npx markdownlint-cli2 --fix "docs/guide.md"
 ```bash
 # Add tests for uncovered code
 # Then re-run
-/craft:check --mode=thorough
+/craft:check --for pr
 ```
 
 ### Issue 4: "Check takes too long"
 
-**Problem:** Thorough mode takes 5+ minutes
+**Problem:** Thorough mode takes too long
 
 **Solutions:**
 
@@ -441,12 +362,12 @@ npx markdownlint-cli2 --fix "docs/guide.md"
 # Option 1: Use default mode for quick feedback
 /craft:check
 
-# Option 2: Skip heavy checks
-/craft:check --mode=thorough --skip=tests
+# Option 2: Choose "Skip lint" or "Skip external links" at the prompt
+/craft:check --mode=thorough
 
-# Option 3: Run only specific checks later
+# Option 3: Run only one check
 /craft:test              # Just tests
-/folio:docs:check-links      # Just link validation (moved to folio)
+/folio:docs:check        # Link validation (folio plugin)
 ```
 
 ## Step 8: Best Practices
@@ -464,7 +385,7 @@ npx markdownlint-cli2 --fix "docs/guide.md"
 - **Skip checks to save time** (you'll regret it later)
 - **Commit when checks fail** (breaks the build)
 - **Ignore warnings** (they often become errors)
-- **Use --skip unless you're sure** (easy to miss issues)
+- **Choose a skip option unless you're sure** (easy to miss issues)
 
 ### Workflow Integration
 
@@ -520,8 +441,8 @@ Try these exercises to build muscle memory:
 /craft:check --dry-run
 
 # Questions:
-# - How many steps would run?
-# - What's the estimated time?
+# - How many checks would run?
+# - Which tool does each one use?
 ```
 
 ### Exercise 3: Mode Comparison
@@ -539,8 +460,8 @@ Try these exercises to build muscle memory:
 ### Exercise 4: Skip Practice
 
 ```bash
-# Skip tests
-/craft:check --skip=tests
+# Choose "Skip lint (faster)" at the prompt
+/craft:check
 
 # Questions:
 # - Did it run faster?
@@ -568,9 +489,8 @@ You now know how to use `/craft:check`! Here's what to learn next:
 ### Advanced Topics
 
 - **Custom validators:** Add project-specific checks
-- **CI integration:** Use in GitHub Actions
-- **Mode customization:** Configure coverage thresholds
-- **Auto-fix workflows:** Automate common fixes
+- **CI simulation:** Run your CI checks locally with `/craft:ci:local`
+- **Auto-fix:** Fix common failures with `/craft:ci:fix`
 
 ## Quick Reference Card
 
@@ -584,12 +504,11 @@ You now know how to use `/craft:check`! Here's what to learn next:
 /craft:check --dry-run           # Show plan without running
 
 # Mode selection
-/craft:check --mode=default      # Fast (5-10s)
-/craft:check --mode=thorough     # Comprehensive (2-5min)
+/craft:check --mode=default      # Fast
+/craft:check --mode=thorough     # Comprehensive
 
-# Skip checks
-/craft:check --skip=tests        # Skip test execution
-/craft:check --skip=lint,docs    # Skip multiple
+# Pick checks by goal
+/craft:check --for pr            # Checks for opening a PR
 ```
 
 ### Decision Tree
@@ -602,7 +521,7 @@ Before PR?
   → /craft:check --mode=thorough
 
 Docs only?
-  → /craft:check --skip=tests
+  → /craft:check  (or /folio:docs:lint)
 
 Want to preview?
   → /craft:check --dry-run
@@ -615,7 +534,7 @@ Want to preview?
 | Markdown lint failed | `npx markdownlint-cli2 --fix "**/*.md"` |
 | Tests failed | Fix the test or code, re-run check |
 | Coverage too low | Add more tests |
-| Checks too slow | Use --skip or default mode |
+| Checks too slow | Use default mode, or choose a skip option at the prompt |
 
 ---
 

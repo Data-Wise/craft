@@ -55,7 +55,7 @@
 
 Added 2026-08-15, hardened the same day (`SPEC-prose-check-hardening-2026-08-15.md`) —
 [ADR-007](../adr/ADR-007-pattern-scoped-prose-staleness-gating.md),
-[SPEC](../specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md). Check 1 emits `error`
+[SPEC](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md). Check 1 emits `error`
 (promoted 2026-08-15 — see ADR-007's Severity section for the evidence gate);
 check 2 emits `warning`.
 

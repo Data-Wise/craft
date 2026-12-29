@@ -14,6 +14,17 @@ arguments:
     required: false
     default: false
     alias: -n
+  - name: fix
+    description: Auto-fix issues where possible
+    required: false
+    default: false
+  - name: strict
+    description: Treat warnings as errors
+    required: false
+    default: false
+  - name: files
+    description: Only lint files matching this pattern
+    required: false
 ---
 
 # /craft:code:lint - Code Linting

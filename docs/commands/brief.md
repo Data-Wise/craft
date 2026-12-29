@@ -70,7 +70,7 @@ The command reads sources in this order, stopping at the first that gives enough
 ```
 
 ```
-Next step:     git rebase origin/dev && git push --force-with-lease feature/my-feature
+Next step:     git rebase origin/dev && git push --force-with-lease origin feature/my-feature
 Watch out for: push rejected (diverged) → rebase origin/dev first, then --force-with-lease
 Connects to:   craft feature/my-feature
 ```

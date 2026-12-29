@@ -290,7 +290,7 @@ Works with:
 
 - `/craft:ci:detect` - Detect project configuration
 - `/craft:ci:generate` - Generate new workflow
-- `/craft:check ci` - Quick validation
+- `/craft:check` - Quick pre-flight check
 - `/craft:ci:local` - Run CI checks locally
 
 ## See Also

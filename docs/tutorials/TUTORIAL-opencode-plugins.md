@@ -49,7 +49,7 @@ This plugin has no tools, no commands, no configuration. It works silently in th
 | Commit | `git commit` | `git commit -m "msg"` |
 | Merge | `git merge branch` | `git merge --no-edit branch` |
 | Add | `git add -p` | `git add .` |
-| Log | `git log` (pager) | `git log --no-pager -n 20` |
+| Log | `git log` (pager) | `git --no-pager log -n 20` |
 
 #### System
 

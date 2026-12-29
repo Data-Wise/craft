@@ -232,10 +232,8 @@ src/main.py:25:1: W291 Trailing whitespace
 This validator runs automatically:
 
 ```bash
-/craft:check              # Run with default severity
-/craft:check debug        # Show all issues (non-blocking)
-/craft:check optimize     # Auto-fix issues
-/craft:check release      # Strict mode (exit on any error)
+/craft:check               # Run with default severity
+/craft:check --for release # Strict mode (exit on any error)
 ```
 
 ## Hot-Reload Behavior

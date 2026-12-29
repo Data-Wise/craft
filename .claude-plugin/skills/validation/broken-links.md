@@ -111,7 +111,7 @@ validators:
 
 ## See Also
 
-- `/craft:docs:check-links` - Detailed link validation with modes
-- `/craft:docs:lint` - Markdown quality checks
+- `/folio:docs:check` - Detailed link validation (folio plugin)
+- `/folio:docs:lint` - Markdown quality checks (folio plugin)
 - `.linkcheck-ignore` - Document expected broken links
 - `tests/test_craft_plugin.py` - Full test suite

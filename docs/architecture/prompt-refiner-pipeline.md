@@ -88,5 +88,5 @@ vocabulary and ordering constraint live in exactly one place.
 - **Never touches secrets/tokens.**
 - **Deferred flags** (`--target`, `--terse`, `--n`, `--scope`, `--history`):
   investigated 2026-07-01, explicitly rejected for lack of confirmed demand —
-  see [`docs/specs/BRAINSTORM-refine-flags-2026-07-01.md`](../specs/BRAINSTORM-refine-flags-2026-07-01.md).
+  see [`docs/specs/BRAINSTORM-refine-flags-2026-07-01.md`](https://github.com/Data-Wise/craft/blob/main/docs/specs/BRAINSTORM-refine-flags-2026-07-01.md).
   Revisit only if real usage friction shows up.

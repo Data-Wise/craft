@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/craft:check [mode] [--for TARGET]
+/craft:check [mode] [--for TARGET] [--dry-run|-n] [--orch] [--orch-mode MODE] [--context] [--version]
 ```
 
 **Quick examples:**
@@ -16,8 +16,11 @@
 # Most common - quick validation
 /craft:check
 
-# Deep validation before release
+# Deep validation
 /craft:check thorough
+
+# Pre-release validation
+/craft:check --for release
 
 # Pre-PR validation
 /craft:check --for pr
@@ -97,6 +100,11 @@ After execution, a summary is displayed:
 | `--for pr` | Pre-PR checks (+ coverage, merge conflicts, branch status) |
 | `--for release` | Pre-release checks (+ security, docs, changelog, version) |
 | `--for deploy` | Pre-deploy checks (full validation + environment) |
+| `--dry-run` / `-n` | Preview the checks without running them |
+| `--orch` | Enable orchestration mode |
+| `--orch-mode MODE` | Orchestration mode: `default`, `debug`, `optimize`, or `release` |
+| `--context` | Output the session context header only (no checks) |
+| `--version` | Run the version sync validator only |
 
 ---
 
@@ -122,15 +130,12 @@ After execution, a summary is displayed:
 
 ### Mode-Specific Check Depth (NEW)
 
-The check depth varies by mode:
+| | default | thorough |
+|-------|---------|---------|
+| Behavior | Fast path, fail-fast, summary output | Full lint, types, security, and docs sweep |
+| Time budget | < 30s | < 180s |
 
-| Check | default | debug | release |
-|-------|---------|-------|---------|
-| Unit tests | Quick (fail-fast) | Verbose (all output) | Full + coverage report |
-| Markdown lint | Changed files only | All files | All files + strict rules |
-| Link validation | Skip external | Internal links only | All links (internal + external) |
-| Version sync | Basic check | Show all version refs | Full audit with diff |
-| Git status | Summary | Detailed | Full diff + ahead/behind |
+For release-level strictness, run `/craft:check --for release`.
 
 ---
 
@@ -158,7 +163,7 @@ The check depth varies by mode:
 ### Thorough Mode
 
 ```bash
-# Full validation before release
+# Full validation
 /craft:check thorough
 
 # Runs: lint (all rules), tests (full), types, security, docs
@@ -191,13 +196,13 @@ The `--for` flag adjusts which checks run based on context:
 
 | Check | `--for commit` | `--for pr` | `--for release` | `--for deploy` |
 |-------|---------------|-----------|----------------|---------------|
-| Git status | Clean tree | Ahead of base | Tag exists | Clean + tagged |
+| Git status | Clean tree | Ahead of base | Clean tree | Clean + tagged |
 | Lint | Changed files | All files | All + strict | All + strict |
 | Tests | Fast (fail-fast) | Full suite | Full + coverage | Full + coverage |
 | Type check | Skip | Run | Run | Run |
-| Security | Skip | Advisory | Full audit | Full audit |
+| Security | Secrets scan | Advisory | Full audit | Full audit |
 | Links | Skip | Internal | All links | All links |
-| Version sync | Skip | Check | Full audit | Full audit |
+| Version sync | Basic | Check | Full audit | Full audit |
 | Merge conflicts | Skip | Detect | N/A | N/A |
 | Coverage threshold | Skip | 80% min | 90% min | 90% min |
 
