@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.8.2 updates the bundled MCP SDK to 1.32.2 and condenses the Codex AGENTS.md contract; v4.8.1 improved Codex restore context, triage, and optional session naming, and repaired retained dependency checks. See NEWS.md for release-by-release highlights.">
+        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.9.0 loads the nested skills that were never found before, reports leftover stashes, and offers a branch for deletion only when its work is proven to be in the base branch. See NEWS.md for release-by-release highlights.">
       
       
       
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -249,7 +249,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../guide/getting-started/" class="md-tabs__link">
+        <a href="../../tutorials/" class="md-tabs__link">
           
   
   
@@ -315,7 +315,7 @@
           
   
   
-  Reference & Architecture
+  🏗️ Reference & Architecture
 
         </a>
       </li>
@@ -331,11 +331,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../guide/documentation-quality-development/" class="md-tabs__link">
+        <a href="../../CI-TEMPLATES/" class="md-tabs__link">
           
   
   
-  For Contributors
+  🛠️ For Contributors
 
         </a>
       </li>
@@ -520,6 +520,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First 10 Minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Command Beginner Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart Routing Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ADHD-QUICK-START/" class="md-nav__link">
         
   
@@ -653,34 +737,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RUNBOOK-v4-release-rollback/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    v4 Release Rollback Runbook
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -745,6 +801,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/getting-started/" class="md-nav__link">
         
   
@@ -784,10 +868,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
         
           
-          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -805,12 +889,182 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     What's New
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NEWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VERSION-HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes v2.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code 2.1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude Code 2.1
   
 
           </label>
@@ -984,34 +1238,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guide/claude-code-2.1-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claude Code 2.1 Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1038,10 +1264,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
         
           
-          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
             
   
   
@@ -1059,8 +1285,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1320,10 +1546,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
         
           
-          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
             
   
   
@@ -1341,8 +1567,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2675,90 +2901,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Your First 10 Minutes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Check Command Beginner Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Smart Routing Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../tutorials/TUTORIAL-refine-flag/" class="md-nav__link">
         
   
@@ -2878,7 +3020,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Tutorial
+    Orch Drive Tutorial
   
 
     
@@ -2906,7 +3048,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Help
+    Orch Drive Help
   
 
     
@@ -2934,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Tutorial
+    Orch Workflow Tutorial
   
 
     
@@ -2962,7 +3104,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Help
+    Orch Workflow Help
   
 
     
@@ -2990,7 +3132,7 @@
   <span class="md-ellipsis">
     
   
-    Done Optimization Tutorial
+    Finish Optimization Tutorial
   
 
     
@@ -3106,10 +3248,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_63" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_60" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_63" id="__nav_2_4_63_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6_60" id="__nav_2_6_60_label" tabindex="0">
             
   
   
@@ -3127,8 +3269,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_63_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_63">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_60_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6_60">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3300,7 +3442,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Pipeline Guide
+    Orch Pipeline Guide
   
 
     
@@ -3629,34 +3771,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../guide/dependency-management-advanced/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dependency Management Advanced
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../ACCESSIBILITY/" class="md-nav__link">
         
   
@@ -3704,10 +3818,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
         
           
-          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
             
   
   
@@ -3725,8 +3839,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4042,10 +4156,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -4063,8 +4177,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4620,7 +4734,7 @@
   <span class="md-ellipsis">
     
   
-    git:guard Tutorial
+    Guard Management Tutorial
   
 
     
@@ -5058,26 +5172,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#git-commands-0" class="md-nav__link">
+  <a href="#git-commands-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Git Commands (0)
+        Git Commands (1)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Git Commands (1)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#craftgitissue-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craft:git:issue-check
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#ci-commands-3" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#other-git-tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CI Commands (3)
+        Other git tasks
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="CI Commands (3)">
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ci-commands-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI Commands (8)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CI Commands (8)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5085,6 +5227,17 @@
     <span class="md-ellipsis">
       
         /craftdetect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#craftfix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftfix
       
     </span>
   </a>
@@ -5103,10 +5256,54 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#craftlocal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftlocal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#craftstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftstatus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crafttriage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /crafttriage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#craftvalidate" class="md-nav__link">
     <span class="md-ellipsis">
       
         /craftvalidate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#craftwatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftwatch
       
     </span>
   </a>
@@ -5170,34 +5367,6 @@
     
   
     Distribution
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning
   
 
     
@@ -5920,34 +6089,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../code/sync-features/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:code:sync-features
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../test/" class="md-nav__link">
         
   
@@ -6536,62 +6677,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../orch/drive/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:drive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../orch/workflow/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:workflow
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../plan/" class="md-nav__link">
         
   
@@ -6599,7 +6684,7 @@
   <span class="md-ellipsis">
     
   
-    Planning
+    /craft:plan
   
 
     
@@ -6684,6 +6769,62 @@
     
   
     /craft:smart-help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:refine
   
 
     
@@ -7949,7 +8090,7 @@
   <span class="md-ellipsis">
     
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
     
@@ -7965,7 +8106,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
           </label>
@@ -8313,118 +8454,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../NEWS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CHANGELOG/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../VERSION-HISTORY/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Version History
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release Notes v2.8.0
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -8437,10 +8466,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_17" id="__nav_5_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -8458,8 +8487,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_17">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9008,90 +9037,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/COMMAND-EXAMPLES/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/COMMAND-PARAMETERS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/ERROR-SCENARIOS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Scenarios
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/SKILL-STANDARDS/" class="md-nav__link">
         
   
@@ -9139,10 +9084,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14" >
         
           
-          <label class="md-nav__link" for="__nav_5_18" id="__nav_5_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14" id="__nav_5_14_label" tabindex="0">
             
   
   
@@ -9160,8 +9105,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9245,10 +9190,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_18_3" id="__nav_5_18_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14_3" id="__nav_5_14_3_label" tabindex="0">
             
   
   
@@ -9266,8 +9211,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_18_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_14_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9311,84 +9256,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_18_3_2" id="__nav_5_18_3_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_18_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorial Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../../tutorials/dependency-management-getting-started/" class="md-nav__link">
         
@@ -9411,14 +9278,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -9433,7 +9292,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Demo Dependency Scripts: API
   
 
     
@@ -9461,35 +9320,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture Diagrams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../DEVELOPER-GUIDE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer Guide
+    Demo Dependency Scripts: Architecture
   
 
     
@@ -9537,10 +9368,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_15" >
         
           
-          <label class="md-nav__link" for="__nav_5_19" id="__nav_5_19_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_15" id="__nav_5_15_label" tabindex="0">
             
   
   
@@ -9558,8 +9389,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_19">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9668,7 +9499,7 @@
   <span class="md-ellipsis">
     
   
-    For Contributors
+    🛠️ For Contributors
   
 
     
@@ -9684,39 +9515,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    For Contributors
+    🛠️ For Contributors
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guide/documentation-quality-development/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation Quality Development
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
             
               
                 
@@ -9733,34 +9536,6 @@
     
   
     CI/CD Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CI-DETECTION-ROLLOUT/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI Detection Rollout
   
 
     
@@ -9820,10 +9595,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
             
   
   
@@ -9841,8 +9616,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9999,34 +9774,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../internal/GROUNDING-craft/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Session Grounding Prompt
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../internal/TOKEN-EFFICIENCY-craft/" class="md-nav__link">
         
   
@@ -10156,26 +9903,54 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#git-commands-0" class="md-nav__link">
+  <a href="#git-commands-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Git Commands (0)
+        Git Commands (1)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Git Commands (1)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#craftgitissue-check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craft:git:issue-check
       
     </span>
   </a>
   
 </li>
-      
-        <li class="md-nav__item">
-  <a href="#ci-commands-3" class="md-nav__link">
+        
+          <li class="md-nav__item">
+  <a href="#other-git-tasks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CI Commands (3)
+        Other git tasks
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="CI Commands (3)">
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#ci-commands-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI Commands (8)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="CI Commands (8)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -10183,6 +9958,17 @@
     <span class="md-ellipsis">
       
         /craftdetect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#craftfix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftfix
       
     </span>
   </a>
@@ -10201,10 +9987,54 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#craftlocal" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftlocal
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#craftstatus" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftstatus
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#crafttriage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /crafttriage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#craftvalidate" class="md-nav__link">
     <span class="md-ellipsis">
       
         /craftvalidate
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#craftwatch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        /craftwatch
       
     </span>
   </a>
@@ -10244,10 +10074,10 @@
 <h1 id="git-ci-commands">Git &amp; CI Commands<a class="headerlink" href="#git-ci-commands" title="Permanent link">&para;</a></h1>
 <p>Version control and continuous integration.</p>
 <blockquote>
-<p><strong>Note (2026-07 v4 consolidation):</strong> All git commands — worktree, sync, recap,
-init, branch protection, guard management, status, cleanup, and quick-branch
-creation — were folded into the <code>dev/git</code> skill; there are no longer separate
-slash commands under <code>/craft:git:*</code>. Ask naturally ("create a worktree for
+<p><strong>Note (2026-07 v4 consolidation):</strong> Worktree, sync, recap, init, branch
+protection, guard management, status, cleanup, and quick-branch creation were
+folded into the <code>dev/git</code> skill. The one remaining slash command under
+<code>/craft:git:*</code> is <code>/craft:git:issue-check</code>. For the rest, ask naturally ("create a worktree for
 feature-auth", "protect this branch", "check guard status", "clean up merged
 branches") or see
 <a href="https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/SKILL.md"><code>skills/dev/git/SKILL.md</code></a>
@@ -10312,28 +10142,74 @@ directly.</p>
 <td>Validate existing CI config</td>
 <td><code>/craft:ci:validate</code></td>
 </tr>
+<tr>
+<td>Run CI checks before pushing</td>
+<td><code>/craft:ci:local</code></td>
+</tr>
+<tr>
+<td>See CI status across repos</td>
+<td><code>/craft:ci:status</code></td>
+</tr>
+<tr>
+<td>Wait for a CI run to finish</td>
+<td><code>/craft:ci:watch</code></td>
+</tr>
+<tr>
+<td>Find out why a check failed</td>
+<td><code>/craft:ci:triage</code></td>
+</tr>
+<tr>
+<td>Fix a CI failure</td>
+<td><code>/craft:ci:fix</code></td>
+</tr>
 </tbody>
 </table>
 <hr />
-<h2 id="git-commands-0">Git Commands (0)<a class="headerlink" href="#git-commands-0" title="Permanent link">&para;</a></h2>
+<h2 id="git-commands-1">Git Commands (1)<a class="headerlink" href="#git-commands-1" title="Permanent link">&para;</a></h2>
+<h3 id="craftgitissue-check">/craft:git:issue-check<a class="headerlink" href="#craftgitissue-check" title="Permanent link">&para;</a></h3>
+<p>Verify a GitHub issue's premise (cited files, commands, acceptance criteria) before acting on it</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/craft:git:issue-check<span class="w"> </span><span class="m">199</span>
+</span></code></pre></div>
+<p>See <a href="issue-check/">the command page</a>.</p>
+<h3 id="other-git-tasks">Other git tasks<a class="headerlink" href="#other-git-tasks" title="Permanent link">&para;</a></h3>
 <p>Worktree, sync, recap, init, protect, unprotect, status, clean, branch, and
 guard were all folded into the <code>dev/git</code> skill (2026-07 v4 consolidation) —
 ask naturally ("create a worktree for feature-auth", "protect this branch",
 "unprotect for a merge conflict", "check guard status", "clean up merged
 branches", "create feature branch x") or see
 <a href="https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/SKILL.md"><code>skills/dev/git/SKILL.md</code></a>.</p>
-<h2 id="ci-commands-3">CI Commands (3)<a class="headerlink" href="#ci-commands-3" title="Permanent link">&para;</a></h2>
+<h2 id="ci-commands-8">CI Commands (8)<a class="headerlink" href="#ci-commands-8" title="Permanent link">&para;</a></h2>
 <h3 id="craftdetect">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />detect<a class="headerlink" href="#craftdetect" title="Permanent link">&para;</a></h3>
 <p>Smart detection of project type, build tools, and CI requirements</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/craft:ci:detect
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/craft:ci:detect
+</span></code></pre></div>
+<h3 id="craftfix">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />fix<a class="headerlink" href="#craftfix" title="Permanent link">&para;</a></h3>
+<p>Fix CI failures</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/craft:ci:fix
 </span></code></pre></div>
 <h3 id="craftgenerate">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />generate<a class="headerlink" href="#craftgenerate" title="Permanent link">&para;</a></h3>
 <p>Generate GitHub Actions workflow from detection</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/craft:ci:generate
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/craft:ci:generate
+</span></code></pre></div>
+<h3 id="craftlocal">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />local<a class="headerlink" href="#craftlocal" title="Permanent link">&para;</a></h3>
+<p>Run CI checks locally before pushing (lint, test, coverage, security)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/craft:ci:local
+</span></code></pre></div>
+<h3 id="craftstatus">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />status<a class="headerlink" href="#craftstatus" title="Permanent link">&para;</a></h3>
+<p>Cross-repo CI status dashboard showing all workflow runs</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>/craft:ci:status
+</span></code></pre></div>
+<h3 id="crafttriage">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />triage<a class="headerlink" href="#crafttriage" title="Permanent link">&para;</a></h3>
+<p>Classify a failing check as caused by the diff or as pre-existing/infra, and recommend the next step</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>/craft:ci:triage
 </span></code></pre></div>
 <h3 id="craftvalidate">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />validate<a class="headerlink" href="#craftvalidate" title="Permanent link">&para;</a></h3>
 <p>Validate existing CI workflow against project configuration</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/craft:ci:validate
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>/craft:ci:validate
+</span></code></pre></div>
+<h3 id="craftwatch">/craft<img alt="🇨🇮" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f1e8-1f1ee.svg" title=":ci:" />watch<a class="headerlink" href="#craftwatch" title="Permanent link">&para;</a></h3>
+<p>Poll a CI run to completion, then route the next action (merge if green, triage if red)</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>/craft:ci:watch
 </span></code></pre></div>
 
 
@@ -10393,7 +10269,7 @@ branches", "create feature branch x") or see
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-init.js"></script>
       

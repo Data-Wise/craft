@@ -1,5 +1,5 @@
 # VHS Tape for Site Creation Workflow
-# Demonstrates /folio:site:build command
+# Demonstrates asking folio's site-management skill for a new site
 
 Output docs/gifs/workflow-02-site-creation.gif
 
@@ -25,10 +25,10 @@ Sleep 500ms
 Enter
 Sleep 1s
 
-Type "# Create site with ADHD-friendly preset"
+Type "# Create site with ADHD-friendly theme"
 Sleep 500ms
 Enter
-Type "/folio:site:build --preset adhd-focus --quick"
+Type "create a docs site with an ADHD-friendly theme"
 Sleep 500ms
 Enter
 Sleep 2s
@@ -48,7 +48,7 @@ Enter
 Type "│                                                             │"
 Sleep 100ms
 Enter
-Type "│ Preset: adhd-focus                                          │"
+Type "│ Style: ADHD-friendly                                        │"
 Sleep 100ms
 Enter
 Type "│ Framework: MkDocs Material                                  │"

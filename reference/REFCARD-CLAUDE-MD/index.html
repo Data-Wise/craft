@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.8.2 updates the bundled MCP SDK to 1.32.2 and condenses the Codex AGENTS.md contract; v4.8.1 improved Codex restore context, triage, and optional session naming, and repaired retained dependency checks. See NEWS.md for release-by-release highlights.">
+        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.9.0 loads the nested skills that were never found before, reports leftover stashes, and offers a branch for deletion only when its work is proven to be in the base branch. See NEWS.md for release-by-release highlights.">
       
       
       
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -249,7 +249,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../guide/getting-started/" class="md-tabs__link">
+        <a href="../../tutorials/" class="md-tabs__link">
           
   
   
@@ -315,7 +315,7 @@
           
   
   
-  Reference & Architecture
+  🏗️ Reference & Architecture
 
         </a>
       </li>
@@ -331,11 +331,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../guide/documentation-quality-development/" class="md-tabs__link">
+        <a href="../../CI-TEMPLATES/" class="md-tabs__link">
           
   
   
-  For Contributors
+  🛠️ For Contributors
 
         </a>
       </li>
@@ -520,6 +520,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First 10 Minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Command Beginner Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart Routing Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ADHD-QUICK-START/" class="md-nav__link">
         
   
@@ -653,34 +737,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RUNBOOK-v4-release-rollback/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    v4 Release Rollback Runbook
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -745,6 +801,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/getting-started/" class="md-nav__link">
         
   
@@ -784,10 +868,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
         
           
-          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -805,12 +889,182 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     What's New
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NEWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VERSION-HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes v2.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code 2.1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude Code 2.1
   
 
           </label>
@@ -984,34 +1238,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guide/claude-code-2.1-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claude Code 2.1 Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1038,10 +1264,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
         
           
-          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
             
   
   
@@ -1059,8 +1285,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1320,10 +1546,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
         
           
-          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
             
   
   
@@ -1341,8 +1567,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2675,90 +2901,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Your First 10 Minutes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Check Command Beginner Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Smart Routing Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../tutorials/TUTORIAL-refine-flag/" class="md-nav__link">
         
   
@@ -2878,7 +3020,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Tutorial
+    Orch Drive Tutorial
   
 
     
@@ -2906,7 +3048,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Help
+    Orch Drive Help
   
 
     
@@ -2934,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Tutorial
+    Orch Workflow Tutorial
   
 
     
@@ -2962,7 +3104,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Help
+    Orch Workflow Help
   
 
     
@@ -2990,7 +3132,7 @@
   <span class="md-ellipsis">
     
   
-    Done Optimization Tutorial
+    Finish Optimization Tutorial
   
 
     
@@ -3106,10 +3248,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_63" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_60" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_63" id="__nav_2_4_63_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6_60" id="__nav_2_6_60_label" tabindex="0">
             
   
   
@@ -3127,8 +3269,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_63_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_63">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_60_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6_60">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3300,7 +3442,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Pipeline Guide
+    Orch Pipeline Guide
   
 
     
@@ -3629,34 +3771,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../guide/dependency-management-advanced/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dependency Management Advanced
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../ACCESSIBILITY/" class="md-nav__link">
         
   
@@ -3704,10 +3818,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
         
           
-          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
             
   
   
@@ -3725,8 +3839,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4042,10 +4156,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -4063,8 +4177,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4620,7 +4734,7 @@
   <span class="md-ellipsis">
     
   
-    git:guard Tutorial
+    Guard Management Tutorial
   
 
     
@@ -5044,34 +5158,6 @@
     
   
     Distribution
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning
   
 
     
@@ -5794,34 +5880,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/code/sync-features/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:code:sync-features
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/test/" class="md-nav__link">
         
   
@@ -6410,62 +6468,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/orch/drive/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:drive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/orch/workflow/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:workflow
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/plan/" class="md-nav__link">
         
   
@@ -6473,7 +6475,7 @@
   <span class="md-ellipsis">
     
   
-    Planning
+    /craft:plan
   
 
     
@@ -6558,6 +6560,62 @@
     
   
     /craft:smart-help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:refine
   
 
     
@@ -7828,7 +7886,7 @@
   <span class="md-ellipsis">
     
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
     
@@ -7844,7 +7902,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
           </label>
@@ -8190,118 +8248,6 @@
                 
   
   
-  
-  
-    <li class="md-nav__item">
-      <a href="../../NEWS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CHANGELOG/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../VERSION-HISTORY/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Version History
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release Notes v2.8.0
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
     
   
   
@@ -8318,10 +8264,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_17" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" checked>
         
           
-          <label class="md-nav__link" for="__nav_5_17" id="__nav_5_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -8339,8 +8285,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_17_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_5_17">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -8557,10 +8503,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#command-summary" class="md-nav__link">
+  <a href="#summary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Command Summary
+        Summary
       
     </span>
   </a>
@@ -8652,38 +8598,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-gets-updated" class="md-nav__link">
+  <a href="#phases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What Gets Updated
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation-part-of-sync" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation (part of sync)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Validation (part of sync)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#basic-usage_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Basic Usage
+        Phases
       
     </span>
   </a>
@@ -8718,67 +8636,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#auto-fix-part-of-sync-fix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Auto-Fix (part of sync --fix)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Auto-Fix (part of sync --fix)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#basic-usage_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Basic Usage
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#auto-fixable-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Auto-Fixable Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#manual-only-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manual-Only Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#output-format_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Output Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#edit-section-editing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8791,21 +8648,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-usage_4" class="md-nav__link">
+  <a href="#basic-usage_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Basic Usage
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#section-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Section Operations
       
     </span>
   </a>
@@ -8817,6 +8663,17 @@
     <span class="md-ellipsis">
       
         Interactive Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editors
       
     </span>
   </a>
@@ -8841,10 +8698,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#new-project-setup-5-min" class="md-nav__link">
+  <a href="#new-project-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        New Project Setup (5 min)
+        New Project Setup
       
     </span>
   </a>
@@ -8852,10 +8709,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#weekly-maintenance-3-min" class="md-nav__link">
+  <a href="#weekly-maintenance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Weekly Maintenance (3 min)
+        Weekly Maintenance
       
     </span>
   </a>
@@ -8863,21 +8720,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#pre-release-validation-2-min" class="md-nav__link">
+  <a href="#pre-release" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Release Validation (2 min)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#quick-section-update-2-min" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Section Update (2 min)
+        Pre-Release
       
     </span>
   </a>
@@ -8890,52 +8736,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#flags-options" class="md-nav__link">
+  <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Flags &amp; Options
+        Options
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Flags &amp; Options">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#common-flags" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Flags
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#template-selection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Template Selection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#section-scope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Section Scope
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -8947,34 +8754,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Project Type Detection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#detection-priority" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Detection Priority
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#override-detection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Override Detection
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9055,7 +8834,7 @@
   <a href="#with-craftcheck" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With craft:check
+        With /craft:check
       
     </span>
   </a>
@@ -9063,10 +8842,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#with-craftgitworktree" class="md-nav__link">
+  <a href="#with-worktrees" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With craft:git:worktree
+        With worktrees
       
     </span>
   </a>
@@ -9077,7 +8856,7 @@
   <a href="#with-craftdocsupdate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With craft:docs:update
+        With /craft:docs:update
       
     </span>
   </a>
@@ -9097,45 +8876,6 @@
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#keyboard-shortcuts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keyboard Shortcuts
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Keyboard Shortcuts">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#in-ia-writer-default-editor" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        In iA Writer (Default Editor)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#alternative-editors" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Alternative Editors
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -9541,90 +9281,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../COMMAND-EXAMPLES/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../COMMAND-PARAMETERS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ERROR-SCENARIOS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Scenarios
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../SKILL-STANDARDS/" class="md-nav__link">
         
   
@@ -9672,10 +9328,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14" >
         
           
-          <label class="md-nav__link" for="__nav_5_18" id="__nav_5_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14" id="__nav_5_14_label" tabindex="0">
             
   
   
@@ -9693,8 +9349,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9778,10 +9434,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_18_3" id="__nav_5_18_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14_3" id="__nav_5_14_3_label" tabindex="0">
             
   
   
@@ -9799,8 +9455,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_18_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_14_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9844,84 +9500,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_18_3_2" id="__nav_5_18_3_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_18_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorial Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../../tutorials/dependency-management-getting-started/" class="md-nav__link">
         
@@ -9944,14 +9522,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -9966,7 +9536,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Demo Dependency Scripts: API
   
 
     
@@ -9994,35 +9564,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture Diagrams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../DEVELOPER-GUIDE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer Guide
+    Demo Dependency Scripts: Architecture
   
 
     
@@ -10070,10 +9612,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_15" >
         
           
-          <label class="md-nav__link" for="__nav_5_19" id="__nav_5_19_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_15" id="__nav_5_15_label" tabindex="0">
             
   
   
@@ -10091,8 +9633,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_19">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10201,7 +9743,7 @@
   <span class="md-ellipsis">
     
   
-    For Contributors
+    🛠️ For Contributors
   
 
     
@@ -10217,39 +9759,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    For Contributors
+    🛠️ For Contributors
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guide/documentation-quality-development/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation Quality Development
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
             
               
                 
@@ -10266,34 +9780,6 @@
     
   
     CI/CD Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CI-DETECTION-ROLLOUT/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI Detection Rollout
   
 
     
@@ -10353,10 +9839,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
             
   
   
@@ -10374,8 +9860,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10532,34 +10018,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../internal/GROUNDING-craft/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Session Grounding Prompt
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../internal/TOKEN-EFFICIENCY-craft/" class="md-nav__link">
         
   
@@ -10678,10 +10136,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#command-summary" class="md-nav__link">
+  <a href="#summary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Command Summary
+        Summary
       
     </span>
   </a>
@@ -10773,38 +10231,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-gets-updated" class="md-nav__link">
+  <a href="#phases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What Gets Updated
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#validation-part-of-sync" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Validation (part of sync)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Validation (part of sync)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#basic-usage_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Basic Usage
+        Phases
       
     </span>
   </a>
@@ -10839,67 +10269,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#auto-fix-part-of-sync-fix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Auto-Fix (part of sync --fix)
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Auto-Fix (part of sync --fix)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#basic-usage_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Basic Usage
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#auto-fixable-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Auto-Fixable Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#manual-only-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Manual-Only Issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#output-format_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Output Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#edit-section-editing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10912,21 +10281,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#basic-usage_4" class="md-nav__link">
+  <a href="#basic-usage_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Basic Usage
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#section-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Section Operations
       
     </span>
   </a>
@@ -10938,6 +10296,17 @@
     <span class="md-ellipsis">
       
         Interactive Flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#editors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Editors
       
     </span>
   </a>
@@ -10962,10 +10331,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#new-project-setup-5-min" class="md-nav__link">
+  <a href="#new-project-setup" class="md-nav__link">
     <span class="md-ellipsis">
       
-        New Project Setup (5 min)
+        New Project Setup
       
     </span>
   </a>
@@ -10973,10 +10342,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#weekly-maintenance-3-min" class="md-nav__link">
+  <a href="#weekly-maintenance" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Weekly Maintenance (3 min)
+        Weekly Maintenance
       
     </span>
   </a>
@@ -10984,21 +10353,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#pre-release-validation-2-min" class="md-nav__link">
+  <a href="#pre-release" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-Release Validation (2 min)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#quick-section-update-2-min" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Quick Section Update (2 min)
+        Pre-Release
       
     </span>
   </a>
@@ -11011,52 +10369,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#flags-options" class="md-nav__link">
+  <a href="#options" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Flags &amp; Options
+        Options
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Flags &amp; Options">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#common-flags" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Common Flags
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#template-selection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Template Selection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#section-scope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Section Scope
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -11068,34 +10387,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Project Type Detection">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#detection-priority" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Detection Priority
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#override-detection" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Override Detection
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -11176,7 +10467,7 @@
   <a href="#with-craftcheck" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With craft:check
+        With /craft:check
       
     </span>
   </a>
@@ -11184,10 +10475,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#with-craftgitworktree" class="md-nav__link">
+  <a href="#with-worktrees" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With craft:git:worktree
+        With worktrees
       
     </span>
   </a>
@@ -11198,7 +10489,7 @@
   <a href="#with-craftdocsupdate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        With craft:docs:update
+        With /craft:docs:update
       
     </span>
   </a>
@@ -11218,45 +10509,6 @@
       
     </span>
   </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#keyboard-shortcuts" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Keyboard Shortcuts
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Keyboard Shortcuts">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#in-ia-writer-default-editor" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        In iA Writer (Default Editor)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#alternative-editors" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Alternative Editors
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -11309,81 +10561,73 @@
 
 <h1 id="quick-reference-claudemd-commands">Quick Reference: CLAUDE.md Commands<a class="headerlink" href="#quick-reference-claudemd-commands" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Fast lookup</strong> for claude-md command syntax and common workflows.</p>
-<p><strong>Note (2026-07 v4 consolidation):</strong> <code>/craft:docs:claude-md:init</code>, <code>:sync</code>, and <code>:edit</code> were folded into the <code>claude-md-lifecycle</code> skill — none of the <code>/craft:docs:claude-md:*</code> commands below exist anymore. Replace any example on this page with a natural request (e.g. "create CLAUDE.md", "sync CLAUDE.md", "edit the CLAUDE.md testing section") and the skill runs the equivalent steps. The concepts and pipeline stages below are still accurate. See <a href="https://github.com/Data-Wise/craft/blob/dev/skills/docs/claude-md/SKILL.md"><code>skills/docs/claude-md/SKILL.md</code></a> for the current reference.</p>
+<p><strong>Fast lookup</strong> for creating, syncing, and editing <code>CLAUDE.md</code>.</p>
+<p><strong>Note (2026-07 v4 consolidation):</strong> <code>/craft:docs:claude-md:init</code>, <code>:sync</code>, and <code>:edit</code> were folded into the <code>claude-md-lifecycle</code> skill, so there are no slash commands. Ask in plain words ("create a CLAUDE.md", "sync CLAUDE.md", "edit CLAUDE.md"). See <a href="https://github.com/Data-Wise/craft/blob/dev/skills/docs/claude-md/SKILL.md"><code>skills/docs/claude-md/SKILL.md</code></a> for the full reference.</p>
 </blockquote>
-<p><strong>3 Commands</strong> · <strong>3 Templates</strong> · <strong>Show Steps First Pattern</strong></p>
-<blockquote>
-<p><strong>Note (v2.12.0):</strong> Commands consolidated. <code>scaffold</code> -&gt; <code>init</code>, <code>update</code>/<code>audit</code>/<code>fix</code> -&gt; <code>sync</code>. Old names work as aliases until v2.13.0.</p>
-</blockquote>
+<p><strong>3 Phases</strong> · <strong>3 Templates</strong> · <strong>Show Steps First Pattern</strong></p>
 <hr />
-<h2 id="command-summary">Command Summary<a class="headerlink" href="#command-summary" title="Permanent link">&para;</a></h2>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Command</th>
+<th>Ask</th>
 <th>Purpose</th>
-<th>Interactive</th>
-<th>Time</th>
+<th>Options</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>init</code></td>
-<td>Create from template</td>
-<td>Yes</td>
-<td>~2 min</td>
+<td>"create a CLAUDE.md"</td>
+<td>Create from a template</td>
+<td><code>--type</code>, <code>--force</code>, <code>--dry-run</code>, <code>--global</code></td>
 </tr>
 <tr>
-<td><code>sync</code></td>
-<td>Unified sync pipeline (validate + update + fix)</td>
-<td>Yes</td>
-<td>~1 min</td>
+<td>"sync CLAUDE.md"</td>
+<td>Update metrics, audit, fix, optimize</td>
+<td><code>--fix</code>, <code>--optimize</code>, <code>--section</code>, <code>--dry-run</code>, <code>--global</code></td>
 </tr>
 <tr>
-<td><code>edit</code></td>
-<td>Section editing</td>
-<td>Yes</td>
-<td>~2 min</td>
+<td>"edit CLAUDE.md"</td>
+<td>Edit sections in your editor</td>
+<td><code>--section</code>, <code>--editor</code>, <code>--optimize</code>, <code>--no-hints</code>, <code>--no-validate</code>, <code>--global</code></td>
 </tr>
 </tbody>
 </table>
+<p>Add an option to the request, for example "sync CLAUDE.md --fix".</p>
 <hr />
 <h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># New project - create CLAUDE.md</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>/craft:docs:claude-md:init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a># New project - create CLAUDE.md
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>"create a CLAUDE.md"
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Existing project - sync and validate</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>/craft:docs:claude-md:sync
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a># Existing project - update metrics and audit
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>"sync CLAUDE.md"
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Sync with auto-fix</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a># Sync with auto-fix
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>"sync CLAUDE.md --fix"
 </span></code></pre></div>
 <hr />
 <h2 id="init-create-from-template">init - Create from Template<a class="headerlink" href="#init-create-from-template" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>Renamed from <code>scaffold</code> in v2.12.0. The <code>scaffold</code> alias works until v2.13.0.</p>
-</blockquote>
 <h3 id="basic-usage">Basic Usage<a class="headerlink" href="#basic-usage" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Auto-detect project type</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/craft:docs:claude-md:init
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># Auto-detect project type
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>"create a CLAUDE.md"
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="c1"># Force specific template</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>/craft:docs:claude-md:init<span class="w"> </span>--template<span class="o">=</span>plugin
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>/craft:docs:claude-md:init<span class="w"> </span>--template<span class="o">=</span>teaching
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>/craft:docs:claude-md:init<span class="w"> </span>--template<span class="o">=</span>r-package
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a># Force a specific project type
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>"create a CLAUDE.md --type plugin"
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>"create a CLAUDE.md --type teaching"
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>"create a CLAUDE.md --type r-package"
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Overwrite existing</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>/craft:docs:claude-md:init<span class="w"> </span>--force
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a># Overwrite existing
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>"create a CLAUDE.md --force"
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
-</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="c1"># Preview without creating</span>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>/craft:docs:claude-md:init<span class="w"> </span>--dry-run
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a># Preview without creating
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>"create a CLAUDE.md --dry-run"
 </span></code></pre></div>
+<p>If <code>CLAUDE.md</code> already exists and <code>--force</code> is not set, the skill points you to sync instead.</p>
 <h3 id="templates">Templates<a class="headerlink" href="#templates" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Template</th>
+<th>Type</th>
 <th>For</th>
 <th>Auto-Detected When</th>
 </tr>
@@ -11402,7 +10646,7 @@
 <tr>
 <td><code>r-package</code></td>
 <td>R packages</td>
-<td><code>DESCRIPTION</code> + <code>NAMESPACE</code> exist</td>
+<td><code>DESCRIPTION</code> exists</td>
 </tr>
 </tbody>
 </table>
@@ -11414,13 +10658,13 @@
 <li>Repository URL from git remote</li>
 <li>Documentation URL from <code>plugin.json</code></li>
 </ul>
-<p><strong>Teaching template (12 variables):</strong></p>
+<p><strong>Teaching template (21 variables):</strong></p>
 <ul>
 <li>Course name/code from <code>course.yml</code></li>
 <li>Semester, instructor from <code>course.yml</code></li>
 <li>Week/assignment/exam counts from filesystem</li>
 </ul>
-<p><strong>R package template (15 variables):</strong></p>
+<p><strong>R package template (14 variables):</strong></p>
 <ul>
 <li>Package metadata from <code>DESCRIPTION</code></li>
 <li>Function/test/vignette counts from directories</li>
@@ -11428,425 +10672,268 @@
 </ul>
 <hr />
 <h2 id="sync-unified-sync-pipeline">sync - Unified Sync Pipeline<a class="headerlink" href="#sync-unified-sync-pipeline" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>Replaces <code>update</code>, <code>audit</code>, and <code>fix</code> (v2.12.0). Old names work as aliases until v2.13.0.</p>
-</blockquote>
 <h3 id="basic-usage_1">Basic Usage<a class="headerlink" href="#basic-usage_1" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Full sync (validate + update all sections)</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/craft:docs:claude-md:sync
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Update metrics and audit all sections
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>"sync CLAUDE.md"
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="c1"># Specific section only</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>/craft:docs:claude-md:sync<span class="w"> </span>status
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>/craft:docs:claude-md:sync<span class="w"> </span>commands
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>/craft:docs:claude-md:sync<span class="w"> </span>architecture
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a># Specific section only
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>"sync CLAUDE.md --section status"
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>"sync CLAUDE.md --section commands"
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>"sync CLAUDE.md --section testing"
 </span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="c1"># Sync + optimize</span>
-</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>/craft:docs:claude-md:sync<span class="w"> </span>--optimize
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a># Sync + auto-fix
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>"sync CLAUDE.md --fix"
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="c1"># Preview without applying</span>
-</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>/craft:docs:claude-md:sync<span class="w"> </span>--dry-run
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a># Sync + optimize
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>"sync CLAUDE.md --optimize"
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="c1"># Interactive section selection</span>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>/craft:docs:claude-md:sync<span class="w"> </span>--interactive
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a># Preview without applying
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>"sync CLAUDE.md --dry-run"
 </span></code></pre></div>
-<h3 id="what-gets-updated">What Gets Updated<a class="headerlink" href="#what-gets-updated" title="Permanent link">&para;</a></h3>
-<p><strong>All project types:</strong></p>
-<ul>
-<li>Version (from plugin.json/package.json/pyproject.toml/DESCRIPTION)</li>
-<li>Status and progress (from .STATUS file)</li>
-</ul>
-<p><strong>Craft plugins:</strong></p>
-<ul>
-<li>Command count and list</li>
-<li>Skill count and list</li>
-<li>Agent count and list</li>
-<li>Test count</li>
-</ul>
-<p><strong>Teaching sites:</strong></p>
-<ul>
-<li>Week count</li>
-<li>Assignment count</li>
-<li>Course metadata</li>
-</ul>
-<p><strong>R packages:</strong></p>
-<ul>
-<li>Function count</li>
-<li>Test count</li>
-<li>Vignette count</li>
-<li>Dependencies</li>
-</ul>
-<hr />
-<h2 id="validation-part-of-sync">Validation (part of sync)<a class="headerlink" href="#validation-part-of-sync" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>The standalone <code>audit</code> command has been folded into <code>sync</code>. The <code>audit</code> alias works until v2.13.0.</p>
-</blockquote>
-<h3 id="basic-usage_2">Basic Usage<a class="headerlink" href="#basic-usage_2" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Validate CLAUDE.md (runs as part of sync)</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>/craft:docs:claude-md:sync
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># Strict mode (exit 1 on errors)</span>
-</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>/craft:docs:claude-md:sync<span class="w"> </span>--strict
-</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Specific scope</span>
-</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>/craft:docs:claude-md:sync<span class="w"> </span>errors
-</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>/craft:docs:claude-md:sync<span class="w"> </span>warnings
-</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>/craft:docs:claude-md:sync<span class="w"> </span>all
-</span></code></pre></div>
+<h3 id="phases">Phases<a class="headerlink" href="#phases" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What</th>
+<th>Runs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Detect</td>
+<td>Project type, version source</td>
+<td>Always</td>
+</tr>
+<tr>
+<td>Update Metrics</td>
+<td>Version, counts, tests, docs%</td>
+<td>Always</td>
+</tr>
+<tr>
+<td>Audit</td>
+<td>Checks below + anti-patterns + line budget</td>
+<td>Always</td>
+</tr>
+<tr>
+<td>Fix</td>
+<td>Auto-fix fixable issues</td>
+<td>With <code>--fix</code></td>
+</tr>
+<tr>
+<td>Optimize</td>
+<td>Enforce the line budget, move detail to other files</td>
+<td>With <code>--optimize</code></td>
+</tr>
+</tbody>
+</table>
 <h3 id="checks-performed">Checks Performed<a class="headerlink" href="#checks-performed" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Check</th>
 <th>Severity</th>
+<th>Auto-fix</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Version mismatch</td>
+<td>Version sync</td>
 <td>Warning</td>
+<td>Updated in the metrics phase, no <code>--fix</code> needed</td>
 <td>CLAUDE.md version vs source</td>
 </tr>
 <tr>
 <td>Stale commands</td>
 <td>Error</td>
+<td>Yes</td>
 <td>Commands that no longer exist</td>
+</tr>
+<tr>
+<td>Undocumented commands</td>
+<td>Info</td>
+<td>No</td>
+<td>Commands missing from CLAUDE.md</td>
 </tr>
 <tr>
 <td>Broken links</td>
 <td>Error</td>
-<td>Dead internal/external links</td>
+<td>Yes</td>
+<td>Dead internal links</td>
 </tr>
 <tr>
 <td>Missing sections</td>
 <td>Warning</td>
+<td>No</td>
 <td>Required sections absent</td>
 </tr>
 <tr>
-<td>Progress drift</td>
+<td>Status alignment</td>
 <td>Warning</td>
-<td>Progress vs .STATUS mismatch</td>
+<td>Only with <code>--scope warnings</code></td>
+<td>Progress vs <code>.STATUS</code></td>
 </tr>
 </tbody>
 </table>
+<p><code>--fix</code> repairs errors only. To repair warnings too, run the script: <code>PYTHONPATH=. python3 utils/claude_md_sync.py --fix --scope warnings</code>.</p>
 <h3 id="output-format">Output Format<a class="headerlink" href="#output-format" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>AUDIT RESULTS
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>File: CLAUDE.md (242 lines)
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>Last modified: 2 weeks ago
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>ERRORS (2):
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>  Line 45: Command /craft:old-command no longer exists
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>  Line 78: Broken link to docs/removed.md
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>WARNINGS (3):
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>  Version mismatch: v1.0.0 vs v1.2.0
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>  Progress drift: 60% vs 85%
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>  Missing: 3 new commands not documented
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>INFO (1):
-</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>  Optimization available (file length: 242 lines)
-</span><span id="__span-4-17"><a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>
-</span><span id="__span-4-18"><a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>Status: FAILED (2 errors)
-</span></code></pre></div>
-<hr />
-<h2 id="auto-fix-part-of-sync-fix">Auto-Fix (part of sync --fix)<a class="headerlink" href="#auto-fix-part-of-sync-fix" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>The standalone <code>fix</code> command has been folded into <code>sync --fix</code>. The <code>fix</code> alias works until v2.13.0.</p>
-</blockquote>
-<h3 id="basic-usage_3">Basic Usage<a class="headerlink" href="#basic-usage_3" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Fix errors only</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Fix errors + warnings</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix<span class="w"> </span>warnings
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="c1"># Fix everything auto-fixable</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix<span class="w"> </span>all
-</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>
-</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="c1"># Preview without applying</span>
-</span><span id="__span-5-11"><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix<span class="w"> </span>--dry-run
-</span><span id="__span-5-12"><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
-</span><span id="__span-5-13"><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="c1"># Interactive confirmation</span>
-</span><span id="__span-5-14"><a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix<span class="w"> </span>--interactive
-</span></code></pre></div>
-<h3 id="auto-fixable-issues">Auto-Fixable Issues<a class="headerlink" href="#auto-fixable-issues" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Issue</th>
-<th>Fix Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Stale command reference</td>
-<td>Remove from table</td>
-</tr>
-<tr>
-<td>Broken link</td>
-<td>Remove link reference</td>
-</tr>
-<tr>
-<td>Version mismatch</td>
-<td>Update to source version</td>
-</tr>
-<tr>
-<td>Progress drift</td>
-<td>Sync from .STATUS</td>
-</tr>
-</tbody>
-</table>
-<h3 id="manual-only-issues">Manual-Only Issues<a class="headerlink" href="#manual-only-issues" title="Permanent link">&para;</a></h3>
-<ul>
-<li>Missing sections (need content)</li>
-<li>New commands (use <code>update</code> instead)</li>
-<li>Template restructuring</li>
-<li>Custom content updates</li>
-</ul>
-<h3 id="output-format_1">Output Format<a class="headerlink" href="#output-format_1" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>Auto-fixing issues...
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>
-</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>Fix 1/4: Remove stale command
-</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>  Line 45: /craft:old-command
-</span><span id="__span-6-5"><a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a>  Status: FIXED
-</span><span id="__span-6-6"><a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>
-</span><span id="__span-6-7"><a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>Fix 2/4: Update version
-</span><span id="__span-6-8"><a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>  v1.0.0 → v1.2.0
-</span><span id="__span-6-9"><a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>  Status: FIXED
-</span><span id="__span-6-10"><a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>
-</span><span id="__span-6-11"><a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>Fix 3/4: Sync progress
-</span><span id="__span-6-12"><a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>  60% → 85%
-</span><span id="__span-6-13"><a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>  Status: FIXED
-</span><span id="__span-6-14"><a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>
-</span><span id="__span-6-15"><a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a>Fix 4/4: Add new commands (MANUAL)
-</span><span id="__span-6-16"><a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a>  Missing: 3 commands
-</span><span id="__span-6-17"><a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a>  Status: SKIPPED
-</span><span id="__span-6-18"><a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>
-</span><span id="__span-6-19"><a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a>Summary:
-</span><span id="__span-6-20"><a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>  3 fixed automatically
-</span><span id="__span-6-21"><a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>  1 requires manual action
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>Phase 1: Detect
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>  Project type: craft-plugin
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>  Version source: .claude-plugin/plugin.json
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>Phase 2: Update Metrics
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>  Version: v2.11.0 → v2.12.0
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>Phase 3: Audit
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>  ❌ 2 stale command references (fixable)
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>Phase 4: Fix
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>  ✅ Removed 2 stale command references
 </span></code></pre></div>
 <hr />
 <h2 id="edit-section-editing">edit - Section Editing<a class="headerlink" href="#edit-section-editing" title="Permanent link">&para;</a></h2>
-<h3 id="basic-usage_4">Basic Usage<a class="headerlink" href="#basic-usage_4" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># Interactive section selection</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>/craft:docs:claude-md:edit
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="c1"># Edit specific section by name</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>/craft:docs:claude-md:edit<span class="w"> </span><span class="s2">"Quick Commands"</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>/craft:docs:claude-md:edit<span class="w"> </span>troubleshooting
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="c1"># Replace entire section</span>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>/craft:docs:claude-md:edit<span class="w"> </span><span class="s2">"Testing"</span><span class="w"> </span>--replace
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="c1"># Delete section</span>
-</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>/craft:docs:claude-md:edit<span class="w"> </span><span class="s2">"Deprecated"</span><span class="w"> </span>--delete
+<h3 id="basic-usage_2">Basic Usage<a class="headerlink" href="#basic-usage_2" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># Interactive section selection
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>"edit CLAUDE.md"
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a># Edit a specific section by name
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>"edit CLAUDE.md --section testing"
+</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>
+</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a># Skip the TODO hints
+</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>"edit CLAUDE.md --no-hints"
 </span></code></pre></div>
-<h3 id="section-operations">Section Operations<a class="headerlink" href="#section-operations" title="Permanent link">&para;</a></h3>
+<h3 id="interactive-flow">Interactive Flow<a class="headerlink" href="#interactive-flow" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>1. List sections with line ranges
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>2. Pick a section (number, all, or cancel)
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>3. Insert TODO hints (unless --no-hints)
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>4. Open in editor (iA Writer default)
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>5. Make changes, save, and say "done"
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>6. Strip TODO hints and run the audit (unless --no-validate)
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>7. Preview the diff and confirm
+</span></code></pre></div>
+<h3 id="editors">Editors<a class="headerlink" href="#editors" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Operation</th>
-<th>Command</th>
-<th>Description</th>
+<th><code>--editor</code> / <code>-e</code></th>
+<th>Opens</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Edit</strong></td>
-<td><code>/craft:docs:claude-md:edit</code></td>
-<td>Modify section content</td>
+<td><code>ia</code> (default)</td>
+<td>iA Writer</td>
 </tr>
 <tr>
-<td><strong>Replace</strong></td>
-<td><code>--replace</code></td>
-<td>Replace entire section</td>
+<td><code>code</code></td>
+<td>VS Code</td>
 </tr>
 <tr>
-<td><strong>Delete</strong></td>
-<td><code>--delete</code></td>
-<td>Remove section</td>
+<td><code>sublime</code></td>
+<td>Sublime Text</td>
 </tr>
 <tr>
-<td><strong>Preview</strong></td>
-<td>(automatic)</td>
-<td>Show diff before applying</td>
+<td><code>cursor</code></td>
+<td>Cursor</td>
 </tr>
 </tbody>
 </table>
-<h3 id="interactive-flow">Interactive Flow<a class="headerlink" href="#interactive-flow" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>1. List sections
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>2. Select section (1-8, all, cancel)
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>3. Open in editor (iA Writer default)
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>4. Make changes and save
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>5. Preview diff with change stats
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>6. Confirm (apply/edit more/discard/cancel)
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>7. Apply changes
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>8. Auto-backup created
-</span></code></pre></div>
 <hr />
 <h2 id="common-workflows">Common Workflows<a class="headerlink" href="#common-workflows" title="Permanent link">&para;</a></h2>
-<h3 id="new-project-setup-5-min">New Project Setup (5 min)<a class="headerlink" href="#new-project-setup-5-min" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nb">cd</span><span class="w"> </span>~/projects/my-project
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>/craft:docs:claude-md:init
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>/craft:docs:claude-md:edit<span class="w">      </span><span class="c1"># Customize</span>
-</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>/craft:docs:claude-md:sync<span class="w">      </span><span class="c1"># Validate</span>
-</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>git<span class="w"> </span>add<span class="w"> </span>CLAUDE.md
-</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"docs: add CLAUDE.md"</span>
+<h3 id="new-project-setup">New Project Setup<a class="headerlink" href="#new-project-setup" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>1. "create a CLAUDE.md"
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>2. "edit CLAUDE.md"          # Customize
+</span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>3. "sync CLAUDE.md"          # Validate
+</span><span id="__span-6-4"><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>4. git add CLAUDE.md &amp;&amp; git commit -m "docs: add CLAUDE.md"
 </span></code></pre></div>
-<h3 id="weekly-maintenance-3-min">Weekly Maintenance (3 min)<a class="headerlink" href="#weekly-maintenance-3-min" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix<span class="w">  </span><span class="c1"># Validate + auto-fix</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>git<span class="w"> </span>add<span class="w"> </span>CLAUDE.md
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"docs: update CLAUDE.md"</span>
+<h3 id="weekly-maintenance">Weekly Maintenance<a class="headerlink" href="#weekly-maintenance" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>1. "sync CLAUDE.md --fix"
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>2. git add CLAUDE.md &amp;&amp; git commit -m "docs: update CLAUDE.md"
 </span></code></pre></div>
-<h3 id="pre-release-validation-2-min">Pre-Release Validation (2 min)<a class="headerlink" href="#pre-release-validation-2-min" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>/craft:docs:claude-md:sync<span class="w"> </span>--optimize
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>/craft:docs:claude-md:sync<span class="w"> </span>--strict
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>/craft:docs:claude-md:sync<span class="w"> </span>--fix<span class="w"> </span>all
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>git<span class="w"> </span>add<span class="w"> </span>CLAUDE.md
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"docs: prepare CLAUDE.md for release"</span>
-</span></code></pre></div>
-<h3 id="quick-section-update-2-min">Quick Section Update (2 min)<a class="headerlink" href="#quick-section-update-2-min" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>/craft:docs:claude-md:edit<span class="w">       </span><span class="c1"># Select section</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># Edit in iA Writer</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Review diff</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Confirm and apply</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>git<span class="w"> </span>add<span class="w"> </span>CLAUDE.md
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"docs: update troubleshooting section"</span>
+<h3 id="pre-release">Pre-Release<a class="headerlink" href="#pre-release" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>1. "sync CLAUDE.md --fix"
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>2. "sync CLAUDE.md --optimize"
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>3. git add CLAUDE.md &amp;&amp; git commit -m "docs: prepare CLAUDE.md for release"
 </span></code></pre></div>
 <hr />
-<h2 id="flags-options">Flags &amp; Options<a class="headerlink" href="#flags-options" title="Permanent link">&para;</a></h2>
-<h3 id="common-flags">Common Flags<a class="headerlink" href="#common-flags" title="Permanent link">&para;</a></h3>
+<h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Flag</th>
+<th>Option</th>
 <th>Short</th>
-<th>Commands</th>
+<th>Phases</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>--dry-run</code></td>
-<td><code>-n</code></td>
-<td>sync, init</td>
+<td><code>-n</code> (sync)</td>
+<td>init, sync</td>
 <td>Preview without applying</td>
 </tr>
 <tr>
-<td><code>--interactive</code></td>
-<td><code>-i</code></td>
-<td>sync</td>
-<td>Prompt for each change</td>
+<td><code>--global</code></td>
+<td><code>-g</code></td>
+<td>all</td>
+<td>Target <code>~/.claude/CLAUDE.md</code></td>
 </tr>
 <tr>
-<td><code>--optimize</code></td>
-<td><code>-o</code></td>
-<td>sync</td>
-<td>Condense verbose sections</td>
+<td><code>--type</code></td>
+<td>-</td>
+<td>init</td>
+<td>Set the project type</td>
+</tr>
+<tr>
+<td><code>--force</code></td>
+<td>-</td>
+<td>init</td>
+<td>Overwrite existing file</td>
 </tr>
 <tr>
 <td><code>--fix</code></td>
 <td>-</td>
 <td>sync</td>
-<td>Enable auto-fix mode</td>
+<td>Auto-fix fixable issues</td>
 </tr>
 <tr>
-<td><code>--force</code></td>
-<td><code>-f</code></td>
-<td>init</td>
-<td>Overwrite existing file</td>
+<td><code>--optimize</code></td>
+<td><code>-o</code> (sync)</td>
+<td>sync, edit</td>
+<td>Condense to the line budget</td>
 </tr>
 <tr>
-<td><code>--strict</code></td>
+<td><code>--section</code></td>
+<td><code>-s</code> (sync)</td>
+<td>sync, edit</td>
+<td>Sync: <code>status</code>, <code>commands</code>, <code>testing</code>, <code>all</code>. Edit: section name</td>
+</tr>
+<tr>
+<td><code>--editor</code></td>
+<td><code>-e</code></td>
+<td>edit</td>
+<td>Choose the editor</td>
+</tr>
+<tr>
+<td><code>--no-hints</code></td>
 <td>-</td>
-<td>sync</td>
-<td>Exit 1 on errors (CI)</td>
-</tr>
-</tbody>
-</table>
-<h3 id="template-selection">Template Selection<a class="headerlink" href="#template-selection" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Flag</th>
-<th>Value</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--template</code></td>
-<td><code>plugin</code></td>
-<td>Force plugin template</td>
+<td>edit</td>
+<td>Skip the TODO hints</td>
 </tr>
 <tr>
-<td><code>--template</code></td>
-<td><code>teaching</code></td>
-<td>Force teaching template</td>
-</tr>
-<tr>
-<td><code>--template</code></td>
-<td><code>r-package</code></td>
-<td>Force R package template</td>
-</tr>
-</tbody>
-</table>
-<h3 id="section-scope">Section Scope<a class="headerlink" href="#section-scope" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Argument</th>
-<th>Commands</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>status</code></td>
-<td>sync</td>
-<td>Update version/progress only</td>
-</tr>
-<tr>
-<td><code>commands</code></td>
-<td>sync</td>
-<td>Update command list only</td>
-</tr>
-<tr>
-<td><code>architecture</code></td>
-<td>sync</td>
-<td>Update structure only</td>
-</tr>
-<tr>
-<td><code>errors</code></td>
-<td>sync</td>
-<td>Check errors only</td>
-</tr>
-<tr>
-<td><code>warnings</code></td>
-<td>sync</td>
-<td>Check warnings only</td>
-</tr>
-<tr>
-<td><code>all</code></td>
-<td>sync</td>
-<td>All checks/fixes</td>
+<td><code>--no-validate</code></td>
+<td>-</td>
+<td>edit</td>
+<td>Skip the audit after editing</td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="project-type-detection">Project Type Detection<a class="headerlink" href="#project-type-detection" title="Permanent link">&para;</a></h2>
-<h3 id="detection-priority">Detection Priority<a class="headerlink" href="#detection-priority" title="Permanent link">&para;</a></h3>
-<ol>
-<li><strong>Craft Plugin</strong> - <code>.claude-plugin/plugin.json</code> exists</li>
-<li><strong>Teaching Site</strong> - <code>_quarto.yml</code> + <code>course.yml</code> exist</li>
-<li><strong>R Package</strong> - <code>DESCRIPTION</code> + <code>NAMESPACE</code> exist</li>
-<li><strong>Generic</strong> - Fallback if no specific indicators</li>
-</ol>
-<h3 id="override-detection">Override Detection<a class="headerlink" href="#override-detection" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># Force template even if wrong type detected</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>/craft:docs:claude-md:init<span class="w"> </span>--template<span class="o">=</span>plugin
+<p>If several project types match, the skill uses the one with the highest confidence. Override it with <code>--type</code>:</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>"create a CLAUDE.md --type r-package"
 </span></code></pre></div>
 <hr />
 <h2 id="layered-architecture-v2220">Layered Architecture (v2.22.0)<a class="headerlink" href="#layered-architecture-v2220" title="Permanent link">&para;</a></h2>
@@ -11914,39 +11001,34 @@
 <p>The <code>scripts/claude-md-budget-check.sh</code> script (also runs as a pre-commit hook) enforces:</p>
 <ul>
 <li>CLAUDE.md stays under the configured line budget (default: 150 lines)</li>
-<li>Budget reads from <code>.claude-plugin/config.json</code> &gt; <code>package.json</code> &gt; default 150</li>
+<li>Budget reads from <code>.claude-plugin/config.json</code>, then the default of 150. The sync also reads <code>package.json</code></li>
 </ul>
 <h3 id="generate-reference-files">Generate Reference Files<a class="headerlink" href="#generate-reference-files" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Auto-generate from filesystem state</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>.<span class="w"> </span>python3<span class="w"> </span>utils/claude_md_sync.py<span class="w"> </span>--generate-reference
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># Auto-generate from filesystem state</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nv">PYTHONPATH</span><span class="o">=</span>.<span class="w"> </span>python3<span class="w"> </span>utils/claude_md_sync.py<span class="w"> </span>--generate-reference
 </span></code></pre></div>
 <p>Creates/refreshes <code>.claude/reference/</code> with current agent inventory, test file classification, and project structure counts.</p>
 <h3 id="session-end-auto-sync">Session-End Auto-Sync<a class="headerlink" href="#session-end-auto-sync" title="Permanent link">&para;</a></h3>
-<p><code>/workflow:done</code> automatically:</p>
+<p><code>/craft:finish</code> automatically:</p>
 <ol>
-<li>Checks CLAUDE.md count accuracy (Step 1.7)</li>
-<li>Auto-fixes stale counts in-place</li>
-<li>Refreshes .STATUS timestamps (Step 1.8)</li>
+<li>Checks CLAUDE.md for stale counts, in the craft repo only (Step 1.7)</li>
+<li>Updates <code>.STATUS</code> (Step 1.8)</li>
+<li>Syncs CLAUDE.md before it commits, never on <code>main</code> or <code>master</code> (Step 1.10)</li>
 </ol>
 <hr />
 <h2 id="integration-points">Integration Points<a class="headerlink" href="#integration-points" title="Permanent link">&para;</a></h2>
-<h3 id="with-craftcheck">With craft:check<a class="headerlink" href="#with-craftcheck" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Includes CLAUDE.md validation</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>/craft:check
+<h3 id="with-craftcheck">With /craft:check<a class="headerlink" href="#with-craftcheck" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Includes the CLAUDE.md health check</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>/craft:check<span class="w"> </span>--for<span class="w"> </span>pr
 </span></code></pre></div>
-<h3 id="with-craftgitworktree">With craft:git:worktree<a class="headerlink" href="#with-craftgitworktree" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="c1"># After creating worktree</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>git<span class="w"> </span>worktree<span class="w"> </span>add<span class="w"> </span>~/.git-worktrees/project/feature-xyz<span class="w"> </span>-b<span class="w"> </span>feature/xyz<span class="w"> </span>dev
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="nb">cd</span><span class="w"> </span>~/.git-worktrees/project/feature-xyz
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>
-</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="c1"># Init if missing</span>
-</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>/craft:docs:claude-md:init
+<h3 id="with-worktrees">With worktrees<a class="headerlink" href="#with-worktrees" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>git<span class="w"> </span>worktree<span class="w"> </span>add<span class="w"> </span>~/.git-worktrees/project/feature-xyz<span class="w"> </span>-b<span class="w"> </span>feature/xyz<span class="w"> </span>dev
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="nb">cd</span><span class="w"> </span>~/.git-worktrees/project/feature-xyz
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># If CLAUDE.md is missing, ask: "create a CLAUDE.md"</span>
 </span></code></pre></div>
-<h3 id="with-craftdocsupdate">With craft:docs:update<a class="headerlink" href="#with-craftdocsupdate" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="c1"># Coordinate documentation updates</span>
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>/craft:docs:update
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>/craft:docs:claude-md:sync
-</span></code></pre></div>
+<h3 id="with-craftdocsupdate">With /craft:docs:update<a class="headerlink" href="#with-craftdocsupdate" title="Permanent link">&para;</a></h3>
+<p>Run <code>/craft:docs:update</code>, then ask "sync CLAUDE.md".</p>
 <hr />
 <h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
 <table>
@@ -11959,78 +11041,37 @@
 <tbody>
 <tr>
 <td>"Could not detect project type"</td>
-<td>Use <code>--template=&lt;type&gt;</code> flag</td>
+<td>Ask "create a CLAUDE.md --type plugin" (or <code>teaching</code>, <code>r-package</code>)</td>
 </tr>
 <tr>
-<td>"Version mismatch"</td>
-<td>Run <code>/craft:docs:claude-md:sync --fix</code></td>
+<td>Version mismatch</td>
+<td>Ask "sync CLAUDE.md"</td>
 </tr>
 <tr>
-<td>"Stale commands"</td>
-<td>Run <code>/craft:docs:claude-md:sync --fix</code></td>
+<td>Stale commands</td>
+<td>Ask "sync CLAUDE.md --fix"</td>
 </tr>
 <tr>
-<td>"File too long"</td>
-<td>Run <code>/craft:docs:claude-md:sync --optimize</code></td>
+<td>File over the line budget</td>
+<td>Ask "sync CLAUDE.md --optimize"</td>
 </tr>
 <tr>
-<td>"Template not detected"</td>
-<td>Check indicator files exist</td>
+<td>Section not found</td>
+<td>Ask "edit CLAUDE.md" to list the sections</td>
 </tr>
 <tr>
-<td>"Section not found"</td>
-<td>Use <code>/craft:docs:claude-md:edit</code> to list</td>
-</tr>
-<tr>
-<td>"Changes not applying"</td>
+<td>Changes not applying</td>
 <td>Check file permissions</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="keyboard-shortcuts">Keyboard Shortcuts<a class="headerlink" href="#keyboard-shortcuts" title="Permanent link">&para;</a></h2>
-<h3 id="in-ia-writer-default-editor">In iA Writer (Default Editor)<a class="headerlink" href="#in-ia-writer-default-editor" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Key</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>⌘S</code></td>
-<td>Save file</td>
-</tr>
-<tr>
-<td><code>⌘W</code></td>
-<td>Close file</td>
-</tr>
-<tr>
-<td><code>⌘Q</code></td>
-<td>Quit iA Writer</td>
-</tr>
-</tbody>
-</table>
-<h3 id="alternative-editors">Alternative Editors<a class="headerlink" href="#alternative-editors" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># VS Code</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>/craft:docs:claude-md:edit<span class="w"> </span>-e<span class="w"> </span>code
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Sublime Text</span>
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>/craft:docs:claude-md:edit<span class="w"> </span>-e<span class="w"> </span>sublime
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>
-</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="c1"># Cursor</span>
-</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>/craft:docs:claude-md:edit<span class="w"> </span>-e<span class="w"> </span>cursor
-</span></code></pre></div>
-<hr />
 <h2 id="tips-best-practices">Tips &amp; Best Practices<a class="headerlink" href="#tips-best-practices" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Preview First</strong> - Always use <code>--dry-run</code> before applying changes</li>
-<li><strong>Frequent Syncs</strong> - Run <code>sync</code> after major changes</li>
-<li><strong>Validate Before Release</strong> - Use <code>sync --strict</code> in CI</li>
-<li><strong>Keep Concise</strong> - Use <code>--optimize</code> flag to condense</li>
-<li><strong>Section Editing</strong> - Edit specific sections instead of entire file</li>
-<li><strong>Template Customization</strong> - Create org-specific templates</li>
+<li><strong>Preview First</strong> - Add <code>--dry-run</code> before applying changes</li>
+<li><strong>Frequent Syncs</strong> - Sync after major changes</li>
+<li><strong>Keep Concise</strong> - Use <code>--optimize</code> to stay within the line budget</li>
+<li><strong>Section Editing</strong> - Edit one section instead of the entire file</li>
 <li><strong>Git Integration</strong> - Commit CLAUDE.md changes separately</li>
 </ol>
 <hr />
@@ -12103,7 +11144,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-init.js"></script>
       

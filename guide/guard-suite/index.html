@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.8.2 updates the bundled MCP SDK to 1.32.2 and condenses the Codex AGENTS.md contract; v4.8.1 improved Codex restore context, triage, and optional session naming, and repaired retained dependency checks. See NEWS.md for release-by-release highlights.">
+        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.9.0 loads the nested skills that were never found before, reports leftover stashes, and offers a branch for deletion only when its work is proven to be in the base branch. See NEWS.md for release-by-release highlights.">
       
       
       
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -251,7 +251,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../getting-started/" class="md-tabs__link">
+        <a href="../../tutorials/" class="md-tabs__link">
           
   
   
@@ -315,7 +315,7 @@
           
   
   
-  Reference & Architecture
+  🏗️ Reference & Architecture
 
         </a>
       </li>
@@ -331,11 +331,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../documentation-quality-development/" class="md-tabs__link">
+        <a href="../../CI-TEMPLATES/" class="md-tabs__link">
           
   
   
-  For Contributors
+  🛠️ For Contributors
 
         </a>
       </li>
@@ -520,6 +520,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First 10 Minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Command Beginner Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart Routing Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ADHD-QUICK-START/" class="md-nav__link">
         
   
@@ -653,34 +737,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RUNBOOK-v4-release-rollback/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    v4 Release Rollback Runbook
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -750,6 +806,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../getting-started/" class="md-nav__link">
         
   
@@ -789,10 +873,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
         
           
-          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -810,12 +894,182 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     What's New
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NEWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VERSION-HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes v2.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code 2.1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude Code 2.1
   
 
           </label>
@@ -989,34 +1243,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../claude-code-2.1-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claude Code 2.1 Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1043,10 +1269,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
         
           
-          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
             
   
   
@@ -1064,8 +1290,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1327,10 +1553,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" checked>
         
           
-          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
             
   
   
@@ -1348,8 +1574,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_2_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1935,10 +2161,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#explain-why-a-guard-fired" class="md-nav__link">
+  <a href="#explain-what-the-guards-would-do-with-a-command" class="md-nav__link">
     <span class="md-ellipsis">
       
-        explain — Why a guard fired
+        explain — What the guards would do with a command
       
     </span>
   </a>
@@ -1946,10 +2172,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#test-dry-run-coverage-check" class="md-nav__link">
+  <a href="#test-run-the-guard-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        test — Dry-run coverage check
+        test — Run the guard tests
       
     </span>
   </a>
@@ -2056,10 +2282,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fail-open-guarantee" class="md-nav__link">
+  <a href="#when-the-registry-is-missing-or-broken" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fail-Open Guarantee
+        When the Registry Is Missing or Broken
       
     </span>
   </a>
@@ -3039,90 +3265,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Your First 10 Minutes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Check Command Beginner Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Smart Routing Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../tutorials/TUTORIAL-refine-flag/" class="md-nav__link">
         
   
@@ -3242,7 +3384,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Tutorial
+    Orch Drive Tutorial
   
 
     
@@ -3270,7 +3412,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Help
+    Orch Drive Help
   
 
     
@@ -3298,7 +3440,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Tutorial
+    Orch Workflow Tutorial
   
 
     
@@ -3326,7 +3468,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Help
+    Orch Workflow Help
   
 
     
@@ -3354,7 +3496,7 @@
   <span class="md-ellipsis">
     
   
-    Done Optimization Tutorial
+    Finish Optimization Tutorial
   
 
     
@@ -3470,10 +3612,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_63" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_60" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_63" id="__nav_2_4_63_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6_60" id="__nav_2_6_60_label" tabindex="0">
             
   
   
@@ -3491,8 +3633,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_63_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_63">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_60_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6_60">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3664,7 +3806,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Pipeline Guide
+    Orch Pipeline Guide
   
 
     
@@ -3993,34 +4135,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../dependency-management-advanced/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dependency Management Advanced
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../ACCESSIBILITY/" class="md-nav__link">
         
   
@@ -4068,10 +4182,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
         
           
-          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
             
   
   
@@ -4089,8 +4203,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4406,10 +4520,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -4427,8 +4541,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4984,7 +5098,7 @@
   <span class="md-ellipsis">
     
   
-    git:guard Tutorial
+    Guard Management Tutorial
   
 
     
@@ -5408,34 +5522,6 @@
     
   
     Distribution
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning
   
 
     
@@ -6158,34 +6244,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/code/sync-features/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:code:sync-features
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/test/" class="md-nav__link">
         
   
@@ -6774,62 +6832,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/orch/drive/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:drive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/orch/workflow/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:workflow
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/plan/" class="md-nav__link">
         
   
@@ -6837,7 +6839,7 @@
   <span class="md-ellipsis">
     
   
-    Planning
+    /craft:plan
   
 
     
@@ -6922,6 +6924,62 @@
     
   
     /craft:smart-help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:refine
   
 
     
@@ -8187,7 +8245,7 @@
   <span class="md-ellipsis">
     
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
     
@@ -8203,7 +8261,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
           </label>
@@ -8551,118 +8609,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../NEWS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CHANGELOG/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../VERSION-HISTORY/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Version History
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release Notes v2.8.0
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -8675,10 +8621,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_17" id="__nav_5_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -8696,8 +8642,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_17">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9246,90 +9192,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/COMMAND-EXAMPLES/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/COMMAND-PARAMETERS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/ERROR-SCENARIOS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Scenarios
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/SKILL-STANDARDS/" class="md-nav__link">
         
   
@@ -9377,10 +9239,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14" >
         
           
-          <label class="md-nav__link" for="__nav_5_18" id="__nav_5_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14" id="__nav_5_14_label" tabindex="0">
             
   
   
@@ -9398,8 +9260,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9483,10 +9345,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_18_3" id="__nav_5_18_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14_3" id="__nav_5_14_3_label" tabindex="0">
             
   
   
@@ -9504,8 +9366,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_18_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_14_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9549,84 +9411,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_18_3_2" id="__nav_5_18_3_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_18_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorial Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../../tutorials/dependency-management-getting-started/" class="md-nav__link">
         
@@ -9649,14 +9433,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -9671,7 +9447,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Demo Dependency Scripts: API
   
 
     
@@ -9699,35 +9475,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture Diagrams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../DEVELOPER-GUIDE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer Guide
+    Demo Dependency Scripts: Architecture
   
 
     
@@ -9775,10 +9523,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_15" >
         
           
-          <label class="md-nav__link" for="__nav_5_19" id="__nav_5_19_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_15" id="__nav_5_15_label" tabindex="0">
             
   
   
@@ -9796,8 +9544,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_19">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9906,7 +9654,7 @@
   <span class="md-ellipsis">
     
   
-    For Contributors
+    🛠️ For Contributors
   
 
     
@@ -9922,39 +9670,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    For Contributors
+    🛠️ For Contributors
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../documentation-quality-development/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation Quality Development
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
             
               
                 
@@ -9971,34 +9691,6 @@
     
   
     CI/CD Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CI-DETECTION-ROLLOUT/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI Detection Rollout
   
 
     
@@ -10058,10 +9750,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
             
   
   
@@ -10079,8 +9771,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10217,34 +9909,6 @@
     
   
     Command & Spec Conventions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../internal/GROUNDING-craft/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Session Grounding Prompt
   
 
     
@@ -10528,10 +10192,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#explain-why-a-guard-fired" class="md-nav__link">
+  <a href="#explain-what-the-guards-would-do-with-a-command" class="md-nav__link">
     <span class="md-ellipsis">
       
-        explain — Why a guard fired
+        explain — What the guards would do with a command
       
     </span>
   </a>
@@ -10539,10 +10203,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#test-dry-run-coverage-check" class="md-nav__link">
+  <a href="#test-run-the-guard-tests" class="md-nav__link">
     <span class="md-ellipsis">
       
-        test — Dry-run coverage check
+        test — Run the guard tests
       
     </span>
   </a>
@@ -10649,10 +10313,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#fail-open-guarantee" class="md-nav__link">
+  <a href="#when-the-registry-is-missing-or-broken" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Fail-Open Guarantee
+        When the Registry Is Missing or Broken
       
     </span>
   </a>
@@ -10739,7 +10403,7 @@ is out of scope for this guide: it's an advisory-only naming check for
 <h2 id="architecture-overview">Architecture Overview<a class="headerlink" href="#architecture-overview" title="Permanent link">&para;</a></h2>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>PreToolUse event (Bash tool, git command)
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  │
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  ├─ branch-guard.sh       ← commit/push protection (exits non-zero)
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>  ├─ branch-guard.sh       ← commit/push protection (stderr + exit 2)
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>  │
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>  └─ no-switch-guard.sh    ← branch-switch / restore protection (emits permissionDecision JSON)
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>       │
@@ -10758,7 +10422,7 @@ is out of scope for this guide: it's an advisory-only naming check for
 <tr>
 <td><code>branch-guard.sh</code></td>
 <td>Commits to protected branches, force-push, branch deletion</td>
-<td>exits non-zero + stderr (<code>[CONFIRM]</code> pattern)</td>
+<td>exit 2 + stderr (<code>[CONFIRM]</code> pattern)</td>
 </tr>
 <tr>
 <td><code>no-switch-guard.sh</code></td>
@@ -10767,14 +10431,14 @@ is out of scope for this guide: it's an advisory-only naming check for
 </tr>
 </tbody>
 </table>
-<p>The split matters because the two hook families have different output contracts with the Claude Code runtime. Branch-guard uses the model-mediated confirm pattern (stderr + exit 1); no-switch-guard uses the platform-native permission decision (stdout JSON). Merging them into one script would require picking one contract and losing the other.</p>
+<p>The split matters because the two hook families have different output contracts with the Claude Code runtime. Branch-guard uses the model-mediated confirm pattern (stderr + exit 2); no-switch-guard uses the platform-native permission decision (stdout JSON). Merging them into one script would require picking one contract and losing the other.</p>
 <hr />
 <h2 id="why-two-guards">Why Two Guards?<a class="headerlink" href="#why-two-guards" title="Permanent link">&para;</a></h2>
 <p><code>branch-guard.sh</code> has been the primary safeguard since v2.x. It gates:</p>
 <ul>
-<li>Direct commits to <code>main</code> and <code>dev</code></li>
-<li>Force-push and <code>--delete-branch</code> operations</li>
-<li>Smart-mode protection (new files on <code>dev</code>)</li>
+<li>Direct commits to <code>main</code></li>
+<li>Force-push, <code>git branch -D</code>, and remote branch deletion</li>
+<li>Smart-mode protection on <code>dev</code>/<code>draft</code></li>
 </ul>
 <p>What it did not cleanly own was the <em>movement</em> side: switching branches, checking out, restoring files, and adding/removing worktrees. Those operations were partially handled by duplicate restore/checkout checks inside <code>branch-guard.sh</code> that mixed two different emission mechanisms in one file.</p>
 <p>The Guard Suite:</p>
@@ -10806,7 +10470,7 @@ is out of scope for this guide: it's an advisory-only naming check for
 <li><code>git worktree add &lt;path&gt; feature/new</code> (creating a worktree for a new feature)</li>
 </ul>
 <p>YELLOW announcements look like:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>[no-switch-guard] Switching to branch 'dev' (clean tree — proceeding)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>🔀 no-switch-guard: switching to 'dev' (clean tree, existing branch) — allowed. Heads-up so your next command isn't on the wrong branch.
 </span></code></pre></div>
 <p>The model sees the announcement and can include it in its response. No confirmation is needed.</p>
 <h3 id="red-ask-block">RED — Ask / Block<a class="headerlink" href="#red-ask-block" title="Permanent link">&para;</a></h3>
@@ -10821,10 +10485,8 @@ is out of scope for this guide: it's an advisory-only naming check for
 </ul>
 <p>RED triggers a <code>permissionDecision</code> prompt (for no-switch-guard) or a <code>[CONFIRM]</code> stderr block (for branch-guard). The operation does not proceed until the user explicitly approves.</p>
 <p><strong>Dirty-tree switch example:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>[no-switch-guard] RED: git switch main with dirty working tree.
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  Uncommitted changes: src/foo.py (+14 / -3)
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  Switching to main would discard or stash these changes.
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  Allow? (y/N)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Branch switch with a DIRTY working tree (uncommitted changes present).
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Approve only if you intend to carry/strand those changes.
 </span></code></pre></div>
 <hr />
 <h2 id="the-registry-claudeguardsjson">The Registry (<code>~/.claude/guards.json</code>)<a class="headerlink" href="#the-registry-claudeguardsjson" title="Permanent link">&para;</a></h2>
@@ -10841,9 +10503,14 @@ is out of scope for this guide: it's an advisory-only naming check for
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="nt">"muted_until"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
 </span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">      </span><span class="nt">"mute_window_min"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span>
-</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="p">}</span>
-</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="p">}</span>
+</span><span id="__span-3-12"><a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="p">},</span>
+</span><span id="__span-3-13"><a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">    </span><span class="nt">"reference-scope-guard"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-3-14"><a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">      </span><span class="nt">"enabled"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-3-15"><a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">      </span><span class="nt">"muted_until"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-3-16"><a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">      </span><span class="nt">"mute_window_min"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span>
+</span><span id="__span-3-17"><a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">    </span><span class="p">}</span>
+</span><span id="__span-3-18"><a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-3-19"><a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="p">}</span>
 </span></code></pre></div>
 <h3 id="enabled-vs-muted-vs-disabled">Enabled vs Muted vs Disabled<a class="headerlink" href="#enabled-vs-muted-vs-disabled" title="Permanent link">&para;</a></h3>
 <table>
@@ -10866,23 +10533,24 @@ is out of scope for this guide: it's an advisory-only naming check for
 <td>Muted</td>
 <td><code>true</code></td>
 <td>future timestamp</td>
-<td>Silently allows everything until expiry</td>
+<td>Allows everything until expiry (see the exception below)</td>
 </tr>
 <tr>
 <td>Disabled</td>
 <td><code>false</code></td>
 <td>any</td>
-<td>Permanently off until re-enabled</td>
+<td>Off until re-enabled (see the exception below)</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Muting</strong> is a temporary bypass — the guard stays registered and enabled in principle but bypasses all checks until <code>muted_until</code> expires. Use muting when you know you'll be making a series of legitimate branch switches and don't want to approve each one.</p>
 <p><strong>Disabling</strong> is a permanent bypass (until you ask "guard enable <code>&lt;name&gt;</code>"). Use disabling only when you're doing extended work that genuinely doesn't need protection — not as a lazy alternative to muting.</p>
+<p><strong>Exception:</strong> branch-guard still checks <code>rm -rf .git</code> and <code>git branch -D</code> while it is muted or disabled.</p>
 <h3 id="registry-reads-and-the-jq-quirk">Registry Reads and the jq Quirk<a class="headerlink" href="#registry-reads-and-the-jq-quirk" title="Permanent link">&para;</a></h3>
 <p>Guards read the registry with <code>jq</code>. There is a subtle quirk: the <code>enabled</code> field is read <em>without</em> a <code>// true</code> fallback:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">enabled</span><span class="o">=</span><span class="k">$(</span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.guards["no-switch-guard"].enabled'</span><span class="w"> </span>~/.claude/guards.json<span class="k">)</span>
 </span></code></pre></div>
-<p>This is intentional. If the field were missing and the fallback were <code>true</code>, a corrupt or partial registry would silently re-enable a guard you intended to disable. Missing fields produce <code>null</code>, which is treated as "registry unreadable — fail open" (see Fail-Open Guarantee below).</p>
+<p>This is intentional. A guard turns itself off only when the value is exactly <code>false</code>. A missing field produces <code>null</code>, so the guard stays active (see <a href="#when-the-registry-is-missing-or-broken">When the Registry Is Missing or Broken</a>).</p>
 <p>In jq, <code>false // true</code> evaluates to <code>true</code> (because <code>false</code> is falsy in jq's <code>//</code> operator). Do not add a <code>// true</code> fallback to the <code>enabled</code> read — it would make <code>"enabled": false</code> impossible to express.</p>
 <hr />
 <h2 id="guard-management-devgit-skill">Guard Management (dev/git skill)<a class="headerlink" href="#guard-management-devgit-skill" title="Permanent link">&para;</a></h2>
@@ -10921,65 +10589,58 @@ is out of scope for this guide: it's an advisory-only naming check for
 <h3 id="status-summary-view"><code>status</code> — Summary view<a class="headerlink" href="#status-summary-view" title="Permanent link">&para;</a></h3>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ask "guard status"
 </span></code></pre></div>
-<p>Prints a one-line summary per guard, plus the active profile if one is set.</p>
-<h3 id="explain-why-a-guard-fired"><code>explain</code> — Why a guard fired<a class="headerlink" href="#explain-why-a-guard-fired" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ask "guard explain no-switch-guard"
+<p>Prints the same table as <code>list</code>, plus the registry path, its modification time, and the active and muted counts.</p>
+<h3 id="explain-what-the-guards-would-do-with-a-command"><code>explain</code> — What the guards would do with a command<a class="headerlink" href="#explain-what-the-guards-would-do-with-a-command" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ask "guard explain git switch main"
 </span></code></pre></div>
-<p>Prints the harm taxonomy for a guard: which operations are GREEN/YELLOW/RED, and why each tier is classified as it is. Useful when you're unsure why a confirmation appeared.</p>
-<h3 id="test-dry-run-coverage-check"><code>test</code> — Dry-run coverage check<a class="headerlink" href="#test-dry-run-coverage-check" title="Permanent link">&para;</a></h3>
+<p>Runs the command text through the real classification logic of both hooks (see "The <code>--classify</code> / <code>GUARD_DRY_RUN=1</code> Mode" below) and prints one line per hook. The command itself is not run. Useful when you're unsure why a confirmation appeared.</p>
+<h3 id="test-run-the-guard-tests"><code>test</code> — Run the guard tests<a class="headerlink" href="#test-run-the-guard-tests" title="Permanent link">&para;</a></h3>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ask "guard test"
 </span></code></pre></div>
-<p>Runs a dry-run sweep against known GREEN/YELLOW/RED operations and reports which are correctly handled. Equivalent to asking "audit guard" (guard-audit skill) but scoped to the guard-suite hooks only.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Guard coverage test:
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>  GREEN ops: 8/8 pass
-</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>  YELLOW ops: 3/3 pass
-</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  RED ops: 6/6 pass (4 ask, 2 block)
-</span></code></pre></div>
+<p>Runs <code>tests/test_branch_guard.sh</code> and <code>tests/test_no_switch_guard.sh</code> and reports pass, fail, or missing for each.</p>
 <h3 id="enable-re-enable-a-disabled-guard"><code>enable</code> — Re-enable a disabled guard<a class="headerlink" href="#enable-re-enable-a-disabled-guard" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ask "guard enable no-switch-guard"
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ask "guard enable branch-guard"
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>ask "guard enable all"
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>ask "guard enable no-switch-guard"
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>ask "guard enable branch-guard"
 </span></code></pre></div>
-<p>Sets <code>enabled: true</code> and clears <code>muted_until</code> in the registry.</p>
+<p>Sets <code>enabled: true</code> and clears <code>muted_until</code> in the registry. To turn on every guard at once, use the <code>focus</code> profile.</p>
 <h3 id="disable-disable-a-guard-permanent-until-re-enabled"><code>disable</code> — Disable a guard (permanent until re-enabled)<a class="headerlink" href="#disable-disable-a-guard-permanent-until-re-enabled" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ask "guard disable no-switch-guard"
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ask "guard disable branch-guard"
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>ask "guard disable all"
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>ask "guard disable no-switch-guard"
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>ask "guard disable branch-guard"
 </span></code></pre></div>
-<p>Sets <code>enabled: false</code>. The guard is skipped entirely on every subsequent invocation until you run <code>enable</code>.</p>
+<p>Sets <code>enabled: false</code>. The guard is skipped on every subsequent invocation until you run <code>enable</code>, except that branch-guard still checks <code>rm -rf .git</code> and <code>git branch -D</code>.</p>
 <h3 id="profile-apply-a-named-configuration-preset"><code>profile</code> — Apply a named configuration preset<a class="headerlink" href="#profile-apply-a-named-configuration-preset" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>ask "guard profile focus"
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>ask "guard profile yolo"
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>ask "guard profile spec"
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>ask "guard profile focus"
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>ask "guard profile yolo"
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>ask "guard profile spec"
 </span></code></pre></div>
 <p>Profiles are named registry presets. See the Profiles section below.</p>
 <hr />
 <h2 id="profiles">Profiles<a class="headerlink" href="#profiles" title="Permanent link">&para;</a></h2>
 <p>Profiles let you switch between common guard configurations with a single command instead of enabling/disabling/muting individual guards.</p>
 <h3 id="focus-all-guards-on"><code>focus</code> — All guards on<a class="headerlink" href="#focus-all-guards-on" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>ask "guard profile focus"
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>ask "guard profile focus"
 </span></code></pre></div>
-<p>Sets both guards to <code>enabled: true, muted_until: null</code>. Maximum protection. Use when you're in deep implementation work and want every safeguard active.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>[guard] Profile 'focus' applied: all guards enabled.
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>  🛡️  branch-guard     enabled
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>  🛡️  no-switch-guard  enabled
+<p>Sets every guard to <code>enabled: true, muted_until: null</code>. Maximum protection. Use when you're in deep implementation work and want every safeguard active.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>[guard] Profile 'focus' applied: all guards enabled.
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  🛡️  branch-guard     enabled
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>  🛡️  no-switch-guard  enabled
 </span></code></pre></div>
 <h3 id="yolo-all-guards-muted-for-30-minutes"><code>yolo</code> — All guards muted for 30 minutes<a class="headerlink" href="#yolo-all-guards-muted-for-30-minutes" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>ask "guard profile yolo"
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>ask "guard profile yolo"
 </span></code></pre></div>
-<p>Mutes both guards for 30 minutes. Use for exploratory sessions where you'll be switching branches, creating branches, and discarding changes frequently and know what you're doing.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>[guard] Profile 'yolo' applied: all guards muted for 30m.
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>  ⚠️  branch-guard     muted 30m
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>  ⚠️  no-switch-guard  muted 30m
+<p>Mutes every guard for 30 minutes. Use for exploratory sessions where you'll be switching branches, creating branches, and discarding changes frequently and know what you're doing.</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>[guard] Profile 'yolo' applied: all guards muted for 30m.
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>  ⚠️  branch-guard     muted 30m
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>  ⚠️  no-switch-guard  muted 30m
 </span></code></pre></div>
 <p>The mute expires automatically — you don't need to remember to re-enable anything.</p>
 <h3 id="spec-branch-guard-on-no-switch-guard-muted"><code>spec</code> — branch-guard on, no-switch-guard muted<a class="headerlink" href="#spec-branch-guard-on-no-switch-guard-muted" title="Permanent link">&para;</a></h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>ask "guard profile spec"
+<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>ask "guard profile spec"
 </span></code></pre></div>
 <p>Keeps commit/push protection active but silences the branch-switch guard. Use when doing spec-only work on <code>dev</code> where you legitimately need to switch branches to read context but don't want the model asking for approval each time.</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>[guard] Profile 'spec' applied.
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>  🛡️  branch-guard     enabled
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>  ⚠️  no-switch-guard  muted 30m
+<div class="language-text highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>[guard] Profile 'spec' applied.
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>  🛡️  branch-guard     enabled
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>  ⚠️  no-switch-guard  muted 30m
 </span></code></pre></div>
 <p><strong>When to use each profile:</strong></p>
 <table>
@@ -11009,13 +10670,13 @@ is out of scope for this guide: it's an advisory-only naming check for
 <p>Both scripts (<code>scripts/branch-guard.sh</code>, <code>scripts/no-switch-guard.sh</code>) gained an additive
 ground-truth dry-run mode (SPEC-branch-protection-consolidation-2026-07-07 §4.6 #3), separate from
 the pre-existing <code>.claude/branch-guard-dryrun</code> marker-file mechanism:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'{"tool_name":"Bash","tool_input":{"command":"git commit -m x"},"cwd":"'</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="s1">'"}'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">GUARD_DRY_RUN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>bash<span class="w"> </span>scripts/branch-guard.sh
-</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># → BLOCK: ... / ASK: ... / ALLOW: ...</span>
-</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>
-</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'{"tool_input":{"command":"git switch main"}}'</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">GUARD_DRY_RUN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>bash<span class="w"> </span>scripts/no-switch-guard.sh
-</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># → ASK: ... / YELLOW: ... / ALLOW: ...</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'{"tool_name":"Bash","tool_input":{"command":"git commit -m x"},"cwd":"'</span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">"</span><span class="s1">'"}'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">GUARD_DRY_RUN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>bash<span class="w"> </span>scripts/branch-guard.sh
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="c1"># → BLOCK: ... / ASK: ... / ALLOW: ...</span>
+</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
+</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="nb">echo</span><span class="w"> </span><span class="s1">'{"tool_input":{"command":"git switch main"}}'</span><span class="w"> </span><span class="se">\</span>
+</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span><span class="nv">GUARD_DRY_RUN</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>bash<span class="w"> </span>scripts/no-switch-guard.sh
+</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a><span class="c1"># → ASK: ... / YELLOW: ... / ALLOW: ...</span>
 </span></code></pre></div>
 <p>This reuses each script's real classification call sites (<code>block()</code>/<code>_confirm()</code>/<code>_low_note()</code> in
 branch-guard.sh; <code>ask()</code>/<code>announce()</code> in no-switch-guard.sh) — it prints the tier instead of
@@ -11023,9 +10684,8 @@ emitting the real blocking contract, so "guard explain" (dev/git skill) and the 
 ground truth instead of LLM narration. It does <strong>not</strong> change either script's actual emission
 mechanism (exit 2+stderr vs. <code>permissionDecision</code> JSON stay separate, per the rejected-unification
 decision in <code>SPEC-craft-guard-suite-2026-06-19.md</code> §2).</p>
-<h2 id="fail-open-guarantee">Fail-Open Guarantee<a class="headerlink" href="#fail-open-guarantee" title="Permanent link">&para;</a></h2>
-<p>The Guard Suite is designed to never lock you out, even when something goes wrong with the registry or the <code>jq</code> binary.</p>
-<p><strong>Fail-open conditions:</strong></p>
+<h2 id="when-the-registry-is-missing-or-broken">When the Registry Is Missing or Broken<a class="headerlink" href="#when-the-registry-is-missing-or-broken" title="Permanent link">&para;</a></h2>
+<p>A guard turns off only when the registry says so. A missing or broken registry leaves the guards on.</p>
 <table>
 <thead>
 <tr>
@@ -11036,19 +10696,19 @@ decision in <code>SPEC-craft-guard-suite-2026-06-19.md</code> §2).</p>
 <tbody>
 <tr>
 <td><code>~/.claude/guards.json</code> missing</td>
-<td>Guard proceeds (allows the operation)</td>
-</tr>
-<tr>
-<td><code>jq</code> not found on PATH</td>
-<td>Guard proceeds</td>
+<td>Guard stays active</td>
 </tr>
 <tr>
 <td>Registry is malformed JSON</td>
-<td>Guard proceeds</td>
+<td>Guard stays active</td>
 </tr>
 <tr>
 <td><code>enabled</code> field is <code>null</code> or missing</td>
-<td>Guard proceeds</td>
+<td>Guard stays active</td>
+</tr>
+<tr>
+<td><code>jq</code> not found on PATH</td>
+<td>Branch-guard stays active (it reads the command another way); no-switch-guard cannot read the command and allows it</td>
 </tr>
 <tr>
 <td><code>muted_until</code> field is unparseable</td>
@@ -11056,11 +10716,11 @@ decision in <code>SPEC-craft-guard-suite-2026-06-19.md</code> §2).</p>
 </tr>
 </tbody>
 </table>
-<p>Fail-open means a broken registry degrades to "no protection" rather than "locked out." This is intentional: the Guard Suite is a safety aid, not a security boundary. You can always operate normally even if the guards are misbehaving — then fix the registry afterward.</p>
+<p>The Guard Suite is a safety aid, not a security boundary. You can still run a git command yourself in your own terminal, where the hooks do not fire.</p>
 <p>To verify the registry is healthy:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>ask "guard status"
+<div class="language-text highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>ask "guard status"
 </span></code></pre></div>
-<p>If status shows guards as active, the registry is readable. If it shows "registry unreadable," check <code>~/.claude/guards.json</code> for syntax errors.</p>
+<p>If status shows guards as active, the registry is readable. If it cannot read the registry, check <code>~/.claude/guards.json</code> for syntax errors.</p>
 <hr />
 <h2 id="interaction-with-existing-protections">Interaction with Existing Protections<a class="headerlink" href="#interaction-with-existing-protections" title="Permanent link">&para;</a></h2>
 <p>The Guard Suite is additive — it does not replace the session-scoped "unprotect" (dev/git skill) mechanism.</p>
@@ -11104,15 +10764,15 @@ decision in <code>SPEC-craft-guard-suite-2026-06-19.md</code> §2).</p>
 <hr />
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
 <p>The Guard Suite is installed via:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>bash<span class="w"> </span>scripts/install-guards.sh
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>bash<span class="w"> </span>scripts/install-guards.sh
 </span></code></pre></div>
 <p>This script:</p>
 <ol>
-<li>Registers <code>branch-guard.sh</code> and <code>no-switch-guard.sh</code> as PreToolUse hooks in your Claude Code settings</li>
+<li>Registers <code>branch-guard.sh</code>, <code>no-switch-guard.sh</code>, and <code>reference-scope-guard.sh</code> as PreToolUse hooks in your Claude Code settings</li>
 <li>Creates <code>~/.claude/guards.json</code> with default values if it doesn't exist</li>
-<li>Verifies <code>jq</code> is available (warns if not, but does not abort)</li>
 </ol>
-<p>After installation, ask "guard status" to confirm both guards are active.</p>
+<p>Steps 1 and 2 need <code>jq</code>. Without it, the script copies the hook files, prints the settings entries to add by hand, and stops.</p>
+<p>After installation, ask "guard status" to confirm the guards are active.</p>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
@@ -11180,7 +10840,7 @@ decision in <code>SPEC-craft-guard-suite-2026-06-19.md</code> §2).</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-init.js"></script>
       

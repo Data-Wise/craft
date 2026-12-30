@@ -26,17 +26,17 @@ Type "┌───────────────────────�
 Enter
 Type "│ 🛠️  CRAFT - Full Stack Developer Toolkit              │"
 Enter
-Type "│ 97 Commands | 21 Skills | 8 Agents                   │"
+Type "│ 48 Commands | 41 Skills | 2 Agents                   │"
 Enter
 Type "├───────────────────────────────────────────────────────┤"
 Enter
 Type "│                                                       │"
 Enter
-Type "│ 💻 CODE (12)    🧪 TEST (7)     📄 DOCS (19)         │"
+Type "│ 💻 CODE (13)    🧪 TEST (1)     📄 DOCS (2)          │"
 Enter
-Type "│ 🔀 GIT (11)     🌐 SITE (16)    🏗️  ARCH (1)          │"
+Type "│ 🔀 GIT (1)      🌐 SITE (1)     🏗️  ARCH (4)          │"
 Enter
-Type "│ 🔄 CI (3)       📦 DIST (1)     📋 PLAN (3)          │"
+Type "│ 🔄 CI (8)       📦 DIST (2)     📋 PLAN (1)          │"
 Enter
 Type "│                                                       │"
 Enter
@@ -56,7 +56,7 @@ Sleep 500ms
 # Show category view
 Type "┌───────────────────────────────────────────────────────┐"
 Enter
-Type "│ 💻 CODE COMMANDS (12 total)                          │"
+Type "│ 💻 CODE COMMANDS (13 total)                          │"
 Enter
 Type "│ Code Quality & Development Tools                     │"
 Enter
@@ -68,7 +68,7 @@ Type "│ ANALYSIS                                              │"
 Enter
 Type "│   /craft:code:lint [mode]      Quality checks        │"
 Enter
-Type "│   /craft:code:coverage [mode]  Coverage analysis     │"
+Type "│   /craft:code:docs-check       Docs pre-flight       │"
 Enter
 Type "│   /craft:code:deps-audit       Security scan         │"
 Enter
@@ -76,7 +76,7 @@ Type "│                                                       │"
 Enter
 Type "│ DEVELOPMENT                                           │"
 Enter
-Type "│   /craft:code:ci-local         Run CI locally        │"
+Type "│   /craft:code:test-gen         Generate tests        │"
 Enter
 Type "│                                                       │"
 Enter
@@ -138,7 +138,7 @@ Enter 2
 # Key features
 Type "✨ Key Features:"
 Enter
-Type "• Zero maintenance - auto-detects 97 commands"
+Type "• Zero maintenance - auto-detects 48 commands"
 Enter
 Type "• ADHD-friendly - progressive disclosure"
 Enter

@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.8.2 updates the bundled MCP SDK to 1.32.2 and condenses the Codex AGENTS.md contract; v4.8.1 improved Codex restore context, triage, and optional session naming, and repaired retained dependency checks. See NEWS.md for release-by-release highlights.">
+        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.9.0 loads the nested skills that were never found before, reports leftover stashes, and offers a branch for deletion only when its work is proven to be in the base branch. See NEWS.md for release-by-release highlights.">
       
       
       
@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -53,7 +53,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -247,7 +247,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../guide/getting-started/" class="md-tabs__link">
+        <a href="../tutorials/" class="md-tabs__link">
           
   
   
@@ -311,7 +311,7 @@
           
   
   
-  Reference & Architecture
+  🏗️ Reference & Architecture
 
         </a>
       </li>
@@ -327,11 +327,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../guide/documentation-quality-development/" class="md-tabs__link">
+        <a href="../CI-TEMPLATES/" class="md-tabs__link">
           
   
   
-  For Contributors
+  🛠️ For Contributors
 
         </a>
       </li>
@@ -518,6 +518,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First 10 Minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/check-tutorial-beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Command Beginner Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/smart-routing-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart Routing Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ADHD-QUICK-START/" class="md-nav__link">
         
   
@@ -651,34 +735,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../RUNBOOK-v4-release-rollback/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    v4 Release Rollback Runbook
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -743,6 +799,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../guide/getting-started/" class="md-nav__link">
         
   
@@ -782,10 +866,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
         
           
-          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -803,12 +887,182 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     What's New
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../NEWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../VERSION-HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELEASE-v2.8.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes v2.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code 2.1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude Code 2.1
   
 
           </label>
@@ -982,34 +1236,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guide/claude-code-2.1-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claude Code 2.1 Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1036,10 +1262,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
         
           
-          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
             
   
   
@@ -1057,8 +1283,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1318,10 +1544,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
         
           
-          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
             
   
   
@@ -1339,8 +1565,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2673,90 +2899,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Your First 10 Minutes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../tutorials/check-tutorial-beginner/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Check Command Beginner Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../tutorials/smart-routing-tutorial/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Smart Routing Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../tutorials/TUTORIAL-refine-flag/" class="md-nav__link">
         
   
@@ -2876,7 +3018,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Tutorial
+    Orch Drive Tutorial
   
 
     
@@ -2904,7 +3046,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Help
+    Orch Drive Help
   
 
     
@@ -2932,7 +3074,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Tutorial
+    Orch Workflow Tutorial
   
 
     
@@ -2960,7 +3102,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Help
+    Orch Workflow Help
   
 
     
@@ -2988,7 +3130,7 @@
   <span class="md-ellipsis">
     
   
-    Done Optimization Tutorial
+    Finish Optimization Tutorial
   
 
     
@@ -3104,10 +3246,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_63" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_60" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_63" id="__nav_2_4_63_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6_60" id="__nav_2_6_60_label" tabindex="0">
             
   
   
@@ -3125,8 +3267,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_63_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_63">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_60_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6_60">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3298,7 +3440,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Pipeline Guide
+    Orch Pipeline Guide
   
 
     
@@ -3627,34 +3769,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/dependency-management-advanced/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dependency Management Advanced
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../ACCESSIBILITY/" class="md-nav__link">
         
   
@@ -3702,10 +3816,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
         
           
-          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
             
   
   
@@ -3723,8 +3837,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4040,10 +4154,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -4061,8 +4175,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4618,7 +4732,7 @@
   <span class="md-ellipsis">
     
   
-    git:guard Tutorial
+    Guard Management Tutorial
   
 
     
@@ -5042,34 +5156,6 @@
     
   
     Distribution
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../commands/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning
   
 
     
@@ -5792,34 +5878,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../commands/code/sync-features/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:code:sync-features
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../commands/test/" class="md-nav__link">
         
   
@@ -6408,62 +6466,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../commands/orch/drive/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:drive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../commands/orch/workflow/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:workflow
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../commands/plan/" class="md-nav__link">
         
   
@@ -6471,7 +6473,7 @@
   <span class="md-ellipsis">
     
   
-    Planning
+    /craft:plan
   
 
     
@@ -6556,6 +6558,62 @@
     
   
     /craft:smart-help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:refine
   
 
     
@@ -7821,7 +7879,7 @@
   <span class="md-ellipsis">
     
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
     
@@ -7837,7 +7895,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
           </label>
@@ -8185,118 +8243,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../NEWS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../CHANGELOG/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../VERSION-HISTORY/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Version History
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../RELEASE-v2.8.0/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release Notes v2.8.0
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -8309,10 +8255,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_17" id="__nav_5_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -8330,8 +8276,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_17">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -8880,90 +8826,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/COMMAND-EXAMPLES/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reference/COMMAND-PARAMETERS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reference/ERROR-SCENARIOS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Scenarios
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../reference/SKILL-STANDARDS/" class="md-nav__link">
         
   
@@ -9011,10 +8873,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14" >
         
           
-          <label class="md-nav__link" for="__nav_5_18" id="__nav_5_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14" id="__nav_5_14_label" tabindex="0">
             
   
   
@@ -9032,8 +8894,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9117,10 +8979,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_18_3" id="__nav_5_18_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14_3" id="__nav_5_14_3_label" tabindex="0">
             
   
   
@@ -9138,8 +9000,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_18_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_14_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9183,84 +9045,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_18_3_2" id="__nav_5_18_3_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_18_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../tutorials/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorial Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../tutorials/dependency-management-getting-started/" class="md-nav__link">
         
@@ -9283,14 +9067,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -9305,7 +9081,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Demo Dependency Scripts: API
   
 
     
@@ -9333,35 +9109,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture Diagrams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../DEVELOPER-GUIDE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer Guide
+    Demo Dependency Scripts: Architecture
   
 
     
@@ -9409,10 +9157,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_15" >
         
           
-          <label class="md-nav__link" for="__nav_5_19" id="__nav_5_19_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_15" id="__nav_5_15_label" tabindex="0">
             
   
   
@@ -9430,8 +9178,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_19">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9540,7 +9288,7 @@
   <span class="md-ellipsis">
     
   
-    For Contributors
+    🛠️ For Contributors
   
 
     
@@ -9556,39 +9304,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    For Contributors
+    🛠️ For Contributors
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guide/documentation-quality-development/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation Quality Development
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
             
               
                 
@@ -9605,34 +9325,6 @@
     
   
     CI/CD Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../CI-DETECTION-ROLLOUT/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI Detection Rollout
   
 
     
@@ -9692,10 +9384,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
             
   
   
@@ -9713,8 +9405,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9851,34 +9543,6 @@
     
   
     Command & Spec Conventions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../internal/GROUNDING-craft/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Session Grounding Prompt
   
 
     
@@ -10045,7 +9709,7 @@
   <a href="#craftdo-task" class="md-nav__link">
     <span class="md-ellipsis">
       
-        /craft:do \&lt;task>
+        /craft:do \&lt;task&gt;
       
     </span>
   </a>
@@ -10176,17 +9840,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#foliodocslint" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:docs:lint
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#craftdocsupdate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10198,32 +9851,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#foliodocssync" class="md-nav__link">
+  <a href="#craftdocschangelog" class="md-nav__link">
     <span class="md-ellipsis">
       
-        /folio:docs:sync
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliodocscheck" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:docs:check
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliodocsmermaid" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:docs:mermaid
+        /craft:docs:changelog
       
     </span>
   </a>
@@ -10232,6 +9863,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation-commands-in-folio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation Commands in folio
+      
+    </span>
+  </a>
   
 </li>
         
@@ -10263,39 +9905,6 @@
   
     <nav class="md-nav" aria-label="Core Site Commands">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#foliositebuild" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:site:build
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliositepublish-teaching-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:site:publish (Teaching Mode)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliositeprogress-teaching-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:site:progress (Teaching Mode)
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#craftsitedeploy" class="md-nav__link">
@@ -10667,7 +10276,7 @@
   <a href="#craftdo-task" class="md-nav__link">
     <span class="md-ellipsis">
       
-        /craft:do \&lt;task>
+        /craft:do \&lt;task&gt;
       
     </span>
   </a>
@@ -10798,17 +10407,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#foliodocslint" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:docs:lint
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#craftdocsupdate" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10820,32 +10418,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#foliodocssync" class="md-nav__link">
+  <a href="#craftdocschangelog" class="md-nav__link">
     <span class="md-ellipsis">
       
-        /folio:docs:sync
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliodocscheck" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:docs:check
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliodocsmermaid" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:docs:mermaid
+        /craft:docs:changelog
       
     </span>
   </a>
@@ -10854,6 +10430,17 @@
         
       </ul>
     </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation-commands-in-folio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation Commands in folio
+      
+    </span>
+  </a>
   
 </li>
         
@@ -10885,39 +10472,6 @@
   
     <nav class="md-nav" aria-label="Core Site Commands">
       <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#foliositebuild" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:site:build
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliositepublish-teaching-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:site:publish (Teaching Mode)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#foliositeprogress-teaching-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        /folio:site:progress (Teaching Mode)
-      
-    </span>
-  </a>
-  
-</li>
         
           <li class="md-nav__item">
   <a href="#craftsitedeploy" class="md-nav__link">
@@ -11268,11 +10822,11 @@
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>┌─────────────────────────────────────────────────────────────┐
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>│  CRAFT PLUGIN QUICK REFERENCE                               │
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>├─────────────────────────────────────────────────────────────┤
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│  Version: 4.8.2 (released 2026-10-31)                       │
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>│  Version: 4.9.0 (released 2026-12-29)                       │
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>│  Commands: 48 | Agents: 2 | Skills: 41                      │
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>│  Tests: python3 -m pytest tests/                            │
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>│  Docs: https://data-wise.github.io/craft/                   │
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│  v4.8.2: restore guidance + dependency checks             │
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>│  v4.9.0: nested skills load + safer branch cleanup          │
 </span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>└─────────────────────────────────────────────────────────────┘
 </span></code></pre></div>
 <h2 id="essential-commands">Essential Commands<a class="headerlink" href="#essential-commands" title="Permanent link">&para;</a></h2>
@@ -11288,20 +10842,20 @@
 <li>Pipeline suggestion — for features score &gt;= 6, suggests brainstorm→spec→worktree (v2.31.0)</li>
 <li>Routes to appropriate handler:</li>
 <li>Simple (0-3): Direct command execution</li>
-<li>Medium (4-7): Single specialized agent</li>
-<li>Complex (8-10): Multi-agent orchestration</li>
+<li>Medium (4-7): Longer craft command sequence (no agent)</li>
+<li>Complex (8-10): <code>orchestrator-v2</code> agent</li>
 <li>Auto-loads matching spec from <code>docs/specs/</code> as agent context (v2.31.0)</li>
 </ol>
 <p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Simple task (score: 2) → Direct command</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/craft:do<span class="w"> </span><span class="s2">"lint markdown files"</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Routes to: /folio:docs:lint</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># Simple task (score: 0) → Direct command</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/craft:do<span class="w"> </span><span class="s2">"lint the code"</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># Routes to: /craft:code:lint</span>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Medium task (score: 6) → Command sequence</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Medium task (score: 4) → Command sequence</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>/craft:do<span class="w"> </span><span class="s2">"add user authentication with JWT"</span>
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># Routes to: /craft:arch:plan, /craft:code:test-gen, dev/git skill (create branch) (no agent dispatch)</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
-</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Complex task (score: 9) → Orchestrator</span>
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="c1"># Complex task (score: 8) → Orchestrator</span>
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>/craft:do<span class="w"> </span><span class="s2">"prepare v2.0 release with tests, docs, and changelog"</span>
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># Routes to: orchestrator-v2 with release mode</span>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
@@ -11343,22 +10897,14 @@
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="c1"># Shows: Complete checklist for selected mode</span>
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="c1"># No actual validation runs</span>
 </span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
-</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Skip specific checks</span>
-</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>/craft:check<span class="w"> </span>--skip<span class="o">=</span>tests
-</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Useful when: tests are slow, already ran separately</span>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="c1"># Check for a specific context</span>
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>/craft:check<span class="w"> </span>--for<span class="w"> </span>release
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="c1"># Contexts: commit, pr, release, deploy</span>
 </span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>
-</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># Run only specific checks</span>
-</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>/craft:check<span class="w"> </span>--only<span class="o">=</span>lint,docs
-</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Faster: focused validation</span>
-</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>
-</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a><span class="c1"># Auto-fix safe issues</span>
-</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>/craft:check<span class="w"> </span>--fix
-</span><span id="__span-2-26"><a id="__codelineno-2-26" name="__codelineno-2-26" href="#__codelineno-2-26"></a><span class="c1"># Fixes: formatting, markdown violations, safe updates</span>
-</span><span id="__span-2-27"><a id="__codelineno-2-27" name="__codelineno-2-27" href="#__codelineno-2-27"></a>
-</span><span id="__span-2-28"><a id="__codelineno-2-28" name="__codelineno-2-28" href="#__codelineno-2-28"></a><span class="c1"># Context-only mode (v2.18.0)</span>
-</span><span id="__span-2-29"><a id="__codelineno-2-29" name="__codelineno-2-29" href="#__codelineno-2-29"></a>/craft:check<span class="w"> </span>--context
-</span><span id="__span-2-30"><a id="__codelineno-2-30" name="__codelineno-2-30" href="#__codelineno-2-30"></a><span class="c1"># Detects: dev phase (planning/implementing/testing/integrating)</span>
-</span><span id="__span-2-31"><a id="__codelineno-2-31" name="__codelineno-2-31" href="#__codelineno-2-31"></a><span class="c1"># Shows: relevant context without running validators</span>
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="c1"># Context-only mode (v2.18.0)</span>
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>/craft:check<span class="w"> </span>--context
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="c1"># Detects: dev phase (implementation/testing/pr-prep/release)</span>
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="c1"># Shows: relevant context without running validators</span>
 </span></code></pre></div>
 <p><strong>When to use:</strong></p>
 <ul>
@@ -11377,7 +10923,7 @@
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Help for specific command</span>
 </span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>/craft:smart-help<span class="w"> </span>check
-</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Shows: All check subcommands, flags, examples</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="c1"># Shows: Modes, flags, and examples for /craft:check</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>
 </span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="c1"># Help in specific context</span>
 </span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># (in a Git repository with uncommitted changes)</span>
@@ -11428,7 +10974,7 @@
 </span></code></pre></div>
 <p><strong>Categories:</strong></p>
 <ul>
-<li>Smart Commands (do, check, orchestrate, hub — root-level)</li>
+<li>Smart Commands (do, check, orch, hub — root-level)</li>
 <li>Documentation (2 commands; most doc-authoring commands moved to the <code>folio</code> plugin)</li>
 <li>Site Management (1 command; site-authoring moved to <code>folio</code>)</li>
 <li>Code &amp; Testing (13 commands)</li>
@@ -11436,6 +10982,7 @@
 <li>CI (8 commands)</li>
 <li>Architecture (4 commands)</li>
 <li>Distribution (2 commands)</li>
+<li>Orchestration (2 commands: orch:drive, orch:workflow)</li>
 <li>Planning (1 command; brainstorm/task/spec capture moved to the <code>workflow</code> skill family)</li>
 </ul>
 <h2 id="global-flags">Global Flags<a class="headerlink" href="#global-flags" title="Permanent link">&para;</a></h2>
@@ -11449,7 +10996,7 @@
 <tbody>
 <tr>
 <td>--refine</td>
-<td>Refine the prompt before running (brainstorm/do/orchestrate/plan:feature/arch:plan)</td>
+<td>Refine the prompt before running (brainstorm/do/orch/plan:feature/arch:plan)</td>
 </tr>
 </tbody>
 </table>
@@ -11511,7 +11058,7 @@ plan-orchestrator; all three exist → project-planner. Never phrase-based class
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>/craft:do<span class="w"> </span>--plan<span class="w"> </span><span class="s2">"add auth"</span><span class="w">                </span><span class="c1"># sugar, forwards to /craft:plan</span>
 </span></code></pre></div>
 <p><strong>Scope:</strong> router only — never re-implements the four tiers' logic, never invokes <code>/craft:do</code> or
-<code>/craft:orch</code> directly (one-directional seam: <code>plan</code> produces, <code>do</code>/<code>orchestrate</code> consume
+<code>/craft:orch</code> directly (one-directional seam: <code>plan</code> produces, <code>do</code>/<code>orch</code> consume
 later).</p>
 <h3 id="craftplanfeature-feature_description">/craft:plan:feature <code>&lt;feature_description&gt;</code><a class="headerlink" href="#craftplanfeature-feature_description" title="Permanent link">&para;</a></h3>
 <p><strong>Purpose:</strong> Scope a new feature into user stories, task breakdown, dependencies, and acceptance
@@ -11522,70 +11069,35 @@ for the topic.</p>
 </span></code></pre></div>
 <h2 id="smart-documentation-2-commands">Smart Documentation (2 commands)<a class="headerlink" href="#smart-documentation-2-commands" title="Permanent link">&para;</a></h2>
 <h3 id="core-documentation-commands">Core Documentation Commands<a class="headerlink" href="#core-documentation-commands" title="Permanent link">&para;</a></h3>
-<h4 id="foliodocslint">/folio:docs:lint<a class="headerlink" href="#foliodocslint" title="Permanent link">&para;</a></h4>
-<p><strong>Purpose:</strong> Markdown linting with 24 rules + auto-fix (NEW v2.8.0). Moved to folio.</p>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Check all markdown files</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>/folio:docs:lint
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Checks: 24 rules (lists, headings, code blocks, links, whitespace)</span>
-</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Reports: Violations with line numbers</span>
-</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>
-</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="c1"># Auto-fix violations</span>
-</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>/folio:docs:lint<span class="w"> </span>--fix
-</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="c1"># Fixes: Blank lines, list markers, trailing whitespace</span>
-</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Safe: Only applies non-destructive fixes</span>
-</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>
-</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="c1"># Check specific directory</span>
-</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>/folio:docs:lint<span class="w"> </span>docs/guide/
-</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="c1"># Faster: Focused on subset of files</span>
-</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>
-</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="c1"># Check specific file</span>
-</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>/folio:docs:lint<span class="w"> </span>docs/REFCARD.md
-</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="c1"># Useful: Before committing individual file</span>
-</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>
-</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="c1"># Strict mode (exit on warnings)</span>
-</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>/folio:docs:lint<span class="w"> </span>--strict
-</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a><span class="c1"># For CI: Fails build on any violation</span>
-</span></code></pre></div>
-<p><strong>Rules checked (24 total):</strong></p>
-<ul>
-<li>Lists: MD004, MD005, MD007, MD029, MD030, MD031, MD032</li>
-<li>Headings: MD003, MD022, MD023, MD025, MD036</li>
-<li>Code: MD040, MD046, MD048</li>
-<li>Links: MD042, MD045, MD052, MD056</li>
-<li>Whitespace: MD009, MD010, MD012</li>
-<li>Inline: MD034, MD049, MD050</li>
-</ul>
-<p><strong>Integration:</strong> Pre-commit hook auto-runs <code>--fix</code> on staged markdown files</p>
 <h4 id="craftdocsupdate">/craft:docs:update<a class="headerlink" href="#craftdocsupdate" title="Permanent link">&para;</a></h4>
 <p><strong>Purpose:</strong> Smart documentation generator with 9-category detection (v2.7.0)</p>
 <p><strong>Modes:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="c1"># Interactive mode (recommended first use)</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/craft:docs:update<span class="w"> </span>--interactive
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="c1"># Shows: Category-by-category prompts</span>
-</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="c1"># Preview: What would change in each category</span>
-</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="c1"># Control: Accept/skip each category</span>
-</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>
-</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="c1"># Auto-apply everything (use after testing)</span>
-</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>/craft:docs:update<span class="w"> </span>--auto-yes
-</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="c1"># Fast: No prompts, applies all updates</span>
-</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="c1"># Dangerous: Review with --dry-run first</span>
-</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>
-</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="c1"># Single category</span>
-</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>/craft:docs:update<span class="w"> </span>--category<span class="o">=</span>version_refs
-</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="c1"># Updates: Only version number references</span>
-</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="c1"># Fast: Focused on one issue type</span>
-</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>
-</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a><span class="c1"># Preview mode (v2.9.0)</span>
-</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>/craft:docs:update<span class="w"> </span>--interactive<span class="w"> </span>--dry-run
-</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a><span class="c1"># Shows: All planned changes</span>
-</span><span id="__span-12-20"><a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a><span class="c1"># Safe: No files modified</span>
-</span><span id="__span-12-21"><a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>
-</span><span id="__span-12-22"><a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a><span class="c1"># Post-merge pipeline (NEW v2.9.0)</span>
-</span><span id="__span-12-23"><a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>/craft:docs:update<span class="w"> </span>--post-merge
-</span><span id="__span-12-24"><a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a><span class="c1"># Runs: 5-phase pipeline after PR merge</span>
-</span><span id="__span-12-25"><a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a><span class="c1"># Auto-fixes: Safe categories without prompts</span>
-</span><span id="__span-12-26"><a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a><span class="c1"># Prompts: Manual categories only</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="c1"># Interactive mode (recommended first use)</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>/craft:docs:update<span class="w"> </span>--interactive
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="c1"># Shows: Category-by-category prompts</span>
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="c1"># Preview: What would change in each category</span>
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="c1"># Control: Accept/skip each category</span>
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="c1"># Auto-apply everything (use after testing)</span>
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>/craft:docs:update<span class="w"> </span>--auto-yes
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="c1"># Fast: No prompts, applies all updates</span>
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="c1"># Dangerous: Review with --dry-run first</span>
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="c1"># Single category</span>
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>/craft:docs:update<span class="w"> </span>--category<span class="o">=</span>version_refs
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="c1"># Updates: Only version number references</span>
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="c1"># Fast: Focused on one issue type</span>
+</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>
+</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a><span class="c1"># Preview mode (v2.9.0)</span>
+</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>/craft:docs:update<span class="w"> </span>--interactive<span class="w"> </span>--dry-run
+</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a><span class="c1"># Shows: All planned changes</span>
+</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a><span class="c1"># Safe: No files modified</span>
+</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>
+</span><span id="__span-11-22"><a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a><span class="c1"># Post-merge pipeline (NEW v2.9.0)</span>
+</span><span id="__span-11-23"><a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>/craft:docs:update<span class="w"> </span>--post-merge
+</span><span id="__span-11-24"><a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a><span class="c1"># Runs: 5-phase pipeline after PR merge</span>
+</span><span id="__span-11-25"><a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a><span class="c1"># Auto-fixes: Safe categories without prompts</span>
+</span><span id="__span-11-26"><a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a><span class="c1"># Prompts: Manual categories only</span>
 </span></code></pre></div>
 <p><strong>9 Detection Categories:</strong></p>
 <table>
@@ -11654,334 +11166,30 @@ for the topic.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Real-world example:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="c1"># After adding 3 new commands</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>/craft:docs:update<span class="w"> </span>--interactive
-</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
-</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="c1"># Output shows:</span>
-</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="c1"># ✓ Version references: 12 files need updating</span>
-</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="c1"># ✓ Command counts: 4 files (99 → 102)</span>
-</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="c1"># ✓ Missing help: 3 new commands</span>
-</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="c1">#</span>
-</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="c1"># Prompts:</span>
-</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="c1"># "Update version references? (19 files)"</span>
-</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="c1"># → Yes</span>
-</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="c1">#</span>
-</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="c1"># "Update command counts? (4 files)"</span>
-</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="c1"># → Yes</span>
-</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="c1">#</span>
-</span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="c1"># "Generate help for 3 new commands?"</span>
-</span><span id="__span-13-17"><a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="c1"># → Yes (uses AI to generate descriptions)</span>
-</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="c1">#</span>
-</span><span id="__span-13-19"><a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="c1"># Result: 22 files updated in ~35 seconds</span>
+<p><strong>See:</strong> <a href="../reference/REFCARD-DOCS-UPDATE/">REFCARD-DOCS-UPDATE.md</a> for complete reference | <a href="../tutorials/interactive-docs-update-tutorial/">Tutorial</a></p>
+<h4 id="craftdocschangelog">/craft:docs:changelog<a class="headerlink" href="#craftdocschangelog" title="Permanent link">&para;</a></h4>
+<p><strong>Purpose:</strong> Update CHANGELOG.md from git commits.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>/craft:docs:changelog<span class="w">                  </span><span class="c1"># Commits since the last tag</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>/craft:docs:changelog<span class="w"> </span>--since<span class="w"> </span>v4.8.0<span class="w">   </span><span class="c1"># Commits since a given tag</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>/craft:docs:changelog<span class="w"> </span>--dry-run<span class="w">        </span><span class="c1"># Preview without writing</span>
 </span></code></pre></div>
-<p><strong>See:</strong> <a href="../reference/REFCARD-DOCS-UPDATE/">REFCARD-DOCS-UPDATE.md</a> for complete reference</p>
-<h4 id="foliodocssync">/folio:docs:sync<a class="headerlink" href="#foliodocssync" title="Permanent link">&para;</a></h4>
-<p><strong>Purpose:</strong> Detect code changes and classify documentation impact. Moved to folio.</p>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Detect stale documentation</span>
-</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>/folio:docs:sync
-</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="c1"># Analyzes: git diff since last commit</span>
-</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="c1"># Reports: Which docs need updating</span>
-</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Categories: Stale, missing, broken links</span>
-</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>
-</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a><span class="c1"># Full project scan</span>
-</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>/folio:docs:sync<span class="w"> </span>--full
-</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a><span class="c1"># Scans: Entire codebase vs docs</span>
-</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a><span class="c1"># Time: ~30 seconds for medium projects</span>
-</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>
-</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a><span class="c1"># Report-only mode (for CI)</span>
-</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>/folio:docs:sync<span class="w"> </span>--report-only
-</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a><span class="c1"># No modifications, just report</span>
-</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a><span class="c1"># Exit code: 1 if stale docs found</span>
-</span></code></pre></div>
-<p><strong>Detection logic:</strong></p>
-<ol>
-<li>Scans git diff for:</li>
-<li>New functions/classes</li>
-<li>Changed signatures</li>
-<li>Moved/deleted files</li>
-<li>
-<p>New commands</p>
-</li>
-<li>
-<p>Checks documentation for:</p>
-</li>
-<li>References to changed code</li>
-<li>Examples using old syntax</li>
-<li>Links to moved files</li>
-<li>
-<p>Missing entries</p>
-</li>
-<li>
-<p>Reports impact:</p>
-</li>
-<li>High: Core functionality changed</li>
-<li>Medium: Examples outdated</li>
-<li>Low: Links need updating</li>
-</ol>
-<p><strong>Headless Mode (NEW in v2.22.0):</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="c1"># Non-interactive (for CI/automation)</span>
-</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>/folio:docs:sync<span class="w"> </span>--headless
-</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="c1"># Auto-approves all changes, commits with standard message</span>
-</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
-</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="c1"># Preview what would change</span>
-</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>/folio:docs:sync<span class="w"> </span>--headless<span class="w"> </span>--dry-run
-</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>
-</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="c1"># CI automation via GitHub Actions</span>
-</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="c1"># See: .github/workflows/docs-sync.yml</span>
-</span></code></pre></div>
-<p><strong>Three-Layer Doc Sync:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Layer 1: /craft:finish        → catches drift at session end
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>Layer 2: --headless         → on-demand bulk sync
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Layer 3: GitHub Actions     → safety net after merge to main
-</span></code></pre></div>
-<p><strong>Doc-impact rubric (8 types, tiered thresholds):</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Cheap, in-context (threshold &gt;=3):     Guide, Refcard, Demo, Mermaid
-</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>Heavy, agent-authored (threshold &gt;=5   Tutorial, API, Cookbook,
-</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>  OR "new user-facing surface"):       Architecture-doc
-</span></code></pre></div>
-<p>Architecture-doc subtracts the Mermaid factor's "architecture change" contribution before applying
-its own threshold, so one arch change can't double-fire both a Mermaid diagram and an
-Architecture-doc write-up off the same signal. Full rubric table + subtraction-rule details live in
-<code>commands/docs/sync.md</code> (single source of truth — <code>plan-orchestrator</code> and the scaffold template
-read it rather than duplicating the type list).</p>
-<p>A companion <strong>Site Consistency</strong> checklist (mkdocs nav / index / <code>site:update</code>+
-<code>docs-staleness-check.sh</code>) is advisory, not part of the numeric score — see
-<code>skills/workflow/brainstorm-insights/references/scaffold-templates.md</code>.</p>
-<h4 id="foliodocscheck">/folio:docs:check<a class="headerlink" href="#foliodocscheck" title="Permanent link">&para;</a></h4>
-<p><strong>Purpose:</strong> Comprehensive documentation validation. Moved to folio.</p>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Full validation</span>
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>/folio:docs:check
-</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># Checks: Links, nav structure, frontmatter</span>
-</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="c1"># Time: ~10 seconds</span>
-</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>
-</span><span id="__span-18-6"><a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="c1"># With auto-fix</span>
-</span><span id="__span-18-7"><a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>/folio:docs:check<span class="w"> </span>--fix
-</span><span id="__span-18-8"><a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="c1"># Fixes: Broken internal links, nav structure</span>
-</span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>
-</span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="c1"># Report-only (CI mode)</span>
-</span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>/folio:docs:check<span class="w"> </span>--report-only
-</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="c1"># Exit: 1 if issues found</span>
-</span><span id="__span-18-13"><a id="__codelineno-18-13" name="__codelineno-18-13" href="#__codelineno-18-13"></a><span class="c1"># Output: Machine-readable report</span>
-</span><span id="__span-18-14"><a id="__codelineno-18-14" name="__codelineno-18-14" href="#__codelineno-18-14"></a>
-</span><span id="__span-18-15"><a id="__codelineno-18-15" name="__codelineno-18-15" href="#__codelineno-18-15"></a><span class="c1"># Specific checks</span>
-</span><span id="__span-18-16"><a id="__codelineno-18-16" name="__codelineno-18-16" href="#__codelineno-18-16"></a>/folio:docs:check<span class="w"> </span>--only<span class="o">=</span>links
-</span><span id="__span-18-17"><a id="__codelineno-18-17" name="__codelineno-18-17" href="#__codelineno-18-17"></a><span class="c1"># Faster: Only link validation</span>
-</span></code></pre></div>
-<p><strong>Validation categories:</strong></p>
-<ul>
-<li>Broken links (internal + external)</li>
-<li>Navigation structure (max 7 top-level)</li>
-<li>Required frontmatter (description, category)</li>
-<li>Cross-references consistency</li>
-<li>Code block syntax highlighting</li>
-<li><strong>Mermaid diagram validation</strong> (Phase 5) — regex pre-checks + health score</li>
-</ul>
-<h4 id="foliodocsmermaid">/folio:docs:mermaid<a class="headerlink" href="#foliodocsmermaid" title="Permanent link">&para;</a></h4>
-<p><strong>Purpose:</strong> Mermaid diagrams — templates, NL creation, MCP validation, live preview. Moved to folio.</p>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="c1"># Template selection</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>/folio:docs:mermaid<span class="w"> </span>workflow
-</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>/folio:docs:mermaid<span class="w"> </span>sequence
-</span><span id="__span-19-4"><a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
-</span><span id="__span-19-5"><a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a><span class="c1"># NL creation (NEW)</span>
-</span><span id="__span-19-6"><a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a>/folio:docs:mermaid<span class="w"> </span><span class="s2">"show release pipeline from dev to main"</span>
-</span><span id="__span-19-7"><a id="__codelineno-19-7" name="__codelineno-19-7" href="#__codelineno-19-7"></a>/folio:docs:mermaid<span class="w"> </span><span class="s2">"auth flow with OAuth2"</span><span class="w"> </span>--validate<span class="w"> </span>--preview
-</span><span id="__span-19-8"><a id="__codelineno-19-8" name="__codelineno-19-8" href="#__codelineno-19-8"></a>
-</span><span id="__span-19-9"><a id="__codelineno-19-9" name="__codelineno-19-9" href="#__codelineno-19-9"></a><span class="c1"># Validation scripts</span>
-</span><span id="__span-19-10"><a id="__codelineno-19-10" name="__codelineno-19-10" href="#__codelineno-19-10"></a>python3<span class="w"> </span>scripts/mermaid-validate.py<span class="w"> </span>docs/<span class="w"> </span>--health-score
-</span><span id="__span-19-11"><a id="__codelineno-19-11" name="__codelineno-19-11" href="#__codelineno-19-11"></a>python3<span class="w"> </span>scripts/mermaid-validate.py<span class="w"> </span>docs/<span class="w"> </span>--gate<span class="w">          </span><span class="c1"># Release gate (&gt;= 80)</span>
-</span><span id="__span-19-12"><a id="__codelineno-19-12" name="__codelineno-19-12" href="#__codelineno-19-12"></a>python3<span class="w"> </span>scripts/mermaid-autofix.py<span class="w"> </span>docs/<span class="w"> </span>--fix<span class="w">             </span><span class="c1"># Auto-fix safe patterns</span>
-</span></code></pre></div>
-<p><strong>Mermaid health score:</strong> <code>syntax*0.5 + practices*0.3 + rendering*0.2</code> (&gt;= 80 to pass gate)</p>
-<p><strong>Diagram types:</strong></p>
-<ol>
-<li><strong>Flowchart</strong> - Decision flows, process diagrams</li>
-<li><strong>Sequence</strong> - API interactions, message flows</li>
-<li><strong>ER</strong> - Database schemas, relationships</li>
-<li><strong>Class</strong> - Object-oriented design</li>
-<li><strong>Gantt</strong> - Project timelines, milestones</li>
-<li><strong>State</strong> - State machines, workflows</li>
-</ol>
-<p><strong>Markdown Linting Execution Layer</strong></p>
-<ul>
-<li>Auto-detect <code>markdownlint-cli2</code> globally or use <code>npx</code> fallback</li>
-<li>Check markdown: <code>/folio:docs:lint</code> (30+ rules configured)</li>
-<li>Auto-fix: <code>/folio:docs:lint --fix</code> (apply safe fixes)</li>
-<li>Path targeting: <code>/folio:docs:lint docs/guide/</code> (check specific directories)</li>
-<li>Pre-commit integration: Auto-fix on staged markdown</li>
-<li><a href="../RELEASE-v2.8.0/">Release Notes</a> | <a href="../commands/docs/">Docs Command Reference</a></li>
-</ul>
-<p><strong>Interactive Documentation Update</strong></p>
-<ul>
-<li>9-category detection (version refs, command counts, broken links, etc.)</li>
-<li>Category-level prompts for precise control</li>
-<li>1,331 real issues detected in craft project</li>
-<li>Production-ready error handling (29/29 tests passing)</li>
-<li>Dry-run preview mode</li>
-<li><a href="../tutorials/interactive-docs-update-tutorial/">Tutorial</a> | <a href="../reference/REFCARD-DOCS-UPDATE/">Reference</a></li>
-</ul>
+<h3 id="documentation-commands-in-folio">Documentation Commands in folio<a class="headerlink" href="#documentation-commands-in-folio" title="Permanent link">&para;</a></h3>
+<p>Linting, link checks, drift detection, Mermaid diagrams, and the doc generators moved to the
+<code>folio</code> plugin (<code>/folio:docs:lint</code>, <code>/folio:docs:check</code>, <code>/folio:docs:sync</code>,
+<code>/folio:docs:mermaid</code>, <code>/folio:docs:generate</code>). See <a href="../MIGRATION-v4/">MIGRATION-v4.md</a> for the
+full list and install steps.</p>
+<p>Craft's planning tiers score documentation impact with the rubric in
+<code>skills/orchestration/references/doc-impact-rubric.md</code>.</p>
 <h2 id="site-commands-1-command-site-authoringbuild-moved-to-folio">Site Commands (1 command; site authoring/build moved to <code>folio</code>)<a class="headerlink" href="#site-commands-1-command-site-authoringbuild-moved-to-folio" title="Permanent link">&para;</a></h2>
 <h3 id="core-site-commands">Core Site Commands<a class="headerlink" href="#core-site-commands" title="Permanent link">&para;</a></h3>
-<h4 id="foliositebuild">/folio:site:build<a class="headerlink" href="#foliositebuild" title="Permanent link">&para;</a></h4>
-<p><strong>Purpose:</strong> Build documentation site (MkDocs, Quarto, pkgdown). Moved to folio.</p>
-<p><strong>Teaching-aware:</strong> Auto-detects teaching mode from <code>.flow/teach-config.yml</code></p>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="c1"># Standard build</span>
-</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>/folio:site:build
-</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="c1"># Detects: Project type (MkDocs/Quarto/pkgdown)</span>
-</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="c1"># Builds: To site/ directory</span>
-</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a><span class="c1"># Time: ~5 seconds</span>
-</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>
-</span><span id="__span-20-7"><a id="__codelineno-20-7" name="__codelineno-20-7" href="#__codelineno-20-7"></a><span class="c1"># Clean build (from scratch)</span>
-</span><span id="__span-20-8"><a id="__codelineno-20-8" name="__codelineno-20-8" href="#__codelineno-20-8"></a>/folio:site:build<span class="w"> </span>--clean
-</span><span id="__span-20-9"><a id="__codelineno-20-9" name="__codelineno-20-9" href="#__codelineno-20-9"></a><span class="c1"># Removes: Previous build artifacts</span>
-</span><span id="__span-20-10"><a id="__codelineno-20-10" name="__codelineno-20-10" href="#__codelineno-20-10"></a><span class="c1"># Slower: Full rebuild</span>
-</span><span id="__span-20-11"><a id="__codelineno-20-11" name="__codelineno-20-11" href="#__codelineno-20-11"></a><span class="c1"># When: After major changes</span>
-</span><span id="__span-20-12"><a id="__codelineno-20-12" name="__codelineno-20-12" href="#__codelineno-20-12"></a>
-</span><span id="__span-20-13"><a id="__codelineno-20-13" name="__codelineno-20-13" href="#__codelineno-20-13"></a><span class="c1"># Watch mode (auto-rebuild)</span>
-</span><span id="__span-20-14"><a id="__codelineno-20-14" name="__codelineno-20-14" href="#__codelineno-20-14"></a>/folio:site:build<span class="w"> </span>--watch
-</span><span id="__span-20-15"><a id="__codelineno-20-15" name="__codelineno-20-15" href="#__codelineno-20-15"></a><span class="c1"># Watches: Source files for changes</span>
-</span><span id="__span-20-16"><a id="__codelineno-20-16" name="__codelineno-20-16" href="#__codelineno-20-16"></a><span class="c1"># Rebuilds: Automatically on save</span>
-</span><span id="__span-20-17"><a id="__codelineno-20-17" name="__codelineno-20-17" href="#__codelineno-20-17"></a><span class="c1"># Useful: During active editing</span>
-</span><span id="__span-20-18"><a id="__codelineno-20-18" name="__codelineno-20-18" href="#__codelineno-20-18"></a>
-</span><span id="__span-20-19"><a id="__codelineno-20-19" name="__codelineno-20-19" href="#__codelineno-20-19"></a><span class="c1"># Strict mode (fail on warnings)</span>
-</span><span id="__span-20-20"><a id="__codelineno-20-20" name="__codelineno-20-20" href="#__codelineno-20-20"></a>/folio:site:build<span class="w"> </span>--strict
-</span><span id="__span-20-21"><a id="__codelineno-20-21" name="__codelineno-20-21" href="#__codelineno-20-21"></a><span class="c1"># For CI: Fails on any warning</span>
-</span><span id="__span-20-22"><a id="__codelineno-20-22" name="__codelineno-20-22" href="#__codelineno-20-22"></a><span class="c1"># Quality: Ensures no issues</span>
-</span><span id="__span-20-23"><a id="__codelineno-20-23" name="__codelineno-20-23" href="#__codelineno-20-23"></a>
-</span><span id="__span-20-24"><a id="__codelineno-20-24" name="__codelineno-20-24" href="#__codelineno-20-24"></a><span class="c1"># Teaching mode (auto-detected)</span>
-</span><span id="__span-20-25"><a id="__codelineno-20-25" name="__codelineno-20-25" href="#__codelineno-20-25"></a><span class="c1"># If .flow/teach-config.yml exists:</span>
-</span><span id="__span-20-26"><a id="__codelineno-20-26" name="__codelineno-20-26" href="#__codelineno-20-26"></a>/folio:site:build
-</span><span id="__span-20-27"><a id="__codelineno-20-27" name="__codelineno-20-27" href="#__codelineno-20-27"></a><span class="c1"># Shows: Semester progress</span>
-</span><span id="__span-20-28"><a id="__codelineno-20-28" name="__codelineno-20-28" href="#__codelineno-20-28"></a><span class="c1"># Validates: Required content (syllabus, schedule)</span>
-</span><span id="__span-20-29"><a id="__codelineno-20-29" name="__codelineno-20-29" href="#__codelineno-20-29"></a><span class="c1"># Warns: Missing weeks, incomplete assignments</span>
-</span></code></pre></div>
-<p><strong>Build outputs:</strong></p>
-<ul>
-<li>MkDocs: <code>site/</code> directory</li>
-<li>Quarto: <code>_site/</code> directory</li>
-<li>pkgdown: <code>docs/</code> directory</li>
-</ul>
-<h4 id="foliositepublish-teaching-mode">/folio:site:publish (Teaching Mode)<a class="headerlink" href="#foliositepublish-teaching-mode" title="Permanent link">&para;</a></h4>
-<p><strong>Purpose:</strong> Safe publication workflow - Preview → Validate → Deploy. Moved to folio.</p>
-<p><strong>Teaching mode workflow:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="c1"># Full publishing workflow</span>
-</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>/folio:site:publish
-</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>
-</span><span id="__span-21-4"><a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="c1"># Step-by-step what happens:</span>
-</span><span id="__span-21-5"><a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="c1"># 1. Check current branch (must be on 'dev' for preview)</span>
-</span><span id="__span-21-6"><a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="c1"># 2. Build preview version</span>
-</span><span id="__span-21-7"><a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a><span class="c1"># 3. Validate content:</span>
-</span><span id="__span-21-8"><a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="c1">#    - Syllabus exists and complete</span>
-</span><span id="__span-21-9"><a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="c1">#    - Schedule has all weeks</span>
-</span><span id="__span-21-10"><a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a><span class="c1">#    - Assignments defined</span>
-</span><span id="__span-21-11"><a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="c1">#    - Links not broken</span>
-</span><span id="__span-21-12"><a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="c1"># 4. Prompt: "Ready to publish to main?"</span>
-</span><span id="__span-21-13"><a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="c1"># 5. If yes:</span>
-</span><span id="__span-21-14"><a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="c1">#    - Switch to main branch</span>
-</span><span id="__span-21-15"><a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a><span class="c1">#    - Merge changes from dev</span>
-</span><span id="__span-21-16"><a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a><span class="c1">#    - Build production version</span>
-</span><span id="__span-21-17"><a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a><span class="c1">#    - Deploy to GitHub Pages</span>
-</span><span id="__span-21-18"><a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a><span class="c1">#    - Switch back to dev</span>
-</span><span id="__span-21-19"><a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a><span class="c1"># 6. Confirm: "Published to https://..."</span>
-</span><span id="__span-21-20"><a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a>
-</span><span id="__span-21-21"><a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a><span class="c1"># Validate only (don't deploy)</span>
-</span><span id="__span-21-22"><a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a>/folio:site:publish<span class="w"> </span>--validate-only
-</span><span id="__span-21-23"><a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a><span class="c1"># Runs: All validation checks</span>
-</span><span id="__span-21-24"><a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a><span class="c1"># Skips: Actual deployment</span>
-</span><span id="__span-21-25"><a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a><span class="c1"># Useful: Before committing</span>
-</span><span id="__span-21-26"><a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a>
-</span><span id="__span-21-27"><a id="__codelineno-21-27" name="__codelineno-21-27" href="#__codelineno-21-27"></a><span class="c1"># Dry-run (show what would happen)</span>
-</span><span id="__span-21-28"><a id="__codelineno-21-28" name="__codelineno-21-28" href="#__codelineno-21-28"></a>/folio:site:publish<span class="w"> </span>--dry-run
-</span><span id="__span-21-29"><a id="__codelineno-21-29" name="__codelineno-21-29" href="#__codelineno-21-29"></a><span class="c1"># Shows: Complete workflow plan</span>
-</span><span id="__span-21-30"><a id="__codelineno-21-30" name="__codelineno-21-30" href="#__codelineno-21-30"></a><span class="c1"># Safe: No changes made</span>
-</span><span id="__span-21-31"><a id="__codelineno-21-31" name="__codelineno-21-31" href="#__codelineno-21-31"></a>
-</span><span id="__span-21-32"><a id="__codelineno-21-32" name="__codelineno-21-32" href="#__codelineno-21-32"></a><span class="c1"># Force publish (skip validation)</span>
-</span><span id="__span-21-33"><a id="__codelineno-21-33" name="__codelineno-21-33" href="#__codelineno-21-33"></a>/folio:site:publish<span class="w"> </span>--force
-</span><span id="__span-21-34"><a id="__codelineno-21-34" name="__codelineno-21-34" href="#__codelineno-21-34"></a><span class="c1"># Dangerous: Skips safety checks</span>
-</span><span id="__span-21-35"><a id="__codelineno-21-35" name="__codelineno-21-35" href="#__codelineno-21-35"></a><span class="c1"># Use: Only for urgent fixes</span>
-</span></code></pre></div>
-<p><strong>Validation checks:</strong></p>
-<ul>
-<li>✓ Syllabus file exists</li>
-<li>✓ Schedule covers all weeks</li>
-<li>✓ Current week ≤ total weeks</li>
-<li>✓ All required pages present</li>
-<li>✓ No broken internal links</li>
-<li>✓ Git repo is clean (no uncommitted changes)</li>
-</ul>
-<p><strong>Branch workflow:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>dev (preview branch)
-</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>  ↓ make changes
-</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>  ↓ test with /folio:site:build
-</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>  ↓ validate with /folio:site:publish --validate-only
-</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>  ↓ publish with /folio:site:publish
-</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>  ↓
-</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>main (production branch)
-</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>  ↓ auto-merged from dev
-</span><span id="__span-22-9"><a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>  ↓ deployed to GitHub Pages
-</span></code></pre></div>
-<h4 id="foliositeprogress-teaching-mode">/folio:site:progress (Teaching Mode)<a class="headerlink" href="#foliositeprogress-teaching-mode" title="Permanent link">&para;</a></h4>
-<p><strong>Purpose:</strong> Semester progress dashboard. Moved to folio.</p>
-<p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Show progress dashboard</span>
-</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>/folio:site:progress
-</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>
-</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="c1"># Output shows:</span>
-</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="c1"># ╭─ Semester Progress ─────────────────────────────╮</span>
-</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="c1"># │ Course: STAT 440 - Fall 2024                    │</span>
-</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="c1"># │ Week: 8 of 16 (50% complete)                    │</span>
-</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="c1"># │ Days remaining: 56                              │</span>
-</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a><span class="c1"># ├─────────────────────────────────────────────────┤</span>
-</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a><span class="c1"># │ Content Status:                                 │</span>
-</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="c1"># │   ✓ Weeks 1-7: Published                        │</span>
-</span><span id="__span-23-12"><a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="c1"># │   ✓ Week 8: Draft (current)                     │</span>
-</span><span id="__span-23-13"><a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="c1"># │   ⊘ Weeks 9-16: Not started                     │</span>
-</span><span id="__span-23-14"><a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a><span class="c1"># │                                                 │</span>
-</span><span id="__span-23-15"><a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a><span class="c1"># │ Assignments:                                    │</span>
-</span><span id="__span-23-16"><a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a><span class="c1"># │   ✓ HW1-HW4: Published                          │</span>
-</span><span id="__span-23-17"><a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a><span class="c1"># │   ! HW5: Due in 3 days (not published)          │</span>
-</span><span id="__span-23-18"><a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a><span class="c1"># │   ⊘ HW6-HW8: Not assigned                       │</span>
-</span><span id="__span-23-19"><a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a><span class="c1"># │                                                 │</span>
-</span><span id="__span-23-20"><a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a><span class="c1"># │ Exams:                                          │</span>
-</span><span id="__span-23-21"><a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a><span class="c1"># │   ✓ Midterm: Published (Week 8)                 │</span>
-</span><span id="__span-23-22"><a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a><span class="c1"># │   ⊘ Final: Not scheduled                        │</span>
-</span><span id="__span-23-23"><a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a><span class="c1"># ╰─────────────────────────────────────────────────╯</span>
-</span><span id="__span-23-24"><a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a>
-</span><span id="__span-23-25"><a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a><span class="c1"># Compact format (for quick check)</span>
-</span><span id="__span-23-26"><a id="__codelineno-23-26" name="__codelineno-23-26" href="#__codelineno-23-26"></a>/folio:site:progress<span class="w"> </span>--compact
-</span><span id="__span-23-27"><a id="__codelineno-23-27" name="__codelineno-23-27" href="#__codelineno-23-27"></a><span class="c1"># Shows: One-line summary</span>
-</span><span id="__span-23-28"><a id="__codelineno-23-28" name="__codelineno-23-28" href="#__codelineno-23-28"></a><span class="c1"># Example: "Week 8/16 (50%) • 3 assignments due soon"</span>
-</span><span id="__span-23-29"><a id="__codelineno-23-29" name="__codelineno-23-29" href="#__codelineno-23-29"></a>
-</span><span id="__span-23-30"><a id="__codelineno-23-30" name="__codelineno-23-30" href="#__codelineno-23-30"></a><span class="c1"># JSON output (for scripts)</span>
-</span><span id="__span-23-31"><a id="__codelineno-23-31" name="__codelineno-23-31" href="#__codelineno-23-31"></a>/folio:site:progress<span class="w"> </span>--json
-</span><span id="__span-23-32"><a id="__codelineno-23-32" name="__codelineno-23-32" href="#__codelineno-23-32"></a><span class="c1"># Returns: Machine-readable progress data</span>
-</span></code></pre></div>
-<p><strong>Requires:</strong> <code>.flow/teach-config.yml</code> with semester configuration</p>
+<p>Building, checking, status and publishing sites moved to folio's <code>site-lifecycle</code> skill. With folio
+installed, ask for it in words ("build the docs site", "publish the site"). Craft keeps only
+<code>/craft:site:deploy</code>.</p>
 <h4 id="craftsitedeploy">/craft:site:deploy<a class="headerlink" href="#craftsitedeploy" title="Permanent link">&para;</a></h4>
 <p><strong>Purpose:</strong> Deploy to GitHub Pages.</p>
 <p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Deploy current build</span>
-</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>/craft:site:deploy
-</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="c1"># Pushes: site/ to gh-pages branch</span>
-</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># Time: ~10 seconds</span>
-</span><span id="__span-24-5"><a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>
-</span><span id="__span-24-6"><a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="c1"># Build and deploy</span>
-</span><span id="__span-24-7"><a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a>/craft:site:deploy<span class="w"> </span>--build
-</span><span id="__span-24-8"><a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="c1"># Runs: /folio:site:build first</span>
-</span><span id="__span-24-9"><a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a><span class="c1"># Then: Deploys result</span>
-</span><span id="__span-24-10"><a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a>
-</span><span id="__span-24-11"><a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="c1"># Deploy with custom message</span>
-</span><span id="__span-24-12"><a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a>/craft:site:deploy<span class="w"> </span>--message<span class="w"> </span><span class="s2">"Week 8 updates"</span>
-</span><span id="__span-24-13"><a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="c1"># Git commit message: Custom message</span>
-</span><span id="__span-24-14"><a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a>
-</span><span id="__span-24-15"><a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="c1"># Force push (overwrite remote)</span>
-</span><span id="__span-24-16"><a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a>/craft:site:deploy<span class="w"> </span>--force
-</span><span id="__span-24-17"><a id="__codelineno-24-17" name="__codelineno-24-17" href="#__codelineno-24-17"></a><span class="c1"># Dangerous: Overwrites remote history</span>
-</span><span id="__span-24-18"><a id="__codelineno-24-18" name="__codelineno-24-18" href="#__codelineno-24-18"></a><span class="c1"># Use: After accidental bad push</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>/craft:site:deploy<span class="w">              </span><span class="c1"># Build and deploy with pre-deploy checks</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>/craft:site:deploy<span class="w"> </span>--dry-run<span class="w">    </span><span class="c1"># Preview without deploying (alias: -n)</span>
 </span></code></pre></div>
 <p><strong>GitHub Pages setup:</strong></p>
 <ol>
@@ -11992,12 +11200,12 @@ read it rather than duplicating the type list).</p>
 </ol>
 <h2 id="check-commands-pre-flight-validation">Check Commands (Pre-Flight Validation)<a class="headerlink" href="#check-commands-pre-flight-validation" title="Permanent link">&para;</a></h2>
 <p><strong>Main Command:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>/craft:check<span class="w">                    </span><span class="c1"># Smart mode selection (default/thorough)</span>
-</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>/craft:check<span class="w"> </span>--mode<span class="o">=</span>default<span class="w">     </span><span class="c1"># Quick checks (&lt;10s)</span>
-</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>/craft:check<span class="w"> </span>--mode<span class="o">=</span>thorough<span class="w">    </span><span class="c1"># Comprehensive checks (&lt;300s)</span>
-</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a>/craft:check<span class="w"> </span>--dry-run<span class="w">          </span><span class="c1"># Preview steps without running</span>
-</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>/craft:check<span class="w"> </span>--skip<span class="o">=</span>tests<span class="w">       </span><span class="c1"># Skip specific checks</span>
-</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a>/craft:check<span class="w"> </span>--context<span class="w">          </span><span class="c1"># Context-only mode (no validators)</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>/craft:check<span class="w">                    </span><span class="c1"># Smart mode selection (default/thorough)</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>/craft:check<span class="w"> </span>--mode<span class="o">=</span>default<span class="w">     </span><span class="c1"># Quick checks (&lt;10s)</span>
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>/craft:check<span class="w"> </span>--mode<span class="o">=</span>thorough<span class="w">    </span><span class="c1"># Comprehensive checks (&lt;300s)</span>
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>/craft:check<span class="w"> </span>--dry-run<span class="w">          </span><span class="c1"># Preview steps without running</span>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>/craft:check<span class="w"> </span>--for<span class="w"> </span>pr<span class="w">           </span><span class="c1"># Context: commit, pr, release, deploy</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>/craft:check<span class="w"> </span>--context<span class="w">          </span><span class="c1"># Context-only mode (no validators)</span>
 </span></code></pre></div>
 <p><strong>Mode-Specific Checks:</strong></p>
 <table>
@@ -12021,7 +11229,7 @@ read it rather than duplicating the type list).</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Flags &amp; modes</strong> (<code>/craft:check</code> is one command — no subcommands except <code>check:gen-validator</code>):</p>
+<p><strong>Flags &amp; modes</strong> (<code>/craft:check</code> is one command with no subcommands):</p>
 <table>
 <thead>
 <tr>
@@ -12031,31 +11239,24 @@ read it rather than duplicating the type list).</p>
 </thead>
 <tbody>
 <tr>
-<td><code>default</code> / <code>release</code></td>
+<td><code>default</code> / <code>thorough</code></td>
 <td>quick (&lt;10s) vs full audit</td>
 </tr>
 <tr>
-<td><code>--for pr</code> / <code>--for release</code></td>
+<td><code>--for commit\|pr\|release\|deploy</code></td>
 <td>context-specific checks</td>
-</tr>
-<tr>
-<td><code>--only lint,docs</code></td>
-<td>run only specific checks</td>
-</tr>
-<tr>
-<td><code>--skip tests</code></td>
-<td>skip specific checks</td>
-</tr>
-<tr>
-<td><code>--fix</code></td>
-<td>auto-fix safe issues</td>
 </tr>
 <tr>
 <td><code>--dry-run</code></td>
 <td>preview the checklist, run nothing</td>
 </tr>
+<tr>
+<td><code>--context</code></td>
+<td>show the detected dev phase, run nothing</td>
+</tr>
 </tbody>
 </table>
+<p>For one kind of check, run <code>/craft:code:lint</code> or <code>/craft:test</code>.</p>
 <p><strong>Friction Detection (NEW in v2.22.0):</strong></p>
 <table>
 <thead>
@@ -12099,15 +11300,15 @@ read it rather than duplicating the type list).</p>
 </tbody>
 </table>
 <p><strong>Belt-and-Suspenders (Version Sync):</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>Layer 1: PreToolUse hook  → warns during editing (soft)
-</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>Layer 2: pre-commit hook  → blocks commits with drift (hard)
-</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>Layer 3: /craft:check     → catches anything that slipped through
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Layer 1: PreToolUse hook  → warns during editing (soft)
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>Layer 2: pre-commit hook  → blocks commits with drift (hard)
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Layer 3: /craft:check     → catches anything that slipped through
 </span></code></pre></div>
 <p><strong>Quick Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a>/craft:check<span class="w">                    </span><span class="c1"># Before commit (includes friction detection)</span>
-</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>/craft:check<span class="w"> </span>--mode<span class="o">=</span>thorough<span class="w">    </span><span class="c1"># Before PR</span>
-</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a>/craft:check<span class="w"> </span>--dry-run<span class="w">          </span><span class="c1"># See what would run</span>
-</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a>/craft:check<span class="w"> </span>--for<span class="w"> </span>pr<span class="w">           </span><span class="c1"># PR-specific checks (stale refs, hook conflicts)</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>/craft:check<span class="w">                    </span><span class="c1"># Before commit (includes friction detection)</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>/craft:check<span class="w"> </span>--mode<span class="o">=</span>thorough<span class="w">    </span><span class="c1"># Before PR</span>
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>/craft:check<span class="w"> </span>--dry-run<span class="w">          </span><span class="c1"># See what would run</span>
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>/craft:check<span class="w"> </span>--for<span class="w"> </span>pr<span class="w">           </span><span class="c1"># PR-specific checks (stale refs, hook conflicts)</span>
 </span></code></pre></div>
 <p><strong>See:</strong> <a href="../guide/check-command-mastery/">Check Command Mastery Guide</a></p>
 <h2 id="code-testing-13-commands">Code &amp; Testing (13 commands)<a class="headerlink" href="#code-testing-13-commands" title="Permanent link">&para;</a></h2>
@@ -12124,7 +11325,7 @@ read it rather than duplicating the type list).</p>
 <tr>
 <td><code>/craft:code:lint</code></td>
 <td>all</td>
-<td>Linting with auto-fix</td>
+<td>Style and quality checks</td>
 </tr>
 <tr>
 <td><code>/craft:test</code></td>
@@ -12169,7 +11370,7 @@ read it rather than duplicating the type list).</p>
 <tr>
 <td><code>/craft:code:skill-standards</code></td>
 <td>-----</td>
-<td>Audit plugin skills against Anthropic Skill Standards (--fix, --json, --refresh-standards)</td>
+<td>Audit plugin skills against Anthropic Skill Standards (--format, --fix, --refresh-standards)</td>
 </tr>
 <tr>
 <td><code>/craft:code:demo</code></td>
@@ -12199,9 +11400,9 @@ read it rather than duplicating the type list).</p>
 </table>
 <p><strong>Modes:</strong> <code>default</code> (&lt;10s) | <code>debug</code> (&lt;120s) | <code>optimize</code> (&lt;180s) | <code>release</code> (&lt;300s)</p>
 <p><strong>Quick examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a>/craft:code:lint<span class="w"> </span>optimize<span class="w">       </span><span class="c1"># Parallel, fast</span>
-</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a>/craft:test<span class="w"> </span>debug<span class="w">               </span><span class="c1"># Verbose with suggestions</span>
-</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>/craft:test<span class="w"> </span>release<span class="w"> </span>--coverage<span class="w">  </span><span class="c1"># Full coverage analysis</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>/craft:code:lint<span class="w"> </span>optimize<span class="w">       </span><span class="c1"># Performance-focused rules</span>
+</span><span id="__span-17-2"><a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>/craft:test<span class="w"> </span>debug<span class="w">               </span><span class="c1"># Verbose with suggestions</span>
+</span><span id="__span-17-3"><a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>/craft:test<span class="w"> </span>release<span class="w"> </span>--coverage<span class="w">  </span><span class="c1"># Full coverage analysis</span>
 </span></code></pre></div>
 <h2 id="git-commands-1-command">Git Commands (1 command)<a class="headerlink" href="#git-commands-1-command" title="Permanent link">&para;</a></h2>
 <p><strong>Core Git Commands:</strong></p>
@@ -12231,11 +11432,11 @@ the <code>repo-triage</code> skill: ask naturally (e.g. "triage the repo", "what
 attention here") or see
 <a href="https://github.com/Data-Wise/craft/blob/dev/skills/orchestration/repo-triage/SKILL.md"><code>skills/orchestration/repo-triage/SKILL.md</code></a>.</p>
 <p><strong>Quick examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="c1"># ask "create a worktree for feature/auth" (dev/git skill)</span>
-</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a><span class="c1"># ask "move my current work to a worktree" (dev/git skill)</span>
-</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="c1"># ask "clean up merged branches" (dev/git skill)</span>
-</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>/craft:git:issue-check<span class="w"> </span><span class="m">123</span><span class="w">   </span><span class="c1"># Verify GitHub issue #123's premise before fixing</span>
-</span><span id="__span-29-5"><a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="c1"># ask "triage the repo" (repo-triage skill)</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># ask "create a worktree for feature/auth" (dev/git skill)</span>
+</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="c1"># ask "move my current work to a worktree" (dev/git skill)</span>
+</span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="c1"># ask "clean up merged branches" (dev/git skill)</span>
+</span><span id="__span-18-4"><a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>/craft:git:issue-check<span class="w"> </span><span class="m">123</span><span class="w">   </span><span class="c1"># Verify GitHub issue #123's premise before fixing</span>
+</span><span id="__span-18-5"><a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="c1"># ask "triage the repo" (repo-triage skill)</span>
 </span></code></pre></div>
 <h2 id="architecture-commands-4-commands">Architecture Commands (4 commands)<a class="headerlink" href="#architecture-commands-4-commands" title="Permanent link">&para;</a></h2>
 <table>
@@ -12265,9 +11466,9 @@ attention here") or see
 </tbody>
 </table>
 <p><strong>Quick examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>/craft:arch:analyze<span class="w"> </span>optimize<span class="w">     </span><span class="c1"># Fast architecture analysis</span>
-</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>/craft:arch:diagram<span class="w">             </span><span class="c1"># Generate Mermaid diagrams</span>
-</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>/craft:arch:plan<span class="w">                </span><span class="c1"># Plan an architecture change</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>/craft:arch:analyze<span class="w"> </span>optimize<span class="w">     </span><span class="c1"># Performance hotspots</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>/craft:arch:diagram<span class="w">             </span><span class="c1"># Generate Mermaid diagrams</span>
+</span><span id="__span-19-3"><a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>/craft:arch:plan<span class="w">                </span><span class="c1"># Plan an architecture change</span>
 </span></code></pre></div>
 <h2 id="cicd-commands-8-commands">CI/CD Commands (8 commands)<a class="headerlink" href="#cicd-commands-8-commands" title="Permanent link">&para;</a></h2>
 <table>
@@ -12313,12 +11514,12 @@ attention here") or see
 </tbody>
 </table>
 <p><strong>Quick examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>/craft:ci:generate<span class="w">              </span><span class="c1"># Interactive CI generation</span>
-</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>/craft:ci:generate<span class="w"> </span>--dry-run<span class="w">    </span><span class="c1"># Preview workflow</span>
-</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a>/craft:ci:status<span class="w">                </span><span class="c1"># Cross-repo CI dashboard</span>
-</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a>/craft:ci:status<span class="w"> </span>--json<span class="w">         </span><span class="c1"># Machine-readable output</span>
-</span><span id="__span-31-5"><a id="__codelineno-31-5" name="__codelineno-31-5" href="#__codelineno-31-5"></a>/craft:ci:detect<span class="w">                </span><span class="c1"># Detect project type</span>
-</span><span id="__span-31-6"><a id="__codelineno-31-6" name="__codelineno-31-6" href="#__codelineno-31-6"></a>/craft:ci:validate<span class="w">              </span><span class="c1"># Validate existing CI</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>/craft:ci:generate<span class="w">              </span><span class="c1"># Interactive CI generation</span>
+</span><span id="__span-20-2"><a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>/craft:ci:generate<span class="w"> </span>--dry-run<span class="w">    </span><span class="c1"># Preview workflow</span>
+</span><span id="__span-20-3"><a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>/craft:ci:status<span class="w">                </span><span class="c1"># Cross-repo CI dashboard</span>
+</span><span id="__span-20-4"><a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>/craft:ci:status<span class="w"> </span>--json<span class="w">         </span><span class="c1"># Machine-readable output</span>
+</span><span id="__span-20-5"><a id="__codelineno-20-5" name="__codelineno-20-5" href="#__codelineno-20-5"></a>/craft:ci:detect<span class="w">                </span><span class="c1"># Detect project type</span>
+</span><span id="__span-20-6"><a id="__codelineno-20-6" name="__codelineno-20-6" href="#__codelineno-20-6"></a>/craft:ci:validate<span class="w">              </span><span class="c1"># Validate existing CI</span>
 </span></code></pre></div>
 <h2 id="distribution-commands-2-commands">Distribution Commands (2 commands)<a class="headerlink" href="#distribution-commands-2-commands" title="Permanent link">&para;</a></h2>
 <table>
@@ -12344,9 +11545,9 @@ now skill reference material under <code>skills/distribution/dist-extras/referen
 rather than standalone commands — ask naturally (e.g. "validate the marketplace
 config") or read the reference doc directly.</p>
 <p><strong>Quick examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>/craft:dist:homebrew<span class="w">            </span><span class="c1"># Generate Homebrew formula</span>
-</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>/craft:dist:surfaces<span class="w">            </span><span class="c1"># View surface registry + gate states</span>
-</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>/craft:dist:surfaces<span class="w"> </span>--json<span class="w">     </span><span class="c1"># Raw registry JSON</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>/craft:dist:homebrew<span class="w">            </span><span class="c1"># Generate Homebrew formula</span>
+</span><span id="__span-21-2"><a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>/craft:dist:surfaces<span class="w">            </span><span class="c1"># View surface registry + gate states</span>
+</span><span id="__span-21-3"><a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>/craft:dist:surfaces<span class="w"> </span>--json<span class="w">     </span><span class="c1"># Raw registry JSON</span>
 </span></code></pre></div>
 <p><strong>Homebrew release gates (plugin formula):</strong></p>
 <table>
@@ -12375,32 +11576,31 @@ config") or read the reference doc directly.</p>
 </tr>
 </tbody>
 </table>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="c1"># Run all gates (Steps 10b/10c/10d)</span>
-</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a>python3<span class="w"> </span>scripts/verify_caveats.py<span class="w"> </span><span class="s2">"</span><span class="nv">$FORMULA</span><span class="s2">"</span><span class="w"> </span>CHANGELOG.md<span class="w"> </span><span class="s2">"</span><span class="nv">$VERSION</span><span class="s2">"</span><span class="w"> </span><span class="si">${</span><span class="nv">HOMEBREW_GATE_STRICT</span><span class="p">:+--strict</span><span class="si">}</span>
-</span><span id="__span-33-3"><a id="__codelineno-33-3" name="__codelineno-33-3" href="#__codelineno-33-3"></a>python3<span class="w"> </span>scripts/post_install_check.py<span class="w"> </span><span class="s2">"</span><span class="nv">$FORMULA</span><span class="s2">"</span><span class="w"> </span><span class="si">${</span><span class="nv">HOMEBREW_GATE_STRICT</span><span class="p">:+--strict</span><span class="si">}</span>
-</span><span id="__span-33-4"><a id="__codelineno-33-4" name="__codelineno-33-4" href="#__codelineno-33-4"></a>bash<span class="w"> </span>scripts/aggregator-sync.sh<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-</span><span id="__span-33-5"><a id="__codelineno-33-5" name="__codelineno-33-5" href="#__codelineno-33-5"></a>
-</span><span id="__span-33-6"><a id="__codelineno-33-6" name="__codelineno-33-6" href="#__codelineno-33-6"></a><span class="c1"># After publish: Cowork/Desktop update (marketplace cache FIRST)</span>
-</span><span id="__span-33-7"><a id="__codelineno-33-7" name="__codelineno-33-7" href="#__codelineno-33-7"></a>claude<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>update<span class="w"> </span>local-plugins
-</span><span id="__span-33-8"><a id="__codelineno-33-8" name="__codelineno-33-8" href="#__codelineno-33-8"></a>claude<span class="w"> </span>plugin<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;@local-plugins
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Run all gates (Steps 10b/10c/10d)</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>python3<span class="w"> </span>scripts/verify_caveats.py<span class="w"> </span><span class="s2">"</span><span class="nv">$FORMULA</span><span class="s2">"</span><span class="w"> </span>CHANGELOG.md<span class="w"> </span><span class="s2">"</span><span class="nv">$VERSION</span><span class="s2">"</span><span class="w"> </span><span class="si">${</span><span class="nv">HOMEBREW_GATE_STRICT</span><span class="p">:+--strict</span><span class="si">}</span>
+</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>python3<span class="w"> </span>scripts/post_install_check.py<span class="w"> </span><span class="s2">"</span><span class="nv">$FORMULA</span><span class="s2">"</span><span class="w"> </span><span class="si">${</span><span class="nv">HOMEBREW_GATE_STRICT</span><span class="p">:+--strict</span><span class="si">}</span>
+</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>bash<span class="w"> </span>scripts/aggregator-sync.sh<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a>
+</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="c1"># After publish: Cowork/Desktop update (marketplace cache FIRST)</span>
+</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a>claude<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>update<span class="w"> </span>local-plugins
+</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>claude<span class="w"> </span>plugin<span class="w"> </span>update<span class="w"> </span>&lt;name&gt;@local-plugins
 </span></code></pre></div>
 <h2 id="orchestrator-enhanced-v21-v250-v290">Orchestrator (Enhanced v2.1, v2.5.0, v2.9.0)<a class="headerlink" href="#orchestrator-enhanced-v21-v250-v290" title="Permanent link">&para;</a></h2>
 <p><strong>Main Commands:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="c1"># Interactive mode (v2.9.0) - Shows mode selection, wave plan, checkpoints</span>
-</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a>/craft:orch<span class="w"> </span><span class="s2">"add auth"</span><span class="w">           </span><span class="c1"># Interactive: pick mode + confirm plan</span>
-</span><span id="__span-34-3"><a id="__codelineno-34-3" name="__codelineno-34-3" href="#__codelineno-34-3"></a>/craft:orch<span class="w"> </span><span class="s2">"add auth"</span><span class="w"> </span>optimize<span class="w">  </span><span class="c1"># Direct mode selection</span>
-</span><span id="__span-34-4"><a id="__codelineno-34-4" name="__codelineno-34-4" href="#__codelineno-34-4"></a>/craft:orch<span class="w"> </span><span class="s2">"large task"</span><span class="w"> </span>--swarm<span class="w"> </span><span class="c1"># Unlimited parallel agents (v2.18.0)</span>
-</span><span id="__span-34-5"><a id="__codelineno-34-5" name="__codelineno-34-5" href="#__codelineno-34-5"></a>
-</span><span id="__span-34-6"><a id="__codelineno-34-6" name="__codelineno-34-6" href="#__codelineno-34-6"></a><span class="c1"># Orchestrate specific commands with --orch flag (v2.5.0)</span>
-</span><span id="__span-34-7"><a id="__codelineno-34-7" name="__codelineno-34-7" href="#__codelineno-34-7"></a>/craft:do<span class="w"> </span><span class="s2">"add auth"</span><span class="w"> </span>--orch<span class="o">=</span>optimize<span class="w">      </span><span class="c1"># Quick orchestration</span>
-</span><span id="__span-34-8"><a id="__codelineno-34-8" name="__codelineno-34-8" href="#__codelineno-34-8"></a>/craft:check<span class="w"> </span>--orch<span class="o">=</span>release<span class="w">               </span><span class="c1"># Orchestrated validation</span>
-</span><span id="__span-34-9"><a id="__codelineno-34-9" name="__codelineno-34-9" href="#__codelineno-34-9"></a>/folio:docs:sync<span class="w"> </span>--orch<span class="o">=</span>default<span class="w">           </span><span class="c1"># Orchestrated docs sync</span>
-</span><span id="__span-34-10"><a id="__codelineno-34-10" name="__codelineno-34-10" href="#__codelineno-34-10"></a>/craft:ci:generate<span class="w"> </span>--orch<span class="o">=</span>optimize<span class="w">        </span><span class="c1"># Orchestrated CI generation</span>
-</span><span id="__span-34-11"><a id="__codelineno-34-11" name="__codelineno-34-11" href="#__codelineno-34-11"></a>
-</span><span id="__span-34-12"><a id="__codelineno-34-12" name="__codelineno-34-12" href="#__codelineno-34-12"></a><span class="c1"># Session management</span>
-</span><span id="__span-34-13"><a id="__codelineno-34-13" name="__codelineno-34-13" href="#__codelineno-34-13"></a>/craft:orch<span class="w"> </span>status<span class="w">                 </span><span class="c1"># Agent dashboard</span>
-</span><span id="__span-34-14"><a id="__codelineno-34-14" name="__codelineno-34-14" href="#__codelineno-34-14"></a>/craft:orch<span class="w"> </span>timeline<span class="w">               </span><span class="c1"># Execution timeline</span>
-</span><span id="__span-34-15"><a id="__codelineno-34-15" name="__codelineno-34-15" href="#__codelineno-34-15"></a>/craft:orch<span class="w"> </span><span class="k">continue</span><span class="w">               </span><span class="c1"># Resume session</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="c1"># Interactive mode (v2.9.0) - Shows mode selection, wave plan, checkpoints</span>
+</span><span id="__span-23-2"><a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>/craft:orch<span class="w"> </span><span class="s2">"add auth"</span><span class="w">           </span><span class="c1"># Interactive: pick mode + confirm plan</span>
+</span><span id="__span-23-3"><a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>/craft:orch<span class="w"> </span><span class="s2">"add auth"</span><span class="w"> </span>optimize<span class="w">  </span><span class="c1"># Direct mode selection</span>
+</span><span id="__span-23-4"><a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a>/craft:orch<span class="w"> </span><span class="s2">"large task"</span><span class="w"> </span>--swarm<span class="w"> </span><span class="c1"># Isolated worktree per agent (v2.18.0)</span>
+</span><span id="__span-23-5"><a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a>
+</span><span id="__span-23-6"><a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="c1"># Orchestrate specific commands with --orch flag (v2.5.0)</span>
+</span><span id="__span-23-7"><a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>/craft:do<span class="w"> </span><span class="s2">"add auth"</span><span class="w"> </span>--orch<span class="o">=</span>optimize<span class="w">      </span><span class="c1"># Quick orchestration</span>
+</span><span id="__span-23-8"><a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a>/craft:check<span class="w"> </span>--orch<span class="o">=</span>release<span class="w">               </span><span class="c1"># Orchestrated validation</span>
+</span><span id="__span-23-9"><a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a>/craft:ci:generate<span class="w"> </span>--orch<span class="o">=</span>optimize<span class="w">        </span><span class="c1"># Orchestrated CI generation</span>
+</span><span id="__span-23-10"><a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>
+</span><span id="__span-23-11"><a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="c1"># Session management</span>
+</span><span id="__span-23-12"><a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a>/craft:orch<span class="w"> </span>status<span class="w">                 </span><span class="c1"># Agent dashboard</span>
+</span><span id="__span-23-13"><a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a>/craft:orch<span class="w"> </span>timeline<span class="w">               </span><span class="c1"># Execution timeline</span>
+</span><span id="__span-23-14"><a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a>/craft:orch<span class="w"> </span><span class="k">continue</span><span class="w">               </span><span class="c1"># Resume session</span>
 </span></code></pre></div>
 <p><strong>Spec-driven drive:</strong></p>
 <table>
@@ -12426,41 +11626,30 @@ config") or read the reference doc directly.</p>
 <thead>
 <tr>
 <th>Mode</th>
-<th>Waves</th>
-<th>Parallelism</th>
+<th>Max agents</th>
 <th>Use Case</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>default</code></td>
-<td>2-3</td>
-<td>Medium</td>
+<td>2</td>
 <td>Standard tasks</td>
 </tr>
 <tr>
 <td><code>debug</code></td>
-<td>3-4</td>
-<td>Low</td>
+<td>1 (sequential)</td>
 <td>Troubleshooting</td>
 </tr>
 <tr>
 <td><code>optimize</code></td>
-<td>2</td>
-<td>High</td>
+<td>4</td>
 <td>Fast parallel execution</td>
 </tr>
 <tr>
 <td><code>release</code></td>
-<td>4-5</td>
-<td>Low</td>
+<td>4</td>
 <td>Thorough audit</td>
-</tr>
-<tr>
-<td><code>phase</code></td>
-<td>N</td>
-<td>Sequential</td>
-<td>Phased implementation</td>
 </tr>
 </tbody>
 </table>
@@ -12474,7 +11663,7 @@ config") or read the reference doc directly.</p>
 </ul>
 <p><strong>Features:</strong></p>
 <ul>
-<li>Mode-aware execution (default/debug/optimize/release/phase)</li>
+<li>Mode-aware execution (default/debug/optimize/release)</li>
 <li>Subagent monitoring with progress tracking</li>
 <li>Chat compression for long sessions</li>
 <li>ADHD-optimized status tracking</li>
@@ -12503,7 +11692,7 @@ config") or read the reference doc directly.</p>
 <tbody>
 <tr>
 <td>1. Brainstorm</td>
-<td><code>/brainstorm d:8 "feature"</code></td>
+<td><code>/brainstorm d "feature"</code></td>
 <td><code>BRAINSTORM-feature.md</code></td>
 </tr>
 <tr>
@@ -12605,247 +11794,100 @@ config") or read the reference doc directly.</p>
 <p><strong>See:</strong> <a href="../guide/getting-started/#complex-feature-workflow">Getting Started — Complex Feature Workflow</a> | <a href="../reference/REFCARD-GIT-WORKTREE/#worktree-types">Worktree Types Reference</a></p>
 <h2 id="workflow-commands-enhanced-v240">Workflow Commands (Enhanced v2.4.0)<a class="headerlink" href="#workflow-commands-enhanced-v240" title="Permanent link">&para;</a></h2>
 <h3 id="brainstorm-adhd-friendly-planning">/brainstorm (ADHD-Friendly Planning)<a class="headerlink" href="#brainstorm-adhd-friendly-planning" title="Permanent link">&para;</a></h3>
-<p><strong>Purpose:</strong> Structured brainstorming with question control and automatic file saving.</p>
-<p><strong>Question Control (v2.4.0):</strong></p>
-<p>The colon notation <code>mode:count</code> gives precise control over questions:</p>
-<p><strong>Modes:</strong></p>
-<ul>
-<li><code>q</code> (quick): Minimal questions, fast start</li>
-<li><code>d</code> (deep): Thorough exploration</li>
-<li><code>m</code> (max): Maximum context gathering</li>
-</ul>
+<p><strong>Purpose:</strong> Structured brainstorming with a fixed number of expert questions per depth and automatic file saving.</p>
+<table>
+<thead>
+<tr>
+<th>Depth</th>
+<th>Short</th>
+<th>Expert questions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(default)</td>
+<td>-</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>quick</code></td>
+<td><code>q</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>deep</code></td>
+<td><code>d</code></td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>The counts are fixed. After the questions, one follow-up offer lets you add more detail.</p>
 <p><strong>Examples:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="c1"># Quick start (0-2 questions)</span>
-</span><span id="__span-35-2"><a id="__codelineno-35-2" name="__codelineno-35-2" href="#__codelineno-35-2"></a>/brainstorm<span class="w"> </span>q:0<span class="w"> </span><span class="s2">"add user authentication"</span>
-</span><span id="__span-35-3"><a id="__codelineno-35-3" name="__codelineno-35-3" href="#__codelineno-35-3"></a><span class="c1"># Questions: None, straight to brainstorming</span>
-</span><span id="__span-35-4"><a id="__codelineno-35-4" name="__codelineno-35-4" href="#__codelineno-35-4"></a><span class="c1"># Time: ~2 minutes</span>
-</span><span id="__span-35-5"><a id="__codelineno-35-5" name="__codelineno-35-5" href="#__codelineno-35-5"></a><span class="c1"># Use: When you know exactly what you want</span>
-</span><span id="__span-35-6"><a id="__codelineno-35-6" name="__codelineno-35-6" href="#__codelineno-35-6"></a>
-</span><span id="__span-35-7"><a id="__codelineno-35-7" name="__codelineno-35-7" href="#__codelineno-35-7"></a>/brainstorm<span class="w"> </span>q:2<span class="w"> </span><span class="s2">"refactor database"</span>
-</span><span id="__span-35-8"><a id="__codelineno-35-8" name="__codelineno-35-8" href="#__codelineno-35-8"></a><span class="c1"># Questions: 2 quick clarifying questions</span>
-</span><span id="__span-35-9"><a id="__codelineno-35-9" name="__codelineno-35-9" href="#__codelineno-35-9"></a><span class="c1"># Time: ~3 minutes</span>
-</span><span id="__span-35-10"><a id="__codelineno-35-10" name="__codelineno-35-10" href="#__codelineno-35-10"></a><span class="c1"># Use: Small tweaks to direction</span>
-</span><span id="__span-35-11"><a id="__codelineno-35-11" name="__codelineno-35-11" href="#__codelineno-35-11"></a>
-</span><span id="__span-35-12"><a id="__codelineno-35-12" name="__codelineno-35-12" href="#__codelineno-35-12"></a><span class="c1"># Balanced (5-8 questions)</span>
-</span><span id="__span-35-13"><a id="__codelineno-35-13" name="__codelineno-35-13" href="#__codelineno-35-13"></a>/brainstorm<span class="w"> </span>d:5<span class="w"> </span><span class="s2">"design payment system"</span>
-</span><span id="__span-35-14"><a id="__codelineno-35-14" name="__codelineno-35-14" href="#__codelineno-35-14"></a><span class="c1"># Questions: 5 carefully selected questions</span>
-</span><span id="__span-35-15"><a id="__codelineno-35-15" name="__codelineno-35-15" href="#__codelineno-35-15"></a><span class="c1"># Time: ~10 minutes</span>
-</span><span id="__span-35-16"><a id="__codelineno-35-16" name="__codelineno-35-16" href="#__codelineno-35-16"></a><span class="c1"># Use: Standard features, moderate complexity</span>
-</span><span id="__span-35-17"><a id="__codelineno-35-17" name="__codelineno-35-17" href="#__codelineno-35-17"></a>
-</span><span id="__span-35-18"><a id="__codelineno-35-18" name="__codelineno-35-18" href="#__codelineno-35-18"></a>/brainstorm<span class="w"> </span>d:8<span class="w"> </span><span class="s2">"oauth integration"</span>
-</span><span id="__span-35-19"><a id="__codelineno-35-19" name="__codelineno-35-19" href="#__codelineno-35-19"></a><span class="c1"># Questions: 8 questions covering all aspects</span>
-</span><span id="__span-35-20"><a id="__codelineno-35-20" name="__codelineno-35-20" href="#__codelineno-35-20"></a><span class="c1"># Time: ~15 minutes</span>
-</span><span id="__span-35-21"><a id="__codelineno-35-21" name="__codelineno-35-21" href="#__codelineno-35-21"></a><span class="c1"># Use: Complex features needing thorough planning</span>
-</span><span id="__span-35-22"><a id="__codelineno-35-22" name="__codelineno-35-22" href="#__codelineno-35-22"></a>
-</span><span id="__span-35-23"><a id="__codelineno-35-23" name="__codelineno-35-23" href="#__codelineno-35-23"></a><span class="c1"># Maximum context (12-20 questions)</span>
-</span><span id="__span-35-24"><a id="__codelineno-35-24" name="__codelineno-35-24" href="#__codelineno-35-24"></a>/brainstorm<span class="w"> </span>m:12<span class="w"> </span><span class="s2">"rewrite authentication"</span>
-</span><span id="__span-35-25"><a id="__codelineno-35-25" name="__codelineno-35-25" href="#__codelineno-35-25"></a><span class="c1"># Questions: 12 comprehensive questions</span>
-</span><span id="__span-35-26"><a id="__codelineno-35-26" name="__codelineno-35-26" href="#__codelineno-35-26"></a><span class="c1"># Time: ~20 minutes</span>
-</span><span id="__span-35-27"><a id="__codelineno-35-27" name="__codelineno-35-27" href="#__codelineno-35-27"></a><span class="c1"># Use: Major architectural changes</span>
-</span><span id="__span-35-28"><a id="__codelineno-35-28" name="__codelineno-35-28" href="#__codelineno-35-28"></a>
-</span><span id="__span-35-29"><a id="__codelineno-35-29" name="__codelineno-35-29" href="#__codelineno-35-29"></a>/brainstorm<span class="w"> </span>d:20<span class="w"> </span><span class="s2">"microservices migration"</span>
-</span><span id="__span-35-30"><a id="__codelineno-35-30" name="__codelineno-35-30" href="#__codelineno-35-30"></a><span class="c1"># Questions: Unlimited mode (prompts every 4 questions)</span>
-</span><span id="__span-35-31"><a id="__codelineno-35-31" name="__codelineno-35-31" href="#__codelineno-35-31"></a><span class="c1"># Time: ~30+ minutes</span>
-</span><span id="__span-35-32"><a id="__codelineno-35-32" name="__codelineno-35-32" href="#__codelineno-35-32"></a><span class="c1"># Use: Project-level planning</span>
-</span><span id="__span-35-33"><a id="__codelineno-35-33" name="__codelineno-35-33" href="#__codelineno-35-33"></a>
-</span><span id="__span-35-34"><a id="__codelineno-35-34" name="__codelineno-35-34" href="#__codelineno-35-34"></a><span class="c1"># Category filtering (-C flag)</span>
-</span><span id="__span-35-35"><a id="__codelineno-35-35" name="__codelineno-35-35" href="#__codelineno-35-35"></a>/brainstorm<span class="w"> </span>d:5<span class="w"> </span><span class="s2">"caching layer"</span><span class="w"> </span>-C<span class="w"> </span>tech,risk
-</span><span id="__span-35-36"><a id="__codelineno-35-36" name="__codelineno-35-36" href="#__codelineno-35-36"></a><span class="c1"># Questions: Only technical + risk questions</span>
-</span><span id="__span-35-37"><a id="__codelineno-35-37" name="__codelineno-35-37" href="#__codelineno-35-37"></a><span class="c1"># Categories available:</span>
-</span><span id="__span-35-38"><a id="__codelineno-35-38" name="__codelineno-35-38" href="#__codelineno-35-38"></a><span class="c1">#   req (requirements), usr (users), scope,</span>
-</span><span id="__span-35-39"><a id="__codelineno-35-39" name="__codelineno-35-39" href="#__codelineno-35-39"></a><span class="c1">#   tech (technical), timeline, risk (risks),</span>
-</span><span id="__span-35-40"><a id="__codelineno-35-40" name="__codelineno-35-40" href="#__codelineno-35-40"></a><span class="c1">#   exist (existing), success (success criteria)</span>
-</span><span id="__span-35-41"><a id="__codelineno-35-41" name="__codelineno-35-41" href="#__codelineno-35-41"></a>
-</span><span id="__span-35-42"><a id="__codelineno-35-42" name="__codelineno-35-42" href="#__codelineno-35-42"></a>/brainstorm<span class="w"> </span>m:10<span class="w"> </span>f<span class="w"> </span><span class="s2">"payment api"</span><span class="w"> </span>--categories<span class="w"> </span>req,tech,exist
-</span><span id="__span-35-43"><a id="__codelineno-35-43" name="__codelineno-35-43" href="#__codelineno-35-43"></a><span class="c1"># Flags:</span>
-</span><span id="__span-35-44"><a id="__codelineno-35-44" name="__codelineno-35-44" href="#__codelineno-35-44"></a><span class="c1">#   f = feature (generates feature spec)</span>
-</span><span id="__span-35-45"><a id="__codelineno-35-45" name="__codelineno-35-45" href="#__codelineno-35-45"></a><span class="c1">#   Categories: requirements, technical, existing systems</span>
-</span><span id="__span-35-46"><a id="__codelineno-35-46" name="__codelineno-35-46" href="#__codelineno-35-46"></a>
-</span><span id="__span-35-47"><a id="__codelineno-35-47" name="__codelineno-35-47" href="#__codelineno-35-47"></a><span class="c1"># Combined flags for full control</span>
-</span><span id="__span-35-48"><a id="__codelineno-35-48" name="__codelineno-35-48" href="#__codelineno-35-48"></a>/brainstorm<span class="w"> </span>d:15<span class="w"> </span>f<span class="w"> </span>s<span class="w"> </span>-C<span class="w"> </span>req,tech,success<span class="w"> </span><span class="s2">"user analytics"</span>
-</span><span id="__span-35-49"><a id="__codelineno-35-49" name="__codelineno-35-49" href="#__codelineno-35-49"></a><span class="c1"># Flags:</span>
-</span><span id="__span-35-50"><a id="__codelineno-35-50" name="__codelineno-35-50" href="#__codelineno-35-50"></a><span class="c1">#   d:15 = deep mode, 15 questions</span>
-</span><span id="__span-35-51"><a id="__codelineno-35-51" name="__codelineno-35-51" href="#__codelineno-35-51"></a><span class="c1">#   f = feature spec output</span>
-</span><span id="__span-35-52"><a id="__codelineno-35-52" name="__codelineno-35-52" href="#__codelineno-35-52"></a><span class="c1">#   s = spec document format</span>
-</span><span id="__span-35-53"><a id="__codelineno-35-53" name="__codelineno-35-53" href="#__codelineno-35-53"></a><span class="c1">#   -C = filter to 3 categories</span>
-</span><span id="__span-35-54"><a id="__codelineno-35-54" name="__codelineno-35-54" href="#__codelineno-35-54"></a><span class="c1"># Output: Feature spec + technical spec</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># No expert questions</span>
+</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>/brainstorm<span class="w"> </span>q<span class="w"> </span><span class="s2">"fix login timeout issue"</span>
+</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>
+</span><span id="__span-24-4"><a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="c1"># 6 expert questions</span>
+</span><span id="__span-24-5"><a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a>/brainstorm<span class="w"> </span>d<span class="w"> </span><span class="s2">"oauth integration"</span>
+</span><span id="__span-24-6"><a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>
+</span><span id="__span-24-7"><a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="c1"># Limit the questions to some categories</span>
+</span><span id="__span-24-8"><a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a>/brainstorm<span class="w"> </span>d<span class="w"> </span><span class="s2">"caching layer"</span><span class="w"> </span>-C<span class="w"> </span>tech,risks
+</span><span id="__span-24-9"><a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a>
+</span><span id="__span-24-10"><a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="c1"># Deep, feature focus, and save a spec</span>
+</span><span id="__span-24-11"><a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a>/brainstorm<span class="w"> </span>d<span class="w"> </span>f<span class="w"> </span>s<span class="w"> </span><span class="s2">"user analytics"</span><span class="w"> </span>-C<span class="w"> </span>req,tech,success
 </span></code></pre></div>
-<p><strong>Question Categories (8 total):</strong></p>
+<p><strong>Question Categories (<code>-C</code> / <code>--categories</code>):</strong></p>
 <table>
 <thead>
 <tr>
 <th>Category</th>
-<th>Asks About</th>
-<th>Example Questions</th>
+<th>Covers</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>req</code></td>
 <td>Requirements</td>
-<td>"What are the core requirements?"</td>
 </tr>
 <tr>
-<td><code>usr</code></td>
-<td>Users</td>
-<td>"Who will use this feature?"</td>
+<td><code>users</code></td>
+<td>Target users</td>
 </tr>
 <tr>
 <td><code>scope</code></td>
-<td>Scope</td>
-<td>"What's in scope? What's explicitly out?"</td>
+<td>What is in and out of scope</td>
 </tr>
 <tr>
 <td><code>tech</code></td>
-<td>Technical</td>
-<td>"Any technical constraints?"</td>
+<td>Technical approach</td>
 </tr>
 <tr>
 <td><code>timeline</code></td>
-<td>Timeline</td>
-<td>"What's the timeline?"</td>
+<td>Sequencing and milestones</td>
 </tr>
 <tr>
-<td><code>risk</code></td>
-<td>Risks</td>
-<td>"What are the main risks?"</td>
+<td><code>risks</code></td>
+<td>Risks and edge cases</td>
 </tr>
 <tr>
-<td><code>exist</code></td>
-<td>Existing Systems</td>
-<td>"What existing code/systems are affected?"</td>
+<td><code>existing</code></td>
+<td>Existing code to reuse or replace</td>
 </tr>
 <tr>
 <td><code>success</code></td>
-<td>Success Criteria</td>
-<td>"How will we measure success?"</td>
+<td>Success criteria</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Milestone Prompts:</strong></p>
-<p>When asking many questions, brainstorm batches them:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a>After 8 questions:
-</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a>╭─ Questions Complete ────────────────────────────╮
-</span><span id="__span-36-3"><a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a>│ 8 of 12 questions answered                      │
-</span><span id="__span-36-4"><a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a>│                                                 │
-</span><span id="__span-36-5"><a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a>│ Continue with:                                  │
-</span><span id="__span-36-6"><a id="__codelineno-36-6" name="__codelineno-36-6" href="#__codelineno-36-6"></a>│   [D] Done - Start brainstorming now            │
-</span><span id="__span-36-7"><a id="__codelineno-36-7" name="__codelineno-36-7" href="#__codelineno-36-7"></a>│   [+4] Ask 4 more questions                     │
-</span><span id="__span-36-8"><a id="__codelineno-36-8" name="__codelineno-36-8" href="#__codelineno-36-8"></a>│   [+8] Ask all remaining questions              │
-</span><span id="__span-36-9"><a id="__codelineno-36-9" name="__codelineno-36-9" href="#__codelineno-36-9"></a>│   [K] Keep going mode (prompt every 4)          │
-</span><span id="__span-36-10"><a id="__codelineno-36-10" name="__codelineno-36-10" href="#__codelineno-36-10"></a>╰─────────────────────────────────────────────────╯
-</span></code></pre></div>
-<p><strong>Output Formats:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="c1"># Default: Saved markdown file</span>
-</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a>/brainstorm<span class="w"> </span>d:5<span class="w"> </span><span class="s2">"feature"</span>
-</span><span id="__span-37-3"><a id="__codelineno-37-3" name="__codelineno-37-3" href="#__codelineno-37-3"></a><span class="c1"># Creates: BRAINSTORM-feature-2026-01-29.md</span>
-</span><span id="__span-37-4"><a id="__codelineno-37-4" name="__codelineno-37-4" href="#__codelineno-37-4"></a><span class="c1"># Location: Current directory or ~/</span>
-</span><span id="__span-37-5"><a id="__codelineno-37-5" name="__codelineno-37-5" href="#__codelineno-37-5"></a><span class="c1"># Opens: iA Writer (macOS) for review</span>
-</span><span id="__span-37-6"><a id="__codelineno-37-6" name="__codelineno-37-6" href="#__codelineno-37-6"></a>
-</span><span id="__span-37-7"><a id="__codelineno-37-7" name="__codelineno-37-7" href="#__codelineno-37-7"></a><span class="c1"># Feature spec format</span>
-</span><span id="__span-37-8"><a id="__codelineno-37-8" name="__codelineno-37-8" href="#__codelineno-37-8"></a>/brainstorm<span class="w"> </span>d:8<span class="w"> </span>f<span class="w"> </span><span class="s2">"oauth"</span>
-</span><span id="__span-37-9"><a id="__codelineno-37-9" name="__codelineno-37-9" href="#__codelineno-37-9"></a><span class="c1"># Output: Feature specification structure</span>
-</span><span id="__span-37-10"><a id="__codelineno-37-10" name="__codelineno-37-10" href="#__codelineno-37-10"></a><span class="c1"># Includes: Requirements, user stories, acceptance criteria</span>
-</span><span id="__span-37-11"><a id="__codelineno-37-11" name="__codelineno-37-11" href="#__codelineno-37-11"></a>
-</span><span id="__span-37-12"><a id="__codelineno-37-12" name="__codelineno-37-12" href="#__codelineno-37-12"></a><span class="c1"># Technical spec format</span>
-</span><span id="__span-37-13"><a id="__codelineno-37-13" name="__codelineno-37-13" href="#__codelineno-37-13"></a>/brainstorm<span class="w"> </span>m:10<span class="w"> </span>s<span class="w"> </span><span class="s2">"caching"</span>
-</span><span id="__span-37-14"><a id="__codelineno-37-14" name="__codelineno-37-14" href="#__codelineno-37-14"></a><span class="c1"># Output: Technical specification structure</span>
-</span><span id="__span-37-15"><a id="__codelineno-37-15" name="__codelineno-37-15" href="#__codelineno-37-15"></a><span class="c1"># Includes: Architecture, data flow, API design</span>
-</span></code></pre></div>
-<p><strong>Real-World Examples:</strong></p>
-<p><strong>Example 1: Quick Bug Fix Planning</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a>/brainstorm<span class="w"> </span>q:0<span class="w"> </span><span class="s2">"fix login timeout issue"</span>
-</span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="c1"># No questions, goes straight to brainstorming</span>
-</span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a><span class="c1"># Generates: Problem analysis, potential causes, solutions</span>
-</span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="c1"># Time: 2 minutes</span>
-</span><span id="__span-38-5"><a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a><span class="c1"># File: BRAINSTORM-fix-login-timeout-2026-01-29.md</span>
-</span></code></pre></div>
-<p><strong>Example 2: New Feature Planning</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a>/brainstorm<span class="w"> </span>d:8<span class="w"> </span>f<span class="w"> </span><span class="s2">"two-factor authentication"</span>
-</span><span id="__span-39-2"><a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>
-</span><span id="__span-39-3"><a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a><span class="c1"># Asks 8 questions:</span>
-</span><span id="__span-39-4"><a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a><span class="c1"># 1. [requirements] What are the core requirements?</span>
-</span><span id="__span-39-5"><a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a><span class="c1">#    → SMS and app-based TOTP</span>
-</span><span id="__span-39-6"><a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a><span class="c1"># 2. [users] Who will use this?</span>
-</span><span id="__span-39-7"><a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a><span class="c1">#    → All users, optional for regular accounts, mandatory for admin</span>
-</span><span id="__span-39-8"><a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a><span class="c1"># 3. [scope] What's in scope?</span>
-</span><span id="__span-39-9"><a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a><span class="c1">#    → Setup flow, verification, backup codes</span>
-</span><span id="__span-39-10"><a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a><span class="c1"># 4. [technical] Technical constraints?</span>
-</span><span id="__span-39-11"><a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a><span class="c1">#    → Must support existing session system</span>
-</span><span id="__span-39-12"><a id="__codelineno-39-12" name="__codelineno-39-12" href="#__codelineno-39-12"></a><span class="c1"># 5. [timeline] Timeline?</span>
-</span><span id="__span-39-13"><a id="__codelineno-39-13" name="__codelineno-39-13" href="#__codelineno-39-13"></a><span class="c1">#    → 2 weeks for MVP</span>
-</span><span id="__span-39-14"><a id="__codelineno-39-14" name="__codelineno-39-14" href="#__codelineno-39-14"></a><span class="c1"># 6. [risks] Main risks?</span>
-</span><span id="__span-39-15"><a id="__codelineno-39-15" name="__codelineno-39-15" href="#__codelineno-39-15"></a><span class="c1">#    → SMS delivery reliability, user confusion</span>
-</span><span id="__span-39-16"><a id="__codelineno-39-16" name="__codelineno-39-16" href="#__codelineno-39-16"></a><span class="c1"># 7. [existing] Affected systems?</span>
-</span><span id="__span-39-17"><a id="__codelineno-39-17" name="__codelineno-39-17" href="#__codelineno-39-17"></a><span class="c1">#    → Login flow, user settings, database schema</span>
-</span><span id="__span-39-18"><a id="__codelineno-39-18" name="__codelineno-39-18" href="#__codelineno-39-18"></a><span class="c1"># 8. [success] Success criteria?</span>
-</span><span id="__span-39-19"><a id="__codelineno-39-19" name="__codelineno-39-19" href="#__codelineno-39-19"></a><span class="c1">#    → &gt;80% adoption, &lt;1% support tickets</span>
-</span><span id="__span-39-20"><a id="__codelineno-39-20" name="__codelineno-39-20" href="#__codelineno-39-20"></a>
-</span><span id="__span-39-21"><a id="__codelineno-39-21" name="__codelineno-39-21" href="#__codelineno-39-21"></a><span class="c1"># Generates feature spec:</span>
-</span><span id="__span-39-22"><a id="__codelineno-39-22" name="__codelineno-39-22" href="#__codelineno-39-22"></a><span class="c1"># - User stories</span>
-</span><span id="__span-39-23"><a id="__codelineno-39-23" name="__codelineno-39-23" href="#__codelineno-39-23"></a><span class="c1"># - Acceptance criteria</span>
-</span><span id="__span-39-24"><a id="__codelineno-39-24" name="__codelineno-39-24" href="#__codelineno-39-24"></a><span class="c1"># - Technical approach (3 options)</span>
-</span><span id="__span-39-25"><a id="__codelineno-39-25" name="__codelineno-39-25" href="#__codelineno-39-25"></a><span class="c1"># - Implementation phases</span>
-</span><span id="__span-39-26"><a id="__codelineno-39-26" name="__codelineno-39-26" href="#__codelineno-39-26"></a><span class="c1"># - Testing strategy</span>
-</span><span id="__span-39-27"><a id="__codelineno-39-27" name="__codelineno-39-27" href="#__codelineno-39-27"></a>
-</span><span id="__span-39-28"><a id="__codelineno-39-28" name="__codelineno-39-28" href="#__codelineno-39-28"></a><span class="c1"># Saves to: BRAINSTORM-two-factor-auth-2026-01-29.md</span>
-</span><span id="__span-39-29"><a id="__codelineno-39-29" name="__codelineno-39-29" href="#__codelineno-39-29"></a><span class="c1"># Opens in: iA Writer for review</span>
-</span></code></pre></div>
-<p><strong>Example 3: Architecture Planning</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>/brainstorm<span class="w"> </span>m:12<span class="w"> </span>s<span class="w"> </span><span class="s2">"microservices migration"</span><span class="w"> </span>-C<span class="w"> </span>tech,exist,risk
-</span><span id="__span-40-2"><a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a>
-</span><span id="__span-40-3"><a id="__codelineno-40-3" name="__codelineno-40-3" href="#__codelineno-40-3"></a><span class="c1"># Filters to 3 categories, asks 12 questions:</span>
-</span><span id="__span-40-4"><a id="__codelineno-40-4" name="__codelineno-40-4" href="#__codelineno-40-4"></a><span class="c1"># Technical (4 questions):</span>
-</span><span id="__span-40-5"><a id="__codelineno-40-5" name="__codelineno-40-5" href="#__codelineno-40-5"></a><span class="c1"># - Current monolith size?</span>
-</span><span id="__span-40-6"><a id="__codelineno-40-6" name="__codelineno-40-6" href="#__codelineno-40-6"></a><span class="c1"># - Performance requirements?</span>
-</span><span id="__span-40-7"><a id="__codelineno-40-7" name="__codelineno-40-7" href="#__codelineno-40-7"></a><span class="c1"># - Technology stack preferences?</span>
-</span><span id="__span-40-8"><a id="__codelineno-40-8" name="__codelineno-40-8" href="#__codelineno-40-8"></a><span class="c1"># - Infrastructure constraints?</span>
-</span><span id="__span-40-9"><a id="__codelineno-40-9" name="__codelineno-40-9" href="#__codelineno-40-9"></a>
-</span><span id="__span-40-10"><a id="__codelineno-40-10" name="__codelineno-40-10" href="#__codelineno-40-10"></a><span class="c1"># Existing (4 questions):</span>
-</span><span id="__span-40-11"><a id="__codelineno-40-11" name="__codelineno-40-11" href="#__codelineno-40-11"></a><span class="c1"># - Current dependencies?</span>
-</span><span id="__span-40-12"><a id="__codelineno-40-12" name="__codelineno-40-12" href="#__codelineno-40-12"></a><span class="c1"># - Team expertise?</span>
-</span><span id="__span-40-13"><a id="__codelineno-40-13" name="__codelineno-40-13" href="#__codelineno-40-13"></a><span class="c1"># - Existing deployment pipeline?</span>
-</span><span id="__span-40-14"><a id="__codelineno-40-14" name="__codelineno-40-14" href="#__codelineno-40-14"></a><span class="c1"># - Monitoring/observability setup?</span>
-</span><span id="__span-40-15"><a id="__codelineno-40-15" name="__codelineno-40-15" href="#__codelineno-40-15"></a>
-</span><span id="__span-40-16"><a id="__codelineno-40-16" name="__codelineno-40-16" href="#__codelineno-40-16"></a><span class="c1"># Risks (4 questions):</span>
-</span><span id="__span-40-17"><a id="__codelineno-40-17" name="__codelineno-40-17" href="#__codelineno-40-17"></a><span class="c1"># - Data consistency concerns?</span>
-</span><span id="__span-40-18"><a id="__codelineno-40-18" name="__codelineno-40-18" href="#__codelineno-40-18"></a><span class="c1"># - Migration strategy?</span>
-</span><span id="__span-40-19"><a id="__codelineno-40-19" name="__codelineno-40-19" href="#__codelineno-40-19"></a><span class="c1"># - Rollback plan?</span>
-</span><span id="__span-40-20"><a id="__codelineno-40-20" name="__codelineno-40-20" href="#__codelineno-40-20"></a><span class="c1"># - Timeline constraints?</span>
-</span><span id="__span-40-21"><a id="__codelineno-40-21" name="__codelineno-40-21" href="#__codelineno-40-21"></a>
-</span><span id="__span-40-22"><a id="__codelineno-40-22" name="__codelineno-40-22" href="#__codelineno-40-22"></a><span class="c1"># Generates technical spec:</span>
-</span><span id="__span-40-23"><a id="__codelineno-40-23" name="__codelineno-40-23" href="#__codelineno-40-23"></a><span class="c1"># - Architecture diagrams (Mermaid)</span>
-</span><span id="__span-40-24"><a id="__codelineno-40-24" name="__codelineno-40-24" href="#__codelineno-40-24"></a><span class="c1"># - Service boundaries</span>
-</span><span id="__span-40-25"><a id="__codelineno-40-25" name="__codelineno-40-25" href="#__codelineno-40-25"></a><span class="c1"># - Data flow</span>
-</span><span id="__span-40-26"><a id="__codelineno-40-26" name="__codelineno-40-26" href="#__codelineno-40-26"></a><span class="c1"># - Migration phases</span>
-</span><span id="__span-40-27"><a id="__codelineno-40-27" name="__codelineno-40-27" href="#__codelineno-40-27"></a><span class="c1"># - Risk mitigation strategies</span>
-</span><span id="__span-40-28"><a id="__codelineno-40-28" name="__codelineno-40-28" href="#__codelineno-40-28"></a>
-</span><span id="__span-40-29"><a id="__codelineno-40-29" name="__codelineno-40-29" href="#__codelineno-40-29"></a><span class="c1"># Saves to: SPEC-microservices-migration-2026-01-29.md</span>
-</span></code></pre></div>
-<p><strong>Auto-Open Behavior (macOS):</strong></p>
-<p>After generating, brainstorm uses AppleScript to open files:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="c1"># Default: iA Writer (DT's preference)</span>
-</span><span id="__span-41-2"><a id="__codelineno-41-2" name="__codelineno-41-2" href="#__codelineno-41-2"></a>osascript<span class="w"> </span>-e<span class="w"> </span><span class="s1">'tell application "iA Writer"</span>
-</span><span id="__span-41-3"><a id="__codelineno-41-3" name="__codelineno-41-3" href="#__codelineno-41-3"></a><span class="s1">    activate</span>
-</span><span id="__span-41-4"><a id="__codelineno-41-4" name="__codelineno-41-4" href="#__codelineno-41-4"></a><span class="s1">    open POSIX file "/path/to/BRAINSTORM-feature.md"</span>
-</span><span id="__span-41-5"><a id="__codelineno-41-5" name="__codelineno-41-5" href="#__codelineno-41-5"></a><span class="s1">end tell'</span>
-</span><span id="__span-41-6"><a id="__codelineno-41-6" name="__codelineno-41-6" href="#__codelineno-41-6"></a>
-</span><span id="__span-41-7"><a id="__codelineno-41-7" name="__codelineno-41-7" href="#__codelineno-41-7"></a><span class="c1"># Alternative editors can be configured</span>
-</span><span id="__span-41-8"><a id="__codelineno-41-8" name="__codelineno-41-8" href="#__codelineno-41-8"></a><span class="c1"># Set in ~/.claude/settings.json:</span>
-</span><span id="__span-41-9"><a id="__codelineno-41-9" name="__codelineno-41-9" href="#__codelineno-41-9"></a><span class="o">{</span>
-</span><span id="__span-41-10"><a id="__codelineno-41-10" name="__codelineno-41-10" href="#__codelineno-41-10"></a><span class="w">  </span><span class="s2">"brainstorm"</span>:<span class="w"> </span><span class="o">{</span>
-</span><span id="__span-41-11"><a id="__codelineno-41-11" name="__codelineno-41-11" href="#__codelineno-41-11"></a><span class="w">    </span><span class="s2">"editor"</span>:<span class="w"> </span><span class="s2">"code"</span><span class="w">  </span><span class="c1"># VS Code, Cursor, Sublime, etc.</span>
-</span><span id="__span-41-12"><a id="__codelineno-41-12" name="__codelineno-41-12" href="#__codelineno-41-12"></a><span class="w">  </span><span class="o">}</span>
-</span><span id="__span-41-13"><a id="__codelineno-41-13" name="__codelineno-41-13" href="#__codelineno-41-13"></a><span class="o">}</span>
-</span></code></pre></div>
+<p><strong>Output:</strong> <code>BRAINSTORM-&lt;topic&gt;-&lt;date&gt;.md</code>. With the save action (<code>s</code>), also <code>docs/specs/SPEC-&lt;topic&gt;-&lt;date&gt;.md</code>.</p>
+<p><strong>See:</strong> <a href="../commands/brainstorm/">/craft:brainstorm</a></p>
 <p><strong>Insights (skill-routed, not a slash command):</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="c1"># Generate session insights report</span>
-</span><span id="__span-42-2"><a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a><span class="c1"># ask "generate an insights report" (workflow/brainstorm-insights skill)</span>
-</span><span id="__span-42-3"><a id="__codelineno-42-3" name="__codelineno-42-3" href="#__codelineno-42-3"></a><span class="c1"># Aggregates: Friction patterns, goal categories, outcomes</span>
-</span><span id="__span-42-4"><a id="__codelineno-42-4" name="__codelineno-42-4" href="#__codelineno-42-4"></a><span class="c1"># Suggests: CLAUDE.md rules to prevent recurring issues</span>
-</span><span id="__span-42-5"><a id="__codelineno-42-5" name="__codelineno-42-5" href="#__codelineno-42-5"></a>
-</span><span id="__span-42-6"><a id="__codelineno-42-6" name="__codelineno-42-6" href="#__codelineno-42-6"></a><span class="c1"># Apply suggestions to CLAUDE.md</span>
-</span><span id="__span-42-7"><a id="__codelineno-42-7" name="__codelineno-42-7" href="#__codelineno-42-7"></a><span class="c1"># ask "apply the insights suggestions" (insights-apply skill)</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="c1"># Generate session insights report</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="c1"># ask "generate an insights report" (workflow/brainstorm-insights skill)</span>
+</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="c1"># Aggregates: Friction patterns, goal categories, outcomes</span>
+</span><span id="__span-25-4"><a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="c1"># Suggests: CLAUDE.md rules to prevent recurring issues</span>
+</span><span id="__span-25-5"><a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a>
+</span><span id="__span-25-6"><a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="c1"># Apply suggestions to CLAUDE.md</span>
+</span><span id="__span-25-7"><a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="c1"># ask "apply the insights suggestions" (insights-apply skill)</span>
 </span></code></pre></div>
 <p><strong>Insights Lifecycle:</strong></p>
 <pre class="mermaid"><code>flowchart LR
@@ -12855,44 +11897,46 @@ config") or read the reference doc directly.</p>
     C --&gt; E[ORCHESTRATE friction prevention]
     C --&gt; F[brainstorm context]</code></pre>
 <p><strong>Other Workflow Commands:</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="c1"># Restore context (git + session state)</span>
-</span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a>/craft:restore
-</span><span id="__span-43-3"><a id="__codelineno-43-3" name="__codelineno-43-3" href="#__codelineno-43-3"></a><span class="c1"># Combines: dev/git skill's git-activity recap (commits, branch</span>
-</span><span id="__span-43-4"><a id="__codelineno-43-4" name="__codelineno-43-4" href="#__codelineno-43-4"></a><span class="c1">#   ahead/behind, unpushed work, open PRs) + adhd-workflow's</span>
-</span><span id="__span-43-5"><a id="__codelineno-43-5" name="__codelineno-43-5" href="#__codelineno-43-5"></a><span class="c1">#   .STATUS-based session recap in one read-only summary</span>
-</span><span id="__span-43-6"><a id="__codelineno-43-6" name="__codelineno-43-6" href="#__codelineno-43-6"></a><span class="c1"># Modes: default | detailed | summary (apply to the git-activity</span>
-</span><span id="__span-43-7"><a id="__codelineno-43-7" name="__codelineno-43-7" href="#__codelineno-43-7"></a><span class="c1">#   portion; adhd-workflow's recap has no mode support)</span>
-</span><span id="__span-43-8"><a id="__codelineno-43-8" name="__codelineno-43-8" href="#__codelineno-43-8"></a><span class="c1"># Read-only — no --sync, never writes .STATUS or commits</span>
-</span><span id="__span-43-9"><a id="__codelineno-43-9" name="__codelineno-43-9" href="#__codelineno-43-9"></a>
-</span><span id="__span-43-10"><a id="__codelineno-43-10" name="__codelineno-43-10" href="#__codelineno-43-10"></a><span class="c1"># Get next step</span>
-</span><span id="__span-43-11"><a id="__codelineno-43-11" name="__codelineno-43-11" href="#__codelineno-43-11"></a>/craft:next
-</span><span id="__span-43-12"><a id="__codelineno-43-12" name="__codelineno-43-12" href="#__codelineno-43-12"></a><span class="c1"># Analyzes: Current state, recent changes</span>
-</span><span id="__span-43-13"><a id="__codelineno-43-13" name="__codelineno-43-13" href="#__codelineno-43-13"></a><span class="c1"># Suggests: Next logical step</span>
-</span><span id="__span-43-14"><a id="__codelineno-43-14" name="__codelineno-43-14" href="#__codelineno-43-14"></a>
-</span><span id="__span-43-15"><a id="__codelineno-43-15" name="__codelineno-43-15" href="#__codelineno-43-15"></a><span class="c1"># Complete session</span>
-</span><span id="__span-43-16"><a id="__codelineno-43-16" name="__codelineno-43-16" href="#__codelineno-43-16"></a>/craft:finish
-</span><span id="__span-43-17"><a id="__codelineno-43-17" name="__codelineno-43-17" href="#__codelineno-43-17"></a><span class="c1"># Summarizes: What you accomplished</span>
-</span><span id="__span-43-18"><a id="__codelineno-43-18" name="__codelineno-43-18" href="#__codelineno-43-18"></a><span class="c1"># Saves: Session notes</span>
-</span><span id="__span-43-19"><a id="__codelineno-43-19" name="__codelineno-43-19" href="#__codelineno-43-19"></a><span class="c1"># Prompts: Next session goal</span>
-</span><span id="__span-43-20"><a id="__codelineno-43-20" name="__codelineno-43-20" href="#__codelineno-43-20"></a><span class="c1"># NEW in v2.22.0: Doc drift detection</span>
-</span><span id="__span-43-21"><a id="__codelineno-43-21" name="__codelineno-43-21" href="#__codelineno-43-21"></a><span class="c1">#   Cross-references changed files against docs</span>
-</span><span id="__span-43-22"><a id="__codelineno-43-22" name="__codelineno-43-22" href="#__codelineno-43-22"></a><span class="c1">#   Offers to run /folio:docs:sync if drift found</span>
-</span><span id="__span-43-23"><a id="__codelineno-43-23" name="__codelineno-43-23" href="#__codelineno-43-23"></a><span class="c1"># NEW in v2.61.0: Auto-git, CLAUDE.md sync, worktree status, learning loop</span>
-</span><span id="__span-43-24"><a id="__codelineno-43-24" name="__codelineno-43-24" href="#__codelineno-43-24"></a><span class="c1">#   Option A auto-commits + pushes (skip on main, never force-push)</span>
-</span><span id="__span-43-25"><a id="__codelineno-43-25" name="__codelineno-43-25" href="#__codelineno-43-25"></a><span class="c1">#   CLAUDE.md counts synced silently before commit</span>
-</span><span id="__span-43-26"><a id="__codelineno-43-26" name="__codelineno-43-26" href="#__codelineno-43-26"></a><span class="c1">#   Worktree branch ahead/behind shown in summary</span>
-</span><span id="__span-43-27"><a id="__codelineno-43-27" name="__codelineno-43-27" href="#__codelineno-43-27"></a><span class="c1">#   Memory capture: saves learnings to MEMORY.md (SKIP_MEMORY_UPDATE=1)</span>
-</span><span id="__span-43-28"><a id="__codelineno-43-28" name="__codelineno-43-28" href="#__codelineno-43-28"></a><span class="c1">#   Insights capture: writes facet JSON for friction analysis (SKIP_INSIGHTS=1)</span>
-</span><span id="__span-43-29"><a id="__codelineno-43-29" name="__codelineno-43-29" href="#__codelineno-43-29"></a><span class="c1">#   SKIP_GIT_SYNC=1 / SKIP_CLAUDE_MD_SYNC=1 to opt out</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="c1"># Restore context (git + session state)</span>
+</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>/craft:restore
+</span><span id="__span-26-3"><a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a><span class="c1"># Combines: dev/git skill's git-activity recap (commits, branch</span>
+</span><span id="__span-26-4"><a id="__codelineno-26-4" name="__codelineno-26-4" href="#__codelineno-26-4"></a><span class="c1">#   ahead/behind, unpushed work, open PRs) + adhd-workflow's</span>
+</span><span id="__span-26-5"><a id="__codelineno-26-5" name="__codelineno-26-5" href="#__codelineno-26-5"></a><span class="c1">#   .STATUS-based session recap in one read-only summary</span>
+</span><span id="__span-26-6"><a id="__codelineno-26-6" name="__codelineno-26-6" href="#__codelineno-26-6"></a><span class="c1"># Modes: default | detailed | summary (apply to the git-activity</span>
+</span><span id="__span-26-7"><a id="__codelineno-26-7" name="__codelineno-26-7" href="#__codelineno-26-7"></a><span class="c1">#   portion; adhd-workflow's recap has no mode support)</span>
+</span><span id="__span-26-8"><a id="__codelineno-26-8" name="__codelineno-26-8" href="#__codelineno-26-8"></a><span class="c1"># Read-only — no --sync, never writes .STATUS or commits</span>
+</span><span id="__span-26-9"><a id="__codelineno-26-9" name="__codelineno-26-9" href="#__codelineno-26-9"></a>
+</span><span id="__span-26-10"><a id="__codelineno-26-10" name="__codelineno-26-10" href="#__codelineno-26-10"></a><span class="c1"># Get next step</span>
+</span><span id="__span-26-11"><a id="__codelineno-26-11" name="__codelineno-26-11" href="#__codelineno-26-11"></a>/craft:next
+</span><span id="__span-26-12"><a id="__codelineno-26-12" name="__codelineno-26-12" href="#__codelineno-26-12"></a><span class="c1"># Analyzes: Current state, recent changes</span>
+</span><span id="__span-26-13"><a id="__codelineno-26-13" name="__codelineno-26-13" href="#__codelineno-26-13"></a><span class="c1"># Suggests: Next logical step</span>
+</span><span id="__span-26-14"><a id="__codelineno-26-14" name="__codelineno-26-14" href="#__codelineno-26-14"></a>
+</span><span id="__span-26-15"><a id="__codelineno-26-15" name="__codelineno-26-15" href="#__codelineno-26-15"></a><span class="c1"># Complete session</span>
+</span><span id="__span-26-16"><a id="__codelineno-26-16" name="__codelineno-26-16" href="#__codelineno-26-16"></a>/craft:finish
+</span><span id="__span-26-17"><a id="__codelineno-26-17" name="__codelineno-26-17" href="#__codelineno-26-17"></a><span class="c1"># Summarizes: What you accomplished</span>
+</span><span id="__span-26-18"><a id="__codelineno-26-18" name="__codelineno-26-18" href="#__codelineno-26-18"></a><span class="c1"># Saves: Session notes</span>
+</span><span id="__span-26-19"><a id="__codelineno-26-19" name="__codelineno-26-19" href="#__codelineno-26-19"></a><span class="c1"># Prompts: Next session goal</span>
+</span><span id="__span-26-20"><a id="__codelineno-26-20" name="__codelineno-26-20" href="#__codelineno-26-20"></a><span class="c1"># NEW in v2.22.0: Doc drift detection</span>
+</span><span id="__span-26-21"><a id="__codelineno-26-21" name="__codelineno-26-21" href="#__codelineno-26-21"></a><span class="c1">#   Cross-references changed files against docs</span>
+</span><span id="__span-26-22"><a id="__codelineno-26-22" name="__codelineno-26-22" href="#__codelineno-26-22"></a><span class="c1">#   Offers to run /folio:docs:sync if drift found</span>
+</span><span id="__span-26-23"><a id="__codelineno-26-23" name="__codelineno-26-23" href="#__codelineno-26-23"></a><span class="c1"># NEW in v2.61.0: Auto-git, CLAUDE.md sync, worktree status, learning loop</span>
+</span><span id="__span-26-24"><a id="__codelineno-26-24" name="__codelineno-26-24" href="#__codelineno-26-24"></a><span class="c1">#   Option A auto-commits + pushes (skip on main, never force-push)</span>
+</span><span id="__span-26-25"><a id="__codelineno-26-25" name="__codelineno-26-25" href="#__codelineno-26-25"></a><span class="c1">#   CLAUDE.md counts synced silently before commit</span>
+</span><span id="__span-26-26"><a id="__codelineno-26-26" name="__codelineno-26-26" href="#__codelineno-26-26"></a><span class="c1">#   Worktree branch ahead/behind shown in summary</span>
+</span><span id="__span-26-27"><a id="__codelineno-26-27" name="__codelineno-26-27" href="#__codelineno-26-27"></a><span class="c1">#   Memory capture: saves learnings to MEMORY.md (SKIP_MEMORY_UPDATE=1)</span>
+</span><span id="__span-26-28"><a id="__codelineno-26-28" name="__codelineno-26-28" href="#__codelineno-26-28"></a><span class="c1">#   Insights capture: writes facet JSON for friction analysis (SKIP_INSIGHTS=1)</span>
+</span><span id="__span-26-29"><a id="__codelineno-26-29" name="__codelineno-26-29" href="#__codelineno-26-29"></a><span class="c1">#   SKIP_GIT_SYNC=1 / SKIP_CLAUDE_MD_SYNC=1 to opt out</span>
+</span><span id="__span-26-30"><a id="__codelineno-26-30" name="__codelineno-26-30" href="#__codelineno-26-30"></a><span class="c1"># Project files, in any repo: checks CLAUDE.md, AGENTS.md and memory, updates</span>
+</span><span id="__span-26-31"><a id="__codelineno-26-31" name="__codelineno-26-31" href="#__codelineno-26-31"></a><span class="c1">#   .STATUS and the roadmap (SKIP_PROJECT_FILES_CHECK=1)</span>
 </span></code></pre></div>
 <p><strong>Scaffold defaults (v2.52.0):</strong> emits a tier-inferred test plan + Documentation section by default.
 Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 <p><strong>3-line action block (v2.54.0):</strong></p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="c1"># End-of-session action block</span>
-</span><span id="__span-44-2"><a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>/craft:brief
-</span><span id="__span-44-3"><a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a><span class="c1"># Outputs: Next step / Watch out for / Connects to</span>
-</span><span id="__span-44-4"><a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a><span class="c1"># Flags: --plan (add mini-plan), --verbose (expand each line), --show-context</span>
-</span><span id="__span-44-5"><a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a><span class="c1"># Via /craft:do: appended to output with --brief flag (block only)</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1"># End-of-session action block</span>
+</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a>/craft:brief
+</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="c1"># Outputs: Next step / Watch out for / Connects to</span>
+</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="c1"># Flags: --plan (add mini-plan), --verbose (expand each line), --show-context</span>
+</span><span id="__span-27-5"><a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="c1"># Via /craft:do: appended to output with --brief flag (block only)</span>
 </span></code></pre></div>
 <p><strong>See:</strong> <a href="../commands/brainstorm/">Brainstorm Documentation</a> for complete guide</p>
 <h2 id="skills-41-total">Skills (41 total)<a class="headerlink" href="#skills-41-total" title="Permanent link">&para;</a></h2>
@@ -12958,19 +12002,11 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 <td>Homebrew formulas</td>
 </tr>
 <tr>
-<td><code>doc-classifier</code></td>
-<td>Documentation type detection</td>
-</tr>
-<tr>
-<td><code>mermaid-linter</code></td>
-<td>Mermaid diagram validation</td>
-</tr>
-<tr>
 <td><code>session-state</code></td>
 <td>Orchestrator state tracking</td>
 </tr>
 <tr>
-<td>...and 23 more</td>
+<td>...and 27 more</td>
 <td>See <a href="../skills-agents/">Skills &amp; Agents Guide</a></td>
 </tr>
 </tbody>
@@ -12992,32 +12028,9 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 <td><code>orchestrator</code></td>
 <td>Legacy multi-step coordination</td>
 </tr>
-<tr>
-<td><code>docs-architect</code></td>
-<td>Technical documentation</td>
-</tr>
-<tr>
-<td><code>api-documenter</code></td>
-<td>OpenAPI, developer portals</td>
-</tr>
-<tr>
-<td><code>tutorial-engineer</code></td>
-<td>Step-by-step tutorials</td>
-</tr>
-<tr>
-<td><code>mermaid-expert</code></td>
-<td>Diagram creation</td>
-</tr>
-<tr>
-<td><code>reference-builder</code></td>
-<td>API reference documentation</td>
-</tr>
-<tr>
-<td><code>demo-engineer</code></td>
-<td>VHS demo creation</td>
-</tr>
 </tbody>
 </table>
+<p>Docs agents and skills moved to folio, see <a href="../MIGRATION-v4/">MIGRATION-v4.md</a>.</p>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <h3 id="mode-system">Mode System<a class="headerlink" href="#mode-system" title="Permanent link">&para;</a></h3>
 <table>
@@ -13153,7 +12166,7 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Tutorials</strong> (23 total — <a href="../tutorials/">full index</a>):</p>
+<p><strong>Tutorials</strong> (selection — <a href="../tutorials/">full index</a>):</p>
 <table>
 <thead>
 <tr>
@@ -13228,7 +12241,7 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Reference Cards</strong> (13 total):</p>
+<p><strong>Reference Cards</strong> (selection):</p>
 <table>
 <thead>
 <tr>
@@ -13291,7 +12304,6 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Total:</strong> 17+ Mermaid diagrams, 6 comprehensive guides, 23 step-by-step tutorials, 14 quick reference cards</p>
 <h2 id="additional-commands-quick-reference">Additional Commands Quick Reference<a class="headerlink" href="#additional-commands-quick-reference" title="Permanent link">&para;</a></h2>
 <h3 id="code-commands">Code Commands<a class="headerlink" href="#code-commands" title="Permanent link">&para;</a></h3>
 <table>
@@ -13332,7 +12344,7 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 </tr>
 <tr>
 <td><code>/craft:code:skill-standards</code></td>
-<td>Audit plugin skills against Anthropic Skill Standards — checks description length, trigger presence, example count (--fix, --json, --refresh-standards)</td>
+<td>Audit plugin skills against Anthropic Skill Standards — checks description length, trigger presence, example count (--format, --fix, --refresh-standards)</td>
 </tr>
 <tr>
 <td><code>/craft:code:test-gen</code></td>
@@ -13361,10 +12373,6 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
 <tr>
 <td><code>/craft:docs:changelog</code></td>
 <td>Auto-update CHANGELOG.md based on git commits</td>
-</tr>
-<tr>
-<td><code>/folio:docs:check-links</code></td>
-<td>Internal link validation for documentation</td>
 </tr>
 <tr>
 <td><code>/folio:docs:demo</code></td>
@@ -13540,7 +12548,7 @@ Use <code>--no-tests</code> or <code>--no-docs</code> to suppress either.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/mermaid-init.js"></script>
       

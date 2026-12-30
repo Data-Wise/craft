@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.8.2 updates the bundled MCP SDK to 1.32.2 and condenses the Codex AGENTS.md contract; v4.8.1 improved Codex restore context, triage, and optional session naming, and repaired retained dependency checks. See NEWS.md for release-by-release highlights.">
+        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.9.0 loads the nested skills that were never found before, reports leftover stashes, and offers a branch for deletion only when its work is proven to be in the base branch. See NEWS.md for release-by-release highlights.">
       
       
       
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -251,7 +251,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../getting-started/" class="md-tabs__link">
+        <a href="../../tutorials/" class="md-tabs__link">
           
   
   
@@ -315,7 +315,7 @@
           
   
   
-  Reference & Architecture
+  🏗️ Reference & Architecture
 
         </a>
       </li>
@@ -331,11 +331,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../documentation-quality-development/" class="md-tabs__link">
+        <a href="../../CI-TEMPLATES/" class="md-tabs__link">
           
   
   
-  For Contributors
+  🛠️ For Contributors
 
         </a>
       </li>
@@ -520,6 +520,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First 10 Minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Command Beginner Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart Routing Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ADHD-QUICK-START/" class="md-nav__link">
         
   
@@ -653,34 +737,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RUNBOOK-v4-release-rollback/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    v4 Release Rollback Runbook
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -750,6 +806,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../getting-started/" class="md-nav__link">
         
   
@@ -775,8 +859,6 @@
                 
   
   
-    
-  
   
   
     
@@ -787,14 +869,14 @@
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
         
           
-          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -812,12 +894,184 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_2_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     What's New
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NEWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VERSION-HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes v2.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code 2.1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude Code 2.1
   
 
           </label>
@@ -1113,10 +1367,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#example-2-moderate-task-score-4" class="md-nav__link">
+  <a href="#example-2-moderate-task-score-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example 2: Moderate Task (Score: 4)
+        Example 2: Moderate Task (Score: 6)
       
     </span>
   </a>
@@ -1135,10 +1389,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#example-3-complex-task-score-9" class="md-nav__link">
+  <a href="#example-3-complex-task-score-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example 3: Complex Task (Score: 9)
+        Example 3: Complex Task (Score: 10)
       
     </span>
   </a>
@@ -1426,34 +1680,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../claude-code-2.1-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claude Code 2.1 Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1480,10 +1706,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
         
           
-          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
             
   
   
@@ -1501,8 +1727,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1762,10 +1988,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
         
           
-          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
             
   
   
@@ -1783,8 +2009,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3117,90 +3343,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Your First 10 Minutes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Check Command Beginner Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Smart Routing Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../tutorials/TUTORIAL-refine-flag/" class="md-nav__link">
         
   
@@ -3320,7 +3462,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Tutorial
+    Orch Drive Tutorial
   
 
     
@@ -3348,7 +3490,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Help
+    Orch Drive Help
   
 
     
@@ -3376,7 +3518,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Tutorial
+    Orch Workflow Tutorial
   
 
     
@@ -3404,7 +3546,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Help
+    Orch Workflow Help
   
 
     
@@ -3432,7 +3574,7 @@
   <span class="md-ellipsis">
     
   
-    Done Optimization Tutorial
+    Finish Optimization Tutorial
   
 
     
@@ -3548,10 +3690,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_63" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_60" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_63" id="__nav_2_4_63_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6_60" id="__nav_2_6_60_label" tabindex="0">
             
   
   
@@ -3569,8 +3711,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_63_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_63">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_60_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6_60">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3742,7 +3884,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Pipeline Guide
+    Orch Pipeline Guide
   
 
     
@@ -4071,34 +4213,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../dependency-management-advanced/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dependency Management Advanced
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../ACCESSIBILITY/" class="md-nav__link">
         
   
@@ -4146,10 +4260,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
         
           
-          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
             
   
   
@@ -4167,8 +4281,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4484,10 +4598,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -4505,8 +4619,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5062,7 +5176,7 @@
   <span class="md-ellipsis">
     
   
-    git:guard Tutorial
+    Guard Management Tutorial
   
 
     
@@ -5486,34 +5600,6 @@
     
   
     Distribution
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning
   
 
     
@@ -6236,34 +6322,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/code/sync-features/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:code:sync-features
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/test/" class="md-nav__link">
         
   
@@ -6852,62 +6910,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/orch/drive/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:drive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/orch/workflow/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:workflow
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/plan/" class="md-nav__link">
         
   
@@ -6915,7 +6917,7 @@
   <span class="md-ellipsis">
     
   
-    Planning
+    /craft:plan
   
 
     
@@ -7000,6 +7002,62 @@
     
   
     /craft:smart-help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:refine
   
 
     
@@ -8265,7 +8323,7 @@
   <span class="md-ellipsis">
     
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
     
@@ -8281,7 +8339,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
           </label>
@@ -8629,118 +8687,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../NEWS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CHANGELOG/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../VERSION-HISTORY/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Version History
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release Notes v2.8.0
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -8753,10 +8699,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_17" id="__nav_5_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -8774,8 +8720,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_17">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9324,90 +9270,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../reference/COMMAND-EXAMPLES/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/COMMAND-PARAMETERS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../reference/ERROR-SCENARIOS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Scenarios
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../reference/SKILL-STANDARDS/" class="md-nav__link">
         
   
@@ -9455,10 +9317,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14" >
         
           
-          <label class="md-nav__link" for="__nav_5_18" id="__nav_5_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14" id="__nav_5_14_label" tabindex="0">
             
   
   
@@ -9476,8 +9338,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9561,10 +9423,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_18_3" id="__nav_5_18_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14_3" id="__nav_5_14_3_label" tabindex="0">
             
   
   
@@ -9582,8 +9444,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_18_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_14_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9627,84 +9489,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_18_3_2" id="__nav_5_18_3_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_18_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorial Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../../tutorials/dependency-management-getting-started/" class="md-nav__link">
         
@@ -9727,14 +9511,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -9749,7 +9525,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Demo Dependency Scripts: API
   
 
     
@@ -9777,35 +9553,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture Diagrams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../DEVELOPER-GUIDE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer Guide
+    Demo Dependency Scripts: Architecture
   
 
     
@@ -9853,10 +9601,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_15" >
         
           
-          <label class="md-nav__link" for="__nav_5_19" id="__nav_5_19_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_15" id="__nav_5_15_label" tabindex="0">
             
   
   
@@ -9874,8 +9622,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_19">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9984,7 +9732,7 @@
   <span class="md-ellipsis">
     
   
-    For Contributors
+    🛠️ For Contributors
   
 
     
@@ -10000,39 +9748,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    For Contributors
+    🛠️ For Contributors
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../documentation-quality-development/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation Quality Development
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
             
               
                 
@@ -10049,34 +9769,6 @@
     
   
     CI/CD Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CI-DETECTION-ROLLOUT/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI Detection Rollout
   
 
     
@@ -10136,10 +9828,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
             
   
   
@@ -10157,8 +9849,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10295,34 +9987,6 @@
     
   
     Command & Spec Conventions
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../internal/GROUNDING-craft/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Session Grounding Prompt
   
 
     
@@ -10628,10 +10292,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#example-2-moderate-task-score-4" class="md-nav__link">
+  <a href="#example-2-moderate-task-score-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example 2: Moderate Task (Score: 4)
+        Example 2: Moderate Task (Score: 6)
       
     </span>
   </a>
@@ -10650,10 +10314,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#example-3-complex-task-score-9" class="md-nav__link">
+  <a href="#example-3-complex-task-score-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Example 3: Complex Task (Score: 9)
+        Example 3: Complex Task (Score: 10)
       
     </span>
   </a>
@@ -10875,18 +10539,25 @@
 
 <h1 id="complexity-scoring-algorithm-guide">Complexity Scoring Algorithm Guide<a class="headerlink" href="#complexity-scoring-algorithm-guide" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Smart Task Routing</strong>: How Craft automatically routes tasks to commands, agents, or orchestrator</p>
+<p><strong>Smart Task Routing</strong>: How Craft automatically routes tasks to a command, a command sequence, or the orchestrator</p>
 </blockquote>
 <p><strong>Feature:</strong> Available in <code>/craft:do</code> since v1.23.0 (Claude Code 2.1.0 integration)
 <strong>Algorithm:</strong> 7-factor scoring system
 <strong>Scale:</strong> 0-10 (simple → complex)
-<strong>Routing Zones:</strong> 0-3 (commands) | 4-7 (agents) | 8-10 (orchestrator)</p>
+<strong>Routing Zones:</strong> 0-3 (single command) | 4-7 (command sequence) | 8-10 (orchestrator)</p>
 <hr />
 <h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
 <p>The complexity scoring algorithm analyzes task descriptions to automatically choose the best execution route:</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Task Input → Score 0-10 → Route (Command/Agent/Orchestrator)
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>Task Input → Score 0-10 → Route (Command/Command Sequence/Orchestrator)
 </span></code></pre></div>
 <p>This eliminates manual decision-making and ensures optimal resource allocation.</p>
+<div class="admonition note">
+<p class="admonition-title">Script and command differ</p>
+<p>This page describes the helper script <code>utils/complexity_scorer.py</code>, which has
+seven factors. <code>/craft:do</code> itself scores factors 1-5 only. For a score of 4-7
+the script still returns the label <code>agent</code>; <code>/craft:do</code> runs a command
+sequence there and starts no agent.</p>
+</div>
 <hr />
 <h2 id="algorithm-architecture">Algorithm Architecture<a class="headerlink" href="#algorithm-architecture" title="Permanent link">&para;</a></h2>
 <h3 id="visual-flow-task-routing-decision-tree">Visual Flow: Task Routing Decision Tree<a class="headerlink" href="#visual-flow-task-routing-decision-tree" title="Permanent link">&para;</a></h3>
@@ -10947,7 +10618,7 @@
 <ul>
 <li>"add feature" → 0 points (1 category)</li>
 <li>"add feature with tests" → +2 points (code + testing)</li>
-<li>"add feature, tests, and docs" → +4 points (3 categories)</li>
+<li>"add feature, tests, and docs" → +2 points (3 categories)</li>
 </ul>
 <p><strong>Bonus:</strong> Tasks spanning 4+ categories get additional +2 points</p>
 <h3 id="factor-3-requires-planning-2-points">Factor 3: Requires Planning (+2 points)<a class="headerlink" href="#factor-3-requires-planning-2-points" title="Permanent link">&para;</a></h3>
@@ -10999,7 +10670,7 @@
 <ul>
 <li>Comprehensive, optimize, redesign</li>
 <li>Microservice, authentication, migration</li>
-<li>Scalable, performance, robust</li>
+<li>Scalable, performance</li>
 </ul>
 <p><strong>Examples:</strong></p>
 <ul>
@@ -11025,11 +10696,11 @@
 <hr />
 <h2 id="scoring-examples">Scoring Examples<a class="headerlink" href="#scoring-examples" title="Permanent link">&para;</a></h2>
 <h3 id="example-1-simple-task-score-0">Example 1: Simple Task (Score: 0)<a class="headerlink" href="#example-1-simple-task-score-0" title="Permanent link">&para;</a></h3>
-<p><strong>Task:</strong> "Fix typo in README"</p>
+<p><strong>Task:</strong> "Lint code"</p>
 <p><strong>Analysis:</strong></p>
 <ul>
-<li>1 verb (fix) → No multi-step</li>
-<li>1 category (docs) → No cross-category</li>
+<li>1 verb (lint) → No multi-step</li>
+<li>1 category (code) → No cross-category</li>
 <li>No planning keywords → No planning</li>
 <li>No research keywords → No research</li>
 <li>0 files → No multi-file</li>
@@ -11038,7 +10709,7 @@
 </ul>
 <h3 id="score-010-route-commands">Score: 0/10 → Route: Commands<a class="headerlink" href="#score-010-route-commands" title="Permanent link">&para;</a></h3>
 <pre class="mermaid"><code>flowchart LR
-    A["Fix typo in README"] --&gt;|Factor 1| B["Multi-step? No"]
+    A["Lint code"] --&gt;|Factor 1| B["Multi-step? No"]
     A --&gt;|Factor 2| C["Cross-cat? No"]
     A --&gt;|Factor 3| D["Planning? No"]
     A --&gt;|Factor 4| E["Research? No"]
@@ -11054,16 +10725,16 @@
     G --&gt; I
     H --&gt; I
 
-    I --&gt; J["Route: /craft:docs:update"]
+    I --&gt; J["Route: /craft:code:lint"]
 
     style A fill:#e1f5ff
     style I fill:#fff3e0
     style J fill:#c8e6c9</code></pre>
-<h3 id="example-2-moderate-task-score-4">Example 2: Moderate Task (Score: 4)<a class="headerlink" href="#example-2-moderate-task-score-4" title="Permanent link">&para;</a></h3>
+<h3 id="example-2-moderate-task-score-6">Example 2: Moderate Task (Score: 6)<a class="headerlink" href="#example-2-moderate-task-score-6" title="Permanent link">&para;</a></h3>
 <p><strong>Task:</strong> "Add feature with comprehensive tests and documentation"</p>
 <p><strong>Analysis:</strong></p>
 <ul>
-<li>3 verbs (add, tests, documentation) → +2 multi-step</li>
+<li>2 verbs (add, test) → +2 multi-step</li>
 <li>3 categories (code, testing, docs) → +2 cross-category</li>
 <li>No explicit planning → 0</li>
 <li>No research → 0</li>
@@ -11093,36 +10764,35 @@
     style G fill:#fff9c4
     style I fill:#fff3e0
     style J fill:#b3e5fc</code></pre>
-<h3 id="example-3-complex-task-score-9">Example 3: Complex Task (Score: 9)<a class="headerlink" href="#example-3-complex-task-score-9" title="Permanent link">&para;</a></h3>
+<h3 id="example-3-complex-task-score-10">Example 3: Complex Task (Score: 10)<a class="headerlink" href="#example-3-complex-task-score-10" title="Permanent link">&para;</a></h3>
 <p><strong>Task:</strong> "Design and implement comprehensive authentication system with OAuth2, PKCE, session management, error handling, extensive tests, and full documentation"</p>
 <p><strong>Analysis:</strong></p>
 <ul>
-<li>4+ verbs (design, implement, tests, docs) → +2 multi-step</li>
-<li>5 categories (code, auth, error-handling, testing, docs) → +4 (2 for cross-cat, +2 bonus)</li>
+<li>3 verbs (design, implement, test) → +2 multi-step</li>
+<li>6 categories (code, testing, docs, architecture, security, error handling) → +4 (2 for cross-cat, +2 bonus)</li>
 <li>"design" keyword → +2 planning</li>
 <li>No explicit research → 0</li>
-<li>Comprehensive scope → +2 multi-file</li>
-<li>"comprehensive" + "implementation" → +2 complexity</li>
-<li>"design" + "system" pattern → +2 architecture</li>
+<li>"system" keyword → +2 multi-file</li>
+<li>"comprehensive" and "authentication" → +2 complexity</li>
+<li>No architectural pattern → 0</li>
 </ul>
 <h3 id="score-1010-capped-route-orchestrator">Score: 10/10 (capped) → Route: Orchestrator<a class="headerlink" href="#score-1010-capped-route-orchestrator" title="Permanent link">&para;</a></h3>
 <pre class="mermaid"><code>flowchart LR
     A["Design comprehensive auth system with OAuth2, sessions,&lt;br/&gt;error handling, tests, and documentation"]
 
     A --&gt;|Factor 1| B["✓ Multi-step: +2"]
-    A --&gt;|Factor 2| C["✓ 5 categories: +4"]
+    A --&gt;|Factor 2| C["✓ 6 categories: +4"]
     A --&gt;|Factor 3| D["✓ 'design': +2"]
     A --&gt;|Factor 4| E["Research? No"]
     A --&gt;|Factor 5| F["✓ Multi-file: +2"]
     A --&gt;|Factor 6| G["✓ 'comprehensive': +2"]
-    A --&gt;|Factor 7| H["✓ 'design system': +2"]
+    A --&gt;|Factor 7| H["Arch? No"]
 
     B --&gt; I["Score: 10/10&lt;br/&gt;Capped at Max"]
     C --&gt; I
     D --&gt; I
     F --&gt; I
     G --&gt; I
-    H --&gt; I
 
     I --&gt; J["Route: Orchestrator v2&lt;br/&gt;Multi-Agent Coordination"]
 
@@ -11132,7 +10802,6 @@
     style D fill:#fff9c4
     style F fill:#fff9c4
     style G fill:#fff9c4
-    style H fill:#fff9c4
     style I fill:#fff3e0
     style J fill:#ffccbc</code></pre>
 <hr />
@@ -11146,7 +10815,7 @@
 <li>No planning/research needed</li>
 <li>Affects single file or small scope</li>
 </ul>
-<p><strong>Route To:</strong> Specific CLI commands</p>
+<p><strong>Route To:</strong> Specific craft commands</p>
 <p><strong>Examples:</strong></p>
 <ul>
 <li>"lint code"</li>
@@ -11298,21 +10967,21 @@ asking the dev/git skill to create a feature branch); no per-domain agent dispat
     style V fill:#ffccbc</code></pre>
 <hr />
 <h2 id="integration-with-craftdo">Integration with /craft:do<a class="headerlink" href="#integration-with-craftdo" title="Permanent link">&para;</a></h2>
-<p>The complexity scorer is integrated into <code>/craft:do</code> to automate routing:</p>
+<p><code>/craft:do</code> scores each task to choose a route:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/craft:do<span class="w"> </span><span class="s2">"add authentication with OAuth2, sessions, and comprehensive tests"</span>
 </span></code></pre></div>
 <p><strong>Process:</strong></p>
 <ol>
 <li>Parse task description</li>
-<li>Calculate 7-factor score</li>
+<li>Calculate the score (factors 1-5)</li>
 <li>Determine routing zone (0-3, 4-7, or 8-10)</li>
-<li>Execute via chosen route (command, agent, or orchestrator)</li>
+<li>Execute via chosen route (command, command sequence, or orchestrator)</li>
 </ol>
-<p><strong>Output Example:</strong></p>
+<p><strong>Helper script result for the same task:</strong></p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Task: "add authentication with OAuth2, sessions, and comprehensive tests"
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Score: 8/10
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Factors: Multi-step (+2), Cross-category code/security/testing (+4), Planning (+2)
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Routing: Orchestrator v2 (multi-agent coordination)
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>Score: 6/10
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>Factors: Multi-step (+2), Cross-category security/test (+2), High-complexity keyword (+2)
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Routing: agent (the script's label for 4-7; /craft:do runs a command sequence)
 </span></code></pre></div>
 <hr />
 <h2 id="testing-the-algorithm">Testing the Algorithm<a class="headerlink" href="#testing-the-algorithm" title="Permanent link">&para;</a></h2>
@@ -11336,8 +11005,7 @@ asking the dev/git skill to create a feature branch); no per-domain agent dispat
 <li><strong>Independent Factors:</strong> Each factor is evaluated independently; multiple factors can trigger</li>
 <li><strong>Capped at 10:</strong> Maximum score is 10 (multiple factors can exceed this)</li>
 <li><strong>Keyword-Based:</strong> Uses regex and keyword matching (no external ML dependencies)</li>
-<li><strong>Conservative Routing:</strong> Prefer agent/orchestrator over commands when uncertain</li>
-<li><strong>Explainability:</strong> Always returns which factors contributed to score</li>
+<li><strong>Explainability:</strong> <code>explain_score()</code> lists every factor that added to the score</li>
 </ol>
 <hr />
 <h2 id="evolution-tuning">Evolution &amp; Tuning<a class="headerlink" href="#evolution-tuning" title="Permanent link">&para;</a></h2>
@@ -11364,7 +11032,6 @@ asking the dev/git skill to create a feature branch); no per-domain agent dispat
 <ul>
 <li><code>/craft:do</code> command documentation</li>
 <li>Orchestrator v2 architecture</li>
-<li>Agent delegation system</li>
 <li>Task complexity detection</li>
 </ul>
 <hr />
@@ -11427,7 +11094,7 @@ asking the dev/git skill to create a feature branch); no per-domain agent dispat
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-init.js"></script>
       

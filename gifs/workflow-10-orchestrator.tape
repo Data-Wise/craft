@@ -1,5 +1,5 @@
 # VHS Tape for Orchestrator Workflow
-# Demonstrates /craft:orchestrate command
+# Demonstrates /craft:orch command
 
 Output docs/gifs/workflow-10-orchestrator.gif
 
@@ -20,7 +20,7 @@ Sleep 1s
 Enter
 Sleep 500ms
 
-Type "/craft:orchestrate 'prepare v2.0 release' release"
+Type "/craft:orch 'prepare v2.0 release' release"
 Sleep 500ms
 Enter
 Sleep 2s
@@ -85,7 +85,7 @@ Enter
 Type "│                                                      │"
 Sleep 100ms
 Enter
-Type "│   [Agent 3] docs-architect                          │"
+Type "│   [Agent 3] docs-writer                             │"
 Sleep 100ms
 Enter
 Type "│   Status: ██████████░░░░░░░░░░ 50% - Generating     │"
@@ -133,7 +133,7 @@ Enter
 Type "│                                                      │"
 Sleep 100ms
 Enter
-Type "│ Press Ctrl+C to pause, /craft:orchestrate status    │"
+Type "│ Press Ctrl+C to pause, /craft:orch status           │"
 Sleep 100ms
 Enter
 Type "╰──────────────────────────────────────────────────────╯"

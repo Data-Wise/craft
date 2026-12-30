@@ -6,14 +6,14 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.8.2 updates the bundled MCP SDK to 1.32.2 and condenses the Codex AGENTS.md contract; v4.8.1 improved Codex restore context, triage, and optional session naming, and repaired retained dependency checks. See NEWS.md for release-by-release highlights.">
+        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.9.0 loads the nested skills that were never found before, reports leftover stashes, and offers a branch for deletion only when its work is proven to be in the base branch. See NEWS.md for release-by-release highlights.">
       
       
       
         <link rel="canonical" href="https://data-wise.github.io/craft/NEWS/">
       
       
-        <link rel="prev" href="../reference/claude-code-instruction-enforcement/">
+        <link rel="prev" href="../guide/getting-started/">
       
       
         <link rel="next" href="../CHANGELOG/">
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -245,11 +245,13 @@
   
   
   
+    
+  
   
     
     
-      <li class="md-tabs__item">
-        <a href="../guide/getting-started/" class="md-tabs__link">
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../tutorials/" class="md-tabs__link">
           
   
   
@@ -305,17 +307,15 @@
   
   
   
-    
-  
   
     
     
-      <li class="md-tabs__item md-tabs__item--active">
+      <li class="md-tabs__item">
         <a href="../reference/configuration/" class="md-tabs__link">
           
   
   
-  Reference & Architecture
+  🏗️ Reference & Architecture
 
         </a>
       </li>
@@ -331,11 +331,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../guide/documentation-quality-development/" class="md-tabs__link">
+        <a href="../CI-TEMPLATES/" class="md-tabs__link">
           
   
   
-  For Contributors
+  🛠️ For Contributors
 
         </a>
       </li>
@@ -520,6 +520,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First 10 Minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/check-tutorial-beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Command Beginner Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/smart-routing-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart Routing Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../ADHD-QUICK-START/" class="md-nav__link">
         
   
@@ -653,6 +737,68 @@
 
               
             
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    📖 Guides & Tutorials
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    📖 Guides & Tutorials
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
               
                 
   
@@ -660,14 +806,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../RUNBOOK-v4-release-rollback/" class="md-nav__link">
+      <a href="../tutorials/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    v4 Release Rollback Runbook
+    Tutorial Overview
   
 
     
@@ -680,63 +826,6 @@
   
 
               
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    📖 Guides & Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    📖 Guides & Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
             
               
                 
@@ -770,6 +859,8 @@
                 
   
   
+    
+  
   
   
     
@@ -780,14 +871,14 @@
       
     
     
-    <li class="md-nav__item md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" checked>
         
           
-          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -805,12 +896,766 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     What's New
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#v490-nested-skills-load-safer-branch-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.9.0 — nested skills load, safer branch cleanup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.9.0 — nested skills load, safer branch cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v482-mcp-sdk-patch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.8.2 — MCP SDK patch
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.8.2 — MCP SDK patch">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v481-restore-guidance-and-dependency-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.8.1 — restore guidance and dependency checks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.8.1 — restore guidance and dependency checks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v480-plugin-eval-harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.8.0 — plugin eval harness
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.8.0 — plugin eval harness">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v470-craft-openai-workflow-skills-branch-guard-updates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.7.0 — Craft OpenAI workflow skills + branch-guard updates
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.7.0 — Craft OpenAI workflow skills + branch-guard updates">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v461-docs-accuracy-pass-pinned-mcp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.6.1 — docs accuracy pass + pinned MCP server
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.6.1 — docs accuracy pass + pinned MCP server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v460-prose-staleness-checks-hardened-same-day" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.6.0 — prose-staleness checks, hardened same day
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.6.0 — prose-staleness checks, hardened same day">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v450-repo-triage-skill-ecosystem-tool-tutorials" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.5.0 — repo-triage skill + ecosystem-tool tutorials
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.5.0 — repo-triage skill + ecosystem-tool tutorials">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v442-preflight-check-skill-identity-fix-python-314-pin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.4.2 — preflight-check skill identity fix + Python 3.14 pin
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.4.2 — preflight-check skill identity fix + Python 3.14 pin">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v441-branch-guard-21-fix-docs-drift-patches" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.4.1 — branch-guard 2&gt;&amp;1 fix + docs-drift patches
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.4.1 — branch-guard 2&gt;&amp;1 fix + docs-drift patches">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v440-smart-help-refine-exhaustive-default-policy-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.4.0 — smart-help --refine + exhaustive Default Policy table
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.4.0 — smart-help --refine + exhaustive Default Policy table">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#notes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v430-guard-bypass-escape-hatch-reference-scope-guard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.3.0 — Guard-Bypass Escape Hatch + Reference-Scope Guard
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.3.0 — Guard-Bypass Escape Hatch + Reference-Scope Guard">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v420-craftfinish-rename-homebrew-ci-gate-repair" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.2.0 — /craft:finish Rename + Homebrew CI Gate Repair
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.2.0 — /craft:finish Rename + Homebrew CI Gate Repair">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v410-craftrestore-craftrefine-confirm-flow-fix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.1.0 — /craft:restore + /craft:refine Confirm-Flow Fix
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.1.0 — /craft:restore + /craft:refine Confirm-Flow Fix">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v400-folio-split" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.0.0 — Folio Split
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.0.0 — Folio Split">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v2611-guard-suite-consolidation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v2.61.1 — Guard Suite Consolidation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v2.61.1 — Guard Suite Consolidation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_15" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v2610-token-usage-reduction-post-release-follow-ups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v2.61.0 — Token-Usage Reduction &amp; Post-Release Follow-ups
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v2.61.0 — Token-Usage Reduction &amp; Post-Release Follow-ups">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_16" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v2600-command-namespace-reorganization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v2.60.0 — Command Namespace Reorganization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v2.60.0 — Command Namespace Reorganization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights_17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#older-releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Older Releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../VERSION-HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RELEASE-v2.8.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes v2.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code 2.1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude Code 2.1
   
 
           </label>
@@ -984,34 +1829,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guide/claude-code-2.1-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claude Code 2.1 Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1038,10 +1855,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
         
           
-          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
             
   
   
@@ -1059,8 +1876,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1320,10 +2137,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
         
           
-          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
             
   
   
@@ -1341,8 +2158,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2675,90 +3492,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Your First 10 Minutes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../tutorials/check-tutorial-beginner/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Check Command Beginner Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../tutorials/smart-routing-tutorial/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Smart Routing Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../tutorials/TUTORIAL-refine-flag/" class="md-nav__link">
         
   
@@ -2878,7 +3611,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Tutorial
+    Orch Drive Tutorial
   
 
     
@@ -2906,7 +3639,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Help
+    Orch Drive Help
   
 
     
@@ -2934,7 +3667,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Tutorial
+    Orch Workflow Tutorial
   
 
     
@@ -2962,7 +3695,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Help
+    Orch Workflow Help
   
 
     
@@ -2990,7 +3723,7 @@
   <span class="md-ellipsis">
     
   
-    Done Optimization Tutorial
+    Finish Optimization Tutorial
   
 
     
@@ -3106,10 +3839,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_63" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_60" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_63" id="__nav_2_4_63_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6_60" id="__nav_2_6_60_label" tabindex="0">
             
   
   
@@ -3127,8 +3860,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_63_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_63">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_60_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6_60">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3300,7 +4033,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Pipeline Guide
+    Orch Pipeline Guide
   
 
     
@@ -3629,34 +4362,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../guide/dependency-management-advanced/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dependency Management Advanced
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../ACCESSIBILITY/" class="md-nav__link">
         
   
@@ -3704,10 +4409,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
         
           
-          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
             
   
   
@@ -3725,8 +4430,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4042,10 +4747,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -4063,8 +4768,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4620,7 +5325,7 @@
   <span class="md-ellipsis">
     
   
-    git:guard Tutorial
+    Guard Management Tutorial
   
 
     
@@ -5044,34 +5749,6 @@
     
   
     Distribution
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../commands/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning
   
 
     
@@ -5794,34 +6471,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../commands/code/sync-features/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:code:sync-features
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../commands/test/" class="md-nav__link">
         
   
@@ -6410,62 +7059,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../commands/orch/drive/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:drive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../commands/orch/workflow/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:workflow
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../commands/plan/" class="md-nav__link">
         
   
@@ -6473,7 +7066,7 @@
   <span class="md-ellipsis">
     
   
-    Planning
+    /craft:plan
   
 
     
@@ -6558,6 +7151,62 @@
     
   
     /craft:smart-help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../commands/refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:refine
   
 
     
@@ -7799,36 +8448,31 @@
       
   
   
-    
   
   
-  
     
     
     
     
       
-        
-        
-      
       
     
     
-    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+    <li class="md-nav__item md-nav__item--nested">
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
             
   
   
   <span class="md-ellipsis">
     
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
     
@@ -7839,12 +8483,12 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
           <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
           </label>
@@ -8190,674 +8834,6 @@
                 
   
   
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#v482-mcp-sdk-patch" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.8.2 — MCP SDK patch
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.8.2 — MCP SDK patch">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v481-restore-guidance-and-dependency-checks" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.8.1 — restore guidance and dependency checks
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.8.1 — restore guidance and dependency checks">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v480-plugin-eval-harness" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.8.0 — plugin eval harness
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.8.0 — plugin eval harness">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_2" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v470-craft-openai-workflow-skills-branch-guard-updates" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.7.0 — Craft OpenAI workflow skills + branch-guard updates
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.7.0 — Craft OpenAI workflow skills + branch-guard updates">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_3" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v461-docs-accuracy-pass-pinned-mcp-server" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.6.1 — docs accuracy pass + pinned MCP server
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.6.1 — docs accuracy pass + pinned MCP server">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v460-prose-staleness-checks-hardened-same-day" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.6.0 — prose-staleness checks, hardened same day
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.6.0 — prose-staleness checks, hardened same day">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v450-repo-triage-skill-ecosystem-tool-tutorials" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.5.0 — repo-triage skill + ecosystem-tool tutorials
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.5.0 — repo-triage skill + ecosystem-tool tutorials">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_6" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v442-preflight-check-skill-identity-fix-python-314-pin" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.4.2 — preflight-check skill identity fix + Python 3.14 pin
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.4.2 — preflight-check skill identity fix + Python 3.14 pin">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_7" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v441-branch-guard-21-fix-docs-drift-patches" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.4.1 — branch-guard 2&gt;&amp;1 fix + docs-drift patches
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.4.1 — branch-guard 2&gt;&amp;1 fix + docs-drift patches">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_8" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v440-smart-help-refine-exhaustive-default-policy-table" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.4.0 — smart-help --refine + exhaustive Default Policy table
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.4.0 — smart-help --refine + exhaustive Default Policy table">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_9" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#notes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Notes
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v430-guard-bypass-escape-hatch-reference-scope-guard" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.3.0 — Guard-Bypass Escape Hatch + Reference-Scope Guard
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.3.0 — Guard-Bypass Escape Hatch + Reference-Scope Guard">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_10" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v420-craftfinish-rename-homebrew-ci-gate-repair" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.2.0 — /craft:finish Rename + Homebrew CI Gate Repair
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.2.0 — /craft:finish Rename + Homebrew CI Gate Repair">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_11" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v410-craftrestore-craftrefine-confirm-flow-fix" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.1.0 — /craft:restore + /craft:refine Confirm-Flow Fix
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.1.0 — /craft:restore + /craft:refine Confirm-Flow Fix">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_12" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v400-folio-split" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v4.0.0 — Folio Split
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v4.0.0 — Folio Split">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_13" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v2611-guard-suite-consolidation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v2.61.1 — Guard Suite Consolidation
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v2.61.1 — Guard Suite Consolidation">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_14" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documentation
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v2610-token-usage-reduction-post-release-follow-ups" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v2.61.0 — Token-Usage Reduction &amp; Post-Release Follow-ups
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v2.61.0 — Token-Usage Reduction &amp; Post-Release Follow-ups">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_15" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#v2600-command-namespace-reorganization" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        v2.60.0 — Command Namespace Reorganization
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="v2.60.0 — Command Namespace Reorganization">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#highlights_16" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Highlights
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#older-releases" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Older Releases
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../CHANGELOG/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../VERSION-HISTORY/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Version History
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../RELEASE-v2.8.0/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release Notes v2.8.0
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
   
   
     
@@ -8872,10 +8848,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_17" id="__nav_5_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -8893,8 +8869,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_17">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9443,90 +9419,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../reference/COMMAND-EXAMPLES/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reference/COMMAND-PARAMETERS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reference/ERROR-SCENARIOS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Scenarios
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../reference/SKILL-STANDARDS/" class="md-nav__link">
         
   
@@ -9574,10 +9466,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14" >
         
           
-          <label class="md-nav__link" for="__nav_5_18" id="__nav_5_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14" id="__nav_5_14_label" tabindex="0">
             
   
   
@@ -9595,8 +9487,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9680,10 +9572,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_18_3" id="__nav_5_18_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14_3" id="__nav_5_14_3_label" tabindex="0">
             
   
   
@@ -9701,8 +9593,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_18_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_14_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9746,84 +9638,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_18_3_2" id="__nav_5_18_3_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_18_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../tutorials/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorial Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../tutorials/dependency-management-getting-started/" class="md-nav__link">
         
@@ -9846,14 +9660,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -9868,7 +9674,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Demo Dependency Scripts: API
   
 
     
@@ -9896,35 +9702,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture Diagrams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../DEVELOPER-GUIDE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer Guide
+    Demo Dependency Scripts: Architecture
   
 
     
@@ -9972,10 +9750,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_15" >
         
           
-          <label class="md-nav__link" for="__nav_5_19" id="__nav_5_19_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_15" id="__nav_5_15_label" tabindex="0">
             
   
   
@@ -9993,8 +9771,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_19">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10103,7 +9881,7 @@
   <span class="md-ellipsis">
     
   
-    For Contributors
+    🛠️ For Contributors
   
 
     
@@ -10119,39 +9897,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    For Contributors
+    🛠️ For Contributors
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guide/documentation-quality-development/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation Quality Development
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
             
               
                 
@@ -10168,34 +9918,6 @@
     
   
     CI/CD Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../CI-DETECTION-ROLLOUT/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI Detection Rollout
   
 
     
@@ -10255,10 +9977,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
             
   
   
@@ -10276,8 +9998,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10434,34 +10156,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../internal/GROUNDING-craft/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Session Grounding Prompt
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../internal/TOKEN-EFFICIENCY-craft/" class="md-nav__link">
         
   
@@ -10580,6 +10274,34 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#v490-nested-skills-load-safer-branch-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        v4.9.0 — nested skills load, safer branch cleanup
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="v4.9.0 — nested skills load, safer branch cleanup">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#highlights" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Highlights
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#v482-mcp-sdk-patch" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -10592,7 +10314,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights" class="md-nav__link">
+  <a href="#highlights_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10620,7 +10342,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_1" class="md-nav__link">
+  <a href="#highlights_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10648,7 +10370,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_2" class="md-nav__link">
+  <a href="#highlights_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10676,7 +10398,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_3" class="md-nav__link">
+  <a href="#highlights_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10704,7 +10426,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_4" class="md-nav__link">
+  <a href="#highlights_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10732,7 +10454,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_5" class="md-nav__link">
+  <a href="#highlights_6" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10760,7 +10482,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_6" class="md-nav__link">
+  <a href="#highlights_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10788,7 +10510,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_7" class="md-nav__link">
+  <a href="#highlights_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10816,7 +10538,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_8" class="md-nav__link">
+  <a href="#highlights_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10844,7 +10566,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_9" class="md-nav__link">
+  <a href="#highlights_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10883,7 +10605,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_10" class="md-nav__link">
+  <a href="#highlights_11" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10911,7 +10633,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_11" class="md-nav__link">
+  <a href="#highlights_12" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10939,7 +10661,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_12" class="md-nav__link">
+  <a href="#highlights_13" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10967,7 +10689,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_13" class="md-nav__link">
+  <a href="#highlights_14" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -10995,7 +10717,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_14" class="md-nav__link">
+  <a href="#highlights_15" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -11034,7 +10756,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_15" class="md-nav__link">
+  <a href="#highlights_16" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -11062,7 +10784,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#highlights_16" class="md-nav__link">
+  <a href="#highlights_17" class="md-nav__link">
     <span class="md-ellipsis">
       
         Highlights
@@ -11116,9 +10838,30 @@
 <h1 id="news">News<a class="headerlink" href="#news" title="Permanent link">&para;</a></h1>
 <p>Release announcements and notable changes for the Craft plugin.</p>
 <hr />
+<h2 id="v490-nested-skills-load-safer-branch-cleanup">v4.9.0 — nested skills load, safer branch cleanup<a class="headerlink" href="#v490-nested-skills-load-safer-branch-cleanup" title="Permanent link">&para;</a></h2>
+<p><strong>Released:</strong> 2026-12-29 · <strong>Type:</strong> Minor</p>
+<h3 id="highlights">Highlights<a class="headerlink" href="#highlights" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Nested skills now load</strong> — Claude Code looks only in <code>skills/&lt;name&gt;/</code>, and 28 of craft's 41
+  sit one folder deeper, so commands such as <code>/craft:restore</code> could not load the skills they rely on.
+  <code>plugin.json</code> now lists them.</li>
+<li><strong>Leftover stashes are reported</strong> — <code>/craft:restore</code>, <code>/craft:finish</code> and git sync list stashes,
+  which exist only on one machine. Restore and git sync also say <code>No upstream</code> for a branch that is
+  not linked to a remote branch.</li>
+<li><strong><code>/craft:finish</code> works in any repo</strong> — it also checks <code>CLAUDE.md</code>, <code>AGENTS.md</code> and memory, and
+  updates <code>.STATUS</code> and the roadmap.</li>
+<li><strong>Safer branch triage</strong> — every branch gets a verdict with its evidence, and a delete is offered
+  only when the work is proven to be in the base branch and the branch has not moved since the scan.</li>
+<li><strong>Commands work outside the craft repo</strong> — <code>repo-triage</code>, <code>brainstorm</code>, <code>finish</code>, <code>grill</code>, <code>refine</code>,
+  <code>code:command-audit</code> and <code>code:skill-standards</code> now find their own instructions in any repo.</li>
+<li><strong>Stricter CI</strong> — Dependabot PRs merge only after CI passed on their exact commit, and 35
+  branch-guard tests now also run on pull requests.</li>
+</ul>
+<p>See <a href="../CHANGELOG/">CHANGELOG</a> for the full list.</p>
+<hr />
 <h2 id="v482-mcp-sdk-patch">v4.8.2 — MCP SDK patch<a class="headerlink" href="#v482-mcp-sdk-patch" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-10-31 · <strong>Type:</strong> Patch</p>
-<h3 id="highlights">Highlights<a class="headerlink" href="#highlights" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_1">Highlights<a class="headerlink" href="#highlights_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>MCP SDK 1.32.2</strong> — the bundled <code>@modelcontextprotocol/sdk</code> moves from 1.32.1 to
   1.32.2 (build, smoke and validate checks green).</li>
@@ -11128,7 +10871,7 @@
 <hr />
 <h2 id="v481-restore-guidance-and-dependency-checks">v4.8.1 — restore guidance and dependency checks<a class="headerlink" href="#v481-restore-guidance-and-dependency-checks" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-10-31 · <strong>Type:</strong> Patch</p>
-<h3 id="highlights_1">Highlights<a class="headerlink" href="#highlights_1" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_2">Highlights<a class="headerlink" href="#highlights_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Better restore guidance</strong> — <code>/craft:restore</code> prioritizes issues and suggestions by impact,
   evidence, ownership, holds, and dependencies, and suggests repository/task session titles
@@ -11142,7 +10885,7 @@
 <hr />
 <h2 id="v480-plugin-eval-harness">v4.8.0 — plugin eval harness<a class="headerlink" href="#v480-plugin-eval-harness" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-10-04 · <strong>Type:</strong> Minor</p>
-<h3 id="highlights_2">Highlights<a class="headerlink" href="#highlights_2" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_3">Highlights<a class="headerlink" href="#highlights_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Plugin eval harness</strong> — <code>scripts/run-evals.sh</code> wraps <code>claude plugin eval</code> with safe defaults
   (no publish, a cost cap, a private output directory), with 11 skill trigger evals, 11
@@ -11156,7 +10899,7 @@
 <hr />
 <h2 id="v470-craft-openai-workflow-skills-branch-guard-updates">v4.7.0 — Craft OpenAI workflow skills + branch-guard updates<a class="headerlink" href="#v470-craft-openai-workflow-skills-branch-guard-updates" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-09-29 · <strong>Type:</strong> Minor</p>
-<h3 id="highlights_3">Highlights<a class="headerlink" href="#highlights_3" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_4">Highlights<a class="headerlink" href="#highlights_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Skills-first Codex workflows</strong> — <code>craft-restore</code>, <code>craft-do</code>, and <code>craft-finish</code> are available
   through the <code>craft-openai</code> package, with local installation and usage documented on the site.</li>
@@ -11169,7 +10912,7 @@
 <hr />
 <h2 id="v461-docs-accuracy-pass-pinned-mcp-server">v4.6.1 — docs accuracy pass + pinned MCP server<a class="headerlink" href="#v461-docs-accuracy-pass-pinned-mcp-server" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-09-23 · <strong>Type:</strong> Patch</p>
-<h3 id="highlights_4">Highlights<a class="headerlink" href="#highlights_4" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_5">Highlights<a class="headerlink" href="#highlights_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Three docs pages that 404'd now build</strong> — an unanchored <code>exclude_docs</code> pattern had silently
   dropped <code>/craft:orch:drive</code> and <code>/craft:orch:workflow</code> (and a stale exclude hid
@@ -11187,7 +10930,7 @@
 <hr />
 <h2 id="v460-prose-staleness-checks-hardened-same-day">v4.6.0 — prose-staleness checks, hardened same day<a class="headerlink" href="#v460-prose-staleness-checks-hardened-same-day" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-08-15 · <strong>Type:</strong> Minor</p>
-<h3 id="highlights_5">Highlights<a class="headerlink" href="#highlights_5" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_6">Highlights<a class="headerlink" href="#highlights_6" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Two new prose-staleness checks in <code>docs-staleness-check.sh</code> Phase 7</strong>
   (<a href="https://github.com/Data-Wise/craft/pull/334">#334</a>) — a release-date consistency check and a
@@ -11205,7 +10948,7 @@
 <hr />
 <h2 id="v450-repo-triage-skill-ecosystem-tool-tutorials">v4.5.0 — repo-triage skill + ecosystem-tool tutorials<a class="headerlink" href="#v450-repo-triage-skill-ecosystem-tool-tutorials" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-08-07 · <strong>Type:</strong> Minor</p>
-<h3 id="highlights_6">Highlights<a class="headerlink" href="#highlights_6" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_7">Highlights<a class="headerlink" href="#highlights_7" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>New <code>repo-triage</code> skill</strong> (<a href="https://github.com/Data-Wise/craft/pull/328">#328</a>) — batch-grounds
   open GitHub issues and stale worktrees/branches against current repo state, offers confirmed
@@ -11222,7 +10965,7 @@
 <hr />
 <h2 id="v442-preflight-check-skill-identity-fix-python-314-pin">v4.4.2 — preflight-check skill identity fix + Python 3.14 pin<a class="headerlink" href="#v442-preflight-check-skill-identity-fix-python-314-pin" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-07-27 · <strong>Type:</strong> Patch</p>
-<h3 id="highlights_7">Highlights<a class="headerlink" href="#highlights_7" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_8">Highlights<a class="headerlink" href="#highlights_8" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>preflight-check</code> skill made reachable by its declared identity</strong> (<a href="https://github.com/Data-Wise/craft/issues/316">#316</a>) —
   its skill directory didn't match its declared <code>name: preflight-check</code>, so directory-based skill
@@ -11239,7 +10982,7 @@
 <hr />
 <h2 id="v441-branch-guard-21-fix-docs-drift-patches">v4.4.1 — branch-guard 2&gt;&amp;1 fix + docs-drift patches<a class="headerlink" href="#v441-branch-guard-21-fix-docs-drift-patches" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-07-26 · <strong>Type:</strong> Patch</p>
-<h3 id="highlights_8">Highlights<a class="headerlink" href="#highlights_8" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_9">Highlights<a class="headerlink" href="#highlights_9" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>branch-guard.sh</code>'s <code>2&gt;&amp;1</code>/<code>1&gt;&amp;2</code> false-positive fixed in the repo's canonical copy</strong> — a
   command like <code>git commit -m "...(7 -&gt; 9)" 2&gt;&amp;1</code> was being misdetected as file creation. The fix
@@ -11256,7 +10999,7 @@
 <hr />
 <h2 id="v440-smart-help-refine-exhaustive-default-policy-table">v4.4.0 — smart-help --refine + exhaustive Default Policy table<a class="headerlink" href="#v440-smart-help-refine-exhaustive-default-policy-table" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-07-26 · <strong>Type:</strong> Minor · <strong>PR:</strong> <a href="https://github.com/Data-Wise/craft/pull/313">#313</a></p>
-<h3 id="highlights_9">Highlights<a class="headerlink" href="#highlights_9" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_10">Highlights<a class="headerlink" href="#highlights_10" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>smart-help</code> declares <code>--refine</code></strong> (D7) — opt-in, default-OFF, closing the last dangling item
   on #268's prompt-refiner umbrella (originally from <code>SPEC-interactive-commands-2026-06-25.md</code>
@@ -11274,7 +11017,7 @@ the reasoning.</p>
 <hr />
 <h2 id="v430-guard-bypass-escape-hatch-reference-scope-guard">v4.3.0 — Guard-Bypass Escape Hatch + Reference-Scope Guard<a class="headerlink" href="#v430-guard-bypass-escape-hatch-reference-scope-guard" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-07-25 · <strong>Type:</strong> Minor · <strong>PRs:</strong> <a href="https://github.com/Data-Wise/craft/pull/305">#305</a>, <a href="https://github.com/Data-Wise/craft/pull/306">#306</a></p>
-<h3 id="highlights_10">Highlights<a class="headerlink" href="#highlights_10" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_11">Highlights<a class="headerlink" href="#highlights_11" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>CRAFT_GUARD_ALLOW_DEV_EDIT</code></strong> (#281) — closes a self-referential deadlock: creating the
   <code>.claude/allow-once</code>/<code>allow-dev-edit</code> branch-guard bypass marker was itself gated by the guard it
@@ -11291,7 +11034,7 @@ the reasoning.</p>
 <p><strong>BREAKING:</strong> <code>/craft:done</code> renamed to <code>/craft:finish</code> (<a href="../adr/ADR-006-done-renamed-to-finish/">ADR-006</a>)
 — matches the existing zsh <code>finish</code> alias, no back-compat shim. Command count unchanged (48; a
 rename, not an addition).</p>
-<h3 id="highlights_11">Highlights<a class="headerlink" href="#highlights_11" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_12">Highlights<a class="headerlink" href="#highlights_12" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>/craft:finish</code></strong> replaces <code>/craft:done</code> everywhere — the old slash entry point no longer resolves.</li>
 <li><strong><code>/craft:restore</code> docs corrected</strong> — its spec/report status fixed from <code>DRAFT</code> to <code>SHIPPED</code> (it had
@@ -11306,7 +11049,7 @@ rename, not an addition).</p>
 <hr />
 <h2 id="v410-craftrestore-craftrefine-confirm-flow-fix">v4.1.0 — /craft:restore + /craft:refine Confirm-Flow Fix<a class="headerlink" href="#v410-craftrestore-craftrefine-confirm-flow-fix" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-07-17 · <strong>Type:</strong> Minor · <strong>PR:</strong> <a href="https://github.com/Data-Wise/craft/pull/295">#295</a></p>
-<h3 id="highlights_12">Highlights<a class="headerlink" href="#highlights_12" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_13">Highlights<a class="headerlink" href="#highlights_13" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>/craft:restore</code></strong> (NEW) — combines git-activity recap (<code>dev/git</code> skill) with <code>.STATUS</code>-based
   session recap (<code>adhd-workflow</code> skill) into one read-only "restore my context" entry point.
@@ -11322,7 +11065,7 @@ rename, not an addition).</p>
 <hr />
 <h2 id="v400-folio-split">v4.0.0 — Folio Split<a class="headerlink" href="#v400-folio-split" title="Permanent link">&para;</a></h2>
 <p><strong>Released:</strong> 2026-07-16 · <strong>Type:</strong> Major (breaking) · <strong>PR:</strong> <a href="https://github.com/Data-Wise/craft/pull/294">#294</a></p>
-<h3 id="highlights_13">Highlights<a class="headerlink" href="#highlights_13" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_14">Highlights<a class="headerlink" href="#highlights_14" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>BREAKING: docs/publishing surface extracted</strong> to the new standalone <a href="https://github.com/Data-Wise/folio"><code>folio</code></a>
   plugin — 24 commands, 6 agents, 6 skills moved out. See
@@ -11342,7 +11085,7 @@ rename, not an addition).</p>
 <p>The branch-guard and no-switch-guard systems are now unified under a single
 skill-driven operations layer. Four stale shims were thinned and 62 new tests
 added.</p>
-<h3 id="highlights_14">Highlights<a class="headerlink" href="#highlights_14" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_15">Highlights<a class="headerlink" href="#highlights_15" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><code>--classify</code> / <code>GUARD_DRY_RUN=1</code></strong> — ground-truth output for both guard
   hooks, useful for testing and debugging guard rules without side effects.</li>
@@ -11366,7 +11109,7 @@ added.</p>
 <p>Cuts the always-loaded orchestration path by moving procedure out of
 commands/agents and into skills that load conditionally. Introduces the
 <code>command-skill-token-efficiency</code> skill for future authoring.</p>
-<h3 id="highlights_15">Highlights<a class="headerlink" href="#highlights_15" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_16">Highlights<a class="headerlink" href="#highlights_16" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Orchestration token reduction</strong> — <code>/refine</code> 631→42 lines, <code>/brainstorm</code> split
   with 4→2 decision points, <code>orchestrator-v2.md</code> 1473→1212 lines.</li>
@@ -11383,7 +11126,7 @@ commands/agents and into skills that load conditionally. Introduces the
 <p><strong>Released:</strong> 2026-07-05 · <strong>Type:</strong> Minor</p>
 <p>Major namespace cleanup: root-level promotions, <code>orchestrate</code> → <code>orch</code> rename,
 <code>ci:</code> consolidation, and dead commands removed.</p>
-<h3 id="highlights_16">Highlights<a class="headerlink" href="#highlights_16" title="Permanent link">&para;</a></h3>
+<h3 id="highlights_17">Highlights<a class="headerlink" href="#highlights_17" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>Root promotions</strong> — <code>/craft:next</code>, <code>/craft:done</code>, <code>/craft:refine</code>,
   <code>/craft:brief</code>, <code>/craft:brainstorm</code> promoted from <code>workflow:</code>.</li>
@@ -11455,7 +11198,7 @@ commands/agents and into skills that load conditionally. Introduces the
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../javascripts/mermaid-init.js"></script>
       

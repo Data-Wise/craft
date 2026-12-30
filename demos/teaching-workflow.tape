@@ -16,7 +16,7 @@ Enter
 Enter
 
 # Step 1
-Type "$ /craft:git:status"
+Type "> show git status"
 Enter
 Sleep 300ms
 Type "Branch: dev (Preview) | Students see: Week 7 (main)"
@@ -27,7 +27,7 @@ Enter
 Enter
 
 # Step 2
-Type "$ /folio:site:build"
+Type "> build the course site"
 Enter
 Sleep 300ms
 Type "Course: STAT 545 Fall 2024 | Week 8/15 (53%)"
@@ -38,7 +38,7 @@ Enter
 Enter
 
 # Step 3
-Type "$ /folio:site:progress"
+Type "> show course site progress"
 Enter
 Sleep 300ms
 Type "████████░░░░░░░ 8/15 weeks (53%)"
@@ -49,7 +49,7 @@ Enter
 Enter
 
 # Step 4
-Type "$ /folio:site:publish --dry-run"
+Type "$ /craft:site:deploy --dry-run"
 Enter
 Sleep 300ms
 Type "✓ Schedule validated | ✓ Syllabus complete"
@@ -60,7 +60,7 @@ Enter
 Enter
 
 # Step 5
-Type "$ /folio:site:publish"
+Type "$ /craft:site:deploy"
 Enter
 Sleep 300ms
 Type "✓ Switch to main | ✓ Build | ✓ Deploy"

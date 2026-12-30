@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.8.2 updates the bundled MCP SDK to 1.32.2 and condenses the Codex AGENTS.md contract; v4.8.1 improved Codex restore context, triage, and optional session naming, and repaired retained dependency checks. See NEWS.md for release-by-release highlights.">
+        <meta name="description" content="Full-stack developer toolkit - 48 commands, 2 agents, 41 skills for code, git, site, docs, testing, architecture, CI, distribution, and planning with ADHD-friendly interfaces. v4.9.0 loads the nested skills that were never found before, reports leftover stashes, and offers a branch for deletion only when its work is proven to be in the base branch. See NEWS.md for release-by-release highlights.">
       
       
       
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -249,7 +249,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../guide/getting-started/" class="md-tabs__link">
+        <a href="../../tutorials/" class="md-tabs__link">
           
   
   
@@ -315,7 +315,7 @@
           
   
   
-  Reference & Architecture
+  🏗️ Reference & Architecture
 
         </a>
       </li>
@@ -331,11 +331,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../guide/documentation-quality-development/" class="md-tabs__link">
+        <a href="../../CI-TEMPLATES/" class="md-tabs__link">
           
   
   
-  For Contributors
+  🛠️ For Contributors
 
         </a>
       </li>
@@ -520,6 +520,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Your First 10 Minutes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Check Command Beginner Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smart Routing Tutorial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../ADHD-QUICK-START/" class="md-nav__link">
         
   
@@ -653,34 +737,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RUNBOOK-v4-release-rollback/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    v4 Release Rollback Runbook
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -745,6 +801,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guide/getting-started/" class="md-nav__link">
         
   
@@ -784,10 +868,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
         
           
-          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -805,12 +889,182 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_2">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
     What's New
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../NEWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    News
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../VERSION-HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Version History
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Notes v2.8.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Claude Code 2.1
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Claude Code 2.1
   
 
           </label>
@@ -984,34 +1238,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guide/claude-code-2.1-guide/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Claude Code 2.1 Guide
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1038,10 +1264,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
         
           
-          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
             
   
   
@@ -1059,8 +1285,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_3">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1320,10 +1546,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
         
           
-          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
             
   
   
@@ -1341,8 +1567,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2675,90 +2901,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../tutorials/TUTORIAL-first-10-minutes/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Your First 10 Minutes
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/check-tutorial-beginner/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Check Command Beginner Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/smart-routing-tutorial/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Smart Routing Tutorial
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../tutorials/TUTORIAL-refine-flag/" class="md-nav__link">
         
   
@@ -2878,7 +3020,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Tutorial
+    Orch Drive Tutorial
   
 
     
@@ -2906,7 +3048,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Drive Help
+    Orch Drive Help
   
 
     
@@ -2934,7 +3076,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Tutorial
+    Orch Workflow Tutorial
   
 
     
@@ -2962,7 +3104,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Workflow Help
+    Orch Workflow Help
   
 
     
@@ -2990,7 +3132,7 @@
   <span class="md-ellipsis">
     
   
-    Done Optimization Tutorial
+    Finish Optimization Tutorial
   
 
     
@@ -3106,10 +3248,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4_63" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6_60" >
         
           
-          <label class="md-nav__link" for="__nav_2_4_63" id="__nav_2_4_63_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_6_60" id="__nav_2_6_60_label" tabindex="0">
             
   
   
@@ -3127,8 +3269,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_4_63_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_4_63">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_2_6_60_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6_60">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3300,7 +3442,7 @@
   <span class="md-ellipsis">
     
   
-    Orchestrate Pipeline Guide
+    Orch Pipeline Guide
   
 
     
@@ -3629,34 +3771,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../guide/dependency-management-advanced/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Dependency Management Advanced
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../ACCESSIBILITY/" class="md-nav__link">
         
   
@@ -3704,10 +3818,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
         
           
-          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
             
   
   
@@ -3725,8 +3839,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4042,10 +4156,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
         
           
-          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
             
   
   
@@ -4063,8 +4177,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4620,7 +4734,7 @@
   <span class="md-ellipsis">
     
   
-    git:guard Tutorial
+    Guard Management Tutorial
   
 
     
@@ -5044,34 +5158,6 @@
     
   
     Distribution
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/plan/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Planning
   
 
     
@@ -5794,34 +5880,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/code/sync-features/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:code:sync-features
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/test/" class="md-nav__link">
         
   
@@ -6410,62 +6468,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../commands/orch/drive/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:drive
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../commands/orch/workflow/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    /craft:orch:workflow
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../commands/plan/" class="md-nav__link">
         
   
@@ -6473,7 +6475,7 @@
   <span class="md-ellipsis">
     
   
-    Planning
+    /craft:plan
   
 
     
@@ -6558,6 +6560,62 @@
     
   
     /craft:smart-help
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/next/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:next
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/refine/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    /craft:refine
   
 
     
@@ -7828,7 +7886,7 @@
   <span class="md-ellipsis">
     
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
     
@@ -7844,7 +7902,7 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    Reference & Architecture
+    🏗️ Reference & Architecture
   
 
           </label>
@@ -8152,15 +8210,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#foliodocscheck-links" class="md-nav__link">
+  <a href="#foliodocscheck" class="md-nav__link">
     <span class="md-ellipsis">
       
-        /folio:docs:check-links
+        /folio:docs:check
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="/folio:docs:check-links">
+    <nav class="md-nav" aria-label="/folio:docs:check">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -8186,63 +8244,13 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#execution-modes" class="md-nav__link">
+  <a href="#what-it-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Execution Modes
+        What It Checks
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Execution Modes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#default-10s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        default (&lt; 10s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-120s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        debug (&lt; 120s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#optimize-180s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        optimize (&lt; 180s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#release-300s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        release (&lt; 300s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -8258,78 +8266,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#output-format" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Output Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#link-types-validated" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Link Types Validated
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Link Types Validated">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#relative-links" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Relative Links
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#absolute-links" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Absolute Links
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#links-not-checked" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Links NOT Checked
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#examples" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8337,67 +8273,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#check-all-documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check all documentation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#check-specific-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check specific file
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#preview-checks-without-execution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Preview checks without execution
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#comprehensive-validation-before-release" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Comprehensive validation before release
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-link-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debug link issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -8480,67 +8355,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#execution-modes_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Execution Modes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Execution Modes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#default-10s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        default (&lt; 10s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-120s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        debug (&lt; 120s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#optimize-180s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        optimize (&lt; 180s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#release-300s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        release (&lt; 300s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#auto-fix-capability" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8591,17 +8405,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#output-format_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Output Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#linting-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -8614,10 +8417,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#critical-rules-always-checked" class="md-nav__link">
+  <a href="#critical-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Critical Rules (Always Checked)
+        Critical Rules
       
     </span>
   </a>
@@ -8625,21 +8428,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#language-detection" class="md-nav__link">
+  <a href="#moderate-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Language Detection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#moderate-rules-release-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Moderate Rules (Release Mode)
+        Moderate Rules
       
     </span>
   </a>
@@ -8652,7 +8444,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#configuration_1" class="md-nav__link">
+  <a href="#configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
         Configuration
@@ -8701,39 +8493,6 @@
     <span class="md-ellipsis">
       
         Lint specific file
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#preview-auto-fixes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Preview auto-fixes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-linting-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debug linting issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#comprehensive-pre-release-check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Comprehensive pre-release check
       
     </span>
   </a>
@@ -8991,21 +8750,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-use-cicd-validation" class="md-nav__link">
+  <a href="#3-use-cicd-validation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Use CI/CD Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-test-with-violations-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Test with Violations File
+        3. Use CI/CD Validation
       
     </span>
   </a>
@@ -9127,118 +8875,6 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../NEWS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    News
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CHANGELOG/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Changelog
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../VERSION-HISTORY/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Version History
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../RELEASE-v2.8.0/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release Notes v2.8.0
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     
     
     
@@ -9251,10 +8887,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_17" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_17" id="__nav_5_17_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -9272,8 +8908,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_17_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_17">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -9822,90 +9458,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../COMMAND-EXAMPLES/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Examples
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../COMMAND-PARAMETERS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Command Parameters
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ERROR-SCENARIOS/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Error Scenarios
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../SKILL-STANDARDS/" class="md-nav__link">
         
   
@@ -9953,10 +9505,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14" >
         
           
-          <label class="md-nav__link" for="__nav_5_18" id="__nav_5_18_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14" id="__nav_5_14_label" tabindex="0">
             
   
   
@@ -9974,8 +9526,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_18_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_14_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10059,10 +9611,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_14_3" >
         
           
-          <label class="md-nav__link" for="__nav_5_18_3" id="__nav_5_18_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_14_3" id="__nav_5_14_3_label" tabindex="0">
             
   
   
@@ -10080,8 +9632,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_18_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_5_14_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_14_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10125,84 +9677,6 @@
   
   
   
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_18_3_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_5_18_3_2" id="__nav_5_18_3_2_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorials
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="4" aria-labelledby="__nav_5_18_3_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_18_3_2">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Tutorials
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../tutorials/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Tutorial Overview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../../tutorials/dependency-management-getting-started/" class="md-nav__link">
         
@@ -10225,14 +9699,6 @@
 
               
             
-          </ul>
-        </nav>
-      
-    </li>
-  
-
-              
-            
               
                 
   
@@ -10247,7 +9713,7 @@
   <span class="md-ellipsis">
     
   
-    API Reference
+    Demo Dependency Scripts: API
   
 
     
@@ -10275,35 +9741,7 @@
   <span class="md-ellipsis">
     
   
-    Architecture Diagrams
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../DEVELOPER-GUIDE/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Developer Guide
+    Demo Dependency Scripts: Architecture
   
 
     
@@ -10351,10 +9789,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_19" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_15" >
         
           
-          <label class="md-nav__link" for="__nav_5_19" id="__nav_5_19_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_15" id="__nav_5_15_label" tabindex="0">
             
   
   
@@ -10372,8 +9810,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_19_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_19">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10482,7 +9920,7 @@
   <span class="md-ellipsis">
     
   
-    For Contributors
+    🛠️ For Contributors
   
 
     
@@ -10498,39 +9936,11 @@
             <span class="md-nav__icon md-icon"></span>
             
   
-    For Contributors
+    🛠️ For Contributors
   
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../guide/documentation-quality-development/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Documentation Quality Development
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
             
               
                 
@@ -10547,34 +9957,6 @@
     
   
     CI/CD Templates
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../CI-DETECTION-ROLLOUT/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CI Detection Rollout
   
 
     
@@ -10634,10 +10016,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
         
           
-          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
             
   
   
@@ -10655,8 +10037,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -10813,34 +10195,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../internal/GROUNDING-craft/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Session Grounding Prompt
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../internal/TOKEN-EFFICIENCY-craft/" class="md-nav__link">
         
   
@@ -10970,15 +10324,15 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#foliodocscheck-links" class="md-nav__link">
+  <a href="#foliodocscheck" class="md-nav__link">
     <span class="md-ellipsis">
       
-        /folio:docs:check-links
+        /folio:docs:check
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="/folio:docs:check-links">
+    <nav class="md-nav" aria-label="/folio:docs:check">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -11004,63 +10358,13 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#execution-modes" class="md-nav__link">
+  <a href="#what-it-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Execution Modes
+        What It Checks
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Execution Modes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#default-10s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        default (&lt; 10s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-120s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        debug (&lt; 120s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#optimize-180s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        optimize (&lt; 180s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#release-300s" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        release (&lt; 300s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -11076,78 +10380,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#output-format" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Output Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#link-types-validated" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Link Types Validated
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Link Types Validated">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#relative-links" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Relative Links
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#absolute-links" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Absolute Links
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#links-not-checked" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Links NOT Checked
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Configuration
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#examples" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11155,67 +10387,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Examples">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#check-all-documentation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check all documentation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#check-specific-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Check specific file
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#preview-checks-without-execution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Preview checks without execution
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#comprehensive-validation-before-release" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Comprehensive validation before release
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-link-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debug link issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -11298,67 +10469,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#execution-modes_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Execution Modes
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Execution Modes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#default-10s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        default (&lt; 10s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-120s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        debug (&lt; 120s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#optimize-180s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        optimize (&lt; 180s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#release-300s_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        release (&lt; 300s)
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#auto-fix-capability" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11409,17 +10519,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#output-format_1" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Output Format
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#linting-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -11432,10 +10531,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#critical-rules-always-checked" class="md-nav__link">
+  <a href="#critical-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Critical Rules (Always Checked)
+        Critical Rules
       
     </span>
   </a>
@@ -11443,21 +10542,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#language-detection" class="md-nav__link">
+  <a href="#moderate-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Language Detection
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#moderate-rules-release-mode" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Moderate Rules (Release Mode)
+        Moderate Rules
       
     </span>
   </a>
@@ -11470,7 +10558,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#configuration_1" class="md-nav__link">
+  <a href="#configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
         Configuration
@@ -11519,39 +10607,6 @@
     <span class="md-ellipsis">
       
         Lint specific file
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#preview-auto-fixes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Preview auto-fixes
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#debug-linting-issues" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Debug linting issues
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#comprehensive-pre-release-check" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Comprehensive pre-release check
       
     </span>
   </a>
@@ -11809,21 +10864,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#4-use-cicd-validation" class="md-nav__link">
+  <a href="#3-use-cicd-validation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Use CI/CD Validation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#5-test-with-violations-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        5. Test with Violations File
+        3. Use CI/CD Validation
       
     </span>
   </a>
@@ -11875,18 +10919,17 @@
 <blockquote>
 <p><strong>TL;DR</strong> (30 seconds)</p>
 <ul>
-<li><strong>Commands</strong>: <code>/folio:docs:check-links</code>, <code>/folio:docs:lint</code></li>
-<li><strong>Purpose</strong>: Validate markdown quality and internal links automatically</li>
-<li><strong>Exit Codes</strong>: 0 (success/auto-fixed), 1 (manual fix needed), 2 (validation error)</li>
+<li><strong>Commands</strong>: <code>/folio:docs:check</code>, <code>/folio:docs:lint</code> (folio plugin)</li>
+<li><strong>Purpose</strong>: Validate markdown quality and links automatically</li>
+<li><strong>Exit Codes</strong>: 0 (passed, or fixes applied), 1 (issues found)</li>
 <li><strong>Integration</strong>: Pre-commit hooks, CI/CD, <code>/craft:check</code> command</li>
 </ul>
 </blockquote>
-<p>Complete API reference for Craft's documentation quality automation system. (<code>/craft:docs:check-links</code> and <code>/craft:docs:lint</code> moved to the folio plugin as <code>/folio:docs:check-links</code> / <code>/folio:docs:lint</code>.)</p>
+<p>Complete API reference for Craft's documentation quality automation system. (<code>/craft:docs:check-links</code> and <code>/craft:docs:lint</code> moved to the folio plugin: use <code>/folio:docs:check</code> and <code>/folio:docs:lint</code>.)</p>
 <div class="admonition info">
 <p class="admonition-title">Related Documentation</p>
 <ul>
 <li><strong><a href="../../guide/documentation-quality/">User Guide</a></strong> - Step-by-step tutorial for using quality commands</li>
-<li><strong><a href="../../guide/documentation-quality-development/">Development Guide</a></strong> - Contributing to the quality system</li>
 </ul>
 </div>
 <h2 id="commands-overview">Commands Overview<a class="headerlink" href="#commands-overview" title="Permanent link">&para;</a></h2>
@@ -11895,114 +10938,71 @@
 <tr>
 <th>Command</th>
 <th>Purpose</th>
-<th>Modes</th>
 <th>Dry-run</th>
 <th>Auto-fix</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>/folio:docs:check-links</code></td>
-<td>Validate internal links and anchors</td>
-<td>4</td>
+<td><code>/folio:docs:check</code></td>
+<td>Check links, stale docs, navigation, and Mermaid diagrams</td>
 <td>✅</td>
-<td>❌</td>
+<td>✅</td>
 </tr>
 <tr>
 <td><code>/folio:docs:lint</code></td>
 <td>Check markdown quality and style</td>
-<td>4</td>
-<td>✅</td>
+<td>❌</td>
 <td>✅</td>
 </tr>
 </tbody>
 </table>
-<h2 id="foliodocscheck-links">/folio:docs:check-links<a class="headerlink" href="#foliodocscheck-links" title="Permanent link">&para;</a></h2>
-<p>Validates internal documentation links (relative and absolute paths) with optional anchor checking.</p>
+<h2 id="foliodocscheck">/folio:docs:check<a class="headerlink" href="#foliodocscheck" title="Permanent link">&para;</a></h2>
+<p>Documentation health check: links, stale docs, navigation, and Mermaid diagrams. It fixes safe issues and reports the rest.</p>
 <h3 id="syntax">Syntax<a class="headerlink" href="#syntax" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/folio:docs:check-links<span class="w"> </span><span class="o">[</span>mode<span class="o">]</span><span class="w"> </span><span class="o">[</span>path<span class="o">]</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/folio:docs:check<span class="w"> </span><span class="o">[</span>--fix<span class="o">]</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span><span class="w"> </span><span class="o">[</span>--report-only<span class="o">]</span><span class="w"> </span><span class="o">[</span>--links-only<span class="o">]</span><span class="w"> </span><span class="o">[</span>--no-stale<span class="o">]</span><span class="w"> </span><span class="o">[</span>--deep<span class="o">]</span>
 </span></code></pre></div>
 <h3 id="arguments">Arguments<a class="headerlink" href="#arguments" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
 <th>Argument</th>
-<th>Type</th>
-<th>Required</th>
-<th>Default</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>mode</code></td>
-<td>string</td>
-<td>No</td>
-<td><code>default</code></td>
-<td>Execution mode: <code>default</code>, <code>debug</code>, <code>optimize</code>, <code>release</code></td>
-</tr>
-<tr>
-<td><code>path</code></td>
-<td>string</td>
-<td>No</td>
-<td><code>docs/</code></td>
-<td>Specific file or directory to check</td>
+<td><code>--fix</code></td>
+<td>Auto-fix safe issues</td>
 </tr>
 <tr>
 <td><code>--dry-run</code>, <code>-n</code></td>
-<td>flag</td>
-<td>No</td>
-<td><code>false</code></td>
-<td>Preview checks without executing</td>
+<td>Preview checks without fixing</td>
+</tr>
+<tr>
+<td><code>--report-only</code></td>
+<td>Report only, no changes (safe for CI)</td>
+</tr>
+<tr>
+<td><code>--links-only</code></td>
+<td>Check broken links only (fast)</td>
+</tr>
+<tr>
+<td><code>--no-stale</code></td>
+<td>Skip stale-doc detection</td>
+</tr>
+<tr>
+<td><code>--deep</code></td>
+<td>Also run <code>scripts/docs-staleness-check.sh</code></td>
 </tr>
 </tbody>
 </table>
-<h3 id="execution-modes">Execution Modes<a class="headerlink" href="#execution-modes" title="Permanent link">&para;</a></h3>
-<h4 id="default-10s">default (&lt; 10s)<a class="headerlink" href="#default-10s" title="Permanent link">&para;</a></h4>
-<p>Quick validation of internal links only. Best for development workflow.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/folio:docs:check-links
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/folio:docs:check-links<span class="w"> </span>default
-</span></code></pre></div>
-<p><strong>Checks:</strong></p>
+<h3 id="what-it-checks">What It Checks<a class="headerlink" href="#what-it-checks" title="Permanent link">&para;</a></h3>
 <ul>
-<li>✅ Relative path links (<code>[text](../file.md)</code>)</li>
-<li>✅ Absolute path links (<code>[text](/docs/file.md)</code>)</li>
-<li>✅ File existence validation</li>
-<li>❌ Anchor validation (skipped)</li>
-</ul>
-<h4 id="debug-120s">debug (&lt; 120s)<a class="headerlink" href="#debug-120s" title="Permanent link">&para;</a></h4>
-<p>Verbose output with detailed traces. Use when debugging link issues.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/folio:docs:check-links<span class="w"> </span>debug
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>/folio:docs:check-links<span class="w"> </span>debug<span class="w"> </span>docs/commands/
-</span></code></pre></div>
-<p><strong>Features:</strong></p>
-<ul>
-<li>Verbose logging of each check</li>
-<li>Detailed error messages with file paths</li>
-<li>Link resolution traces</li>
-<li>Skipped file reporting</li>
-</ul>
-<h4 id="optimize-180s">optimize (&lt; 180s)<a class="headerlink" href="#optimize-180s" title="Permanent link">&para;</a></h4>
-<p>Optimized for CI/CD with performance tuning.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/folio:docs:check-links<span class="w"> </span>optimize<span class="w"> </span>--dry-run
-</span></code></pre></div>
-<p><strong>Features:</strong></p>
-<ul>
-<li>Parallel processing where possible</li>
-<li>Minimal output (errors only)</li>
-<li>Performance optimizations</li>
-<li>CI-friendly formatting</li>
-</ul>
-<h4 id="release-300s">release (&lt; 300s)<a class="headerlink" href="#release-300s" title="Permanent link">&para;</a></h4>
-<p>Comprehensive validation including anchor checking. Use before releases.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/folio:docs:check-links<span class="w"> </span>release
-</span></code></pre></div>
-<p><strong>Checks:</strong></p>
-<ul>
-<li>✅ All default mode checks</li>
-<li>✅ <strong>Anchor validation</strong> (<code>[text](file.md#section)</code>)</li>
-<li>✅ Header existence in target files</li>
-<li>✅ Case-sensitive anchor matching</li>
+<li>Broken links, internal and external</li>
+<li>Stale docs (not updated when code changed)</li>
+<li>Navigation consistency (<code>mkdocs.yml</code>)</li>
+<li>Mermaid diagram validity</li>
 </ul>
 <h3 id="exit-codes">Exit Codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h3>
 <table>
@@ -12016,95 +11016,42 @@
 <tbody>
 <tr>
 <td>0</td>
-<td>All links valid</td>
+<td>No critical broken links</td>
 <td>None - success</td>
 </tr>
 <tr>
 <td>1</td>
-<td>Broken links found</td>
-<td>Fix broken links manually</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Invalid arguments</td>
-<td>Check command syntax</td>
+<td>Critical broken links found</td>
+<td>Fix the links</td>
 </tr>
 </tbody>
 </table>
-<h3 id="output-format">Output Format<a class="headerlink" href="#output-format" title="Permanent link">&para;</a></h3>
-<p><strong>Success:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>✅ Link validation passed (32 links checked)
-</span></code></pre></div>
-<p><strong>Errors (VS Code clickable format):</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docs/commands/git.md:15:1: Broken link → ../missing-file.md
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>docs/guide/tutorial.md:42:3: Broken anchor → guide.md#non-existent
-</span></code></pre></div>
-<h3 id="link-types-validated">Link Types Validated<a class="headerlink" href="#link-types-validated" title="Permanent link">&para;</a></h3>
-<h4 id="relative-links">Relative Links<a class="headerlink" href="#relative-links" title="Permanent link">&para;</a></h4>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>[<span class="nt">Link to sibling</span>](<span class="na">./other-file.md</span>)
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>[<span class="nt">Link to parent</span>](<span class="na">../parent-file.md</span>)
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>[<span class="nt">Link with anchor</span>](<span class="na">./file.md#section</span>)
-</span></code></pre></div>
-<h4 id="absolute-links">Absolute Links<a class="headerlink" href="#absolute-links" title="Permanent link">&para;</a></h4>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>[<span class="nt">Root link</span>](<span class="na">/docs/commands/git.md</span>)
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>[<span class="nt">Root with anchor</span>](<span class="na">/docs/guide/tutorial.md#getting-started</span>)
-</span></code></pre></div>
-<h4 id="links-not-checked">Links NOT Checked<a class="headerlink" href="#links-not-checked" title="Permanent link">&para;</a></h4>
-<ul>
-<li>External URLs (<code>https://</code>, <code>http://</code>)</li>
-<li>Mailto links (<code>mailto:</code>)</li>
-<li>Protocol-relative URLs (<code>//example.com</code>)</li>
-<li>Fragment-only anchors (<code>#section</code>) - checked in release mode within same file</li>
-</ul>
-<h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
-<p>Link checking uses <a href="https://github.com/lycheeverse/lychee">Lychee</a> — the same tool CI
-runs. Behavior is controlled via CLI flags (no config file), so local and CI runs match
-by sharing the same flag string:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>lychee<span class="w"> </span>--no-progress<span class="w"> </span>--cache<span class="w"> </span>--max-cache-age<span class="w"> </span>1d<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span>--exclude-all-private<span class="w"> </span>--timeout<span class="w"> </span><span class="m">20</span><span class="w"> </span>--max-retries<span class="w"> </span><span class="m">3</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="s1">'docs/**/*.md'</span><span class="w"> </span><span class="s1">'README.md'</span><span class="w"> </span><span class="s1">'CLAUDE.md'</span>
-</span></code></pre></div>
-<ul>
-<li><code>--exclude-all-private</code> — skip <code>localhost</code>, <code>127.0.0.1</code>, and private IP ranges</li>
-<li><code>--timeout</code> / <code>--max-retries</code> — resilience against slow or rate-limited hosts</li>
-<li><code>--exclude '&lt;regex&gt;'</code> — add ad-hoc URL exclusions (repeatable)</li>
-</ul>
+<p>Broken links listed in <code>.linkcheck-ignore</code> are reported as warnings and do not fail the check. Without that file, every broken link is critical.</p>
 <h3 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h3>
-<h4 id="check-all-documentation">Check all documentation<a class="headerlink" href="#check-all-documentation" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>/folio:docs:check-links
-</span></code></pre></div>
-<h4 id="check-specific-file">Check specific file<a class="headerlink" href="#check-specific-file" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>/folio:docs:check-links<span class="w"> </span>default<span class="w"> </span>docs/commands/git.md
-</span></code></pre></div>
-<h4 id="preview-checks-without-execution">Preview checks without execution<a class="headerlink" href="#preview-checks-without-execution" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>/folio:docs:check-links<span class="w"> </span>--dry-run
-</span></code></pre></div>
-<h4 id="comprehensive-validation-before-release">Comprehensive validation before release<a class="headerlink" href="#comprehensive-validation-before-release" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>/folio:docs:check-links<span class="w"> </span>release
-</span></code></pre></div>
-<h4 id="debug-link-issues">Debug link issues<a class="headerlink" href="#debug-link-issues" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>/folio:docs:check-links<span class="w"> </span>debug<span class="w"> </span>docs/guide/
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/folio:docs:check<span class="w">                 </span><span class="c1"># Full check with auto-fix</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>/folio:docs:check<span class="w"> </span>--links-only<span class="w">    </span><span class="c1"># Links only</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>/folio:docs:check<span class="w"> </span>--report-only<span class="w">   </span><span class="c1"># No changes</span>
 </span></code></pre></div>
 <h3 id="integration-with-other-commands">Integration with Other Commands<a class="headerlink" href="#integration-with-other-commands" title="Permanent link">&para;</a></h3>
 <h4 id="craftcheck">/craft:check<a class="headerlink" href="#craftcheck" title="Permanent link">&para;</a></h4>
 <p>Automatically runs link validation when docs/ changes detected:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>/craft:check<span class="w">  </span><span class="c1"># Includes link validation if docs modified</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>/craft:check<span class="w">  </span><span class="c1"># Includes link validation if docs modified</span>
 </span></code></pre></div>
 <h4 id="cicd">CI/CD<a class="headerlink" href="#cicd" title="Permanent link">&para;</a></h4>
 <p>GitHub Actions workflow (<code>.github/workflows/docs-quality.yml</code>) runs the Lychee action:</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Link Checker</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lycheeverse/lychee-action@v1</span>
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="w">    </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--verbose --no-progress --cache --max-cache-age 1d --exclude-all-private --timeout 20 --max-retries 3 'docs/**/*.md' 'README.md' 'CLAUDE.md'</span>
-</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a><span class="w">    </span><span class="nt">fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a><span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">markdown</span>
-</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a><span class="w">    </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lychee-output.md</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Link Checker</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lycheeverse/lychee-action@v1</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span><span class="nt">with</span><span class="p">:</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--verbose --no-progress --cache --max-cache-age 1d --exclude-all-private --timeout 20 --max-retries 3 'docs/**/*.md' 'README.md' 'CLAUDE.md'</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">fail</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">markdown</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="nt">output</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lychee-output.md</span>
 </span></code></pre></div>
 <hr />
 <h2 id="foliodocslint">/folio:docs:lint<a class="headerlink" href="#foliodocslint" title="Permanent link">&para;</a></h2>
 <p>Validates markdown quality with auto-fix capability for safe issues.</p>
 <h3 id="syntax_1">Syntax<a class="headerlink" href="#syntax_1" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>/folio:docs:lint<span class="w"> </span><span class="o">[</span>mode<span class="o">]</span><span class="w"> </span><span class="o">[</span>path<span class="o">]</span><span class="w"> </span><span class="o">[</span>--fix<span class="o">]</span><span class="w"> </span><span class="o">[</span>--dry-run<span class="o">]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>/folio:docs:lint<span class="w"> </span><span class="o">[</span>path<span class="o">]</span><span class="w"> </span><span class="o">[</span>--fix<span class="o">]</span>
 </span></code></pre></div>
 <h3 id="arguments_1">Arguments<a class="headerlink" href="#arguments_1" title="Permanent link">&para;</a></h3>
 <table>
@@ -12119,17 +11066,10 @@ by sharing the same flag string:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>mode</code></td>
-<td>string</td>
-<td>No</td>
-<td><code>default</code></td>
-<td>Execution mode: <code>default</code>, <code>debug</code>, <code>optimize</code>, <code>release</code></td>
-</tr>
-<tr>
 <td><code>path</code></td>
 <td>string</td>
 <td>No</td>
-<td><code>docs/</code></td>
+<td><code>.</code></td>
 <td>Specific file or directory to lint</td>
 </tr>
 <tr>
@@ -12139,88 +11079,25 @@ by sharing the same flag string:</p>
 <td><code>false</code></td>
 <td>Automatically fix safe issues</td>
 </tr>
-<tr>
-<td><code>--dry-run</code>, <code>-n</code></td>
-<td>flag</td>
-<td>No</td>
-<td><code>false</code></td>
-<td>Preview linting without execution</td>
-</tr>
 </tbody>
 </table>
-<h3 id="execution-modes_1">Execution Modes<a class="headerlink" href="#execution-modes_1" title="Permanent link">&para;</a></h3>
-<h4 id="default-10s_1">default (&lt; 10s)<a class="headerlink" href="#default-10s_1" title="Permanent link">&para;</a></h4>
-<p>Quick quality check focusing on critical errors.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>/folio:docs:lint
-</span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>/folio:docs:lint<span class="w"> </span>default<span class="w"> </span>--fix
-</span></code></pre></div>
-<p><strong>Checks:</strong></p>
-<ul>
-<li>✅ Critical markdown errors (MD032, MD040, MD009)</li>
-<li>✅ Basic formatting issues</li>
-<li>❌ Style preferences (skipped)</li>
-</ul>
-<h4 id="debug-120s_1">debug (&lt; 120s)<a class="headerlink" href="#debug-120s_1" title="Permanent link">&para;</a></h4>
-<p>Verbose output with rule explanations.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>/folio:docs:lint<span class="w"> </span>debug<span class="w"> </span>docs/guide/tutorial.md
-</span></code></pre></div>
-<p><strong>Features:</strong></p>
-<ul>
-<li>Detailed rule violation explanations</li>
-<li>Line-by-line analysis</li>
-<li>Fix suggestions for each error</li>
-<li>Rule reference links</li>
-</ul>
-<h4 id="optimize-180s_1">optimize (&lt; 180s)<a class="headerlink" href="#optimize-180s_1" title="Permanent link">&para;</a></h4>
-<p>Optimized for CI/CD performance.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>/folio:docs:lint<span class="w"> </span>optimize<span class="w"> </span>--fix
-</span></code></pre></div>
-<p><strong>Features:</strong></p>
-<ul>
-<li>Parallel file processing</li>
-<li>Minimal output</li>
-<li>Fast rule evaluation</li>
-<li>CI-friendly exit codes</li>
-</ul>
-<h4 id="release-300s_1">release (&lt; 300s)<a class="headerlink" href="#release-300s_1" title="Permanent link">&para;</a></h4>
-<p>Comprehensive validation including style checks.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>/folio:docs:lint<span class="w"> </span>release
-</span></code></pre></div>
-<p><strong>Checks:</strong></p>
-<ul>
-<li>✅ All critical and moderate rules</li>
-<li>✅ Style consistency (line length, spacing)</li>
-<li>✅ Accessibility requirements</li>
-<li>✅ Best practices validation</li>
-</ul>
+<p>In craft, <code>scripts/docs-lint.sh</code> runs markdownlint-cli2 with <code>.markdownlint.json</code>, plus the CRAFT-001 check for a space between an emoji and its attribute braces.</p>
 <h3 id="auto-fix-capability">Auto-fix Capability<a class="headerlink" href="#auto-fix-capability" title="Permanent link">&para;</a></h3>
 <p>The <code>--fix</code> flag automatically corrects safe issues:</p>
 <h4 id="auto-fixable-issues">Auto-fixable Issues ✅<a class="headerlink" href="#auto-fixable-issues" title="Permanent link">&para;</a></h4>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="gh"># MD009: Trailing spaces removed</span>
-</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>Line with trailing spaces   →  Line with trailing spaces
-</span><span id="__span-22-3"><a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>
-</span><span id="__span-22-4"><a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="gh"># MD010: Hard tabs converted to spaces</span>
-</span><span id="__span-22-5"><a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a> Indented with tab  →      Indented with spaces
-</span><span id="__span-22-6"><a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>
-</span><span id="__span-22-7"><a id="__codelineno-22-7" name="__codelineno-22-7" href="#__codelineno-22-7"></a><span class="gh"># MD012: Multiple blank lines reduced</span>
-</span><span id="__span-22-8"><a id="__codelineno-22-8" name="__codelineno-22-8" href="#__codelineno-22-8"></a>Line 1
-</span><span id="__span-22-9"><a id="__codelineno-22-9" name="__codelineno-22-9" href="#__codelineno-22-9"></a>
-</span><span id="__span-22-10"><a id="__codelineno-22-10" name="__codelineno-22-10" href="#__codelineno-22-10"></a>Line 2  →  Line 1
-</span><span id="__span-22-11"><a id="__codelineno-22-11" name="__codelineno-22-11" href="#__codelineno-22-11"></a>
-</span><span id="__span-22-12"><a id="__codelineno-22-12" name="__codelineno-22-12" href="#__codelineno-22-12"></a>Line 2
-</span><span id="__span-22-13"><a id="__codelineno-22-13" name="__codelineno-22-13" href="#__codelineno-22-13"></a>
-</span><span id="__span-22-14"><a id="__codelineno-22-14" name="__codelineno-22-14" href="#__codelineno-22-14"></a><span class="gh"># MD040: Code fence language tags added</span>
-</span></code></pre></div>
-<p>code here
-<code>→</code>bash
-code here</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>
-</span></code></pre></div>
+<ul>
+<li>MD009: trailing spaces</li>
+<li>MD010: hard tabs</li>
+<li>MD012: multiple blank lines</li>
+<li>MD031: blank lines around code fences</li>
+<li>MD032: blank lines around lists</li>
+</ul>
 <h4 id="manual-fix-required">Manual Fix Required ❌<a class="headerlink" href="#manual-fix-required" title="Permanent link">&para;</a></h4>
-<div class="language-markdown highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="gh"># MD032: Blank lines around lists (context-dependent)</span>
-</span><span id="__span-24-2"><a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="gh"># MD011: Reversed link syntax [link](text) vs (text)[link]</span>
-</span><span id="__span-24-3"><a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="gh"># MD042: Empty links [text]()</span>
-</span></code></pre></div>
+<ul>
+<li>MD024: duplicate headings</li>
+<li>MD033: inline HTML that is not allowed</li>
+<li>MD042: empty links</li>
+</ul>
 <h3 id="exit-codes_1">Exit Codes<a class="headerlink" href="#exit-codes_1" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -12233,33 +11110,18 @@ code here</p>
 <tbody>
 <tr>
 <td>0</td>
-<td>No errors or all auto-fixed</td>
+<td>No issues, or <code>--fix</code> was used</td>
 <td>None - success</td>
 </tr>
 <tr>
 <td>1</td>
-<td>Manual fixes required</td>
-<td>Review and fix reported issues</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Configuration/syntax error</td>
-<td>Check command arguments</td>
+<td>Issues found</td>
+<td>Run with <code>--fix</code>, or fix by hand</td>
 </tr>
 </tbody>
 </table>
-<h3 id="output-format_1">Output Format<a class="headerlink" href="#output-format_1" title="Permanent link">&para;</a></h3>
-<p><strong>Success with auto-fix:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>✅ Markdown quality passed (12 issues auto-fixed)
-</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>   → Removed 8 trailing spaces
-</span><span id="__span-25-3"><a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a>   → Fixed 4 code fence language tags
-</span></code></pre></div>
-<p><strong>Manual fixes required:</strong></p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a>docs/guide/tutorial.md:23:1: MD032 - Blank lines around lists
-</span><span id="__span-26-2"><a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>docs/commands/git.md:15:45: MD011 - Reversed link syntax
-</span></code></pre></div>
 <h3 id="linting-rules">Linting Rules<a class="headerlink" href="#linting-rules" title="Permanent link">&para;</a></h3>
-<h4 id="critical-rules-always-checked">Critical Rules (Always Checked)<a class="headerlink" href="#critical-rules-always-checked" title="Permanent link">&para;</a></h4>
+<h4 id="critical-rules">Critical Rules<a class="headerlink" href="#critical-rules" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
@@ -12273,19 +11135,13 @@ code here</p>
 <tr>
 <td>MD032</td>
 <td>blanks-around-lists</td>
-<td>❌</td>
-<td>Blank lines required around lists</td>
-</tr>
-<tr>
-<td>MD040</td>
-<td>fenced-code-language</td>
 <td>✅</td>
-<td>Code fences must specify language</td>
+<td>Blank lines required around lists</td>
 </tr>
 <tr>
 <td>MD011</td>
 <td>no-reversed-links</td>
-<td>❌</td>
+<td>✅</td>
 <td>Link syntax must be <code>[text](url)</code></td>
 </tr>
 <tr>
@@ -12308,15 +11164,7 @@ code here</p>
 </tr>
 </tbody>
 </table>
-<h4 id="language-detection">Language Detection<a class="headerlink" href="#language-detection" title="Permanent link">&para;</a></h4>
-<p>Auto-fix intelligently detects code fence languages:</p>
-<div class="language-javascript highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="c1">// Pattern matching for language detection</span>
-</span><span id="__span-27-2"><a id="__codelineno-27-2" name="__codelineno-27-2" href="#__codelineno-27-2"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="sr">/^(function|const|let|var|=&gt;)/</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">code</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s1">'javascript'</span><span class="p">;</span>
-</span><span id="__span-27-3"><a id="__codelineno-27-3" name="__codelineno-27-3" href="#__codelineno-27-3"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="sr">/^(def |import |class |from )/</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">code</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s1">'python'</span><span class="p">;</span>
-</span><span id="__span-27-4"><a id="__codelineno-27-4" name="__codelineno-27-4" href="#__codelineno-27-4"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="err">/^(echo|cd|ls|git|npm|#!/bin)/.test(code)) return 'bash';</span>
-</span><span id="__span-27-5"><a id="__codelineno-27-5" name="__codelineno-27-5" href="#__codelineno-27-5"></a><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="sr">/^[{[]/</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">code</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="sr">/[}\]]$/</span><span class="p">.</span><span class="nx">test</span><span class="p">(</span><span class="nx">code</span><span class="p">))</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s1">'json'</span><span class="p">;</span>
-</span></code></pre></div>
-<h4 id="moderate-rules-release-mode">Moderate Rules (Release Mode)<a class="headerlink" href="#moderate-rules-release-mode" title="Permanent link">&para;</a></h4>
+<h4 id="moderate-rules">Moderate Rules<a class="headerlink" href="#moderate-rules" title="Permanent link">&para;</a></h4>
 <table>
 <thead>
 <tr>
@@ -12328,16 +11176,10 @@ code here</p>
 </thead>
 <tbody>
 <tr>
-<td>MD013</td>
-<td>line-length</td>
-<td>❌</td>
-<td>Line length limits</td>
-</tr>
-<tr>
 <td>MD024</td>
 <td>no-duplicate-headings</td>
 <td>❌</td>
-<td>Unique heading text</td>
+<td>Unique heading text among siblings</td>
 </tr>
 <tr>
 <td>MD033</td>
@@ -12347,55 +11189,45 @@ code here</p>
 </tr>
 </tbody>
 </table>
-<h3 id="configuration_1">Configuration<a class="headerlink" href="#configuration_1" title="Permanent link">&para;</a></h3>
-<p>Linting rules embedded in command, but can be customized via <code>.markdownlint.json</code>:</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="p">{</span>
-</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="w">  </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-</span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a><span class="w">  </span><span class="nt">"MD013"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-</span><span id="__span-28-4"><a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="w">  </span><span class="nt">"MD033"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-28-5"><a id="__codelineno-28-5" name="__codelineno-28-5" href="#__codelineno-28-5"></a><span class="w">    </span><span class="nt">"allowed_elements"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"antml:*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"commentary"</span><span class="p">,</span><span class="w"> </span><span class="s2">"example"</span><span class="p">]</span>
-</span><span id="__span-28-6"><a id="__codelineno-28-6" name="__codelineno-28-6" href="#__codelineno-28-6"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-28-7"><a id="__codelineno-28-7" name="__codelineno-28-7" href="#__codelineno-28-7"></a><span class="w">  </span><span class="nt">"MD024"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-28-8"><a id="__codelineno-28-8" name="__codelineno-28-8" href="#__codelineno-28-8"></a><span class="w">    </span><span class="nt">"siblings_only"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
-</span><span id="__span-28-9"><a id="__codelineno-28-9" name="__codelineno-28-9" href="#__codelineno-28-9"></a><span class="w">  </span><span class="p">}</span>
-</span><span id="__span-28-10"><a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a><span class="p">}</span>
+<p>Turned off in <code>.markdownlint.json</code>: MD001, MD013, MD040, MD041, MD049, MD050, and a few others.</p>
+<h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
+<p>Rules come from <code>.markdownlint.json</code> in the project root. An excerpt:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"default"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"MD013"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"MD033"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nt">"allowed_elements"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"antml:*"</span><span class="p">,</span><span class="w"> </span><span class="s2">"commentary"</span><span class="p">,</span><span class="w"> </span><span class="s2">"example"</span><span class="p">,</span><span class="w"> </span><span class="s2">"div"</span><span class="p">,</span><span class="w"> </span><span class="s2">"br"</span><span class="p">,</span><span class="w"> </span><span class="s2">"details"</span><span class="p">,</span><span class="w"> </span><span class="s2">"summary"</span><span class="p">]</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">  </span><span class="nt">"MD024"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="nt">"siblings_only"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">  </span><span class="p">}</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">}</span>
 </span></code></pre></div>
 <h3 id="examples_1">Examples<a class="headerlink" href="#examples_1" title="Permanent link">&para;</a></h3>
 <h4 id="lint-all-documentation">Lint all documentation<a class="headerlink" href="#lint-all-documentation" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>/folio:docs:lint
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>/folio:docs:lint
 </span></code></pre></div>
 <h4 id="auto-fix-safe-issues">Auto-fix safe issues<a class="headerlink" href="#auto-fix-safe-issues" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a>/folio:docs:lint<span class="w"> </span>--fix
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>/folio:docs:lint<span class="w"> </span>--fix
 </span></code></pre></div>
 <h4 id="lint-specific-file">Lint specific file<a class="headerlink" href="#lint-specific-file" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>/folio:docs:lint<span class="w"> </span>default<span class="w"> </span>docs/guide/tutorial.md
-</span></code></pre></div>
-<h4 id="preview-auto-fixes">Preview auto-fixes<a class="headerlink" href="#preview-auto-fixes" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a>/folio:docs:lint<span class="w"> </span>--fix<span class="w"> </span>--dry-run
-</span></code></pre></div>
-<h4 id="debug-linting-issues">Debug linting issues<a class="headerlink" href="#debug-linting-issues" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a>/folio:docs:lint<span class="w"> </span>debug<span class="w"> </span>docs/commands/<span class="w"> </span>--fix
-</span></code></pre></div>
-<h4 id="comprehensive-pre-release-check">Comprehensive pre-release check<a class="headerlink" href="#comprehensive-pre-release-check" title="Permanent link">&para;</a></h4>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a>/folio:docs:lint<span class="w"> </span>release
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>/folio:docs:lint<span class="w"> </span>docs/guide/documentation-quality.md
 </span></code></pre></div>
 <h3 id="integration-with-other-commands_1">Integration with Other Commands<a class="headerlink" href="#integration-with-other-commands_1" title="Permanent link">&para;</a></h3>
 <h4 id="craftcheck_1">/craft:check<a class="headerlink" href="#craftcheck_1" title="Permanent link">&para;</a></h4>
 <p>Automatically runs linting when docs/ changes detected:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a>/craft:check<span class="w">  </span><span class="c1"># Includes lint validation if docs modified</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>/craft:check<span class="w">  </span><span class="c1"># Includes lint validation if docs modified</span>
 </span></code></pre></div>
 <h4 id="pre-commit-hooks">Pre-commit Hooks<a class="headerlink" href="#pre-commit-hooks" title="Permanent link">&para;</a></h4>
-<p>Auto-lint and fix before each commit:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="c1"># .git/hooks/pre-commit</span>
-</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$STAGED_MD</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-</span><span id="__span-36-3"><a id="__codelineno-36-3" name="__codelineno-36-3" href="#__codelineno-36-3"></a><span class="w">  </span>claude<span class="w"> </span><span class="s2">"/folio:docs:lint --fix"</span>
-</span><span id="__span-36-4"><a id="__codelineno-36-4" name="__codelineno-36-4" href="#__codelineno-36-4"></a><span class="w">  </span>git<span class="w"> </span>add<span class="w"> </span><span class="nv">$STAGED_MD</span><span class="w">  </span><span class="c1"># Re-stage auto-fixed files</span>
-</span><span id="__span-36-5"><a id="__codelineno-36-5" name="__codelineno-36-5" href="#__codelineno-36-5"></a><span class="k">fi</span>
+<p><code>.pre-commit-config.yaml</code> runs markdownlint-cli2 with <code>--fix</code>, plus the emoji-attribute and Mermaid checks, on each commit. Install it once:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>pip<span class="w"> </span>install<span class="w"> </span>pre-commit<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>pre-commit<span class="w"> </span>install
 </span></code></pre></div>
+<p>If a hook changes a file, the commit stops. Stage the fixed file and commit again.</p>
 <h4 id="cicd_1">CI/CD<a class="headerlink" href="#cicd_1" title="Permanent link">&para;</a></h4>
-<p>GitHub Actions workflow:</p>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Lint documentation</span>
-</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">markdownlint-cli2 "docs/**/*.md"</span>
+<p>GitHub Actions workflow (<code>.github/workflows/docs-quality.yml</code>):</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run markdown linting</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npx markdownlint-cli2 "docs/**/*.md" "README.md" "CLAUDE.md" --config .markdownlint.json</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span><span class="nt">continue-on-error</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </span></code></pre></div>
 <hr />
 <h2 id="combined-workflow">Combined Workflow<a class="headerlink" href="#combined-workflow" title="Permanent link">&para;</a></h2>
@@ -12403,7 +11235,7 @@ code here</p>
 <pre class="mermaid"><code>flowchart LR
     A[Edit Docs] --&gt; B{Run /craft:check}
     B --&gt;|Docs Changed| C["/folio:docs:lint --fix"]
-    C --&gt; D["/folio:docs:check-links"]
+    C --&gt; D["/folio:docs:check"]
     D --&gt;|Pass| E[Commit]
     D --&gt;|Fail| F[Fix Issues]
     F --&gt; A
@@ -12412,68 +11244,57 @@ code here</p>
     G --&gt;|Errors| I[Abort Commit]
     I --&gt; F</code></pre>
 <h3 id="pre-commit-hook-flow">Pre-commit Hook Flow<a class="headerlink" href="#pre-commit-hook-flow" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="ch">#!/bin/bash</span>
-</span><span id="__span-38-2"><a id="__codelineno-38-2" name="__codelineno-38-2" href="#__codelineno-38-2"></a><span class="c1"># .git/hooks/pre-commit</span>
-</span><span id="__span-38-3"><a id="__codelineno-38-3" name="__codelineno-38-3" href="#__codelineno-38-3"></a>
-</span><span id="__span-38-4"><a id="__codelineno-38-4" name="__codelineno-38-4" href="#__codelineno-38-4"></a><span class="nv">STAGED_MD</span><span class="o">=</span><span class="k">$(</span>git<span class="w"> </span>diff<span class="w"> </span>--cached<span class="w"> </span>--name-only<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span><span class="s1">'^docs/.*\.md$'</span><span class="k">)</span>
-</span><span id="__span-38-5"><a id="__codelineno-38-5" name="__codelineno-38-5" href="#__codelineno-38-5"></a>
-</span><span id="__span-38-6"><a id="__codelineno-38-6" name="__codelineno-38-6" href="#__codelineno-38-6"></a><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-n<span class="w"> </span><span class="s2">"</span><span class="nv">$STAGED_MD</span><span class="s2">"</span><span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
-</span><span id="__span-38-7"><a id="__codelineno-38-7" name="__codelineno-38-7" href="#__codelineno-38-7"></a><span class="w">  </span><span class="nb">echo</span><span class="w"> </span><span class="s2">"📚 Checking documentation quality..."</span>
-</span><span id="__span-38-8"><a id="__codelineno-38-8" name="__codelineno-38-8" href="#__codelineno-38-8"></a>
-</span><span id="__span-38-9"><a id="__codelineno-38-9" name="__codelineno-38-9" href="#__codelineno-38-9"></a><span class="w">  </span><span class="c1"># Step 1: Lint with auto-fix</span>
-</span><span id="__span-38-10"><a id="__codelineno-38-10" name="__codelineno-38-10" href="#__codelineno-38-10"></a><span class="w">  </span>claude<span class="w"> </span><span class="s2">"/folio:docs:lint --fix"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-</span><span id="__span-38-11"><a id="__codelineno-38-11" name="__codelineno-38-11" href="#__codelineno-38-11"></a>
-</span><span id="__span-38-12"><a id="__codelineno-38-12" name="__codelineno-38-12" href="#__codelineno-38-12"></a><span class="w">  </span><span class="c1"># Step 2: Validate links</span>
-</span><span id="__span-38-13"><a id="__codelineno-38-13" name="__codelineno-38-13" href="#__codelineno-38-13"></a><span class="w">  </span>claude<span class="w"> </span><span class="s2">"/folio:docs:check-links default"</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
-</span><span id="__span-38-14"><a id="__codelineno-38-14" name="__codelineno-38-14" href="#__codelineno-38-14"></a>
-</span><span id="__span-38-15"><a id="__codelineno-38-15" name="__codelineno-38-15" href="#__codelineno-38-15"></a><span class="w">  </span><span class="c1"># Re-stage auto-fixed files</span>
-</span><span id="__span-38-16"><a id="__codelineno-38-16" name="__codelineno-38-16" href="#__codelineno-38-16"></a><span class="w">  </span>git<span class="w"> </span>add<span class="w"> </span><span class="nv">$STAGED_MD</span>
-</span><span id="__span-38-17"><a id="__codelineno-38-17" name="__codelineno-38-17" href="#__codelineno-38-17"></a><span class="k">fi</span>
+<p>From <code>.pre-commit-config.yaml</code>:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/DavidAnson/markdownlint-cli2</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v0.14.0</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span><span class="nt">hooks</span><span class="p">:</span>
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">markdownlint-cli2</span>
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">      </span><span class="nt">args</span><span class="p">:</span>
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--config</span>
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.markdownlint.json</span>
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">        </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--fix</span>
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">      </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">\.md$</span>
 </span></code></pre></div>
 <h3 id="cicd-pipeline">CI/CD Pipeline<a class="headerlink" href="#cicd-pipeline" title="Permanent link">&para;</a></h3>
-<div class="language-yaml highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Documentation Quality</span>
-</span><span id="__span-39-2"><a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a>
-</span><span id="__span-39-3"><a id="__codelineno-39-3" name="__codelineno-39-3" href="#__codelineno-39-3"></a><span class="nt">on</span><span class="p">:</span>
-</span><span id="__span-39-4"><a id="__codelineno-39-4" name="__codelineno-39-4" href="#__codelineno-39-4"></a><span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
-</span><span id="__span-39-5"><a id="__codelineno-39-5" name="__codelineno-39-5" href="#__codelineno-39-5"></a><span class="w">    </span><span class="nt">paths</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'docs/**/*.md'</span><span class="p p-Indicator">]</span>
-</span><span id="__span-39-6"><a id="__codelineno-39-6" name="__codelineno-39-6" href="#__codelineno-39-6"></a>
-</span><span id="__span-39-7"><a id="__codelineno-39-7" name="__codelineno-39-7" href="#__codelineno-39-7"></a><span class="nt">jobs</span><span class="p">:</span>
-</span><span id="__span-39-8"><a id="__codelineno-39-8" name="__codelineno-39-8" href="#__codelineno-39-8"></a><span class="w">  </span><span class="nt">lint</span><span class="p">:</span>
-</span><span id="__span-39-9"><a id="__codelineno-39-9" name="__codelineno-39-9" href="#__codelineno-39-9"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-</span><span id="__span-39-10"><a id="__codelineno-39-10" name="__codelineno-39-10" href="#__codelineno-39-10"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-</span><span id="__span-39-11"><a id="__codelineno-39-11" name="__codelineno-39-11" href="#__codelineno-39-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v3</span>
-</span><span id="__span-39-12"><a id="__codelineno-39-12" name="__codelineno-39-12" href="#__codelineno-39-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Lint markdown</span>
-</span><span id="__span-39-13"><a id="__codelineno-39-13" name="__codelineno-39-13" href="#__codelineno-39-13"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">markdownlint-cli2 "docs/**/*.md"</span>
-</span><span id="__span-39-14"><a id="__codelineno-39-14" name="__codelineno-39-14" href="#__codelineno-39-14"></a>
-</span><span id="__span-39-15"><a id="__codelineno-39-15" name="__codelineno-39-15" href="#__codelineno-39-15"></a><span class="w">  </span><span class="nt">links</span><span class="p">:</span>
-</span><span id="__span-39-16"><a id="__codelineno-39-16" name="__codelineno-39-16" href="#__codelineno-39-16"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-</span><span id="__span-39-17"><a id="__codelineno-39-17" name="__codelineno-39-17" href="#__codelineno-39-17"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-</span><span id="__span-39-18"><a id="__codelineno-39-18" name="__codelineno-39-18" href="#__codelineno-39-18"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v3</span>
-</span><span id="__span-39-19"><a id="__codelineno-39-19" name="__codelineno-39-19" href="#__codelineno-39-19"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check links</span>
-</span><span id="__span-39-20"><a id="__codelineno-39-20" name="__codelineno-39-20" href="#__codelineno-39-20"></a><span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lycheeverse/lychee-action@v1</span>
-</span><span id="__span-39-21"><a id="__codelineno-39-21" name="__codelineno-39-21" href="#__codelineno-39-21"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-</span><span id="__span-39-22"><a id="__codelineno-39-22" name="__codelineno-39-22" href="#__codelineno-39-22"></a><span class="w">          </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--verbose docs/**/*.md</span>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Documentation Quality</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="nt">on</span><span class="p">:</span>
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">  </span><span class="nt">pull_request</span><span class="p">:</span>
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">    </span><span class="nt">paths</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'docs/**/*.md'</span><span class="p p-Indicator">]</span>
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="nt">jobs</span><span class="p">:</span>
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">  </span><span class="nt">markdown-lint</span><span class="p">:</span>
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v5</span>
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/setup-node@v5</span>
+</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">          </span><span class="nt">node-version</span><span class="p">:</span><span class="w"> </span><span class="s">'20'</span>
+</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npm ci</span>
+</span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">npx markdownlint-cli2 "docs/**/*.md" --config .markdownlint.json</span>
+</span><span id="__span-13-17"><a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>
+</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="w">  </span><span class="nt">link-check</span><span class="p">:</span>
+</span><span id="__span-13-19"><a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+</span><span id="__span-13-20"><a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+</span><span id="__span-13-21"><a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v5</span>
+</span><span id="__span-13-22"><a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check links</span>
+</span><span id="__span-13-23"><a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">lycheeverse/lychee-action@v1</span>
+</span><span id="__span-13-24"><a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+</span><span id="__span-13-25"><a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a><span class="w">          </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--verbose 'docs/**/*.md'</span>
 </span></code></pre></div>
 <hr />
 <h2 id="error-reference">Error Reference<a class="headerlink" href="#error-reference" title="Permanent link">&para;</a></h2>
 <h3 id="common-errors">Common Errors<a class="headerlink" href="#common-errors" title="Permanent link">&para;</a></h3>
 <h4 id="broken-link-errors">Broken Link Errors<a class="headerlink" href="#broken-link-errors" title="Permanent link">&para;</a></h4>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a>docs/guide/tutorial.md:15:1: Broken link → ../missing.md
-</span></code></pre></div>
+<p><strong>Broken link</strong></p>
 <p><strong>Cause</strong>: Target file does not exist
 <strong>Fix</strong>: Update link path or create missing file</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a>docs/commands/git.md:42:3: Broken anchor → guide.md#invalid
-</span></code></pre></div>
+<p><strong>Broken anchor</strong></p>
 <p><strong>Cause</strong>: Target file exists but anchor/header not found
 <strong>Fix</strong>: Update anchor to match existing header ID</p>
 <h4 id="linting-errors">Linting Errors<a class="headerlink" href="#linting-errors" title="Permanent link">&para;</a></h4>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a>docs/guide/tutorial.md:23:1: MD032 - Blank lines around lists
-</span></code></pre></div>
+<p><strong>MD032 - Blank lines around lists</strong></p>
 <p><strong>Cause</strong>: Missing blank line before or after list
-<strong>Fix</strong>: Add blank line (manual fix required)</p>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a>docs/commands/git.md:67:1: MD040 - Code fence language missing
-</span></code></pre></div>
-<p><strong>Cause</strong>: Code block without language tag
 <strong>Fix</strong>: Run with <code>--fix</code> flag (auto-fixable)</p>
 <h3 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h3>
 <h4 id="link-validation-passing-locally-but-failing-in-ci">Link validation passing locally but failing in CI<a class="headerlink" href="#link-validation-passing-locally-but-failing-in-ci" title="Permanent link">&para;</a></h4>
@@ -12488,29 +11309,22 @@ code here</p>
 <hr />
 <h2 id="best-practices">Best Practices<a class="headerlink" href="#best-practices" title="Permanent link">&para;</a></h2>
 <h3 id="1-run-during-development">1. Run During Development<a class="headerlink" href="#1-run-during-development" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="c1"># Quick check during writing</span>
-</span><span id="__span-44-2"><a id="__codelineno-44-2" name="__codelineno-44-2" href="#__codelineno-44-2"></a>/folio:docs:lint<span class="w"> </span>--fix
-</span><span id="__span-44-3"><a id="__codelineno-44-3" name="__codelineno-44-3" href="#__codelineno-44-3"></a>/folio:docs:check-links
-</span><span id="__span-44-4"><a id="__codelineno-44-4" name="__codelineno-44-4" href="#__codelineno-44-4"></a>
-</span><span id="__span-44-5"><a id="__codelineno-44-5" name="__codelineno-44-5" href="#__codelineno-44-5"></a><span class="c1"># Comprehensive check before PR</span>
-</span><span id="__span-44-6"><a id="__codelineno-44-6" name="__codelineno-44-6" href="#__codelineno-44-6"></a>/folio:docs:check-links<span class="w"> </span>release
-</span><span id="__span-44-7"><a id="__codelineno-44-7" name="__codelineno-44-7" href="#__codelineno-44-7"></a>/folio:docs:lint<span class="w"> </span>release
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="c1"># Quick check during writing</span>
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>/folio:docs:lint<span class="w"> </span>--fix
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>/folio:docs:check<span class="w"> </span>--links-only
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="c1"># Full check before PR</span>
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>/folio:docs:check
 </span></code></pre></div>
 <h3 id="2-integrate-with-craftcheck">2. Integrate with /craft:check<a class="headerlink" href="#2-integrate-with-craftcheck" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-45-1"><a id="__codelineno-45-1" name="__codelineno-45-1" href="#__codelineno-45-1"></a>/craft:check<span class="w">  </span><span class="c1"># Runs docs validation when docs/ changed</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>/craft:check<span class="w">  </span><span class="c1"># Runs docs validation when docs/ changed</span>
 </span></code></pre></div>
-<h3 id="4-use-cicd-validation">4. Use CI/CD Validation<a class="headerlink" href="#4-use-cicd-validation" title="Permanent link">&para;</a></h3>
+<h3 id="3-use-cicd-validation">3. Use CI/CD Validation<a class="headerlink" href="#3-use-cicd-validation" title="Permanent link">&para;</a></h3>
 <p>Add <code>.github/workflows/docs-quality.yml</code> to catch issues in PRs.</p>
-<h3 id="5-test-with-violations-file">5. Test with Violations File<a class="headerlink" href="#5-test-with-violations-file" title="Permanent link">&para;</a></h3>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-46-1"><a id="__codelineno-46-1" name="__codelineno-46-1" href="#__codelineno-46-1"></a><span class="c1"># Use docs/test-violations.md for testing</span>
-</span><span id="__span-46-2"><a id="__codelineno-46-2" name="__codelineno-46-2" href="#__codelineno-46-2"></a>/folio:docs:lint<span class="w"> </span>docs/test-violations.md
-</span><span id="__span-46-3"><a id="__codelineno-46-3" name="__codelineno-46-3" href="#__codelineno-46-3"></a>/folio:docs:check-links<span class="w"> </span>docs/test-violations.md
-</span></code></pre></div>
 <hr />
 <h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../guide/documentation-quality/">User Guide: Documentation Quality</a> - Step-by-step tutorial</li>
-<li><a href="../../guide/documentation-quality-development/">Developer Guide: Extending Documentation Quality</a> - Customization guide</li>
 <li><a href="../../commands/docs/">Commands: Documentation</a> - All docs commands</li>
 </ul>
 
@@ -12571,7 +11385,7 @@ code here</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.top", "search.suggest", "search.highlight", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../javascripts/mermaid-init.js"></script>
       

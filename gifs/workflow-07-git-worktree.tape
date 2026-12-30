@@ -1,5 +1,5 @@
 # VHS Tape for Git Worktree Workflow
-# Demonstrates /craft:git:worktree command
+# Demonstrates asking the dev/git skill for a worktree
 
 Output docs/gifs/workflow-07-git-worktree.gif
 
@@ -20,7 +20,7 @@ Sleep 1s
 Enter
 Sleep 500ms
 
-Type "/craft:git:worktree add feature-auth"
+Type "create a worktree for feature/auth"
 Sleep 500ms
 Enter
 Sleep 2s
@@ -40,13 +40,13 @@ Enter
 Type "│                                                      │"
 Sleep 100ms
 Enter
-Type "│   ✓ Branch: feature-auth                            │"
+Type "│   ✓ Branch: feature/auth                            │"
 Sleep 100ms
 Enter
-Type "│   ✓ Location: ../my-project-feature-auth/           │"
+Type "│   ✓ Path: ~/.git-worktrees/my-project/feature-auth  │"
 Sleep 100ms
 Enter
-Type "│   ✓ Based on: main                                  │"
+Type "│   ✓ Based on: dev                                   │"
 Sleep 100ms
 Enter
 Type "│                                                      │"
@@ -58,10 +58,10 @@ Enter
 Type "│                                                      │"
 Sleep 100ms
 Enter
-Type "│   my-project/            (main branch)              │"
+Type "│   my-project/                 (main folder)         │"
 Sleep 100ms
 Enter
-Type "│   my-project-feature-auth/  (feature branch)        │"
+Type "│   .git-worktrees/my-project/  (feature branch)      │"
 Sleep 100ms
 Enter
 Type "│                                                      │"
@@ -88,13 +88,13 @@ Enter
 Type "│ 💡 Quick commands:                                   │"
 Sleep 100ms
 Enter
-Type "│   • cd ../my-project-feature-auth                   │"
+Type "│   • cd ~/.git-worktrees/my-project/feature-auth     │"
 Sleep 100ms
 Enter
-Type "│   • /craft:git:worktree list                        │"
+Type "│   • ask 'list worktrees'                            │"
 Sleep 100ms
 Enter
-Type "│   • /craft:git:worktree remove feature-auth         │"
+Type "│   • ask 'remove merged worktrees'                   │"
 Sleep 100ms
 Enter
 Type "│                                                      │"
