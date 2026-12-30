@@ -196,7 +196,7 @@ App has `contents: write` and `pull-requests: write` on `Data-Wise/claude-plugin
 After a successful release, the pipeline emits reminder output for manual-only surfaces:
 
 ```
-⚠️  Advisory: brew upgrade craft  (brew-installed surface)
+⚠️  Advisory: brew upgrade data-wise/tap/craft  (brew-installed surface)
 ⚠️  Advisory: claude plugin update craft@local-plugins  (Code-registered surface)
 ```
 

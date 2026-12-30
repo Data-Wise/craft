@@ -56,7 +56,7 @@ Shows the formula dependency graph. Add `--system` for the system dependency mat
 /craft:dist:homebrew audit                     # Validate formula
 /craft:dist:homebrew deps                      # Show dependencies
 brew install data-wise/tap/craft               # Local test install
-brew test craft                                # Run formula test block
+brew test data-wise/tap/craft                  # Run formula test block
 ```
 
 ---

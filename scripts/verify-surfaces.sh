@@ -233,7 +233,7 @@ resolve_brew() {
         echo "${SURFACES_BREW_VERSION%_*}"; return 0
     fi
     command -v brew >/dev/null 2>&1 || return 0
-    brew list --versions "$PLUGIN_NAME" 2>/dev/null | awk '{print $2}' | head -1 | sed -E 's/_[0-9]+$//'
+    brew list --formula --versions "$PLUGIN_NAME" 2>/dev/null | awk '{print $2}' | head -1 | sed -E 's/_[0-9]+$//'
 }
 
 resolve_code_registered() {

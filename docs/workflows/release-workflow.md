@@ -317,7 +317,7 @@ Verify that all downstream artifacts were updated correctly:
 ```bash
 # Quick downstream check sequence
 gh run list --branch main --limit 5
-brew update && brew info craft
+brew update && brew info data-wise/tap/craft
 curl -s https://data-wise.github.io/craft/ | grep -o 'version-[0-9]*\.[0-9]*\.[0-9]*' | head -1
 ```
 

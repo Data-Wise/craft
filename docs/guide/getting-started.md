@@ -29,7 +29,7 @@ Works on all platforms with a single command. See [Marketplace Distribution Guid
 
 ```bash
 brew tap data-wise/tap
-brew install craft
+brew install data-wise/tap/craft
 ```
 
 See [Homebrew Installation Guide](homebrew-installation.md) for details on updates and troubleshooting.

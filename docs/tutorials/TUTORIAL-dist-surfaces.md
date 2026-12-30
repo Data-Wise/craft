@@ -63,7 +63,7 @@ At Step 13.6, the pipeline:
 2. **Emits advisory reminders** for WARN surfaces:
 
    ```
-   ⚠️  Advisory: brew upgrade craft
+   ⚠️  Advisory: brew upgrade data-wise/tap/craft
    ⚠️  Advisory: claude plugin update craft@local-plugins
    ```
 

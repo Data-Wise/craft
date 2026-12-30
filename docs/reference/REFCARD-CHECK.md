@@ -270,7 +270,7 @@ gh pr create --base dev
 /craft:hub
 
 # Reinstall if needed
-brew reinstall craft
+brew reinstall data-wise/tap/craft
 ```
 
 ### Checks take too long

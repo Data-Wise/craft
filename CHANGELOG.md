@@ -11,6 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The install, upgrade and uninstall commands for Homebrew now use the full name `data-wise/tap/craft`.
+  The short `brew install craft` installs another app, the Craft document editor, because Homebrew has
+  a cask with that name. `verify-surfaces.sh` now looks only at formulae when it reads the installed version.
+
 ## [4.9.0] - 2026-12-29
 
 ### Added
