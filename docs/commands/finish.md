@@ -80,7 +80,7 @@ ADHD-friendly session completion command that captures what you accomplished bef
 
 | Option | What It Does |
 |--------|-------------|
-| **A) Full auto** | Fix the project files (asks once for anything but mechanical facts), update .STATUS, commit all changes, push to remote |
+| **A) Full auto** | Fix the project files (asks once for anything but mechanical facts), update .STATUS, commit this session's files, push to remote |
 | **B) Edit** | Manually describe accomplishments, then auto-update |
 | **C) Skip .STATUS** | Only generate commit message suggestion; change no project file |
 | **D) Cancel** | Exit without changes |
@@ -91,16 +91,20 @@ ADHD-friendly session completion command that captures what you accomplished bef
 
 After Option A, automatically commits and pushes:
 
-- Stages specific changed files (never `git add -A`)
+- Commits only the files changed in this session (never `git add -A`); other staged files stay staged
 - Generates commit message from session summary
 - Pushes to current branch with `-u` flag
-- If the remote has newer commits: fetches them and rebases your new commit on top first
+- Pushes only when that commit is the only one going out, or when the branch is new on the remote. If you have
+  earlier unpushed commits, or the remote changed, it keeps the commit on your machine, lists the differences
+  and asks you
 
 **Safety constraints:**
 
-- Never force-pushes
-- Skips entirely on `main` and `master`, and when no branch is checked out
-- Never pushes when the commit failed; undoes a rebase that conflicts and keeps your commit
+- Never force-pushes, and never rebases, merges or pulls: combining the two sides is your decision
+- Skips entirely on `main` and `master` (in any letter case), and when no branch is checked out
+- Skips while a merge, cherry-pick, revert or `git am` is not finished
+- Does not create a branch again that was deleted on the remote
+- Never pushes when the commit failed
 - Only pushes current branch
 - Reports errors gracefully without blocking .STATUS update
 

@@ -365,7 +365,7 @@ Sync CLAUDE.md counts and version before committing. **Run this block in Step 3,
 ```bash
 # Guard: skip if SKIP_CLAUDE_MD_SYNC is set, and on main or master
 branch=$(git branch --show-current 2>/dev/null)
-if [ -n "$SKIP_CLAUDE_MD_SYNC" ] || [ "$branch" = main ] || [ "$branch" = master ]; then
+if [ -n "$SKIP_CLAUDE_MD_SYNC" ] || printf '%s\n' "$branch" | grep -qixE 'main|master'; then
     :
 elif [ -f utils/claude_md_sync.py ]; then
     # Run sync pipeline (fix mode — updates counts in-place)
@@ -937,7 +937,7 @@ Present findings and ask user to confirm/edit:
    │    Message: [generated commit message]                     │
    │                                                             │
    │    Run this:                                                │
-   │    git add . && git commit -m "[message]"                  │
+   │    git add [files] && git commit -m "[message]"            │
    │                                                             │
    │ 📋 NEXT SESSION:                                            │
    │    Start with: /craft:restore                             │
@@ -952,49 +952,105 @@ After Option A completes (summary confirmed, .STATUS updated), automatically com
 **Safety constraints (MANDATORY):**
 
 - Never force-push (`git push` only, never `--force`)
-- Skip entirely if on `main` or `master` (protected), or if no branch is checked out
-- Only `git add` specific changed files (never `git add -A` or `git add .`)
+- Skip entirely if on `main` or `master` in any letter case (protected), or if no branch is checked out
+- Only add and commit specific changed files (never `git add -A` or `git add .`); other files the
+  user staged earlier stay staged
 - Only push current branch (never push to other branches)
-- Never push when the commit failed, and never leave a rebase half done
+- Never push when the commit failed
+- Push only when the new commit is the only one going out, or when the branch is new on origin. Otherwise show
+  the block's message and list, and do not push it yourself: ask the user, and push only on a clear yes
+- Never rebase, merge or pull. Skip while a merge, cherry-pick, revert or `git am` is not finished
 
 **Opt-out:** Set `SKIP_GIT_SYNC=1` to skip this step entirely.
 
 Run the block as one piece: every git write is in the last `else`, so a skip really skips.
-Stage `.STATUS` and the project files only if this session changed them (from Step 1
-detection); memory lives outside the repo and is never staged.
+In the file list, write each name from the top folder of the repo, in single quotes. Give both the old
+and the new name of a renamed file, and the name of a deleted one. List `.STATUS` and the project files
+only if this session changed them (from Step 1 detection); memory lives outside the repo and is never staged.
 
 ```bash
+(
+set -- <list-of-changed-files>
 current_branch=$(git branch --show-current 2>/dev/null)
 if [ -n "$SKIP_GIT_SYNC" ]; then
     echo "Skipping auto-git (SKIP_GIT_SYNC set)"
 elif [ -z "$current_branch" ]; then
     echo "Skipping auto-git (no branch checked out)"
-elif [ "$current_branch" = "main" ] || [ "$current_branch" = "master" ]; then
+elif printf '%s\n' "$current_branch" | grep -qixE 'main|master'; then
     echo "Skipping auto-git (on $current_branch, protected)"
+elif [ $# -eq 0 ]; then
+    echo "Skipping auto-git (no files to commit)"
+elif git rev-parse --verify --quiet MERGE_HEAD >/dev/null ||
+    git rev-parse --verify --quiet CHERRY_PICK_HEAD >/dev/null ||
+    git rev-parse --verify --quiet REVERT_HEAD >/dev/null ||
+    [ -d "$(git rev-parse --git-path rebase-apply)" ] ||
+    [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+    echo "Skipping auto-git (a merge or similar step is not finished: finish or abort it first)"
+elif ! cd "$(git rev-parse --show-toplevel)"; then
+    echo "Skipping auto-git (cannot open the top folder of the repo)"
 else
     remote_ref="refs/remotes/origin/${current_branch}"
-    if ! git add -- <list-of-changed-files>; then
-        echo "⚠️  Could not stage the files. Nothing was committed or pushed."
-    elif ! git commit -m "<generated-session-summary>"; then
-        echo "⚠️  No commit was made (the reason is above). Nothing was pushed."
-    elif ! git fetch origin; then
-        echo "⚠️  Could not reach origin. The commit is saved locally, not pushed."
-    # Put the new commit on top of what others pushed. No remote_ref: this is the first push.
-    elif git show-ref --verify --quiet "$remote_ref" &&
-        ! git merge-base --is-ancestor "$remote_ref" HEAD &&
-        ! git rebase "$remote_ref"; then
-        if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
-            git rebase --abort
-            echo "⚠️  Your commit conflicts with new commits on origin. The rebase was undone."
-        else
-            echo "⚠️  The rebase could not start (the reason is above, often other uncommitted edits)."
+    staged=yes
+    # Check every file before the first one is staged, so that a stop here changes nothing.
+    for f in "$@"; do
+        if [ -e "$f" ] && [ ! -d "$f" ] &&
+            [ -n "$(git diff --cached --name-only --diff-filter=D --no-renames -- ":(literal)$f")" ]; then
+            echo "⚠️  $f is removed from git but still on disk: commit that change yourself."
+            staged=no
         fi
-        echo "   The commit is saved locally, not pushed. When ready: git pull --rebase, then git push"
-    # Full names on both sides: a branch called +topic would otherwise be a forced push of topic.
-    elif ! git push -u origin "refs/heads/${current_branch}:refs/heads/${current_branch}"; then
-        echo "⚠️  Push failed (the reason is above). The commit is saved locally, not pushed."
+    done
+    for f in "$@"; do
+        [ "$staged" = yes ] || break
+        # The loop reads the first list; behind it, this builds the same names as literal paths.
+        shift
+        set -- "$@" ":(literal)$f"
+        # A deleted file cannot be added; the commit below records the deletion by its name.
+        if [ -e "$f" ] || [ -L "$f" ]; then
+            git add -- ":(literal)$f" || staged=no
+        fi
+    done
+    # The quoted SESSION_MSG keeps the shell from running anything in the message.
+    if [ "$staged" = no ]; then
+        echo "⚠️  Could not stage every file. Nothing was committed or pushed."
+    elif ! git commit -F - -- "$@" <<'SESSION_MSG'
+<generated-session-summary>
+SESSION_MSG
+    then
+        echo "⚠️  No commit was made (the reason is above). Nothing was pushed."
+    else
+        # Ask the place that the push goes to; it can differ from the one that a fetch reads.
+        push_url=$(git remote get-url --push origin)
+        # 0: origin has the branch. 2: it does not. Anything else: origin did not answer.
+        git ls-remote --exit-code "$push_url" "refs/heads/${current_branch}" >/dev/null
+        on_origin=$?
+        # By name, because a plain fetch skips this branch in a single-branch clone.
+        if [ "$on_origin" -eq 0 ] &&
+            ! git fetch "$push_url" "+refs/heads/${current_branch}:${remote_ref}"; then
+            on_origin=1
+        fi
+        if [ "$on_origin" -ne 0 ] && [ "$on_origin" -ne 2 ]; then
+            echo "⚠️  Could not reach origin. The commit is saved locally, not pushed."
+        elif [ "$on_origin" -eq 2 ] && {
+            git show-ref --verify --quiet "$remote_ref" ||
+                [ "$(git config "branch.${current_branch}.merge")" = "refs/heads/${current_branch}" ]
+        }; then
+            echo "⚠️  ${current_branch} is no longer on origin, or was never pushed there."
+            echo "   The commit is saved locally, not pushed."
+        # Push only when the new commit is all that goes out. Any other commit may be one that
+        # somebody removed from origin on purpose, and git keeps no reliable record of that.
+        elif [ "$on_origin" -eq 0 ] &&
+            [ "$(git rev-parse --verify --quiet "HEAD^")" != "$(git rev-parse "$remote_ref")" ]; then
+            echo "⚠️  The commit is saved locally, not pushed: your branch and origin's differ by more than it."
+            echo "   git log --oneline --left-right HEAD...origin/${current_branch}   (< yours, > origin's)"
+            git --no-pager log --oneline --left-right -n 20 "HEAD...${remote_ref}"
+        # Full names on both sides: a branch called +topic would otherwise be a forced push of topic.
+        elif ! git push --no-follow-tags --recurse-submodules=check -u origin \
+            "refs/heads/${current_branch}:refs/heads/${current_branch}"; then
+            echo "⚠️  Push failed (the reason is above). The commit is saved locally, not pushed."
+        fi
     fi
 fi
+)
 # Whatever happened, continue with the next step
 ```
 
@@ -1017,11 +1073,11 @@ A) Yes - Full auto: .STATUS + commit + push + sync
 └─────────────────────────────────────────────────────────────┘
 ```
 
-If push fails, show committed hash but note push status:
+If the push failed or was held back, show committed hash but note push status:
 
 ```
 │ Committed: feat: [session summary] (abc1234)               │
-│ Push: ⚠️  Failed (changes saved locally)                    │
+│ Push: ⚠️  Not pushed (changes saved locally)                │
 ```
 
 #### Option B: Edit Accomplishments
@@ -1295,7 +1351,7 @@ Next action: Complete auth module tests
 
 💡 SUGGESTED COMMIT:
 
-git add . && git commit -m "feat: implement user authentication
+git add .STATUS auth.py && git commit -m "feat: implement user authentication
 
 - Add login/logout functions (auth.py)
 - Add password validation with bcrypt

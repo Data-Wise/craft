@@ -35,7 +35,8 @@ _STATE_LABELS = {
     "ok": "✓ aligned",
     "mismatch": "✗ MISMATCH",
     "absent": "— absent",
-    "warn": "! warn (manual)",
+    "warn": "! MISMATCH (warn only)",
+    "corrupt-warn": "! CORRUPT (warn only)",
     "corrupt": "! CORRUPT",
     "name-mismatch": "✗ NAME MISMATCH",
 }
@@ -143,7 +144,9 @@ def cmd_report_live(surfaces: list[dict], as_json: bool = False) -> None:
             "gate": gate,
             "version": row_version,
             "state": row_state,
-            "state_label": _STATE_LABELS.get(row_state, row_state),
+            # Cowork has no update command, so its copy is always behind until it is updated by hand.
+            "state_label": "! warn (manual)" if (name, row_state) == ("cowork", "warn")
+            else _STATE_LABELS.get(row_state, row_state),
         })
 
     if as_json:

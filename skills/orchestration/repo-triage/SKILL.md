@@ -75,8 +75,9 @@ bash -c 'base="$2"
     base="refs/remotes/origin/${2#origin/}"
     GIT_TERMINAL_PROMPT=0 git fetch --quiet --prune origin ||
       { echo "not checked: could not fetch origin" >&2; exit 1; }
-    git show-ref --verify --quiet "$base" ||
-      { echo "not checked: origin has no branch ${2#origin/}" >&2; exit 1; }
+    # By name: a clone set up for one branch does not update the others, and would compare with an old copy.
+    GIT_TERMINAL_PROMPT=0 git fetch --quiet origin "+refs/heads/${2#origin/}:$base" ||
+      { echo "not checked: could not fetch ${2#origin/} from origin" >&2; exit 1; }
   fi
   source "$1/lib/git-utils.sh" &&
   worktree_clean_dry_run "$base" > "$3/worktrees.jsonl" &&   # FIRST

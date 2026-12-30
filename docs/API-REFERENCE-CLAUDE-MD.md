@@ -22,7 +22,6 @@
 
 **Module:** `utils/claude_md_detector.py`
 **Purpose:** Detect project type and extract metadata
-**Lines:** 484
 
 ### Class: CLAUDEMDDetector
 
@@ -150,7 +149,6 @@ ProjectInfo(
 
 **Module:** `utils/claude_md_auditor.py`
 **Purpose:** Validate CLAUDE.md files
-**Lines:** 599
 
 ### Class: CLAUDEMDAuditor
 
@@ -328,7 +326,6 @@ class Severity(Enum):
 
 **Module:** `utils/claude_md_fixer.py`
 **Purpose:** Auto-fix CLAUDE.md issues
-**Lines:** 442
 
 ### Class: CLAUDEMDFixer
 
@@ -412,7 +409,6 @@ class FixResult:
 
 **Module:** `utils/claude_md_template_populator.py`
 **Purpose:** Fill CLAUDE.md templates with project data
-**Lines:** 486
 
 ### Class: TemplatePopulator
 
@@ -425,10 +421,8 @@ TemplatePopulator(project_path: Path, project_type: str)
 **Parameters:**
 
 - `project_path` (Path): Project directory
-- `project_type` (str): `"craft-plugin"` (or `"plugin"`), `"teaching"`, or `"r-package"`. Any other
-  value uses the generic variables.
-
-The detector reports teaching sites as `teaching-site`; pass `"teaching"` here.
+- `project_type` (str): `"craft-plugin"` (or `"plugin"`), `"teaching-site"` (or `"teaching"`), or `"r-package"`.
+  Any other value uses the generic variables.
 
 #### Methods
 
@@ -472,7 +466,6 @@ print(get_unpopulated_variables(content))
 
 **Module:** `utils/claude_md_section_editor.py`
 **Purpose:** Read and edit individual CLAUDE.md sections
-**Lines:** 298
 
 ### Class: SectionParser
 
@@ -516,7 +509,6 @@ SectionEditor(claude_md_path: Path)
 
 **Module:** `utils/claude_md_updater_simple.py`
 **Purpose:** Simple metric-based updates
-**Lines:** 371
 
 #### Class: SimpleCLAUDEMDUpdater
 
@@ -540,7 +532,6 @@ The module function `update_claude_md(dry_run=False)` runs all steps.
 
 **Module:** `utils/claude_md_updater.py`
 **Purpose:** Comprehensive updates
-**Lines:** 534
 
 #### Class: CLAUDEMDUpdater
 
@@ -574,7 +565,6 @@ update_claude_md(
 
 **Module:** `utils/claude_md_optimizer.py`
 **Purpose:** Keep CLAUDE.md within a line budget (default 150)
-**Lines:** 1014
 
 `CLAUDEMDOptimizer(claude_md_path, budget=None)` provides `analyze()`, `detect_bloat()`,
 `optimize(dry_run=False)`, `get_section_breakdown()`, and `generate_report(result)`.
@@ -583,7 +573,6 @@ update_claude_md(
 
 **Module:** `utils/claude_md_sync.py`
 **Purpose:** Run detect, update, audit, and fix as one pipeline
-**Lines:** 1653
 
 ```python
 sync_claude_md(

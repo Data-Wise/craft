@@ -101,8 +101,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `valid`. The lookup is now a GET, and a failed or truncated one gives `unclear` plus an entry in `errors`.
   When the issue list itself cannot be read, the reason is also printed on stderr and reported.
 - `branch_cleanup_dry_run` never lists `master` or a branch name that is only an alias of another branch,
-  and the `/craft:finish` steps that only skipped `main` now skip `master` too. The base branch is also
-  left out when it is given by another name, such as an alias or `origin/dev`.
+  and the base branch is also left out when it is given by another name, such as an alias or `origin/dev`.
+- `/craft:finish` never rebases, and pushes only when the session's commit is the only one going out or the
+  branch is new on the remote. Otherwise it keeps the commit on your machine, lists the differences and asks,
+  so a commit that somebody removed from the remote does not come back. **Earlier unpushed commits are
+  therefore no longer pushed without asking.** It also does not create a deleted branch again.
+- `/craft:finish` commits only the files that it lists, not others that were already staged. It skips `master`
+  as well as `main`, in any letter case, and waits while a merge or similar step is not finished. The commit
+  message can no longer run as shell code, and no tags or submodule commits are pushed.
+- `repo-triage` fetches the base branch by name, so a clone set up for a single branch no longer compares with
+  an old copy and calls a branch safe to delete when its work was reverted.
+- The guard steps of the `git` skill run craft's own scripts from any folder, not only inside the craft repo.
+- `bump-version.sh --verify` reports a JSON file that it cannot read, instead of stopping silently.
+- `docs-lint.sh` accepts `--dry-run` and `-n` for `--dry`, and refuses an unknown option instead of ignoring it.
+- The `/craft:dist:surfaces` report marks an outdated brew or Claude Code copy as `MISMATCH (warn only)`; only
+  Cowork is shown as a manual step.
+- `utils.badge_syncer` and `utils.ci_badge_validator` can be imported the way the badge guide shows.
 - `worktree_clean_dry_run` reports worktree paths that contain spaces or tabs in full, and no longer lists a
   worktree without a branch as a branch named `unlocked`.
 - Six commands (`brainstorm`, `finish`, `grill`, `refine`, `code:command-audit`, `code:skill-standards`)

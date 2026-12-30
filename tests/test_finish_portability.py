@@ -266,8 +266,9 @@ def test_memory_steps_work_outside_git(tmp_path):
 
 def test_claude_md_sync_skips_protected_branches(tmp_path):
     sync = _bash_blocks(_section("Step 1.10:"))[0]
-    for branch, protected in (("main", True), ("master", True), ("dev", False)):
-        repo = tmp_path / branch
+    cases = (("main", True), ("master", True), ("Main", True), ("MASTER", True), ("dev", False), ("domain", False))
+    for i, (branch, protected) in enumerate(cases):
+        repo = tmp_path / f"repo{i}"
         (repo / "utils").mkdir(parents=True)
         (repo / "utils" / "claude_md_sync.py").write_text("print('SYNCED')\n")
         assert _run(f"git init -q . && git symbolic-ref HEAD refs/heads/{branch}", repo, tmp_path).returncode == 0
@@ -309,20 +310,30 @@ class _AutoGit:
         self.git(self.other, "commit", "-q", "-m", "theirs")
         self.git(self.other, "push", "-q", "origin", f"HEAD:refs/heads/{self.branch}")
 
-    def finish(self, files="session.txt", **env):
+    def start_over_in_a_fresh_clone(self, *options):
+        """Continue in a new clone, which has no record of what origin's branch used to be."""
+        self.git(self.tmp, "clone", "-q", *options, self.remote.as_uri(), "fresh")
+        self.repo = self.tmp / "fresh"
+        (self.repo / "session.txt").write_text("session\n")
+
+    def someone_else_resets_the_branch(self, to):
+        self.git(self.tmp, "clone", "-q", "-b", self.branch, "remote.git", "other")
+        self.git(self.other, "push", "-q", "origin", f"+{to}:refs/heads/{self.branch}")
+
+    def finish(self, files="session.txt", message="session work", cwd=".", **env):
         block = next(b for b in _bash_blocks(_body()) if "Skipping auto-git (on" in b)
-        block = block.replace("<list-of-changed-files>", files).replace("<generated-session-summary>", "session work")
+        block = block.replace("<list-of-changed-files>", files).replace("<generated-session-summary>", message)
         assert not re.search(r"<[a-z]", block), block
-        r = subprocess.run([self.shell, "-c", block], cwd=self.repo, env={**self.env, **env},
+        r = subprocess.run([self.shell, "-c", block], cwd=self.repo / cwd, env={**self.env, **env},
                            capture_output=True, text=True)
         return r.stdout + r.stderr
 
     def remote_log(self):
         refs = self.git(self.remote, "for-each-ref", "--format=%(refname)", f"refs/heads/{self.branch}")
-        return self.git(self.remote, "log", "--format=%s", refs).split("\n") if refs else []
+        return self.git(self.remote, "log", "--topo-order", "--format=%s", refs).split("\n") if refs else []
 
     def local_log(self):
-        return self.git(self.repo, "log", "--format=%s").split("\n")
+        return self.git(self.repo, "log", "--topo-order", "--format=%s").split("\n")
 
     def rebase_in_progress(self):
         return any((self.repo / ".git" / d).exists() for d in ("rebase-merge", "rebase-apply"))
@@ -335,7 +346,7 @@ def auto_git(request, tmp_path):
     return lambda branch, **kw: _AutoGit(tmp_path, request.param, branch, **kw)
 
 
-@pytest.mark.parametrize("branch", ["main", "master"])
+@pytest.mark.parametrize("branch", ["main", "master", "Main", "MASTER"])
 def test_auto_git_leaves_a_protected_branch_alone(auto_git, branch):
     g = auto_git(branch)
     out = g.finish()
@@ -366,34 +377,300 @@ def test_auto_git_commits_and_pushes(auto_git, pushed):
     assert g.git(g.repo, "rev-parse", "--abbrev-ref", "topic@{upstream}") == "origin/topic"
 
 
-def test_auto_git_adds_new_commits_from_the_remote_before_pushing(auto_git):
-    g = auto_git("topic")
-    g.someone_else_pushes("theirs.txt", "x\n")
-    g.finish()
-    assert g.remote_log() == ["session work", "theirs", "start"]
+def _not_pushed(out, branch="topic"):
+    """The message says so and gives a read-only command, not advice to rebase or pull."""
+    return "not pushed" in out and f"HEAD...origin/{branch}" in out and not re.search(r"rebase|pull", out)
 
 
-def test_auto_git_keeps_the_commit_when_other_edits_stop_the_rebase(auto_git):
-    g = auto_git("topic")
-    g.someone_else_pushes("theirs.txt", "x\n")
-    (g.repo / "notes.txt").write_text("my unfinished edit\n")
-    out = g.finish()
-    assert "conflict" not in out.lower(), "there is no conflict, only an uncommitted edit"
-    assert "not pushed" in out
-    assert g.local_log() == ["session work", "start"] and g.remote_log() == ["theirs", "start"]
-    assert (g.repo / "notes.txt").read_text() == "my unfinished edit\n"
-
-
-def test_auto_git_undoes_a_rebase_that_conflicts(auto_git):
+def test_auto_git_leaves_new_commits_from_the_remote_to_the_user(auto_git):
     g = auto_git("topic")
     g.someone_else_pushes("shared.txt", "theirs\n")
-    (g.repo / "shared.txt").write_text("mine\n")
-    out = g.finish(files="session.txt shared.txt")
-    assert "conflict" in out.lower() and "not pushed" in out
-    assert not g.rebase_in_progress(), "must not leave the user in the middle of a rebase"
-    assert g.git(g.repo, "branch", "--show-current") == "topic"
+    (g.repo / "notes.txt").write_text("my unfinished edit\n")
+    assert _not_pushed(g.finish())
     assert g.local_log() == ["session work", "start"] and g.remote_log() == ["theirs", "start"]
-    assert (g.repo / "shared.txt").read_text() == "mine\n"
+    assert (g.repo / "notes.txt").read_text() == "my unfinished edit\n"
+    assert not g.rebase_in_progress()
+
+
+def _commit(g, message, name=None):
+    (g.repo / (name or f"{message.replace(' ', '-')}.txt")).write_text(f"{message}\n")
+    g.git(g.repo, "add", "--", name or f"{message.replace(' ', '-')}.txt")
+    g.git(g.repo, "commit", "-q", "-m", message)
+
+
+def test_auto_git_keeps_a_branch_the_user_rebased(auto_git):
+    """The user rebased onto a newer trunk and has not pushed yet: origin still has the old copies."""
+    g = auto_git("topic")
+    _commit(g, "mine")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+    g.git(g.repo, "checkout", "-q", "trunk")
+    _commit(g, "newer trunk")
+    g.git(g.repo, "checkout", "-q", "topic")
+    g.git(g.repo, "rebase", "-q", "trunk")
+    assert _not_pushed(g.finish())
+    assert g.local_log() == ["session work", "mine", "newer trunk", "start"]
+    assert g.remote_log() == ["mine", "start"]
+
+
+@pytest.mark.parametrize("fetched", [False, True])
+@pytest.mark.parametrize("then", ["", "replacement"])
+def test_auto_git_does_not_bring_back_a_dropped_commit(auto_git, then, fetched):
+    """Someone removed a commit from origin's branch, and this clone still has it."""
+    g = auto_git("topic")
+    _commit(g, "leaked key")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+    g.git(g.tmp, "clone", "-q", "-b", "topic", "remote.git", "other")
+    g.git(g.other, "checkout", "-q", "-B", "topic", "HEAD~1")
+    if then:
+        g.git(g.other, "commit", "-q", "--allow-empty", "-m", then)
+    g.git(g.other, "push", "-q", "origin", "+topic")
+    if fetched:
+        g.git(g.repo, "fetch", "-q")
+    assert _not_pushed(g.finish())
+    assert g.remote_log() == ([then] if then else []) + ["start"]
+    assert g.local_log() == ["session work", "leaked key", "start"]
+
+
+def test_auto_git_pushes_after_the_user_force_pushed_their_own_rewrite(auto_git):
+    g = auto_git("topic")
+    _commit(g, "typo")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+    g.git(g.repo, "commit", "-q", "--amend", "-m", "fixed")
+    g.git(g.repo, "push", "-q", "origin", "+topic")
+    g.finish()
+    assert g.remote_log() == ["session work", "fixed", "start"]
+
+
+@pytest.mark.parametrize("theirs", [False, True])
+def test_auto_git_keeps_an_unpushed_merge(auto_git, theirs):
+    g = auto_git("topic")
+    g.git(g.repo, "checkout", "-q", "trunk")
+    _commit(g, "newer trunk")
+    g.git(g.repo, "checkout", "-q", "topic")
+    g.git(g.repo, "merge", "-q", "--no-ff", "-m", "merge trunk", "trunk")
+    if theirs:
+        g.someone_else_pushes("theirs.txt", "x\n")
+    out = g.finish()
+    assert g.local_log() == ["session work", "merge trunk", "newer trunk", "start"]
+    assert g.git(g.repo, "rev-list", "--merges", "--count", "HEAD") == "1"
+    if theirs:
+        assert _not_pushed(out) and g.remote_log() == ["theirs", "start"]
+    else:
+        assert _not_pushed(out) and g.remote_log() == ["start"], "only this session's commit may go out"
+
+
+def test_auto_git_lists_earlier_unpushed_commits_instead_of_pushing_them(auto_git):
+    g = auto_git("topic")
+    _commit(g, "earlier")
+    out = g.finish()
+    assert _not_pushed(out) and re.search(r"^< \w+ earlier$", out, re.M), out
+    assert g.local_log() == ["session work", "earlier", "start"] and g.remote_log() == ["start"]
+
+
+def _leak(g):
+    _commit(g, "leaked key")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+
+
+@pytest.mark.parametrize("fetched", [False, True])
+@pytest.mark.parametrize("options", [("-b", "topic"), ("-b", "topic", "--single-branch"), ("-c", "core.logAllRefUpdates=false", "-b", "topic")],
+                         ids=["fresh", "single-branch", "no-reflog"])
+def test_auto_git_keeps_a_dropped_commit_away_in_any_clone(auto_git, options, fetched):
+    """Also on a second run, when the clone has already seen the rewritten branch."""
+    g = auto_git("topic")
+    _leak(g)
+    g.start_over_in_a_fresh_clone(*options)
+    g.someone_else_resets_the_branch("HEAD~1")
+    if fetched:
+        g.git(g.repo, "fetch", "-q")
+    for text in ("first\n", "second\n"):
+        (g.repo / "session.txt").write_text(text)
+        assert _not_pushed(g.finish())
+        assert g.remote_log() == ["start"]
+
+
+def test_auto_git_keeps_a_dropped_commit_away_when_only_trunk_is_tracked(auto_git):
+    """A clone of trunk only: a plain fetch never updates origin/topic there."""
+    g = auto_git("topic")
+    _leak(g)
+    g.start_over_in_a_fresh_clone("-b", "trunk", "--single-branch")
+    g.git(g.repo, "fetch", "-q", "origin", "topic")
+    g.git(g.repo, "checkout", "-q", "-b", "topic", "FETCH_HEAD")
+    g.someone_else_resets_the_branch("HEAD~1")
+    assert _not_pushed(g.finish())
+    assert g.remote_log() == ["start"]
+
+
+def test_auto_git_keeps_a_dropped_commit_away_when_it_was_below_the_tip(auto_git):
+    g = auto_git("topic")
+    _commit(g, "leaked key")
+    _commit(g, "typo")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+    g.git(g.repo, "commit", "-q", "--amend", "-m", "fixed")
+    g.someone_else_resets_the_branch("HEAD~2")
+    assert _not_pushed(g.finish())
+    assert g.remote_log() == ["start"]
+
+
+@pytest.mark.parametrize("options", [(), ("--single-branch",)], ids=["fresh", "single-branch"])
+def test_auto_git_first_push_works_in_any_clone(auto_git, options):
+    """The branch was cut from trunk and tracks it; origin has no topic yet."""
+    g = auto_git("topic", pushed=False)
+    g.start_over_in_a_fresh_clone("-b", "trunk", *options)
+    g.git(g.repo, "checkout", "-q", "-b", "topic", "--track", "origin/trunk")
+    _commit(g, "earlier")
+    g.finish()
+    assert g.remote_log() == ["session work", "earlier", "start"]
+
+
+@pytest.mark.parametrize("pruned", [False, True])
+def test_auto_git_does_not_recreate_a_branch_deleted_on_origin(auto_git, pruned):
+    g = auto_git("topic", pushed=False)
+    g.git(g.repo, "push", "-q", "-u", "origin", "topic")
+    g.git(g.remote, "update-ref", "-d", "refs/heads/topic")
+    if pruned:
+        g.git(g.repo, "fetch", "-q", "--prune")
+    out = g.finish()
+    assert "is no longer on origin" in out and "not pushed" in out, out
+    assert g.remote_log() == [] and g.local_log() == ["session work", "start"]
+
+
+def _files_on_origin(g):
+    return g.git(g.remote, "ls-tree", "--name-only", "refs/heads/topic").split("\n")
+
+
+def test_auto_git_commits_both_sides_of_a_rename(auto_git):
+    g = auto_git("topic")
+    g.git(g.repo, "mv", "notes.txt", "renamed.txt")
+    g.finish(files="session.txt notes.txt renamed.txt")
+    assert _files_on_origin(g) == ["renamed.txt", "session.txt", "shared.txt"]
+    assert g.git(g.repo, "status", "--porcelain") == ""
+
+
+def test_auto_git_commits_a_file_removed_with_git_rm(auto_git):
+    g = auto_git("topic")
+    g.git(g.repo, "rm", "-q", "notes.txt")
+    g.finish(files="session.txt notes.txt")
+    assert _files_on_origin(g) == ["session.txt", "shared.txt"]
+
+
+def test_auto_git_commits_file_names_with_spaces(auto_git):
+    g = auto_git("topic")
+    (g.repo / "my notes.txt").write_text("x\n")
+    g.finish(files='session.txt "my notes.txt"')
+    assert "my notes.txt" in _files_on_origin(g)
+
+
+def test_auto_git_never_runs_the_commit_message(auto_git):
+    g = auto_git("topic")
+    message = "docs: `touch ran` $(touch ran) $HOME \"quoted\" it's"
+    g.finish(message=message)
+    assert not (g.repo / "ran").exists()
+    assert g.remote_log() == [message, "start"]
+
+
+def test_auto_git_takes_file_names_literally(auto_git):
+    g = auto_git("topic")
+    _commit(g, "pattern match", "i.txt")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+    (g.repo / "i.txt").write_text("not listed\n")
+    (g.repo / "[id].txt").write_text("x\n")
+    g.finish(files="'[id].txt'")
+    assert "[id].txt" in _files_on_origin(g)
+    assert g.git(g.repo, "status", "--porcelain").split("\n")[0].strip() == "M i.txt"
+
+
+def test_auto_git_does_not_commit_conflict_markers(auto_git):
+    """A conflict from `git stash pop` leaves no MERGE_HEAD."""
+    g = auto_git("topic")
+    (g.repo / "notes.txt").write_text("stashed\n")
+    g.git(g.repo, "stash", "push", "-q", "notes.txt")
+    _commit(g, "newer", "notes.txt")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+    subprocess.run(["git", "stash", "pop"], cwd=g.repo, env=g.env, capture_output=True)
+    assert "<<<<<<<" in (g.repo / "notes.txt").read_text()
+    assert "Skipping auto-git (a merge or similar step" in g.finish(files="notes.txt session.txt")
+    assert g.remote_log() == ["newer", "start"]
+
+
+def test_auto_git_publishes_no_tags(auto_git):
+    g = auto_git("topic")
+    g.git(g.repo, "config", "push.followTags", "true")
+    g.git(g.repo, "tag", "-a", "draft", "-m", "draft")
+    g.finish()
+    assert g.remote_log() == ["session work", "start"]
+    assert g.git(g.remote, "tag") == ""
+
+
+def test_auto_git_checks_the_place_that_it_pushes_to(auto_git):
+    """A separate push URL can lack commits that the fetch URL has."""
+    g = auto_git("topic")
+    g.git(g.tmp, "clone", "-q", "--bare", "remote.git", "fork.git")
+    _commit(g, "upstream only")
+    g.git(g.repo, "push", "-q", "origin", "topic")
+    g.git(g.repo, "remote", "set-url", "--push", "origin", str(g.tmp / "fork.git"))
+    assert _not_pushed(g.finish())
+    assert g.git(g.tmp / "fork.git", "log", "--format=%s", "topic") == "start"
+
+
+def test_auto_git_reads_names_from_the_top_of_the_repo(auto_git):
+    g = auto_git("topic")
+    (g.repo / "sub").mkdir()
+    (g.repo / "sub" / "session.txt").write_text("not listed\n")
+    g.finish(cwd="sub")
+    assert _files_on_origin(g) == ["notes.txt", "session.txt", "shared.txt"]
+
+
+def test_auto_git_does_not_add_a_file_back_after_git_rm_cached(auto_git):
+    g = auto_git("topic")
+    g.git(g.repo, "rm", "-q", "--cached", "notes.txt")
+    staged = g.git(g.repo, "diff", "--cached")
+    out = g.finish(files="session.txt notes.txt")
+    assert g.git(g.repo, "diff", "--cached") == staged, "a file listed earlier was staged"
+    assert "notes.txt is removed from git but still on disk" in out and "Nothing was committed" in out, out
+    assert g.git(g.repo, "status", "--porcelain").split("\n")[0] == "D  notes.txt"
+    assert g.local_log() == ["start"] and g.remote_log() == ["start"]
+
+
+def test_auto_git_with_no_files_leaves_staged_work_alone(auto_git):
+    """`git commit --` without a path would commit everything that is staged."""
+    g = auto_git("topic")
+    (g.repo / "private.txt").write_text("staged earlier\n")
+    g.git(g.repo, "add", "private.txt")
+    assert "no files" in g.finish(files="")
+    assert g.local_log() == ["start"] and g.remote_log() == ["start"]
+
+
+@pytest.mark.parametrize("operation", ["merge", "cherry-pick"])
+def test_auto_git_waits_for_an_unfinished_merge(auto_git, operation):
+    g = auto_git("topic")
+    g.git(g.repo, "checkout", "-q", "trunk")
+    _commit(g, "trunk", "shared.txt")
+    g.git(g.repo, "checkout", "-q", "topic")
+    _commit(g, "topic", "shared.txt")
+    subprocess.run(["git", operation, "trunk"], cwd=g.repo, env=g.env, capture_output=True)
+    (g.repo / "shared.txt").write_text("resolved\n")
+    before = g.git(g.repo, "status", "--porcelain")
+    out = g.finish(files="session.txt shared.txt")
+    assert "Skipping auto-git (a merge or similar step is not finished" in out, out
+    assert g.git(g.repo, "status", "--porcelain") == before, "nothing may be staged"
+    assert g.local_log() == ["topic", "start"] and g.remote_log() == ["start"]
+
+
+def test_auto_git_commits_only_the_listed_files(auto_git):
+    g = auto_git("topic")
+    (g.repo / "private.txt").write_text("staged earlier\n")
+    g.git(g.repo, "add", "private.txt")
+    g.finish()
+    assert g.git(g.remote, "ls-tree", "--name-only", "refs/heads/topic").split() == ["notes.txt", "session.txt", "shared.txt"]
+    assert g.git(g.repo, "status", "--porcelain") == "A  private.txt"
+
+
+def test_auto_git_commits_a_deleted_file(auto_git):
+    g = auto_git("topic")
+    (g.repo / "notes.txt").unlink()
+    g.finish(files="session.txt notes.txt")
+    assert g.git(g.remote, "ls-tree", "--name-only", "refs/heads/topic").split() == ["session.txt", "shared.txt"]
 
 
 def test_auto_git_does_not_push_when_the_commit_fails(auto_git):

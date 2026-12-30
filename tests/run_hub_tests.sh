@@ -30,10 +30,10 @@ run_test_suite() {
 
     if python3 "$test_file"; then
         echo -e "${GREEN}✅ $test_name PASSED${NC}"
-        ((TOTAL_PASSED++))
+        TOTAL_PASSED=$((TOTAL_PASSED + 1))
     else
         echo -e "${RED}❌ $test_name FAILED${NC}"
-        ((TOTAL_FAILED++))
+        TOTAL_FAILED=$((TOTAL_FAILED + 1))
     fi
     echo ""
 }
@@ -42,22 +42,22 @@ run_test_suite() {
 cd "$(dirname "$0")/.."
 
 echo "═══════════════════════════════════════════════════════════════════════"
-echo "Phase 1: Existing Tests (34 tests)"
+echo "Phase 1: Existing Tests"
 echo "═══════════════════════════════════════════════════════════════════════"
 echo ""
 
-run_test_suite "tests/test_hub_discovery.py" "Discovery Engine (12 tests)"
-run_test_suite "tests/test_hub_layer2.py" "Layer 2 Navigation (7 tests)"
-run_test_suite "tests/test_hub_layer3.py" "Layer 3 Detail (8 tests)"
-run_test_suite "tests/test_hub_integration.py" "Integration (7 tests)"
+run_test_suite "tests/test_hub_discovery.py" "Discovery Engine"
+run_test_suite "tests/test_hub_layer2.py" "Layer 2 Navigation"
+run_test_suite "tests/test_hub_layer3.py" "Layer 3 Detail"
+run_test_suite "tests/test_hub_integration.py" "Integration"
 
 echo "═══════════════════════════════════════════════════════════════════════"
-echo "Phase 2: Enhanced Tests (18 tests)"
+echo "Phase 2: Enhanced Tests"
 echo "═══════════════════════════════════════════════════════════════════════"
 echo ""
 
-run_test_suite "tests/test_hub_yaml_edge_cases.py" "YAML Parser Edge Cases (12 tests)"
-run_test_suite "tests/test_hub_e2e_focused.py" "E2E Workflows (6 tests)"
+run_test_suite "tests/test_hub_yaml_edge_cases.py" "YAML Parser Edge Cases"
+run_test_suite "tests/test_hub_e2e_focused.py" "E2E Workflows"
 
 # Calculate duration
 END_TIME=$(date +%s)
@@ -74,18 +74,11 @@ if [ $TOTAL_FAILED -gt 0 ]; then
     echo -e "  ${RED}Failed: $TOTAL_FAILED${NC}"
 fi
 echo ""
-echo "Total Tests: 52 (34 existing + 18 enhanced)"
 echo "Duration: ${DURATION}s"
 echo ""
 
 if [ $TOTAL_FAILED -eq 0 ]; then
     echo -e "${GREEN}✅ All test suites passed!${NC}"
-    echo ""
-    echo "Hub v2.0 test coverage:"
-    echo "  - Core functionality: 100% ✅"
-    echo "  - YAML edge cases: 100% ✅"
-    echo "  - E2E workflows: 100% ✅"
-    echo "  - Total: 52 tests passing"
     exit 0
 else
     echo -e "${RED}❌ Some test suites failed${NC}"

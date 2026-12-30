@@ -22,7 +22,10 @@ from enum import Enum
 from pathlib import Path
 from typing import List, Dict, Optional
 
-from badge_detector import BadgeDetector, Badge, BadgeType
+if __package__:  # imported as utils.*, as the docs show
+    from .badge_detector import BadgeDetector, Badge, BadgeType
+else:
+    from badge_detector import BadgeDetector, Badge, BadgeType
 
 
 class BadgeSeverity(Enum):

@@ -6,7 +6,7 @@
 # Usage:
 #   ./scripts/docs-lint.sh              # Check markdown files
 #   ./scripts/docs-lint.sh --fix        # Auto-fix issues
-#   ./scripts/docs-lint.sh --fix --dry  # Preview fixes without applying
+#   ./scripts/docs-lint.sh --fix --dry  # Preview fixes without applying (also --dry-run, -n)
 #
 # Environment:
 #   CLAUDE_PLUGIN_ROOT: Root of craft plugin (auto-detected)
@@ -30,10 +30,13 @@ for arg in "$@"; do
         --fix)
             FIX_MODE=true
             ;;
-        --dry)
+        --dry|--dry-run|-n)
             DRY_RUN=true
             ;;
-        -*) ;;
+        -*)
+            echo "Unknown option: $arg (use --fix, --dry)" >&2
+            exit 2
+            ;;
         *)
             TARGET_PATH="${TARGET_PATH:-$arg}"
             ;;

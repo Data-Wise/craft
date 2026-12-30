@@ -205,7 +205,7 @@ Re-enable or configure craft's local `branch-guard.sh` hook (the layer that bloc
 
 1. Detect current branch (`git branch --show-current`) and current level: read `CONFIG_FILE`'s entry for the branch if present, else auto-detect from `docs/specs/baseline.json`'s `local_hook.recommended_level_by_branch_role` (main/master → block-all, dev/develop/draft → smart if that integration branch exists, feature/* and everything else → none).
 2. If a bypass marker (`.claude/allow-dev-edit`) is active, remove it (`rm -f .claude/allow-dev-edit`) and report "Branch protection RE-ENABLED."
-3. Run the hard_deny detection/install flow (unchanged from the former `protect.md`, skip entirely if `--no-hard-deny` or `~/.claude/.craft-hard-deny-declined` exists): `bash scripts/install-hard-deny.sh --check --json`, offer to install via `AskUserQuestion` (Yes install / Skip this time / Never offer again) if `would_add` is non-empty, run `bash scripts/install-hard-deny.sh --install` on yes.
+3. Run the hard_deny detection/install flow (unchanged from the former `protect.md`, skip entirely if `--no-hard-deny` or `~/.claude/.craft-hard-deny-declined` exists): `bash "${CLAUDE_PLUGIN_ROOT}/scripts/install-hard-deny.sh" --check --json`, offer to install via `AskUserQuestion` (Yes install / Skip this time / Never offer again) if `would_add` is non-empty, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/install-hard-deny.sh" --install` on yes.
 4. If no bypass was active (protection already on), skip straight to the `--audit` wizard below unless `--show`/`--level`/`--reset` was explicitly passed instead.
 
 **`--show`:** display branch, detected/configured level, session-confirm count, one-shot-pending state, bypass state — no changes made.
@@ -289,9 +289,9 @@ Inspect, enable, disable, and profile the craft guard suite (`branch-guard.sh` +
 
 ```bash
 echo '{"tool_name":"Bash","tool_input":{"command":"<cmd>"},"cwd":"<pwd>"}' \
-  | GUARD_DRY_RUN=1 bash scripts/branch-guard.sh
+  | GUARD_DRY_RUN=1 bash "${CLAUDE_PLUGIN_ROOT}/scripts/branch-guard.sh"
 echo '{"tool_input":{"command":"<cmd>"}}' \
-  | GUARD_DRY_RUN=1 bash scripts/no-switch-guard.sh
+  | GUARD_DRY_RUN=1 bash "${CLAUDE_PLUGIN_ROOT}/scripts/no-switch-guard.sh"
 ```
 
 Each script's classify mode prints a single line — `ALLOW: <reason>` / `ASK: <reason>` / `BLOCK: <reason>` (branch-guard) or `ALLOW:` / `YELLOW:` / `ASK:` (no-switch-guard) / `SKIP: <reason>` (muted/disabled) — reusing the existing `block()`/`ask()`/`announce()`/`_low_note()` call sites, so the printed tier is ground truth, not a re-derivation. **The CLI presents a single unified table from these two independent lines — it does not, and must not, unify the two scripts' actual emission mechanisms** (exit 2+stderr for branch-guard vs. `permissionDecision` JSON for no-switch-guard stay separate; already litigated and rejected in `SPEC-craft-guard-suite-2026-06-19.md` §2). Example combined output:
@@ -305,20 +305,20 @@ no-switch-guard  → ASK: Switch ONTO 'main' detected. main/master is protected 
 Result: would prompt for confirmation
 ```
 
-**`test`:** run `tests/test_branch_guard.sh` and `tests/test_no_switch_guard.sh` if present, report pass/fail/missing per script.
+**`test`:** run `bash "${CLAUDE_PLUGIN_ROOT}/tests/test_branch_guard.sh"` and `bash "${CLAUDE_PLUGIN_ROOT}/tests/test_no_switch_guard.sh"` if present, report pass/fail/missing per script.
 
 **`enable <name|#>` / `disable <name|#> [--permanent|--session]` / `profile <focus|yolo|spec>`:** `jq`-mutate `guards.json` (`enabled`, `muted_until`), never raw `cat >`. `focus` enables all; `yolo` mutes all 30 min; `spec` enables branch-guard and mutes no-switch-guard 30 min. **Every write is lock-guarded** — `install-guards.sh` mutates the same file (its seed/merge-on-install path), so Operation 12 is no longer the sole writer and must coordinate:
 
 ```bash
-bash lib/guards-lock.sh acquire ~/.claude/guards.json.lock || exit 1   # not acquired: do not write
-trap 'bash lib/guards-lock.sh release ~/.claude/guards.json.lock' EXIT
+bash "${CLAUDE_PLUGIN_ROOT}/lib/guards-lock.sh" acquire ~/.claude/guards.json.lock || exit 1   # not acquired: do not write
+trap 'bash "${CLAUDE_PLUGIN_ROOT}/lib/guards-lock.sh" release ~/.claude/guards.json.lock' EXIT
 jq '<transform>' ~/.claude/guards.json > ~/.claude/guards.json.tmp \
   && mv ~/.claude/guards.json.tmp ~/.claude/guards.json
-bash lib/guards-lock.sh release ~/.claude/guards.json.lock
+bash "${CLAUDE_PLUGIN_ROOT}/lib/guards-lock.sh" release ~/.claude/guards.json.lock
 trap - EXIT
 ```
 
-Acquire immediately before the `jq` read-modify-write, release immediately after the `mv` — use a `trap ... EXIT` so a failure mid-write can't leak the lock. Run `lib/guards-lock.sh` from the repo root (or an absolute path to it); it is a standalone script, not sourced, since Operation 12's mutation runs as inline bash issued per-turn with no persistent shell shared with `install-guards.sh`.
+Acquire immediately before the `jq` read-modify-write, release immediately after the `mv` — use a `trap ... EXIT` so a failure mid-write can't leak the lock. `guards-lock.sh` is a standalone script, not sourced, since Operation 12's mutation runs as inline bash issued per-turn with no persistent shell shared with `install-guards.sh`.
 
 **`guards.json` schema:** `{"guards": {"<name>": {"enabled": bool, "muted_until": iso8601|null, "mute_window_min": int}}}`. `enabled: false` = permanently off; `muted_until` in the future = muted; both null/false-mute = active. Guard *logic* lives in the shell scripts — this file stores toggle state only.
 

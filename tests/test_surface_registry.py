@@ -15,11 +15,13 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 WORKTREE = Path(__file__).parent.parent
 REGISTRY_PATH = WORKTREE / "scripts" / "surfaces" / "registry.json"
+REGISTRY_PY = WORKTREE / "scripts" / "surfaces" / "registry.py"
 VERIFY_SCRIPT = WORKTREE / "scripts" / "verify-surfaces.sh"
 
 REQUIRED_FIELDS = {"name", "detect", "propagate", "verify", "gate"}
@@ -269,3 +271,17 @@ def test_aggregator_name_match_does_not_block():
         assert exit_code == 0, (
             f"Correct name + version in aggregator must exit 0, got {exit_code}:\n{output}"
         )
+
+
+def test_report_live_tells_a_stale_copy_from_the_manual_surface():
+    """A stale brew or Code copy is a mismatch to fix; only cowork is updated by hand."""
+    legs = [{"surface": s, "version": "1.0.0", "state": "warn"} for s in ("brew-installed", "Code-registered", "cowork")]
+    verify = {"applicable": True, "plugin": "p", "version": "1.1.0", "legs": legs, "blocked": False}
+    r = subprocess.run([sys.executable, str(REGISTRY_PY), "report-live"], input=json.dumps(verify),
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    rows = {line.split()[1].lower(): line for line in r.stdout.splitlines() if "WARN  " in line}
+    assert {name: "MISMATCH (warn only)" in line for name, line in rows.items()} == {
+        "brew": True, "code-registered": True, "cowork": False}, r.stdout
+    assert "warn (manual)" in rows["cowork"]
+    assert len({len(line) for line in r.stdout.splitlines()}) == 1, "the box must stay aligned"
