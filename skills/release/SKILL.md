@@ -268,7 +268,7 @@ surface registry and asserts ONE version across every registered surface.
 1. **Aggregator CI action** — the `aggregator-sync.yml` workflow fires on `release: published`
    and opens + auto-merges a PR in `Data-Wise/claude-plugins`. If the PR is not merged within
    the timeout the action exits 1 (fail-loud: blocking — craft#218 Q2 gate).
-2. **Advisory pins** — `brew upgrade craft` and `claude plugin update craft@local-plugins`
+2. **Advisory pins** — `brew upgrade data-wise/tap/craft` and `claude plugin update craft@local-plugins`
    are emitted as one-time advisory reminders (WARN; not blocking).
 3. **Cowork surface** — a Cowork report is generated and a remind is queued (WARN; manual
    `claude plugin marketplace add`; non-blocking).

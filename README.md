@@ -43,7 +43,7 @@ Works on **all platforms** (macOS, Linux, Windows). No additional tools required
 brew tap data-wise/tap
 
 # Install craft plugin
-brew install craft
+brew install data-wise/tap/craft
 ```
 
 The Homebrew formula automatically:

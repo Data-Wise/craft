@@ -25,8 +25,8 @@
     },
     {
       "name": "brew",
-      "detect": "brew list --versions craft 2>/dev/null | awk '{print $2}'",
-      "propagate": "brew upgrade craft (advisory post-release)",
+      "detect": "brew list --formula --versions craft 2>/dev/null | awk '{print $2}'",
+      "propagate": "brew upgrade data-wise/tap/craft (advisory post-release)",
       "verify": "== plugin.json version",
       "gate": "WARN"
     },

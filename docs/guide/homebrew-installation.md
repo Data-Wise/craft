@@ -7,7 +7,7 @@
 > - **What:** Install Craft via Homebrew for automatic updates
 > - **Why:** Homebrew manages versions and dependencies
 > - **How:** `brew install data-wise/tap/craft` → verify with `/craft:hub`
-> - **After upgrades:** Just `brew upgrade craft` and restart Claude Code (auto-syncs!)
+> - **After upgrades:** Just `brew upgrade data-wise/tap/craft` and restart Claude Code (auto-syncs!)
 
 ---
 
@@ -18,8 +18,11 @@
 brew tap data-wise/tap
 
 # Install Craft
-brew install craft
+brew install data-wise/tap/craft
 ```
+
+!!! warning "Use the full name"
+    `brew install craft` installs a different app, the Craft document editor. Homebrew has a cask with the same name and picks it first.
 
 That's it! The post-install script automatically:
 
@@ -37,7 +40,7 @@ That's it! The post-install script automatically:
 
 ```bash
 # Check Homebrew installation
-brew info craft
+brew info data-wise/tap/craft
 
 # Verify in Claude Code
 /craft:hub
@@ -80,7 +83,7 @@ Claude Code discovers plugins through:
 ### TL;DR - No Manual Steps Needed! ✅
 
 ```bash
-brew upgrade craft
+brew upgrade data-wise/tap/craft
 # Restart Claude Code
 ```
 
@@ -90,7 +93,7 @@ That's it! The post-install hook automatically syncs the plugin registry. **No m
 
 ### What Happens Automatically
 
-When you run `brew upgrade craft`, the Homebrew formula's `post_install` hook automatically:
+When you run `brew upgrade data-wise/tap/craft`, the Homebrew formula's `post_install` hook automatically:
 
 1. ✅ Strips unrecognized plugin.json keys (schema cleanup)
 2. ✅ Runs install script with 30s timeout (symlinks, marketplace, auto-enable)
@@ -128,7 +131,7 @@ claude plugin update craft@local-plugins
 
 ### How to Verify Update Worked
 
-After `brew upgrade craft` and restarting Claude Code:
+After `brew upgrade data-wise/tap/craft` and restarting Claude Code:
 
 ```bash
 # Check what Claude Code loaded
@@ -142,7 +145,7 @@ Or check the registry directly:
 
 ```bash
 cat ~/.claude/plugins/installed_plugins.json | jq '.plugins["craft@local-plugins"][0].version'
-# Should match: brew info craft | grep "craft:"
+# Should match: brew info data-wise/tap/craft | grep "craft:"
 ```
 
 If versions don't match, run manual sync once:
@@ -267,7 +270,7 @@ After installation, these Homebrew-provided commands are available:
 
 ```bash
 # Remove via Homebrew
-brew uninstall craft
+brew uninstall data-wise/tap/craft
 
 # The post-uninstall script automatically removes symlinks
 ```

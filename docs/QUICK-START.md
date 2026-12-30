@@ -22,7 +22,7 @@ Get craft running in 30 seconds.
 === "Homebrew (macOS)"
 
     ```bash
-    brew tap data-wise/tap && brew install craft
+    brew tap data-wise/tap && brew install data-wise/tap/craft
     ```
 
 === "GitHub Marketplace"

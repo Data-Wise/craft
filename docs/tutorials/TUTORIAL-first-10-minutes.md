@@ -35,7 +35,7 @@ claude plugin install craft@data-wise
 Or with Homebrew:
 
 ```bash
-brew tap data-wise/tap && brew install craft
+brew tap data-wise/tap && brew install data-wise/tap/craft
 ```
 
 Open any project directory in Claude Code. Craft auto-detects your project type (Python, Node, R, Quarto, MkDocs, or generic).

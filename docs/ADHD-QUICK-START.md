@@ -19,7 +19,7 @@
 
 ```bash
 # Pick ONE install method:
-brew tap data-wise/tap && brew install craft  # Homebrew (macOS)
+brew tap data-wise/tap && brew install data-wise/tap/craft  # Homebrew (macOS)
 claude plugin marketplace add Data-Wise/claude-plugins  # Data-Wise marketplace
 claude plugin install craft@data-wise
 
