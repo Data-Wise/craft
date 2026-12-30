@@ -126,6 +126,11 @@ if [ "$VERIFY_ONLY" = true ]; then
     echo -e "${CYAN}Version & Count Verification${NC}"
     echo "=============================="
     echo ""
+    # It holds the expected version: without it, every other result would be a false mismatch.
+    if [ "$CURRENT_VERSION" = "unknown" ]; then
+        echo -e "  ${RED}✗${NC} .claude-plugin/plugin.json: unreadable, nothing else was checked"
+        exit 1
+    fi
     echo -e "  Current version: ${CYAN}v${CURRENT_VERSION}${NC}"
     echo -e "  Counts: ${CMD_COUNT} commands, ${AGENT_COUNT} agents, ${SKILL_COUNT} skills"
     echo ""
@@ -134,7 +139,7 @@ if [ "$VERIFY_ONLY" = true ]; then
 
     for file in .claude-plugin/plugin.json .claude-plugin/marketplace.json package.json; do
         [ -f "$file" ] || continue
-        FILE_VER=$(python3 -c "import json; d=json.load(open('$file')); print(d.get('version', d.get('metadata',{}).get('version','')))" 2>/dev/null)
+        FILE_VER=$(python3 -c "import json; d=json.load(open('$file')); print(d.get('version', d.get('metadata',{}).get('version','')))" 2>/dev/null) || FILE_VER="unreadable"
         if [ -n "$FILE_VER" ] && [ "$FILE_VER" != "$CURRENT_VERSION" ]; then
             echo -e "  ${RED}✗${NC} $file version: $FILE_VER (expected $CURRENT_VERSION)"
             ERRORS=$((ERRORS + 1))
@@ -142,7 +147,7 @@ if [ "$VERIFY_ONLY" = true ]; then
     done
 
     if [ -f "package-lock.json" ]; then
-        LOCK_VERS=$(python3 -c "import json; d=json.load(open('package-lock.json')); print(d.get('version'), d.get('packages',{}).get('',{}).get('version'))" 2>/dev/null)
+        LOCK_VERS=$(python3 -c "import json; d=json.load(open('package-lock.json')); print(d.get('version'), d.get('packages',{}).get('',{}).get('version'))" 2>/dev/null) || LOCK_VERS=""
         if [ "$LOCK_VERS" != "$CURRENT_VERSION $CURRENT_VERSION" ]; then
             echo -e "  ${RED}✗${NC} package-lock.json versions: ${LOCK_VERS:-unreadable} (expected $CURRENT_VERSION in both)"
             ERRORS=$((ERRORS + 1))

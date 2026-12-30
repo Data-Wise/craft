@@ -121,8 +121,9 @@ def _collect(repo, env, out, base="dev"):
     return results[0], {v["branch"]: v["verdict"] for v in map(json.loads, lines)}
 
 
+@pytest.mark.parametrize("narrow", [False, True], ids=["all branches", "one branch fetched"])
 @pytest.mark.parametrize("base", ["dev", "origin/dev"])
-def test_work_reverted_on_the_remote_is_not_offered_for_deletion(tmp_path, base):
+def test_work_reverted_on_the_remote_is_not_offered_for_deletion(tmp_path, base, narrow):
     """The squash merge is in the local dev, but a colleague has reverted it on origin/dev."""
     repo, env, git = _triage_env(tmp_path)
     git("checkout", "-q", "-b", "feature/x")
@@ -139,6 +140,9 @@ def test_work_reverted_on_the_remote_is_not_offered_for_deletion(tmp_path, base)
         "mergeCommit": {"oid": git("rev-parse", "HEAD")}}]))
     assert _collect(repo, env, tmp_path / "before", base)[1] == {"feature/x": "DELETE-SAFE"}, "control"
 
+    if narrow:  # as `git clone --single-branch` sets it up: a plain fetch leaves origin/dev as it was
+        git("push", "-q", "origin", "dev:main")
+        git("config", "remote.origin.fetch", "+refs/heads/main:refs/remotes/origin/main")
     git("clone", "-q", "remote.git", "other", cwd=tmp_path)
     git("revert", "--no-edit", "HEAD", cwd=tmp_path / "other")
     git("push", "-q", "origin", "HEAD:dev", cwd=tmp_path / "other")

@@ -98,6 +98,24 @@ def test_verify_catches_stale_lock_file(bump, entry):
     assert "package-lock.json" in result.stdout
 
 
+@pytest.mark.parametrize("name", ["package.json", "package-lock.json", ".claude-plugin/marketplace.json"])
+def test_verify_reports_an_unreadable_json_file(bump, name):
+    (bump / name).write_text("{ not json")
+    result = _run(bump, "bump-version.sh", "--verify")
+    assert result.returncode == 1
+    assert re.search(rf"{re.escape(name)} version\S*: unreadable", result.stdout), result.stdout
+    assert "DRIFT DETECTED" in result.stdout, "the check must run to its end"
+
+
+def test_verify_stops_when_plugin_json_is_unreadable(bump):
+    """It holds the expected version, so every other result would be a false mismatch."""
+    (bump / ".claude-plugin/plugin.json").write_text("{ not json")
+    result = _run(bump, "bump-version.sh", "--verify")
+    assert result.returncode == 1
+    assert ".claude-plugin/plugin.json: unreadable" in result.stdout, result.stdout
+    assert "expected unknown" not in result.stdout and "Traceback" not in result.stderr
+
+
 def test_counts_follow_the_current_layout(bump):
     """test.md is a root command; the check skill lives in preflight-check."""
     assert _run(bump, "bump-version.sh", "--counts-only").returncode == 0
@@ -194,6 +212,8 @@ def lint(tmp_path):
     (("docs", "--fix"), "docs", True),
     (("--fix", "--dry"), ".", False),
     (("docs", "--dry", "--fix"), "docs", False),
+    (("--fix", "--dry-run", "docs"), "docs", False),
+    (("-n", "--fix"), ".", False),
     ((), ".", False),
 ])
 def test_docs_lint_target_and_dry_run(lint, args, target, fixes):
@@ -204,6 +224,16 @@ def test_docs_lint_target_and_dry_run(lint, args, target, fixes):
     assert "CRAFT-001" in result.stderr
     expected = ":rocket:{ .lg }\n" if fixes else ":rocket: { .lg }\n"
     assert (lint / "docs/a.md").read_text() == expected
+
+
+@pytest.mark.parametrize("flag", ["--dryrun", "--help", "-x"])
+def test_docs_lint_refuses_an_unknown_flag(lint, flag):
+    """An ignored flag next to --fix would edit files that the user only wanted to preview."""
+    result = _run(lint, "docs-lint.sh", "--fix", flag)
+    assert result.returncode == 2
+    assert flag in result.stderr
+    assert (lint / "docs/a.md").read_text() == ":rocket: { .lg }\n"
+    assert not (lint / "lint-args").exists()
 
 
 # --- ci-monitor.sh ---------------------------------------------------------

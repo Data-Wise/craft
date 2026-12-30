@@ -183,8 +183,10 @@ print(detector.format_badge_summary(badges))
 Validate CI badges independently:
 
 ```python
-from utils.ci_badge_validator import CIBadgeValidator, format_issues_report
+from pathlib import Path
 import subprocess
+
+from utils.ci_badge_validator import CIBadgeValidator, format_issues_report
 
 validator = CIBadgeValidator(Path.cwd())
 branch = subprocess.run(['git', 'branch', '--show-current'], ...).stdout.strip()
@@ -351,7 +353,7 @@ Missing dependencies are handled gracefully:
 
 ```python
 try:
-    from badge_syncer import BadgeSyncer
+    from utils.badge_syncer import BadgeSyncer
     # ... badge sync logic
 except ImportError:
     print("⚠️  Badge utilities not available, skipping")

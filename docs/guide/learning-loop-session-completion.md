@@ -183,13 +183,15 @@ Facets older than 90 days are automatically deleted during cleanup.
 | Skip when no branch is checked out | There is nothing to push to |
 | Specific `git add` only | Never `git add -A` or `.` |
 | Current branch only | Never pushes to other branches |
-| Rebase before push | Fetches first, then puts your commit on top of newer remote commits |
+| Push only this session's commit | Earlier unpushed commits may be ones somebody removed from the remote; never rebases, merges or pulls |
 
 ### What Happens on Failure
 
 - **Commit fails** (for example, a commit hook refuses): Nothing is pushed
-- **Rebase conflicts**: Undoes the rebase, keeps your commit, skips push
-- **Rebase cannot start** (other uncommitted edits): Keeps your commit and those edits, skips push
+- **You have earlier unpushed commits, or the remote changed**: Keeps your commit, skips push, lists the
+  differences and asks you. A branch that is new on the remote is pushed with all its commits
+- **The branch was deleted on the remote**: Keeps your commit, does not create the branch again
+- **A merge, cherry-pick, revert or `git am` is not finished**: Skips entirely with message; finish or abort it first
 - **Push fails**: Reports error, notes changes are committed locally
 - **On `main` or `master`**: Skips entirely with message; nothing is staged, committed or pushed
 
