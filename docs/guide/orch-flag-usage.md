@@ -14,7 +14,6 @@ The `--orch` flag provides a shorthand for spawning the orchestrator without req
 | `/craft:do` | Universal task routing with orchestration |
 | `/craft:brainstorm` | Parallel context gathering with orchestration |
 | `/craft:check` | Orchestrated validation workflows |
-| `/folio:docs:sync` | Multi-agent documentation updates (moved to folio) |
 | `/craft:ci:generate` | Complex CI workflow generation |
 
 ## Usage Patterns
@@ -76,9 +75,6 @@ Available modes:
 
 # Pre-release checks
 /craft:check --for release --orch=release
-
-# Documentation sync with orchestration
-/folio:docs:sync --orch=default
 ```
 
 ## Orchestration Modes
@@ -154,7 +150,7 @@ If prompt fails, automatically defaults to "default" mode with notification.
 
 **Solutions:**
 
-- ✅ Check agent status: `/craft:hub` → agents section
+- ✅ Check agent status: `/craft:orch status`
 - ✅ Try smaller task or lower complexity mode (debug/default)
 - ✅ Use explicit commands instead: `/craft:check`, `/craft:code:lint`
 - ✅ Restart Claude Code session to reset context
@@ -168,7 +164,7 @@ The system automatically falls back to command routing when orchestrator spawn f
 User runs: /craft:do "add auth" --orch=optimize
 System tries: Spawn orchestrator
 Fails: Orchestrator unavailable
-Fallback: Routes to /craft:arch:plan + /craft:code:test-gen
+Fallback: Routes to commands, e.g. /craft:arch:plan + /craft:code:test-gen
 Result: Task completes via commands instead
 ```
 
@@ -277,13 +273,6 @@ If you encounter issues not covered here:
 
 # Or directly
 /craft:do "prepare v2.0 release" --orch=release
-```
-
-### Documentation Updates
-
-```bash
-# Orchestrated documentation sync
-/folio:docs:sync --orch=default
 ```
 
 ### CI Workflow Generation

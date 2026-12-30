@@ -17,7 +17,7 @@ related:
 
 ## Problem
 
-I want to find the right Craft command for a task without memorizing all 46 commands.
+I want to find the right Craft command for a task without memorizing all 48 commands.
 
 ## Solution
 
@@ -35,17 +35,16 @@ I want to find the right Craft command for a task without memorizing all 46 comm
 
    ```
    Available Categories:
-     arch      Architecture analysis (12 commands)
-     ci        CI/CD automation (6 commands)
-     code      Code quality (8 commands)
-     docs      Documentation (14 commands)
-     git       Git workflow (9 commands)
-     site      Website management (6 commands)
-     test      Testing (10 commands)
-     workflow  Workflow tools (5 commands)
+     arch      Architecture analysis (4 commands)
+     ci        CI/CD automation (8 commands)
+     code      Code quality (13 commands)
+     dist      Distribution (2 commands)
+     docs      Documentation (2 commands)
+     orch      Orchestration (2 commands)
+     git, plan, site (1 command each)
    ```
 
-   Why: Progressive disclosure keeps the list manageable instead of showing all 46 commands at once
+   Why: Progressive disclosure keeps the list manageable instead of showing all 48 commands at once. The other commands, such as `/craft:check` and `/craft:test`, are top-level.
 
 3. **Drill into a category**
 
@@ -58,11 +57,13 @@ I want to find the right Craft command for a task without memorizing all 46 comm
    ```
    Code Commands:
      code:lint       Run code quality checks
-     code:format     Auto-format code files
-     code:coverage   Generate coverage report
-     code:ci-local   Run CI checks locally
+     code:test-gen   Generate tests
+     code:debug      Debug assistance
+     code:refactor   Refactoring guidance
      ...
    ```
+
+   Coverage reports come from `/craft:test --coverage`, and local CI checks from `/craft:ci:local`.
 
 4. **View command details**
 

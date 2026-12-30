@@ -43,6 +43,9 @@ The current design has exactly two decision points per session:
 2. **One optional follow-up** — "anything else before I generate this?" —
    offered once, after the expert questions, regardless of depth.
 
+Before these, the prompt refiner runs by default and may ask you to confirm
+the sharpened prompt; pass `--no-refine` to skip it.
+
 There is no per-depth escape-hatch menu, no "switch depth mid-flow," and no
 milestone re-prompting every N questions. If a topic genuinely needs more
 than the deep-tier's 6 expert questions, use the follow-up offer to add

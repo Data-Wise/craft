@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting: Broken Links After Update"
-description: "Fix broken links reported by mkdocs build or /folio:docs:check-links after documentation changes"
+description: "Fix broken links reported by mkdocs build or /folio:docs:check after documentation changes"
 category: "cookbook"
 level: "beginner"
 time_estimate: "5 minutes"
@@ -15,7 +15,7 @@ related:
 
 ## Problem
 
-After updating documentation, `mkdocs build` or `/folio:docs:check-links` (moved to folio) reports broken links:
+After updating documentation, `mkdocs build` or `/folio:docs:check` (moved to folio) reports broken links:
 
 ```
 WARNING - Doc file 'guide/my-guide.md' contains a link
@@ -70,10 +70,12 @@ grep -r "deleted-page.md" docs/  # check cross-references
 
 **Issue:** Some links are intentionally broken (test fixtures, brainstorm drafts) but not in `.linkcheck-ignore`.
 
-**Solution:**
+**Solution:** Add a category with a `File:` line to `.linkcheck-ignore` (a bare path is not read):
 
-```bash
-echo "docs/brainstorm/draft-*.md" >> .linkcheck-ignore
+```markdown
+### Brainstorm Drafts
+
+File: `docs/brainstorm/draft-*.md`
 ```
 
 ### 5. Missing Nav Entry
@@ -86,8 +88,8 @@ echo "docs/brainstorm/draft-*.md" >> .linkcheck-ignore
 
 ```bash
 mkdocs build --strict 2>&1 | grep -i "warning"
-/folio:docs:check-links
-python3 tests/test_craft_plugin.py -k "broken_links"
+/folio:docs:check
+python3 -m pytest tests/test_craft_plugin.py -k "broken_links"   # craft repository only
 ```
 
 A clean `--strict` build with zero warnings confirms all links are valid.

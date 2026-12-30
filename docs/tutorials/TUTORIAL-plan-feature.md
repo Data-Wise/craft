@@ -29,8 +29,8 @@ related:
 ```
 
 By default this runs the `prompt-refiner` skill first to sharpen a vague
-description — accept, edit, or use the original before planning proceeds.
-Pass `--no-refine` to skip that step.
+description. You then choose Execute now, Copy for elsewhere, Edit first, or
+Skip before planning proceeds. Pass `--no-refine` to skip that step.
 
 ## Step 2: Read the plan
 
@@ -65,7 +65,7 @@ produces text ready to paste into a new GitHub issue.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Plan feels generic | Description too vague | Let the default `--refine` step sharpen it, or add more context up front |
-| Missing a section you expected | `--include-tests` not passed | Add `--include-tests` for explicit test planning |
+| Missing the test plan or documentation section | `--no-tests` or `--no-docs` was passed | Drop the flag; both sections are on by default |
 
 ## See Also
 

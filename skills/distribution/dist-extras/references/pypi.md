@@ -1,5 +1,8 @@
 
-# /craft:dist:pypi - PyPI Automation Hub
+# PyPI Automation Hub
+
+> There is no slash command for this. Ask for the action by name (for example "pypi validate")
+> and the `dist-extras` skill runs it.
 
 ## Table of Contents
 
@@ -19,22 +22,22 @@ Complete PyPI publishing automation with GitHub Actions workflows.
 
 ## Quick Start
 
-```bash
+```text
 # Validate package before publishing
-/craft:dist:pypi validate
+pypi validate
 
 # Full automated setup (recommended for new projects)
-/craft:dist:pypi setup
+pypi setup
 
 # Generate release workflow
-/craft:dist:pypi workflow
+pypi workflow
 
 # Pre-flight checks
-/craft:dist:pypi check
+pypi check
 
 # Preview any subcommand with --dry-run
-/craft:dist:pypi workflow --dry-run
-/craft:dist:pypi publish --dry-run
+pypi workflow --dry-run
+pypi publish --dry-run
 ```
 
 ## Dry-Run Mode
@@ -43,8 +46,8 @@ Preview PyPI operations without executing them:
 
 ### Workflow Generation Dry-Run
 
-```bash
-/craft:dist:pypi workflow --dry-run
+```text
+pypi workflow --dry-run
 ```
 
 ```
@@ -94,8 +97,8 @@ Preview PyPI operations without executing them:
 
 ### Publish Dry-Run
 
-```bash
-/craft:dist:pypi publish --dry-run
+```text
+pypi publish --dry-run
 ```
 
 ```
@@ -142,8 +145,8 @@ Preview PyPI operations without executing them:
 
 ### Setup Dry-Run
 
-```bash
-/craft:dist:pypi setup --dry-run
+```text
+pypi setup --dry-run
 ```
 
 ```
@@ -188,15 +191,15 @@ Preview PyPI operations without executing them:
 
 **Note**: Dry-run shows the complete setup/build/publish plan without creating files or publishing packages. Use this to understand what will happen before executing CRITICAL publishing operations.
 
-## /craft:dist:pypi publish
+## pypi publish
 
 Build and publish package to PyPI.
 
 ### Usage
 
-```bash
-/craft:dist:pypi publish                    # Publish current version
-/craft:dist:pypi publish --version 1.2.3    # Publish specific version
+```text
+pypi publish                    # Publish current version
+pypi publish --version 1.2.3    # Publish specific version
 ```
 
 ### Requirements
@@ -218,15 +221,15 @@ uv publish --repository testpypi
 uv publish
 ```
 
-## /craft:dist:pypi workflow
+## pypi workflow
 
 Generate GitHub Actions workflow for automated PyPI releases.
 
 ### Usage
 
-```bash
-/craft:dist:pypi workflow                   # Generate workflow
-/craft:dist:pypi workflow --test           # Include TestPyPI step
+```text
+pypi workflow                   # Generate workflow
+pypi workflow --test           # Include TestPyPI step
 ```
 
 ### Output Files
@@ -287,14 +290,14 @@ jobs:
 - **Publishing**: Trusted publishing (no API tokens needed)
 - **Safety**: `skip-existing: true` prevents accidental overwrites
 
-## /craft:dist:pypi validate
+## pypi validate
 
 Validate package structure and metadata before publishing.
 
 ### Usage
 
-```bash
-/craft:dist:pypi validate
+```text
+pypi validate
 ```
 
 ### Checks Performed
@@ -327,14 +330,14 @@ Validate package structure and metadata before publishing.
 ╰─────────────────────────────────────────────────────────────╯
 ```
 
-## /craft:dist:pypi setup
+## pypi setup
 
 Full setup wizard for new PyPI publishing.
 
 ### Usage
 
-```bash
-/craft:dist:pypi setup
+```text
+pypi setup
 ```
 
 ### Steps Performed
@@ -368,14 +371,14 @@ After running setup, configure PyPI:
    - **Workflow**: `pypi-release.yml`
    - **Environment**: `pypi`
 
-## /craft:dist:pypi check
+## pypi check
 
 Pre-flight checks before publishing.
 
 ### Usage
 
-```bash
-/craft:dist:pypi check
+```text
+pypi check
 ```
 
 ### Checks
@@ -409,32 +412,32 @@ Pre-flight checks before publishing.
 
 ## When to Use
 
-### Use `/craft:dist:pypi workflow` When
+### Use `pypi workflow` When
 
 You want to automate PyPI publishing via GitHub Actions. This is the recommended approach for consistent, secure releases.
 
-### Use `/craft:dist:pypi validate` When
+### Use `pypi validate` When
 
 Before any release, to catch issues early. Run this as part of your pre-release checklist.
 
-### Use `/craft:dist:pypi check` When
+### Use `pypi check` When
 
 You're about to create a release and want to ensure everything is in order.
 
-### Use `/craft:dist:pypi setup` When
+### Use `pypi setup` When
 
 Setting up a new project for PyPI publishing for the first time.
 
 ## Related Commands
 
 - `/craft:dist:homebrew` - Homebrew formula automation
-- `/craft:dist:curl-install` - curl installer generation
+- `curl-install` - curl installer generation
 - `/craft:check --for release` - Release readiness check
 - `/craft:code:release` - Create release tags
 
 ## Implementation Notes
 
-### When `/craft:dist:pypi` is Invoked
+### When `pypi` is Invoked
 
 1. **Detect subcommand** from first argument (default: `publish`)
 2. **Read pyproject.toml** for package metadata

@@ -22,7 +22,7 @@
 
 ## Overview
 
-After merging a feature PR, documentation often needs updates across multiple files: version numbers, command counts, navigation entries, help files, and more. The post-merge pipeline automates 90% of this work.
+After merging a feature PR, documentation often needs updates across multiple files: version numbers, command counts, navigation entries, help files, and more. The post-merge pipeline fixes the safe categories for you and asks about the rest.
 
 **The 5-Phase Pipeline:**
 
@@ -49,9 +49,12 @@ git pull origin dev
 /craft:docs:update --post-merge
 ```
 
+!!! note "The live site updates at the next release"
+    The docs site deploys from `main`. On any other branch the command warns you that changes won't reach the live site until the next dev→main release. Preview locally with `mkdocs serve`.
+
 ### What Triggers Auto-Detection
 
-The pipeline scans the merge commit and detects:
+The pipeline scans the merged changes and detects:
 
 - **Version references** — Mentions of old version numbers
 - **Command counts** — "97 commands" when you now have 100
@@ -76,21 +79,18 @@ Post-Merge Documentation Scan:
   Merge: PR #42 "feat: add auth system" → dev
   Changed files: 15
   New commands: 3
-  Commits analyzed: 8
+  Version bump: v2.8.1 → v2.9.0
 
   Detected categories:
-
-  [AUTO]   Version references — 12 files need "v2.8.1" → "v2.9.0"
-  [AUTO]   Command counts — 4 files have outdated "97 commands"
-  [AUTO]   Navigation entries — 2 new pages need mkdocs.yml entries
-  [AUTO]   Broken links — 1 link to renamed file
-
-  [MANUAL] Help files — 3 new commands need documentation
-  [MANUAL] Changelog draft — PR description → CHANGELOG.md
-
-  [SKIP]   GIF regeneration — no changed commands with GIFs
-  [SKIP]   Tutorials — feature already has tutorial
-  [SKIP]   Feature status — not a new feature category
+  [AUTO]   Version references — 12 files
+  [AUTO]   Command counts — 4 files
+  [AUTO]   Navigation entries — 2 new pages
+  [AUTO]   Broken links — 1 link
+  [MANUAL] Help files — 3 new commands
+  [MANUAL] Tutorial updates — 1 tutorial
+  [MANUAL] Changelog draft — from PR description
+  [SKIP]   GIF regeneration — no changes detected
+  [SKIP]   Feature status — no changes detected
 ```
 
 **Key insight:** `[AUTO]` categories will be fixed automatically in Phase 2. `[MANUAL]` categories will prompt you in Phase 3.
@@ -105,37 +105,20 @@ No prompts are shown for safe categories:
 
 ```
 Auto-fixing safe categories...
-
-  Version references:
-    ✓ docs/index.md: v2.8.1 → v2.9.0
-    ✓ CLAUDE.md: v2.8.1 → v2.9.0
-    ✓ mkdocs.yml: v2.8.1 → v2.9.0
-    ... 9 more files
-
-  Command counts:
-    ✓ docs/index.md: 97 → 100 commands
-    ✓ CLAUDE.md: 97 → 100 commands
-    ✓ README.md: 97 → 100 commands
-    ✓ mkdocs.yml site description: 97 → 100
-
-  Navigation entries:
-    ✓ mkdocs.yml: Added docs/commands/auth/login.md
-    ✓ mkdocs.yml: Added docs/commands/auth/logout.md
-
-  Broken links:
-    ✓ docs/guide/workflows.md: old-name.md → new-name.md
-
-  Auto-fixed: 4 categories (19 files changed)
+[1/4] Version references... ✅ updated 12 files (v2.8.1 → v2.9.0)
+[2/4] Command counts... ✅ updated 4 files (97 → 100 commands)
+[3/4] Navigation entries... ✅ added 2 pages to mkdocs.yml
+[4/4] Broken links... ✅ fixed 1 link
 ```
 
 **What's happening behind the scenes:**
 
 | Category | How it works |
 |----------|--------------|
-| **Version references** | Regex find-replace across all markdown files |
+| **Version references** | Regex find-replace across all docs |
 | **Command counts** | Count `commands/**/*.md` files, update all mentions |
-| **Navigation entries** | Parse mkdocs.yml, insert new entries in sorted order |
-| **Broken links** | Track file renames in git, update all references |
+| **Navigation entries** | Parse mkdocs.yml, insert new entries |
+| **Broken links** | Resolve the changed file paths, update the links |
 
 ---
 
@@ -149,76 +132,32 @@ Now you're prompted for categories requiring judgment:
 ? 3 new commands need help documentation. How should I handle them?
   > Generate all (Recommended)
     Generate one at a time
-    Show me the commands first
     Skip for now
 ```
 
 **Recommendation:** Choose "Generate all" for consistency.
 
-If you select "Generate all":
-
-```
-Generating help files...
-  ✓ docs/commands/auth/login.md (185 lines)
-  ✓ docs/commands/auth/logout.md (142 lines)
-  ✓ docs/commands/auth/status.md (167 lines)
-
-Template used: templates/docs/HELP-PAGE-TEMPLATE.md
-Generated: 3 files (494 lines total)
-```
+**"Generate all"** creates a help file for each new command. **"Generate one at a time"** lets you review each file before the next one. The help page template is `templates/docs/HELP-PAGE-TEMPLATE.md`.
 
 ### Step 4.2: Changelog Update
 
-```
-? PR #42 description contains changelog-worthy content. Add to CHANGELOG.md?
-  > Yes - Add to Unreleased section (Recommended)
-    Yes - Add to v2.9.0 section
-    Let me review PR description first
-    Skip
-```
-
-**What happens:**
+The changelog gets its own prompt:
 
 ```
-Updating CHANGELOG.md...
-  ✓ Extracted from PR #42 description
-  ✓ Added to ## [Unreleased] section
-  ✓ Formatted as markdown list
-
-Added:
-  - **Authentication System** - OAuth 2.0 support with PKCE
-    - New commands: /craft:auth:login, /craft:auth:logout, /craft:auth:status
-    - JWT token management with refresh
-    - Session persistence
+? Draft changelog from PR description?
 ```
 
-### Step 4.3: Tutorial Generation
+Accept it, then check the wording and the section before you commit.
 
-If the feature is complex enough:
+### Step 4.3: Tutorials, GIFs, and Feature Status
 
-```
-? "Authentication System" scores 8/10 for tutorial need. Generate tutorial?
-  > Yes - Create step-by-step tutorial (Recommended)
-    No - Feature is self-explanatory
-    Let me see the score breakdown
-```
+Each remaining manual category that was detected also gets one prompt:
 
-If you choose "Yes":
-
-```
-Generating tutorial...
-  Analyzing: commands/auth/*.md
-  Template: templates/docs/TUTORIAL-TEMPLATE.md
-
-  ✓ docs/tutorials/TUTORIAL-auth-setup.md (850 lines)
-    - What you'll learn section
-    - Prerequisites
-    - 6-part progressive tutorial
-    - Troubleshooting
-    - Next steps
-
-Generated: 1 tutorial (850 lines)
-```
+| Category | Prompt |
+|----------|--------|
+| **Tutorials** | "N tutorials reference changed APIs. Update?" |
+| **GIF regeneration** | "N GIFs show changed commands. Regenerate?" |
+| **Feature status** | "Update feature matrix for completed work?" |
 
 ---
 
@@ -227,66 +166,45 @@ Generated: 1 tutorial (850 lines)
 ### Step 5.1: Validation
 
 ```
-Validating changes...
-
-  Markdown lint:
-    ✓ Checked 25 files
-    ✓ Fixed 3 MD032 violations (list spacing)
-    ✓ 0 unfixable issues
-
-  Internal links:
-    ✓ Checked 847 links
-    ✓ All internal links resolve
-    ✓ 2 external links skipped
-
-  Count validation:
-    ✓ Command count matches filesystem (100)
-    ✓ Agent count matches (8)
-    ✓ Skill count matches (21)
-
-Validation: PASS
+Validation:
+[1/3] Markdown lint... ✅ 0 issues
+[2/3] Internal links... ✅ all resolved
+[3/3] Count validation... ✅ matches
 ```
+
+Next, the pipeline runs a staleness check and shows its traffic-light summary:
+
+```bash
+./scripts/docs-staleness-check.sh --non-interactive
+```
+
+Any YELLOW or RED phase is listed in the summary as an item that needs attention.
 
 ### Step 5.2: Final Summary
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│ ✅ POST-MERGE DOCUMENTATION COMPLETE                        │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│ Auto-fixed: 4 categories (19 files)                         │
-│   • Version references (12 files)                           │
-│   • Command counts (4 files)                                │
-│   • Navigation entries (2 additions)                        │
-│   • Broken links (1 fix)                                    │
-│                                                             │
-│ Manual: 2 categories (4 files)                              │
-│   • Help files (3 new)                                      │
-│   • Changelog (1 update)                                    │
-│                                                             │
-│ Skipped: 3 categories                                       │
-│   • GIF regeneration (no changed commands)                  │
-│   • Tutorials (feature has tutorial)                        │
-│   • Feature status (not a feature category)                 │
-│                                                             │
-│ Total: 23 files changed                                     │
-│                                                             │
-├─────────────────────────────────────────────────────────────┤
-│ NEXT STEPS:                                                 │
-│                                                             │
-│ 1. Review changes:                                          │
-│    git diff                                                 │
-│                                                             │
-│ 2. Test docs build:                                         │
-│    mkdocs build                                             │
-│                                                             │
-│ 3. Commit:                                                  │
-│    git commit -m "docs: post-merge updates for PR #42"      │
-│                                                             │
-│ 4. Deploy (optional):                                       │
-│    /craft:site:deploy                                       │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
+Post-Merge Documentation Update Complete:
+
+Auto-fixed: 4 categories (19 files changed)
+Manual: 3 categories (3 files created)
+Skipped: 2 categories (no changes needed)
+Validation: ✅ all checks passed
+
+Next: Review changes and commit
+```
+
+Then, in your terminal:
+
+```bash
+# 1. Review changes
+git diff
+
+# 2. Test the docs build
+mkdocs build
+
+# 3. Commit
+git add <changed-files>
+git commit -m "docs: post-merge updates for PR #42"
 ```
 
 ---
@@ -301,28 +219,7 @@ Want to see what would change without actually changing it?
 /craft:docs:update --post-merge --dry-run
 ```
 
-**Output:**
-
-```
-[DRY RUN] Post-Merge Documentation Scan:
-
-  Would auto-fix:
-    • 12 version references
-    • 4 command count mentions
-    • 2 navigation entries
-    • 1 broken link
-
-  Would prompt for:
-    • 3 help files
-    • 1 changelog update
-
-  Would skip:
-    • GIF regeneration
-    • Tutorials
-    • Feature status
-
-No files were modified. Re-run without --dry-run to apply.
-```
+This shows the detection report and what each phase would change. No files are modified. Run it again without `--dry-run` to apply.
 
 ---
 
@@ -335,11 +232,11 @@ No files were modified. Re-run without --dry-run to apply.
 **Solution:**
 
 ```bash
-# Force detection with explicit file scanning
-/craft:docs:update --post-merge --force
+# Run the full cycle regardless of detection
+/craft:docs:update --force
 
-# Or manually specify categories
-/craft:docs:update --category=version_refs --category=command_counts
+# Or update one category at a time
+/craft:docs:update --category=version_refs
 ```
 
 ### Issue: "Auto-fix failed for version references"
@@ -353,7 +250,7 @@ No files were modified. Re-run without --dry-run to apply.
 git diff
 
 # Manually fix any missed occurrences, then re-run
-/craft:docs:update --post-merge --category=version_refs
+/craft:docs:update --category=version_refs
 ```
 
 ### Issue: "Help file generation created duplicates"
@@ -382,8 +279,8 @@ These are always safe to auto-fix without prompts:
 |----------|-------------|------|
 | **Version references** | v2.8.1 → v2.9.0 across all docs | None — simple string replace |
 | **Command counts** | "97 commands" → "100 commands" | None — calculated from filesystem |
-| **Navigation entries** | Add new pages to mkdocs.yml | None — alphabetically inserted |
-| **Broken links** | Fix renamed file references | None — tracked via git |
+| **Navigation entries** | Add new pages to mkdocs.yml | Low — check the position in the nav |
+| **Broken links** | Fix renamed file references | Low — check the new targets |
 
 ### Manual Categories (Require Prompts)
 
@@ -403,7 +300,7 @@ These need human judgment:
 
 You've learned:
 
-- When to run `--post-merge` (after merging a PR to dev)
+- When to run `--post-merge` (after merging a PR to dev or main)
 - What the 5-phase pipeline does (detect, auto-fix, prompt, validate, summarize)
 - Which categories are safe for auto-fix (version, counts, nav, links)
 - How to handle manual categories (help, changelog, tutorials)

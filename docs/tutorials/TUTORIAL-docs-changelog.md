@@ -26,7 +26,7 @@ Commits since v2.40.0: 12
 Drafted entry for ## [2.41.0] — 2026-06-19:
 
 ### Added
-- `/craft:quota` — pre-flight token quota gate with SAFE/TIGHT/DEFER advisory
+- `/craft:ci:watch` — watch a CI run until it finishes
 - `--engine=workflow|fanout` flag on `/craft:orch`
 
 ### Changed
@@ -36,7 +36,7 @@ Drafted entry for ## [2.41.0] — 2026-06-19:
 - BSD sed no-op on CI (bump-version.sh portability)
 - validate-counts.sh SKILL breakdown over-count
 
-Write to CHANGELOG.md? [y/N/preview]
+Include in CHANGELOG.md? (y/n/edit)
 ```
 
 ---
@@ -55,7 +55,7 @@ Shows the drafted entry without touching `CHANGELOG.md`.
 
 ```
 /craft:docs:changelog --since v2.40.0
-/craft:docs:changelog --since 2026-06-01
+/craft:docs:changelog --since <commit-sha>
 ```
 
 Defaults to the most recent version tag if `--since` is omitted.
@@ -80,8 +80,11 @@ The command maps conventional commit types automatically:
 - `feat:` → Added
 - `fix:` → Fixed
 - `refactor:` → Changed
-- `docs:` → omitted (documentation-only changes)
-- `chore:` → omitted unless version bump
+- `docs:` → Documentation
+- `perf:` → Performance
+- `test:` → Tests
+- `chore:` → Maintenance
+- `BREAKING:` → Breaking Changes
 
 ---
 

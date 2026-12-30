@@ -130,13 +130,6 @@ Analyze codebase architecture patterns, dependencies, and structure.
 ╰─────────────────────────────────────────────────────╯
 ```
 
-## Options
-
-- `--depth <N>` - Analysis depth (1=shallow, 3=deep)
-- `--focus <area>` - Focus on specific area
-- `--report` - Generate detailed report
-- `--json` - Output as JSON
-
 ## Integration
 
 Works with:

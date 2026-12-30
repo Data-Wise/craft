@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/craft:grill [target] [--bound N] [--no-capture]
+/craft:grill [target] [--bound N] [--no-capture] [--yes] [--no-refine] [--no-tests] [--no-docs]
 ```
 
 **Quick examples:**
@@ -42,6 +42,10 @@ dependencies *before* you implement.
 | `target` | Spec/plan path, a quoted topic, or empty to detect from context |
 | `--bound N` | Limit interrogation to N decision branches (used by `/craft:orch` Step 0.5) |
 | `--no-capture` | Skip writing a `GRILL-*` file; return decisions inline (embedded callers) |
+| `--yes`, `--non-interactive` | Accept every Recommended answer without prompting |
+| `--refine` / `--no-refine` | Prompt refinement; on by default for a quoted or bare topic, skipped for a spec/plan path |
+| `--no-tests` | Skip the automatic test-plan section |
+| `--no-docs` | Skip the automatic Documentation section |
 
 ## When to use grill vs brainstorm
 

@@ -1,4 +1,4 @@
-# Tutorial: code:ci-local — Run CI Checks Locally
+# Tutorial: ci:local — Run CI Checks Locally
 
 By the end of this tutorial you will have:
 
@@ -13,30 +13,32 @@ By the end of this tutorial you will have:
 ## Step 1: Run a Full CI Mirror Locally
 
 ```
-/craft:code:ci-local
+/craft:ci:local
 ```
 
-Runs lint, tests, coverage, and security in sequence — the same pipeline CI uses:
+Detects your CI configuration and runs the equivalent checks in sequence, stopping at the first failure:
 
-```
-CI Local — my-project
-──────────────────────
-[1/4] Lint (ESLint)...       ✅ 0 issues
-[2/4] Tests (Jest)...        ✅ 142 passed (0 failed)
-[3/4] Coverage...            ✅ 87% (threshold: 80%)
-[4/4] Security (npm audit).. ✅ 0 vulnerabilities
+```text
+Running local CI checks...
 
-All checks passed. Safe to push.
+[1/6] Lint           ✓ Pass (0 issues)
+[2/6] Type check     ✓ Pass (0 errors)
+[3/6] Tests          ✓ Pass (42/42)
+[4/6] Coverage       ✓ Pass (87% > 80%)
+[5/6] Security       ✓ Pass (0 critical)
+[6/6] Docs           ✓ Pass (0 errors)
+
+All checks passed! Safe to push.
 ```
 
 ---
 
-## Step 2: Quick Mode (Lint + Tests Only)
+## Step 2: Quick Mode (Skip Slow Checks)
 
-For a fast pre-push check without coverage:
+For a faster pre-push check without coverage and security (lint, types, tests and docs still run):
 
 ```
-/craft:code:ci-local --quick
+/craft:ci:local --quick
 ```
 
 ---
@@ -44,27 +46,29 @@ For a fast pre-push check without coverage:
 ## Step 3: Run Only Specific Checks
 
 ```
-/craft:code:ci-local --only lint
-/craft:code:ci-local --only tests
-/craft:code:ci-local --only security
+/craft:ci:local --only lint
+/craft:ci:local --only test
+/craft:ci:local --only security
 ```
+
+Accepted values: `lint`, `test`, `coverage`, `security`, `types`, `docs`.
 
 ---
 
 ## Step 4: Auto-Fix Lint Issues
 
 ```
-/craft:code:ci-local --fix
+/craft:ci:local --fix
 ```
 
-Runs linters with `--fix` mode enabled. Restages auto-fixed files.
+Adds `--fix` to the lint command. Review and stage the changes yourself.
 
 ---
 
 ## Step 5: Verbose Output
 
 ```
-/craft:code:ci-local --verbose
+/craft:ci:local --verbose
 ```
 
 Shows full output from each tool, not just summaries. Useful when a check fails and you need the detailed error.
@@ -74,7 +78,7 @@ Shows full output from each tool, not just summaries. Useful when a check fails 
 ## Step 6: Dry Run (Preview Only)
 
 ```
-/craft:code:ci-local --dry-run
+/craft:ci:local --dry-run
 ```
 
 Shows which commands would run without executing them.

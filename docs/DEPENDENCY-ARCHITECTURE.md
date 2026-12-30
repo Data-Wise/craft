@@ -1,6 +1,12 @@
-# Architecture - Dependency Management System
+# Demo Dependency Scripts: Architecture
 
-Visual architecture diagrams and system design documentation.
+Diagrams of the scripts that check, install, and repair demo recording tools.
+
+The scripts read tool requirements from the `dependencies` frontmatter of a demo
+command file. Set `CRAFT_DEMO_SPEC=/absolute/path/to/spec-with-dependencies.md`
+to a file you trust before you run them. Folio 1.0.0's demo command has no
+`dependencies` mapping, so it does not work here. See
+[Dependency Management](DEPENDENCY-MANAGEMENT.md).
 
 ---
 
@@ -142,8 +148,6 @@ flowchart TD
     BREW[brew install]
     CARGO[cargo install]
     BINARY[Binary Download]
-    APT[apt install]
-    YUM[yum install]
 
     VERIFY{Verify<br/>Install?}
     SUCCESS[Installation Success]
@@ -156,14 +160,10 @@ flowchart TD
     STRATEGY --> BREW
     STRATEGY -.fallback.-> CARGO
     CARGO -.fallback.-> BINARY
-    BINARY -.fallback.-> APT
-    APT -.fallback.-> YUM
 
     BREW --> VERIFY
     CARGO --> VERIFY
     BINARY --> VERIFY
-    APT --> VERIFY
-    YUM --> VERIFY
 
     VERIFY -->|Success| SUCCESS
     VERIFY -->|Fail| FAIL
@@ -323,8 +323,8 @@ sequenceDiagram
     DM-->>CLI: {"status": "issues"}
 
     CLI->>DI: install_tool("agg")
-    DI->>CP: prompt_consent("agg", "cargo install agg")
-    CP->>User: "Install agg via cargo? (y/n)"
+    DI->>CP: prompt_user_consent("agg", purpose, strategies)
+    CP->>User: "Install agg now? [Y/n/s]"
     User-->>CP: y
 
     DI->>PKG: cargo install agg
@@ -507,48 +507,25 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    START{Platform?}
-    PKG_MGR{Package<br/>Manager?}
-
-    MACOS[macOS]
-    LINUX[Linux]
+    START[Strategies listed for the tool]
 
     HAS_BREW{Homebrew<br/>Available?}
     HAS_CARGO{Cargo<br/>Available?}
-    HAS_APT{APT<br/>Available?}
-    HAS_YUM{YUM<br/>Available?}
 
     USE_BREW["Use: brew install"]
     USE_CARGO["Use: cargo install"]
     USE_BINARY["Use: Binary download"]
-    USE_APT["Use: apt install"]
-    USE_YUM["Use: yum install"]
 
-    START --> MACOS
-    START --> LINUX
-
-    MACOS --> HAS_BREW
+    START --> HAS_BREW
     HAS_BREW -->|Yes| USE_BREW
     HAS_BREW -->|No| HAS_CARGO
 
     HAS_CARGO -->|Yes| USE_CARGO
     HAS_CARGO -->|No| USE_BINARY
 
-    LINUX --> PKG_MGR
-    PKG_MGR --> HAS_APT
-    PKG_MGR --> HAS_YUM
-
-    HAS_APT -->|Yes| USE_APT
-    HAS_APT -->|No| HAS_CARGO
-
-    HAS_YUM -->|Yes| USE_YUM
-    HAS_YUM -->|No| HAS_CARGO
-
     style USE_BREW fill:#4CAF50
     style USE_CARGO fill:#4CAF50
     style USE_BINARY fill:#4CAF50
-    style USE_APT fill:#4CAF50
-    style USE_YUM fill:#4CAF50
 ```
 
 ### Batch Conversion Decision
@@ -723,16 +700,13 @@ flowchart TD
     style MISS fill:#FFC107
 ```
 
-### Parallel Processing
+### Batch Processing
 
 ```mermaid
 flowchart TB
     subgraph "Batch Conversion"
         QUEUE[Conversion Queue]
-        T1["Thread 1: file1.cast"]
-        T2["Thread 2: file2.cast"]
-        T3["Thread 3: file3.cast"]
-        TN["Thread N: fileN.cast"]
+        FILE["Next .cast file"]
     end
 
     subgraph "Progress Tracking"
@@ -741,15 +715,9 @@ flowchart TB
         ETA[ETA Calculation]
     end
 
-    QUEUE --> T1
-    QUEUE --> T2
-    QUEUE --> T3
-    QUEUE --> TN
-
-    T1 --> COUNTER
-    T2 --> COUNTER
-    T3 --> COUNTER
-    TN --> COUNTER
+    QUEUE --> FILE
+    FILE --> COUNTER
+    COUNTER --> QUEUE
 
     COUNTER --> PROGRESS
     PROGRESS --> ETA
@@ -761,5 +729,5 @@ flowchart TB
 ---
 
 **Last Updated**: 2026-02-19
-**Version**: 4.8.2
+**Version**: 4.9.0
 **Status**: Production Ready

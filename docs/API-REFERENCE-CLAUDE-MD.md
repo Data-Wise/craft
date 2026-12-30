@@ -14,6 +14,7 @@
 4. [Template Populator](#template-populator)
 5. [Section Editor](#section-editor)
 6. [Updaters](#updaters)
+7. [Optimizer and Sync](#optimizer-and-sync)
 
 ---
 
@@ -21,7 +22,6 @@
 
 **Module:** `utils/claude_md_detector.py`
 **Purpose:** Detect project type and extract metadata
-**Lines:** 483
 
 ### Class: CLAUDEMDDetector
 
@@ -77,14 +77,14 @@ if info:
 ##### get_version_from_source()
 
 ```python
-def get_version_from_source(self, source: str) -> Optional[str]:
+def get_version_from_source(self, source: str) -> str:
     """Extract version from source file.
 
     Args:
         source: Source type (plugin.json, package.json, etc.)
 
     Returns:
-        Version string or None if not found
+        Version string, or "0.0.0" if not found
     """
 ```
 
@@ -99,7 +99,7 @@ def get_version_from_source(self, source: str) -> Optional[str]:
 
 ```python
 version = detector.get_version_from_source("plugin.json")
-# Returns: "2.10.0"
+# Returns a version string such as "2.10.0"
 ```
 
 ---
@@ -149,7 +149,6 @@ ProjectInfo(
 
 **Module:** `utils/claude_md_auditor.py`
 **Purpose:** Validate CLAUDE.md files
-**Lines:** 599
 
 ### Class: CLAUDEMDAuditor
 
@@ -253,12 +252,32 @@ def check_required_sections(self) -> List[Issue]:
     """Verify expected sections are present."""
 ```
 
-**Required Sections:**
+**Required Sections by Project Type:**
 
-- Project header
-- Quick Commands
-- Git Workflow (for plugins)
-- Installation (if applicable)
+| Project type | Sections |
+|--------------|----------|
+| `craft-plugin` | Quick Commands, Project Structure, Testing |
+| `teaching-site` | Overview, Workflow |
+| `r-package` | Quick Reference, Development, Testing |
+| `mcp-server` | Tools, Resources |
+| Generic and others | Quick Reference |
+
+##### check_status_sync()
+
+```python
+def check_status_sync(self) -> List[Issue]:
+```
+
+Compares the progress figure in CLAUDE.md with the project's `.STATUS` file. **Returns:** a list of
+`status_sync` issues.
+
+##### generate_report()
+
+```python
+def generate_report(self, issues: List[Issue]) -> str:
+```
+
+Formats issues as a readable report.
 
 ---
 
@@ -273,9 +292,9 @@ class Issue:
     severity: Severity          # ERROR, WARNING, or INFO
     category: str               # Issue category
     message: str                # Description
-    line_number: Optional[int]  # Line number (if applicable)
-    fixable: bool               # Can be auto-fixed
-    fix_method: Optional[str]   # Fix method name
+    line_number: Optional[int] = None  # Line number (if applicable)
+    fixable: bool = False       # Can be auto-fixed
+    fix_method: Optional[str] = None  # Fix method name
 ```
 
 **Example:**
@@ -307,100 +326,81 @@ class Severity(Enum):
 
 **Module:** `utils/claude_md_fixer.py`
 **Purpose:** Auto-fix CLAUDE.md issues
-**Lines:** 442
 
 ### Class: CLAUDEMDFixer
 
 #### Constructor
 
 ```python
-CLAUDEMDFixer(claude_md_path: Path, issues: List[Issue])
+CLAUDEMDFixer(claude_md_path: Path)
 ```
 
-**Parameters:**
-
-- `claude_md_path` (Path): Path to CLAUDE.md
-- `issues` (List[Issue]): Issues to fix from auditor
-
-**Example:**
-
-```python
-from utils.claude_md_fixer import CLAUDEMDFixer
-
-auditor = CLAUDEMDAuditor(Path("CLAUDE.md"))
-issues = auditor.audit()
-
-fixer = CLAUDEMDFixer(Path("CLAUDE.md"), issues)
-```
+The fixer runs its own audit, so you do not pass issues to it.
 
 #### Methods
 
 ##### fix_all()
 
 ```python
-def fix_all(self, dry_run: bool = False) -> Dict[str, Any]:
-    """Fix all fixable issues.
-
-    Args:
-        dry_run: Preview without applying changes
-
-    Returns:
-        Dict with fix results
-    """
+def fix_all(
+    self,
+    scope: str = "errors",
+    dry_run: bool = False,
+    interactive: bool = False
+) -> List[FixResult]:
 ```
 
-**Returns:**
+**Parameters:**
 
-```python
-{
-    'fixed_count': 5,
-    'skipped_count': 2,
-    'errors': [],
-    'changes': [
-        {'type': 'update_version', 'before': 'v2.9.0', 'after': 'v2.10.0'},
-        {'type': 'remove_link', 'link': 'missing.md', 'line': 45}
-    ]
-}
-```
+- `scope` (str): `"errors"`, `"warnings"` (errors and warnings), or `"all"`
+- `dry_run` (bool): Preview without writing the file
+- `interactive` (bool): Prompt before each fix
+
+**Returns:** `List[FixResult]`, empty when nothing is fixable
 
 **Example:**
 
 ```python
+from pathlib import Path
+from utils.claude_md_fixer import CLAUDEMDFixer
+
+fixer = CLAUDEMDFixer(Path("CLAUDE.md"))
+
 # Dry run - preview
-results = fixer.fix_all(dry_run=True)
-print(f"Would fix {results['fixed_count']} issues")
+results = fixer.fix_all(scope="all", dry_run=True)
+print(fixer.generate_report(results))
 
 # Apply fixes
-results = fixer.fix_all(dry_run=False)
-print(f"Fixed {results['fixed_count']} issues")
+results = fixer.fix_all(scope="all")
 ```
 
-##### update_version()
+##### Individual fixes
+
+Each method takes `(issue, dry_run=False)` and returns a `FixResult`. They change the content in
+memory only; `fix_all()` writes the file.
+
+| Method | Fixes |
+|--------|-------|
+| `fix_version_mismatch()` | Syncs the version with the source file |
+| `fix_stale_command()` | Removes lines that mention the deleted command |
+| `fix_broken_link()` | Comments out the line with the broken link |
+| `fix_status_sync()` | Updates the progress figure from `.STATUS` |
+
+##### generate_report()
 
 ```python
-def update_version(self, issue: Issue) -> bool:
-    """Update version in CLAUDE.md to match source."""
+def generate_report(self, results: List[FixResult]) -> str:
 ```
 
-##### remove_stale_command()
+#### FixResult
 
 ```python
-def remove_stale_command(self, issue: Issue) -> bool:
-    """Remove command that no longer exists."""
-```
-
-##### fix_broken_link()
-
-```python
-def fix_broken_link(self, issue: Issue) -> bool:
-    """Remove or update broken link."""
-```
-
-##### add_missing_section()
-
-```python
-def add_missing_section(self, issue: Issue) -> bool:
-    """Add required section to CLAUDE.md."""
+@dataclass
+class FixResult:
+    success: bool
+    issue: Issue
+    description: str
+    lines_changed: int = 0
 ```
 
 ---
@@ -408,91 +408,56 @@ def add_missing_section(self, issue: Issue) -> bool:
 ## Template Populator
 
 **Module:** `utils/claude_md_template_populator.py`
-**Purpose:** Generate CLAUDE.md from templates
-**Lines:** 485
+**Purpose:** Fill CLAUDE.md templates with project data
 
-### Class: CLAUDEMDTemplatePopulator
+### Class: TemplatePopulator
 
 #### Constructor
 
 ```python
-CLAUDEMDTemplatePopulator(
-    template_path: Path,
-    project_info: ProjectInfo
-)
+TemplatePopulator(project_path: Path, project_type: str)
 ```
 
 **Parameters:**
 
-- `template_path` (Path): Path to template file
-- `project_info` (ProjectInfo): Detected project information
-
-**Example:**
-
-```python
-from utils.claude_md_template_populator import CLAUDEMDTemplatePopulator
-
-detector = CLAUDEMDDetector()
-info = detector.detect()
-
-populator = CLAUDEMDTemplatePopulator(
-    Path("templates/claude-md/plugin-template.md"),
-    info
-)
-```
+- `project_path` (Path): Project directory
+- `project_type` (str): `"craft-plugin"` (or `"plugin"`), `"teaching-site"` (or `"teaching"`), or `"r-package"`.
+  Any other value uses the generic variables.
 
 #### Methods
 
-##### populate()
+##### populate_all()
 
 ```python
-def populate(self) -> str:
-    """Generate CLAUDE.md content from template.
-
-    Returns:
-        Populated CLAUDE.md content
-    """
+def populate_all(self) -> Dict[str, Any]:
 ```
 
-**Template Variables:**
+**Returns:** the template variables for the project type. For a plugin these include `plugin_name`,
+`version`, `tagline`, `command_count`, `skill_count`, `agent_count`, and `test_count`.
 
-- `{project_name}` - Project name
-- `{version}` - Current version
-- `{command_count}` - Number of commands
-- `{skill_count}` - Number of skills
-- `{agent_count}` - Number of agents
-- `{test_count}` - Number of tests
-- `{doc_coverage}` - Documentation percentage
-- `{commands_list}` - Markdown list of commands
-- `{quick_commands_table}` - Command reference table
-- `{git_workflow_diagram}` - Mermaid diagram
-- ... +8 more variables
+### Module Functions
+
+```python
+populate_template(template_content: str, variables: Dict[str, Any]) -> str
+get_unpopulated_variables(content: str) -> List[str]
+```
+
+- `populate_template()` fills the variables into the template text
+- `get_unpopulated_variables()` lists the variables still left in the text
 
 **Example:**
 
 ```python
-content = populator.populate()
+from pathlib import Path
+from utils.claude_md_template_populator import (
+    TemplatePopulator, populate_template, get_unpopulated_variables
+)
 
-# Write to file
-output_path = Path("CLAUDE.md")
-output_path.write_text(content)
-```
+variables = TemplatePopulator(Path.cwd(), "craft-plugin").populate_all()
+template = Path("templates/claude-md/plugin-template.md").read_text()
+content = populate_template(template, variables)
 
-##### get_available_variables()
-
-```python
-def get_available_variables(self) -> List[str]:
-    """Get list of available template variables."""
-```
-
-**Returns:** List of variable names
-
-**Example:**
-
-```python
-variables = populator.get_available_variables()
-print("Available variables:", ", ".join(variables))
-# Output: Available variables: project_name, version, command_count, ...
+print(get_unpopulated_variables(content))
 ```
 
 ---
@@ -500,96 +465,41 @@ print("Available variables:", ", ".join(variables))
 ## Section Editor
 
 **Module:** `utils/claude_md_section_editor.py`
-**Purpose:** Interactive section editing
-**Lines:** 299
+**Purpose:** Read and edit individual CLAUDE.md sections
 
-### Class: CLAUDEMDSectionEditor
-
-#### Constructor
+### Class: SectionParser
 
 ```python
-CLAUDEMDSectionEditor(claude_md_path: Path)
+SectionParser(claude_md_path: Path)
 ```
 
-**Parameters:**
+**Methods:**
 
-- `claude_md_path` (Path): Path to CLAUDE.md
+- `parse_sections() -> List[Section]` - All sections in the file
+- `get_section(name) -> Optional[Section]` - Exact name, ignoring case
+- `find_section_fuzzy(name)` - Exact name first, then partial match
 
-**Example:**
+`Section` has the fields `name`, `start_line`, `end_line`, `content`, and `level`.
+
+### Class: SectionEditor
 
 ```python
-from utils.claude_md_section_editor import CLAUDEMDSectionEditor
-
-editor = CLAUDEMDSectionEditor(Path("CLAUDE.md"))
+SectionEditor(claude_md_path: Path)
 ```
 
-#### Methods
+**Methods:**
 
-##### list_sections()
+- `preview_change(section_name, new_content) -> Tuple[str, str]` - Before and after text
+- `replace_section(section_name, new_content) -> bool` - Replace a section
+- `delete_section(section_name) -> bool` - Delete a section
+- `backup() -> Path` - Save a copy as `.CLAUDE.md.bak`
+- `restore_backup() -> bool` - Restore that copy
 
-```python
-def list_sections(self) -> List[str]:
-    """List available sections in CLAUDE.md."""
-```
+### Module Functions
 
-**Returns:** List of section names
-
-**Example:**
-
-```python
-sections = editor.list_sections()
-for section in sections:
-    print(f"- {section}")
-
-# Output:
-# - Quick Commands
-# - Git Workflow
-# - Execution Modes
-# - Recent Major Features
-```
-
-##### edit_section()
-
-```python
-def edit_section(
-    self,
-    section_name: str,
-    new_content: str,
-    preview: bool = False
-) -> bool:
-    """Edit specific section.
-
-    Args:
-        section_name: Name of section to edit
-        new_content: New section content
-        preview: Preview without applying
-
-    Returns:
-        True if successful
-    """
-```
-
-**Example:**
-
-```python
-new_content = """
-## Quick Commands
-
-| Task | Command |
-|------|---------|
-| Test | /craft:test |
-| Lint | /craft:code:lint |
-"""
-
-success = editor.edit_section(
-    "Quick Commands",
-    new_content,
-    preview=False
-)
-
-if success:
-    print("Section updated successfully")
-```
+- `format_section_list(sections)` - Format sections for display
+- `get_section_diff(before, after)` - Diff two versions of a section
+- `calculate_change_stats(before, after) -> dict` - Count the changes
 
 ---
 
@@ -599,7 +509,6 @@ if success:
 
 **Module:** `utils/claude_md_updater_simple.py`
 **Purpose:** Simple metric-based updates
-**Lines:** 371
 
 #### Class: SimpleCLAUDEMDUpdater
 
@@ -610,19 +519,19 @@ SimpleCLAUDEMDUpdater(
 )
 ```
 
-**Purpose:** Update simple metrics (version, counts, percentages)
-
 **Methods:**
 
-- `detect_changes()` - Find metric changes
-- `apply_changes()` - Apply updates
-- `generate_preview()` - Show preview
+- `detect_changes() -> List[MetricChange]` - Find metric changes
+- `apply_changes(changes, dry_run=False) -> str` - Apply updates
+- `generate_preview(changes)` - Show a preview
+- `generate_summary(changes)` - Summarize the changes
+
+The module function `update_claude_md(dry_run=False)` runs all steps.
 
 ### Full Updater
 
 **Module:** `utils/claude_md_updater.py`
 **Purpose:** Comprehensive updates
-**Lines:** 534
 
 #### Class: CLAUDEMDUpdater
 
@@ -633,15 +542,45 @@ CLAUDEMDUpdater(
 )
 ```
 
-**Purpose:** Full CLAUDE.md synchronization
-
 **Methods:**
 
-- `update_version()` - Sync version
-- `update_commands()` - Add/remove commands
-- `update_test_counts()` - Update test metrics
-- `update_documentation()` - Sync doc status
-- `update_all()` - Full update
+- `detect_changes() -> UpdatePlan` - Build a plan of changes
+- `apply_changes(plan, dry_run=False) -> str` - Apply the plan
+- `generate_preview(plan) -> str` - Show a preview
+- `generate_summary(plan, applied=True) -> str` - Summarize the plan
+
+**Module function:**
+
+```python
+update_claude_md(
+    project_path=None, dry_run=False, interactive=False, section="all"
+) -> Tuple[UpdatePlan, str]
+```
+
+---
+
+## Optimizer and Sync
+
+### Optimizer
+
+**Module:** `utils/claude_md_optimizer.py`
+**Purpose:** Keep CLAUDE.md within a line budget (default 150)
+
+`CLAUDEMDOptimizer(claude_md_path, budget=None)` provides `analyze()`, `detect_bloat()`,
+`optimize(dry_run=False)`, `get_section_breakdown()`, and `generate_report(result)`.
+
+### Sync
+
+**Module:** `utils/claude_md_sync.py`
+**Purpose:** Run detect, update, audit, and fix as one pipeline
+
+```python
+sync_claude_md(
+    path=None, fix=False, optimize=False, dry_run=False, section="all"
+) -> Tuple[SyncResult, str]
+```
+
+The class behind it is `CLAUDEMDSync(claude_md_path, budget=None)`.
 
 ---
 
@@ -656,12 +595,11 @@ from utils.claude_md_auditor import CLAUDEMDAuditor
 from utils.claude_md_fixer import CLAUDEMDFixer
 
 # 1. Detect project
-detector = CLAUDEMDDetector(Path.cwd())
-info = detector.detect()
+info = CLAUDEMDDetector(Path.cwd()).detect()
 
 if not info:
     print("Could not detect project type")
-    exit(1)
+    raise SystemExit(1)
 
 print(f"Detected: {info.type} project")
 print(f"Version: {info.version}")
@@ -669,118 +607,43 @@ print(f"Version: {info.version}")
 # 2. Audit CLAUDE.md
 auditor = CLAUDEMDAuditor(Path("CLAUDE.md"))
 issues = auditor.audit()
-
 print(f"Found {len(issues)} issues")
 
 # 3. Fix issues
-fixable = [i for i in issues if i.fixable]
-print(f"{len(fixable)} issues can be auto-fixed")
-
-if fixable:
-    fixer = CLAUDEMDFixer(Path("CLAUDE.md"), fixable)
-    results = fixer.fix_all(dry_run=False)
-    print(f"Fixed {results['fixed_count']} issues")
+fixer = CLAUDEMDFixer(Path("CLAUDE.md"))
+results = fixer.fix_all(scope="all")
+print(f"Fixed {sum(r.success for r in results)} issues")
 ```
 
-### Example 2: Scaffold New CLAUDE.md
+### Example 2: Edit One Section
 
 ```python
 from pathlib import Path
-from utils.claude_md_detector import CLAUDEMDDetector
-from utils.claude_md_template_populator import CLAUDEMDTemplatePopulator
+from utils.claude_md_section_editor import SectionEditor, SectionParser
 
-# Detect project
-detector = CLAUDEMDDetector()
-info = detector.detect()
+path = Path("CLAUDE.md")
+for section in SectionParser(path).parse_sections():
+    print(section.name)
 
-# Choose template based on project type
-template_map = {
-    "craft-plugin": "templates/claude-md/plugin-template.md",
-    "teaching-site": "templates/claude-md/teaching-template.md",
-    "r-package": "templates/claude-md/r-package-template.md"
-}
+editor = SectionEditor(path)
+new_content = "## Quick Commands\n\nNew text here.\n"
+before, after = editor.preview_change("Quick Commands", new_content)
 
-template_path = Path(template_map.get(info.type, "plugin-template.md"))
-
-# Populate template
-populator = CLAUDEMDTemplatePopulator(template_path, info)
-content = populator.populate()
-
-# Write CLAUDE.md
-output_path = Path("CLAUDE.md")
-output_path.write_text(content)
-
-print(f"Created CLAUDE.md from {template_path.name}")
-```
-
-### Example 3: Interactive Section Edit
-
-```python
-from pathlib import Path
-from utils.claude_md_section_editor import CLAUDEMDSectionEditor
-
-editor = CLAUDEMDSectionEditor(Path("CLAUDE.md"))
-
-# List sections
-sections = editor.list_sections()
-print("Available sections:")
-for i, section in enumerate(sections, 1):
-    print(f"{i}. {section}")
-
-# Edit section
-section_name = input("Which section to edit? ")
-new_content = input("New content: ")
-
-success = editor.edit_section(section_name, new_content, preview=True)
-
-if success:
-    confirm = input("Apply changes? (y/n): ")
-    if confirm.lower() == 'y':
-        editor.edit_section(section_name, new_content, preview=False)
+editor.backup()
+editor.replace_section("Quick Commands", new_content)
 ```
 
 ---
 
 ## Error Handling
 
-### Common Exceptions
+The modules define no exception classes of their own.
 
-```python
-class CLAUDEMDError(Exception):
-    """Base exception for claude-md utilities"""
-    pass
-
-class ProjectDetectionError(CLAUDEMDError):
-    """Raised when project type cannot be detected"""
-    pass
-
-class ValidationError(CLAUDEMDError):
-    """Raised when CLAUDE.md validation fails"""
-    pass
-
-class FixError(CLAUDEMDError):
-    """Raised when auto-fix operation fails"""
-    pass
-```
-
-### Error Handling Example
-
-```python
-from utils.claude_md_detector import CLAUDEMDDetector, ProjectDetectionError
-
-try:
-    detector = CLAUDEMDDetector()
-    info = detector.detect()
-
-    if not info:
-        raise ProjectDetectionError("No project markers found")
-
-except ProjectDetectionError as e:
-    print(f"Detection failed: {e}")
-    print("Try creating: .claude-plugin/plugin.json or DESCRIPTION")
-except Exception as e:
-    print(f"Unexpected error: {e}")
-```
+- `detect()` returns `None` when it finds no project type
+- The auditor treats a missing CLAUDE.md as empty; the section editor raises `FileNotFoundError`
+- `resolve_claude_md_path()` in `utils/claude_md_common.py` raises `FileNotFoundError` when it finds
+  no CLAUDE.md
+- Fix failures come back as `FixResult` objects with `success=False`
 
 ---
 
@@ -799,34 +662,9 @@ except Exception as e:
 2. **Use dry-run for preview:**
 
    ```python
-   # Fast preview without file I/O
+   # Preview without writing the file
    results = fixer.fix_all(dry_run=True)
    ```
-
-3. **Section-specific updates:**
-
-   ```python
-   # Update only what changed
-   updater.update_version()  # Fast
-   # Instead of:
-   updater.update_all()      # Slower
-   ```
-
-### Memory Usage
-
-- Peak: ~15 MB for large projects
-- File operations: Stream-based (constant memory)
-- Thread-safe: No shared mutable state
-
----
-
-## Version Compatibility
-
-| Craft Version | API Version | Changes |
-|---------------|-------------|---------|
-| **2.10.0-dev** | 1.0 | Initial release |
-| **2.10.1** | 1.1 | (planned) Remote templates |
-| **2.11.0** | 2.0 | (planned) Multi-file support |
 
 ---
 

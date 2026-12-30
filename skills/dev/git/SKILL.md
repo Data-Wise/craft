@@ -5,7 +5,7 @@ description: This skill should be used when the user asks to "init a repo", "set
 
 # Git Workflow
 
-End-to-end git lifecycle for craft users: initialize a repo, manage branches and worktrees, sync with remotes, protect (or temporarily bypass) main/dev, check whether an open issue's premise still holds, and surface the learning/safety reference material when users ask "how do I undo X?". Consolidates the 9 `commands/git/*.md` commands and 4 `commands/git/docs/*.md` reference docs into one coherent skill.
+End-to-end git lifecycle for craft users: initialize a repo, manage branches and worktrees, sync with remotes, protect (or temporarily bypass) main/dev, check whether an open issue's premise still holds, and surface the learning/safety reference material when users ask "how do I undo X?". Replaces 11 former `/craft:git:*` commands and holds 4 reference docs.
 
 ## When to Use
 
@@ -74,7 +74,7 @@ Create, switch, and delete branches safely.
 **Safety rules (enforced before any destructive action):**
 
 - Never delete the current branch.
-- Never delete protected branches (`main`, `master`, `dev`, `develop`).
+- Never delete protected branches (`main`, `master`, `dev`, `develop`, `draft`).
 - Refuse to switch if working tree has uncommitted changes — suggest `git stash` or commit first.
 - For `new`, default base is `dev` if it exists, else `main`.
 
@@ -94,9 +94,9 @@ Remove merged feature branches that no longer have work in progress.
 
 **Steps:**
 
-1. Detect merged branches using a two-pass approach:
-   - **Pass 1 — `git branch --merged`**: catches normal fast-forward and merge-commit merges.
-   - **Pass 2 — `is_squash_merged` (from `lib/git-utils.sh`)**: catches squash-merged branches that `--merged` misses. Uses `git cherry` (exact patch-ID match) with a tree-diff fallback for multi-commit squashes.
+1. Run `git fetch --prune origin` and compare with the integration branch on the remote (`origin/dev`, or `origin/main` without a `dev`), not with a local copy: that one may miss a revert or hold a merge that was never pushed. If the fetch fails, say so and stop. Detect merged branches using a two-pass approach:
+   - **Pass 1 — `git branch --merged origin/dev`**: catches normal fast-forward and merge-commit merges.
+   - **Pass 2 — `is_squash_merged` (from `lib/git-utils.sh`)**: catches squash-merged branches that `--merged` misses. Uses `git cherry` (exact patch-ID match), confirmed against the current base tree so a squash that was later reverted is not treated as landed, with a tree-diff fallback for multi-commit squashes.
 2. Skip protected branches and the current branch.
 3. Skip branches with uncommitted changes or unpushed commits.
 4. **ORCHESTRATE check:** warn if any `ORCHESTRATE-*.md` files remain on `dev` — they're working artifacts and should have been deleted by the `worktree finish` step.
@@ -104,13 +104,15 @@ Remove merged feature branches that no longer have work in progress.
 
 **Never** run `git branch -D` without explicit confirmation on branches that `is_squash_merged` returns `NOT_MERGED` or `UNKNOWN`.
 
-**`--dry-run` / structured collection mode:** `branch_cleanup_dry_run [base]` (in `lib/git-utils.sh`) performs the same two-pass detection above but only *collects* — it never runs `git branch -D`. It emits one JSON object per line (JSONL), one per candidate branch:
+**`--dry-run` / structured collection mode:** `branch_cleanup_dry_run [base]` (in `lib/git-utils.sh`) performs the same detection as above (pass 1 by `git merge-base --is-ancestor` on the inspected tip) but only *collects* — it never runs `git branch -D`. `base` must name a branch: for a commit, a tag or `dev~0` it prints nothing and returns 1. It emits one JSON object per line (JSONL), one per candidate branch:
 
 ```jsonc
-{"branch": "feature/foo", "merge_evidence": "squash-merged", "ancestor_result": "ancestor", "pr_state": "merged", "scoped_diff_result": "clean"}
+{"branch": "feature/foo", "tip": "<40-hex object id>", "merge_evidence": "squash-merged", "ancestor_result": "ancestor", "pr_state": "merged", "pr_open": "no", "pr_head_match": "match", "pr_merge_in_base": "yes", "upstream_status": "present", "remote_copy": "yes", "worktree_status": "none", "owner_hint": "none", "scoped_diff_result": "clean"}
 ```
 
-`branch` is the join key consumers use to pair a branch candidate with its Operation 5 worktree candidate (see below). `pr_state` is best-effort — `"unknown"` when `gh` is unavailable or no merged PR is found; absence of PR evidence never blocks a candidate that already has `merge_evidence`/`ancestor_result` support.
+`branch` is the join key consumers use to pair a branch candidate with its Operation 5 worktree candidate (see below). `pr_state` is best-effort — `"unknown"` when `gh` is unavailable or no merged PR is found; absence of PR evidence never blocks a candidate that already has `merge_evidence`/`ancestor_result` support in this operation's own interactive flow.
+
+The remaining fields are typed evidence for `repo-triage`'s verdict layer (no field is ever an empty string; a failed lookup reads `"unknown"`, never `"none"`/`"no"`): `pr_open`, `pr_head_match`, `pr_merge_in_base`, `upstream_status`, `remote_copy`, `worktree_status`, `owner_hint`. The full value list is the header comment of `branch_cleanup_dry_run` in `lib/git-utils.sh`. The collector emits evidence only; `repo-triage` turns it into a report-only verdict (`DELETE-SAFE`, `BACKUP-THEN-DECIDE`, `KEEP`, `UNKNOWN`) with stricter deletion eligibility than this operation's own rule — see `skills/orchestration/repo-triage/SKILL.md`.
 
 ### 5. Worktree Management
 
@@ -122,12 +124,12 @@ Parallel development via `git worktree` — each branch in its own folder, no st
 |--------|----------|
 | `setup` | One-time: create `~/.git-worktrees/<project>/`, configure conventions |
 | `create <branch>` | Add a worktree for a new or existing branch |
-| `move <branch>` | Relocate an existing worktree (e.g., into the shared root) |
+| `move <branch>` | Move an in-progress branch out of the main folder into a worktree |
 | `list` | Show all worktrees with branch + path |
 | `clean` | Remove stale/merged worktrees safely |
-| `finish` | Post-merge cleanup: delete worktree, delete branch, remove `ORCHESTRATE-*.md` |
-| `validate` | Check worktree health (orphaned dirs, locked refs, branch drift) |
-| `install` | Install the worktree helpers into a new project |
+| `finish` | Run tests, write a changelog entry, remove `ORCHESTRATE-*.md`, open the PR |
+| `validate` | Read-only check that CWD and branch match the expected worktree |
+| `install` | Install dependencies in the current worktree |
 
 **Convention:** `~/.git-worktrees/<project>/feature-<name>/`, branch named `feature/<name>`, base typically `dev`.
 
@@ -151,7 +153,7 @@ Parallel development via `git worktree` — each branch in its own folder, no st
 
 **`validate` — read-only environment check:** confirm CWD is inside the expected `~/.git-worktrees/<project>/<branch>` path and the branch name matches the folder name; no confirmation needed, no changes made.
 
-**`clean` — remove merged worktrees:** find worktrees for branches merged into `main`, confirm removal per-branch, then `git worktree prune` for stale references.
+**`clean` — remove merged worktrees:** fetch as in Operation 4, find worktrees for branches merged into the integration branch on the remote (`origin/dev`, or `origin/main` without a `dev`), confirm removal per-branch, then `git worktree prune` for stale references.
 
 **`clean --dry-run` / structured collection mode:** `worktree_clean_dry_run [base]` (in `lib/git-utils.sh`, same file as `is_squash_merged`) performs the collection step only — no `git worktree remove`, no `git worktree prune`. Emits one JSON object per line (JSONL), skipping the main worktree and any detached-HEAD worktree:
 
@@ -167,17 +169,19 @@ Pull and push with conflict-handling guidance.
 
 **Steps:**
 
-1. `git fetch <remote> --quiet` to refresh remote-tracking refs — divergence in step 2 is only accurate against a freshly-fetched ref, never a cached one.
-2. Detect divergence: ahead/behind counts against upstream.
-3. Fast-forward pull if behind only.
-4. If both ahead and behind: prompt for `rebase` vs `merge` (default rebase for feature branches, merge for `dev`/`main`).
-5. Push after pull; report any non-fast-forward rejections instead of force-pushing.
+1. `git fetch <remote> --quiet` to refresh remote-tracking refs — divergence in step 3 is only accurate against a freshly-fetched ref, never a cached one.
+2. Check for an upstream: `git rev-parse --abbrev-ref '@{upstream}'`. If it fails on a branch, report `No upstream: not linked to an existing remote branch` instead of leaving ahead/behind blank, and skip steps 3-6. Do not say "never pushed": the branch may have been pushed without `-u`, or its remote branch deleted after a merge. If its PR has not merged, offer `git push -u <remote> refs/heads/<branch>:refs/heads/<branch>` (the full form still works when a tag has the same name).
+3. Detect divergence: ahead/behind counts against upstream.
+4. Fast-forward pull if behind only.
+5. If both ahead and behind: prompt for `rebase` vs `merge` (default rebase for feature branches, merge for `dev`/`main`).
+6. Push after pull; report any non-fast-forward rejections instead of force-pushing.
+7. Always check for stashes: `git stash list`. If there are any, report the count. Sync never pushes them, so they exist only on this machine. All worktrees of a repo share one list, so a stash may come from another branch or session: report it, never pop or drop it.
 
 **Never** force-push to protected branches (`main`, `dev`). For feature branches, prefer `--force-with-lease` over `--force`.
 
 ### 7. Git Activity Recap
 
-Lightweight summary: today's commits, this week's commits, branch ahead/behind, unpushed work, open PRs (`gh pr list --author @me`).
+Lightweight summary: today's commits, this week's commits, branch ahead/behind, unpushed work, open PRs (`gh pr list --author @me`). In every mode, also report the stash count when it is not zero, and `No upstream` instead of a blank ahead/behind (same checks as Operation 6, steps 2 and 7).
 
 **Fetch first:** run `git fetch <remote> --quiet` before computing ahead/behind and unpushed-commit counts, same reason as Operations 3 and 6 — a stale local `<remote>/<branch>` ref reports a stale sync state with no staleness signal.
 
@@ -201,7 +205,7 @@ Re-enable or configure craft's local `branch-guard.sh` hook (the layer that bloc
 
 1. Detect current branch (`git branch --show-current`) and current level: read `CONFIG_FILE`'s entry for the branch if present, else auto-detect from `docs/specs/baseline.json`'s `local_hook.recommended_level_by_branch_role` (main/master → block-all, dev/develop/draft → smart if that integration branch exists, feature/* and everything else → none).
 2. If a bypass marker (`.claude/allow-dev-edit`) is active, remove it (`rm -f .claude/allow-dev-edit`) and report "Branch protection RE-ENABLED."
-3. Run the hard_deny detection/install flow (unchanged from the former `protect.md`, skip entirely if `--no-hard-deny` or `~/.claude/.craft-hard-deny-declined` exists): `bash scripts/install-hard-deny.sh --check --json`, offer to install via `AskUserQuestion` (Yes install / Skip this time / Never offer again) if `would_add` is non-empty, run `bash scripts/install-hard-deny.sh --install` on yes.
+3. Run the hard_deny detection/install flow (unchanged from the former `protect.md`, skip entirely if `--no-hard-deny` or `~/.claude/.craft-hard-deny-declined` exists): `bash "${CLAUDE_PLUGIN_ROOT}/scripts/install-hard-deny.sh" --check --json`, offer to install via `AskUserQuestion` (Yes install / Skip this time / Never offer again) if `would_add` is non-empty, run `bash "${CLAUDE_PLUGIN_ROOT}/scripts/install-hard-deny.sh" --install` on yes.
 4. If no bypass was active (protection already on), skip straight to the `--audit` wizard below unless `--show`/`--level`/`--reset` was explicitly passed instead.
 
 **`--show`:** display branch, detected/configured level, session-confirm count, one-shot-pending state, bypass state — no changes made.
@@ -285,9 +289,9 @@ Inspect, enable, disable, and profile the craft guard suite (`branch-guard.sh` +
 
 ```bash
 echo '{"tool_name":"Bash","tool_input":{"command":"<cmd>"},"cwd":"<pwd>"}' \
-  | GUARD_DRY_RUN=1 bash scripts/branch-guard.sh
+  | GUARD_DRY_RUN=1 bash "${CLAUDE_PLUGIN_ROOT}/scripts/branch-guard.sh"
 echo '{"tool_input":{"command":"<cmd>"}}' \
-  | GUARD_DRY_RUN=1 bash scripts/no-switch-guard.sh
+  | GUARD_DRY_RUN=1 bash "${CLAUDE_PLUGIN_ROOT}/scripts/no-switch-guard.sh"
 ```
 
 Each script's classify mode prints a single line — `ALLOW: <reason>` / `ASK: <reason>` / `BLOCK: <reason>` (branch-guard) or `ALLOW:` / `YELLOW:` / `ASK:` (no-switch-guard) / `SKIP: <reason>` (muted/disabled) — reusing the existing `block()`/`ask()`/`announce()`/`_low_note()` call sites, so the printed tier is ground truth, not a re-derivation. **The CLI presents a single unified table from these two independent lines — it does not, and must not, unify the two scripts' actual emission mechanisms** (exit 2+stderr for branch-guard vs. `permissionDecision` JSON for no-switch-guard stay separate; already litigated and rejected in `SPEC-craft-guard-suite-2026-06-19.md` §2). Example combined output:
@@ -295,26 +299,26 @@ Each script's classify mode prints a single line — `ALLOW: <reason>` / `ASK: <
 ```
 Dry-run: git switch main
 ─────────────────────────────────
-branch-guard     → (not evaluated — Bash/switch is no-switch-guard's concern)
-no-switch-guard  → ASK: Switch ONTO 'main' detected. main/master is protected.
+branch-guard     → ALLOW: no rule matched (fell through to default allow)
+no-switch-guard  → ASK: Switch ONTO 'main' detected. main/master is protected — approve only if you intend to be on it (no edits/commits there).
 
 Result: would prompt for confirmation
 ```
 
-**`test`:** run `tests/test_branch_guard.sh` and `tests/test_no_switch_guard.sh` if present, report pass/fail/missing per script.
+**`test`:** run `bash "${CLAUDE_PLUGIN_ROOT}/tests/test_branch_guard.sh"` and `bash "${CLAUDE_PLUGIN_ROOT}/tests/test_no_switch_guard.sh"` if present, report pass/fail/missing per script.
 
 **`enable <name|#>` / `disable <name|#> [--permanent|--session]` / `profile <focus|yolo|spec>`:** `jq`-mutate `guards.json` (`enabled`, `muted_until`), never raw `cat >`. `focus` enables all; `yolo` mutes all 30 min; `spec` enables branch-guard and mutes no-switch-guard 30 min. **Every write is lock-guarded** — `install-guards.sh` mutates the same file (its seed/merge-on-install path), so Operation 12 is no longer the sole writer and must coordinate:
 
 ```bash
-bash lib/guards-lock.sh acquire ~/.claude/guards.json.lock
-trap 'bash lib/guards-lock.sh release ~/.claude/guards.json.lock' EXIT
+bash "${CLAUDE_PLUGIN_ROOT}/lib/guards-lock.sh" acquire ~/.claude/guards.json.lock || exit 1   # not acquired: do not write
+trap 'bash "${CLAUDE_PLUGIN_ROOT}/lib/guards-lock.sh" release ~/.claude/guards.json.lock' EXIT
 jq '<transform>' ~/.claude/guards.json > ~/.claude/guards.json.tmp \
   && mv ~/.claude/guards.json.tmp ~/.claude/guards.json
-bash lib/guards-lock.sh release ~/.claude/guards.json.lock
+bash "${CLAUDE_PLUGIN_ROOT}/lib/guards-lock.sh" release ~/.claude/guards.json.lock
 trap - EXIT
 ```
 
-Acquire immediately before the `jq` read-modify-write, release immediately after the `mv` — use a `trap ... EXIT` so a failure mid-write can't leak the lock. Run `lib/guards-lock.sh` from the repo root (or an absolute path to it); it is a standalone script, not sourced, since Operation 12's mutation runs as inline bash issued per-turn with no persistent shell shared with `install-guards.sh`.
+Acquire immediately before the `jq` read-modify-write, release immediately after the `mv` — use a `trap ... EXIT` so a failure mid-write can't leak the lock. `guards-lock.sh` is a standalone script, not sourced, since Operation 12's mutation runs as inline bash issued per-turn with no persistent shell shared with `install-guards.sh`.
 
 **`guards.json` schema:** `{"guards": {"<name>": {"enabled": bool, "muted_until": iso8601|null, "mute_window_min": int}}}`. `enabled: false` = permanently off; `muted_until` in the future = muted; both null/false-mute = active. Guard *logic* lives in the shell scripts — this file stores toggle state only.
 

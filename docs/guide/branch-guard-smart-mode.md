@@ -47,7 +47,7 @@ Tool call arrives (Edit, Write, or Bash)
       ├─ Existing file? → LOW (allowed)
       ├─ New code file? → LOW (note once, allow)
       ├─ Force push? → MEDIUM (confirm)
-      ├─ Destructive git? (reset --hard, checkout --, clean -f) → MEDIUM
+      ├─ Destructive git? (reset --hard, clean -f) → MEDIUM
       ├─ Bash write-through? (redirect/tee/cp creating new code) → LOW
       └─ Everything else → allow
 ```
@@ -90,7 +90,7 @@ The guard shows a teaching box explaining the risk, suggests alternatives, and p
 **What triggers MEDIUM:**
 
 - Force pushing (`git push --force`, `--force-with-lease`)
-- Destructive git commands (`git reset --hard`, `git checkout --`, `git restore`, `git clean -f`)
+- Destructive git commands (`git reset --hard`, `git clean -f`)
 - Editing/writing critical files (`.env`, `.pem`, `.key`, `.secret`, `branch-guard.json`)
 - Force-deleting branches (`git branch -D`)
 
@@ -199,8 +199,6 @@ Action types tracked:
 | `write_guard_config` | Write `branch-guard.json` |
 | `force_push` | `git push --force` |
 | `reset_hard` | `git reset --hard` |
-| `checkout_discard` | `git checkout --` |
-| `restore_discard` | `git restore` (not `--staged`) |
 | `clean_force` | `git clean -f` |
 | `bash_write_through` | Bash redirect/tee/cp creating new code (LOW — note once) |
 | `branch_delete` | `git branch -D` |
@@ -266,19 +264,17 @@ These git commands are detected and classified as MEDIUM risk on `dev`:
 | Command | Risk | Why |
 |---------|------|-----|
 | `git reset --hard` | MEDIUM | Discards all uncommitted changes permanently |
-| `git checkout -- <file>` | MEDIUM | Discards working tree changes for files |
-| `git restore <file>` | MEDIUM | Discards working tree changes (excludes `--staged`) |
 | `git clean -f` / `-fd` / `-fx` | MEDIUM | Permanently removes untracked files |
 | `git push --force` | MEDIUM | Overwrites remote history |
 | `git branch -D` | MEDIUM | Force-deletes branch even if not merged |
+
+`git checkout -- <file>` and `git restore <file>` are handled by a separate hook, `no-switch-guard.sh`, which asks before they discard changes.
 
 ### Safe Alternatives Suggested
 
 Each destructive command includes teaching suggestions:
 
 - `git reset --hard` → `git stash`, `git reset --soft`, `git diff`
-- `git checkout --` → `git stash`, `git diff <file>`
-- `git restore` → `git stash`, `git restore --staged` (unstage only)
 - `git clean -f` → `git clean -n` (dry run), `git stash -u`
 - `git push --force` → regular push, `--force-with-lease`
 
@@ -353,7 +349,7 @@ A new file with one of these extensions gets the once-per-session new-code note 
 
 ## Relationship to Safety Rails
 
-Smart mode implements the same progressive trust philosophy as the [Safety Rails Guide](https://github.com/Data-Wise/craft/blob/dev/commands/git/docs/safety-rails.md):
+Smart mode implements the same progressive trust philosophy as the [Safety Rails Guide](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/safety-rails.md):
 
 | Safety Rails Concept | Smart Mode Implementation |
 |---------------------|--------------------------|
@@ -368,5 +364,5 @@ Smart mode implements the same progressive trust philosophy as the [Safety Rails
 - [Branch Guard Quick Reference](../reference/REFCARD-BRANCH-GUARD.md) — At-a-glance reference card
 - [Branch Guard Setup Tutorial](../tutorials/TUTORIAL-branch-guard-setup.md) — Step-by-step setup
 - [dev/git skill](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/SKILL.md) — protect, unprotect, git status (folded from `/craft:git:*`, 2026-07 v4 consolidation)
-- [Safety Rails Guide](https://github.com/Data-Wise/craft/blob/dev/commands/git/docs/safety-rails.md) — Progressive trust philosophy
+- [Safety Rails Guide](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/safety-rails.md) — Progressive trust philosophy
 - [Git Feature Workflow](../workflows/git-feature-workflow.md) — How guard fits in the workflow

@@ -10,7 +10,9 @@ utils/repo_triage_classify.py does, and asserts source identity. If
 repo-triage ever grows its own copy of the classifier, this test fails.
 """
 
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -23,7 +25,9 @@ ISSUE_CHECK_MD = REPO_ROOT / "commands" / "git" / "issue-check.md"
 
 sys.path.insert(0, str(REPO_ROOT))
 
+import utils.repo_triage_classify as classify_mod  # noqa: E402
 from utils.repo_triage_classify import (  # noqa: E402
+    fetch_repo_files,
     load_classifier,
     load_classifier_source,
     triage_issues,
@@ -103,3 +107,74 @@ class TestTriageIssues:
         assert seen == list(range(1, 11))
         assert len(results) == 10
         assert errors == []
+
+
+CITED = {"number": 7, "title": "t", "body": "- [ ] ship `/craft:foo:bar`", "state": "OPEN"}
+UNCITED = {"number": 8, "title": "t", "body": "- [ ] write it down", "state": "OPEN"}
+
+
+class TestFetchRepoFiles:
+    """The file list decides whether a cited command 'already ships', so a
+    failed or partial lookup must never read as an empty repo."""
+
+    @staticmethod
+    def _fake_run(monkeypatch, stdout="", fail=False):
+        calls = []
+
+        def run(cmd, **kwargs):
+            calls.append(cmd)
+            if fail:
+                raise subprocess.CalledProcessError(1, cmd, stderr="HTTP 404")
+            return subprocess.CompletedProcess(cmd, 0, stdout=stdout, stderr="")
+
+        monkeypatch.setattr(classify_mod, "local_repo_slug", lambda: "me/here")
+        monkeypatch.setattr(classify_mod.subprocess, "run", run)
+        return calls
+
+    def test_tree_is_requested_with_get(self, monkeypatch):
+        """`gh api -f` switches to POST unless the method is given."""
+        tree = {"truncated": False, "tree": [
+            {"type": "blob", "path": "commands/foo/bar.md"}, {"type": "tree", "path": "commands"}]}
+        calls = self._fake_run(monkeypatch, json.dumps(tree))
+        assert fetch_repo_files("you/there") == {"commands/foo/bar.md"}
+        assert calls[0][calls[0].index("--method") + 1] == "GET"
+
+    @pytest.mark.parametrize("repo", ["you/there", "me/here"])
+    def test_failed_lookup_is_none_not_empty(self, monkeypatch, repo):
+        self._fake_run(monkeypatch, fail=True)
+        assert fetch_repo_files(repo) is None
+
+    @pytest.mark.parametrize("out", ['{"truncated": true, "tree": [{"type": "blob", "path": "a"}]}', "not json", "{}"])
+    def test_partial_or_unreadable_tree_is_none(self, monkeypatch, out):
+        self._fake_run(monkeypatch, out)
+        assert fetch_repo_files("you/there") is None
+
+    def test_unknown_file_list_makes_cited_commands_unclear(self):
+        results, errors = triage_issues([CITED, UNCITED], None, load_classifier())
+        assert [r["status"] for r in results] == ["unclear", "valid"]
+        assert "file list" in results[0]["reasoning"]
+        assert errors == []
+
+    def test_known_empty_repo_still_reads_valid(self):
+        results, _ = triage_issues([CITED], set(), load_classifier())
+        assert results[0]["status"] == "valid"
+
+    def test_main_reports_the_failed_lookup(self, monkeypatch, capsys):
+        monkeypatch.setattr(classify_mod, "fetch_repo_files", lambda repo: None)
+        monkeypatch.setattr(classify_mod, "fetch_open_issues", lambda repo: [CITED])
+        assert classify_mod.main(["x", "you/there"]) == 0
+        out = json.loads(capsys.readouterr().out)
+        assert out["results"][0]["status"] == "unclear"
+        assert "you/there" in out["errors"][0]["error"]
+
+    @pytest.mark.parametrize("exc", [FileNotFoundError(), subprocess.CalledProcessError(1, "gh", stderr="issues are disabled")])
+    def test_main_says_on_stderr_why_it_stopped(self, monkeypatch, capsys, exc):
+        """The skill sends stdout to a file, so the reason must also reach the terminal."""
+        def fail(repo):
+            raise exc
+        monkeypatch.setattr(classify_mod, "fetch_repo_files", lambda repo: set())
+        monkeypatch.setattr(classify_mod, "fetch_open_issues", fail)
+        assert classify_mod.main(["x", "you/there"]) == 1
+        captured = capsys.readouterr()
+        fatal = json.loads(captured.out)["fatal"]
+        assert fatal and fatal in captured.err

@@ -5,13 +5,13 @@
 **{command_count} commands** · **{skill_count} skills** · **{agent_count} agents** · [Documentation]({docs_url}) · [GitHub]({repo_url})
 
 **Current Version:** v{version} (released {release_date})
-**Documentation Status:** {docs_percent}% complete | **Tests:** {test_count} passing
+**Documentation Status:** {docs_percent}% complete | **Tests:** {test_count} test files
 
 ## Quick Commands
 
 | Task | Command |
 |------|---------|
-| command_table_placeholder | command_table_placeholder |
+{command_table}
 
 ## Project Structure
 
@@ -24,7 +24,7 @@
 {skill_dirs}
 ├── agents/             # {agent_count} agents
 {agent_dirs}
-├── tests/              # {test_count} tests
+├── tests/              # {test_count} test files
 {test_dirs}
 └── docs/               # Documentation
 {docs_dirs}
@@ -34,14 +34,14 @@
 
 | File | Purpose |
 |------|---------|
-| key_files_placeholder | key_files_placeholder |
+{key_files}
 
 ## Development Workflow
 
 1. Make changes in relevant directory (commands/skills/agents)
 2. Add tests in tests/
 3. Run validation: `/craft:check`
-4. Update docs: `/craft:docs:claude-md:sync`
+4. Update CLAUDE.md: ask "sync CLAUDE.md"
 5. Commit and push
 
 ## Testing
@@ -74,7 +74,7 @@ feature/* (worktrees) ← All implementation work
 | Step | Action | Command |
 |------|--------|---------|
 | 1. Plan | Analyze on `dev`, wait for approval | `git checkout dev` |
-| 2. Branch | Create worktree for isolation | `/craft:git:worktree feature/<name>` |
+| 2. Branch | Create worktree for isolation | `git worktree add <path> -b feature/<name> dev` |
 | 3. Develop | Conventional commits | Small, atomic commits |
 | 4. Integrate | Test → rebase → PR to dev | `gh pr create --base dev` |
 | 5. Release | PR from dev to main | `gh pr create --base main --head dev` |
@@ -88,8 +88,8 @@ feature/* (worktrees) ← All implementation work
 | Issue | Fix |
 |-------|-----|
 | Tests failing | `python3 tests/test_{plugin_name}.py` |
-| Stale CLAUDE.md | `/craft:docs:claude-md:sync` |
-| Broken links | `/craft:docs:check-links` |
+| Stale CLAUDE.md | Ask "sync CLAUDE.md" |
+| Broken links | `/folio:docs:check` (folio plugin) |
 
 ## References
 

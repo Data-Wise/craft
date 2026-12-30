@@ -3,14 +3,14 @@
 # Test Suite for scripts/verify-surfaces.sh
 #
 # verify-surfaces asserts one version across every surface craft controls
-# (plugin.json == marketplace.json == git tag == tap formula == brew-installed
-# == Code-registered) and warns — never blocks — on the Desktop leg.
+# (plugin.json == marketplace.json == git tag == tap formula) and warns —
+# never blocks — on the brew-installed and Code-registered legs.
 #
 # Behavior contract (spec D1/D2 + absent-leg decision):
 #   - present + match    -> ✅ aligned
 #   - present + mismatch -> ❌ BLOCK (exit 1)  [craft-controlled legs only]
 #   - absent/unreadable  -> ⚠️ warn (does NOT block)
-#   - Desktop/Cowork     -> ⚠️ warn (manual, never auto-verifiable)
+#   - Desktop            -> info (manual, never auto-verifiable)
 #
 # External version sources are injected via SURFACES_* env vars so tests run
 # against fixtures instead of the live machine.
@@ -142,9 +142,9 @@ test_mismatch_blocks() {
     echo -e "${T_BLUE}[TEST]${T_NC} BLOCK: a craft leg present-but-mismatched -> exit 1"
     make_sandbox "2.37.0"; SBX_VERSION="2.37.0"
 
-    # Force the tap formula leg to the PREVIOUS version (real, present, wrong).
+    # Force the git tag leg to the PREVIOUS version (present, wrong).
     local exit_code=0 output
-    output=$(SURFACES_TAP_FORMULA="" SURFACES_BREW_VERSION="2.36.0" run_verify) || exit_code=$?
+    output=$(SURFACES_GIT_TAG="v2.36.0" run_verify) || exit_code=$?
     local stripped; stripped=$(strip_ansi "$output")
 
     assert_equals "1" "$exit_code" "Mismatched craft leg blocks (exit 1)"
@@ -296,7 +296,7 @@ test_json_mode() {
     make_sandbox "2.37.0"; SBX_VERSION="2.37.0"
 
     local output
-    output=$(SURFACES_BREW_VERSION="2.36.0" run_verify --json)
+    output=$(SURFACES_GIT_TAG="v2.36.0" run_verify --json)
 
     ((TOTAL_TESTS++))
     if echo "$output" | python3 -c "import sys,json; json.load(sys.stdin)" 2>/dev/null; then
@@ -561,17 +561,17 @@ test_report_only_never_blocks() {
     echo -e "${T_BLUE}[TEST]${T_NC} REPORT-ONLY: mismatch still DRIFTS but never exits 1"
     make_sandbox "2.37.0"; SBX_VERSION="2.37.0"
 
-    # Same planted mismatch (stale brew) exercised in test_mismatch_blocks.
+    # Same planted mismatch (stale git tag) exercised in test_mismatch_blocks.
     local default_exit=0 default_output
-    default_output=$(SURFACES_TAP_FORMULA="" SURFACES_BREW_VERSION="2.36.0" run_verify) || default_exit=$?
+    default_output=$(SURFACES_GIT_TAG="v2.36.0" run_verify) || default_exit=$?
     local ro_exit=0 ro_output
-    ro_output=$(SURFACES_TAP_FORMULA="" SURFACES_BREW_VERSION="2.36.0" run_verify --report-only) || ro_exit=$?
+    ro_output=$(SURFACES_GIT_TAG="v2.36.0" run_verify --report-only) || ro_exit=$?
     local ro_stripped; ro_stripped=$(strip_ansi "$ro_output")
 
     assert_equals "1" "$default_exit" "Default mode still exits 1 for the same planted mismatch"
     assert_equals "0" "$ro_exit" "--report-only exits 0 for the same planted mismatch"
     assert_contains "$ro_stripped" "DRIFTED" "--report-only prints DRIFTED for the mismatched leg"
-    assert_contains "$ro_stripped" "brew-installed" "--report-only report names the drifted leg"
+    assert_contains "$ro_stripped" "git tag" "--report-only report names the drifted leg"
 
     destroy_sandbox
 }

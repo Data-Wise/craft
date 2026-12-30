@@ -16,7 +16,7 @@ Read-only view of the multi-surface release registry — verify gate states and 
 | Argument | Description |
 |----------|-------------|
 | `--json` | Emit the surface matrix as machine JSON (live data, not raw registry schema) |
-| `--report-only` | Never block — print ALIGNED/DRIFTED/ABSENT/WARN per surface (including the GitHub-release and docs-site legs below) and always exit 0. Runs `scripts/verify-surfaces.sh --report-only` directly, bypassing the registry-mapped 3-surface view. |
+| `--report-only` | Never block — print ALIGNED/DRIFTED/ABSENT/WARN per surface (including the GitHub-release and docs-site legs below) and always exit 0. Runs `scripts/verify-surfaces.sh --report-only` directly, bypassing the registry-mapped view. |
 | `--version <X>` | Check surfaces against `<X>` instead of the current `plugin.json` version — diagnose a past release. Only meaningful alongside `--report-only`. |
 
 ## The 3-Surface Model
@@ -27,11 +27,13 @@ Read-only view of the multi-surface release registry — verify gate states and 
 | **Cowork** | Cowork platform | WARN | Manual (Cowork store update) |
 | **Desktop** | Claude Desktop | INFO | Manual (DXT store; report only) |
 
-A release is "fully shipped" when all BLOCK surfaces report the expected version.
+A release is "fully shipped" when all BLOCK surfaces report the expected version. Within Code,
+the brew-installed and Code-registered checks describe this machine, so they only warn.
 
-`--report-only` additionally checks two informational legs as part of Code's aggregate:
+`--report-only` also shows two more legs of the Code surface:
 **GitHub release** (is a release published for this version) and **docs site** (does the live
-deployed site show this version) — both diagnostic-only, never block outside `--report-only`.
+deployed site show this version). In a plain `scripts/verify-surfaces.sh` run, a mismatch on
+either one blocks; with `--report-only` nothing blocks.
 
 > The user-facing "3-surface" model collapses the 8 entries in `registry.json`:
 > Code = {git-tag, marketplace, tap, brew, code-registered, aggregator}; Cowork = cowork; Desktop = desktop-ext.
@@ -43,10 +45,15 @@ deployed site show this version) — both diagnostic-only, never block outside `
 │ /craft:dist:surfaces                                         │
 ├──────────────────────────────────────────────────────────────┤
 │ Plugin: craft  Version: 2.52.0                               │
-│ Surfaces checked: 3 (2 BLOCK, 1 WARN)                        │
+│ Surfaces checked: 6 (3 BLOCK, 3 WARN)                        │
 ├──────────────────────────────────────────────────────────────┤
-│ Code    ............... 2.52.0  BLOCK  ✓ aligned             │
-│ Cowork  ............... 2.52.0  WARN   ✓ aligned             │
+│ Git-tag         . 2.52.0  BLOCK  ✓ aligned                   │
+│ Marketplace     . 2.52.0  BLOCK  ✓ aligned                   │
+│ Tap             . 2.52.0  BLOCK  ✓ aligned                   │
+│ Brew            . 2.52.0  WARN   ✓ aligned                   │
+│ Code-registered . 2.52.0  WARN   ✓ aligned                   │
+│ Aggregator      . —       BLOCK  info                        │
+│ Cowork          . 2.52.0  WARN   ✓ aligned                   │
 ├──────────────────────────────────────────────────────────────┤
 │ Gate: PASSED — all BLOCK surfaces aligned                    │
 └──────────────────────────────────────────────────────────────┘

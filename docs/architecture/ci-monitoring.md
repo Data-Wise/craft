@@ -2,9 +2,9 @@
 
 ## Overview
 
-The CI monitoring loop (`scripts/ci-monitor.sh`) enables fully autonomous releases by polling GitHub Actions CI status after PR creation, diagnosing failures, and coordinating fix-retry cycles. The system operates between PR creation and merge, automatically detecting common failure patterns and applying known fixes without manual intervention.
+The CI monitoring loop (`scripts/ci-monitor.sh`) polls GitHub Actions CI status after PR creation and diagnoses failures. The system operates between PR creation and merge. The script never changes files, commits, or pushes: it reports a failure category, and the caller (the release skill) applies the fix while the monitor keeps polling.
 
-**Key capability:** Fire-and-forget releases with smart diagnosis and conditional auto-remediation.
+**Key capability:** Fire-and-forget releases with failure diagnosis, with fixes applied by the release skill.
 
 ## Design Goals
 
@@ -13,70 +13,64 @@ The CI monitoring loop (`scripts/ci-monitor.sh`) enables fully autonomous releas
 - **User approval gates** - Require explicit approval for risky or complex fixes
 - **Configurable timeouts** - Per-project CI timing and retry limits
 - **Programmatic output** - JSON reports for automation pipelines
-- **Audit trail** - Log all decisions and actions for review
 
 ## Architecture
 
 ### Polling Loop
 
-The CI monitor implements a poll → check → diagnose → fix → retry cycle:
+The CI monitor implements a poll → check → diagnose → report cycle:
 
-```
+```text
 Start monitoring
     ↓
 Poll gh run list (every N seconds)
     ↓
-Parse status (success|failure|in_progress|pending|unknown)
+Parse status (success|failure|in_progress|unknown)
     ↓
 Status check
   ├─ success → stop polling, return to release pipeline
   ├─ in_progress → wait, re-poll
-  ├─ failure → diagnose, attempt fix, re-poll
-  └─ pending → wait, re-poll
+  └─ failure → diagnose, print JSON (needs_fix), re-poll
     ↓
-Retry with backoff until timeout or success
+Repeat at a fixed interval until success, timeout, or the retry limit
 ```
 
 **Polling parameters:**
 
 - `ci_poll_interval`: Time between polls (default: 30 seconds)
 - `ci_timeout`: Maximum wait time before giving up (default: 600 seconds / 10 minutes)
-- `ci_max_retries`: Maximum auto-fix attempts before asking user (default: 3)
+- `ci_max_retries`: Fix-and-retry rounds allowed before the monitor gives up on the next failure (default: 3)
 
 **Status determination:**
 
-- Query: `gh run list --repo <owner>/<repo> --branch <branch> --limit 1`
-- Parse conclusion field: `success`, `failure`, `cancelled`, `skipped`, `timed_out`, `action_required`
+- Query: `gh run list --branch <branch> --limit 1`, where the branch is the PR head
 - On success: all checks passed, safe to merge
-- On failure: retrieve detailed logs and diagnose
+- On failure: retrieve the failed-job log and diagnose
 
 ### Failure Diagnosis
 
 When CI returns failure status, the monitor retrieves logs and applies pattern matching:
 
 ```bash
-gh run view <run-id> --log-failed > logs.txt
-diagnose_failure logs.txt
+gh run view <run-id> --log-failed | tail -100
 ```
 
 **Failure categories and detection patterns:**
 
-| Category | Pattern | Severity | Auto-fixable |
-|----------|---------|----------|--------------|
-| version_mismatch | `version.*mismatch\|expected.*v[0-9]` | High | Yes |
-| lint_failure | `lint.*error\|eslint.*error\|ruff.*error` | Medium | Yes |
-| changelog_format | `changelog.*invalid\|CHANGELOG.*format` | Medium | Yes |
-| test_failure | `test.*fail\|FAILED\|AssertionError` | High | No |
-| security_audit | `vulnerabilit\|CVE-` | Critical | No |
-| build_failure | `build.*fail\|compilation.*error` | High | No |
-| dependency_mismatch | `dependency.*not.*found\|package.*missing` | Medium | Yes |
-| cache_stale | `cache.*invalid\|outdated.*artifacts` | Low | Yes |
+| Category | Pattern | Severity | Group |
+|----------|---------|----------|-------|
+| version_mismatch | `version.*mismatch\|expected.*v[0-9]\|version.*drift` | High | Auto-fix |
+| lint_failure | `lint.*error\|eslint.*error\|ruff.*error\|markdownlint` | Medium | Auto-fix |
+| changelog_format | `changelog.*invalid\|changelog.*missing\|CHANGELOG` | Medium | Auto-fix |
+| test_failure | `test.*fail\|FAILED\|AssertionError\|expect.*to` | High | Ask first |
+| security_audit | `vulnerabilit\|security.*audit\|CVE-` | Critical | Ask first |
+| build_failure | `build.*fail\|compilation.*error\|TypeError\|SyntaxError` | High | Ask first |
 
-Pattern matching is grepped against full CI log output to identify root cause. Multiple patterns may match; first match wins.
+The patterns run against the last 100 lines of the failed-job log, in the order shown. Multiple patterns may match; first match wins. A log that matches none is reported as `unknown`.
 
 ### Fix Strategy (Two-Tier)
 
-The monitor applies different strategies based on risk level:
+The release pipeline applies different strategies based on the reported category:
 
 #### Auto-Fixable (Applied Without Approval)
 
@@ -84,39 +78,20 @@ These are low-risk, deterministic fixes with high success rates:
 
 **version_mismatch**
 
-- Trigger: `scripts/version-sync.sh --fix`
-- Update all version files to match expected tag
-- Commit message: `chore: sync version to {version}`
-- Push and re-poll CI
+- Run `scripts/version-sync.sh --fix`, which lists the files to update
+- The caller edits those files, commits, and pushes
+- The monitor then re-polls CI
 
 **lint_failure**
 
-- Trigger: `npm run lint -- --fix` or language-specific linter with `--fix` flag
-- Auto-fix formatting issues (spacing, trailing commas, etc.)
-- Commit message: `style: auto-fix linting errors`
-- Push and re-poll CI
+- Run the project's linter with its fix flag, for example `npm run lint -- --fix` or `ruff check --fix`
+- The caller commits and pushes
+- The monitor then re-polls CI
 
 **changelog_format**
 
-- Trigger: `scripts/format-changelog.sh`
-- Reformat CHANGELOG.md to match project schema
-- Validate with `scripts/validate-changelog.sh`
-- Commit message: `docs: reformat CHANGELOG`
-- Push and re-poll CI
-
-**dependency_mismatch**
-
-- Trigger: `npm install` or `pip install --upgrade`
-- Resolve missing dependencies
-- Commit message: `chore: resolve dependency versions`
-- Push and re-poll CI
-
-**cache_stale**
-
-- Trigger: `rm -rf .cache/` and re-run build
-- Clear workflow cache artifacts
-- Push empty commit to trigger fresh build
-- Commit message: `chore: invalidate build cache`
+- The caller fixes `CHANGELOG.md` by hand, commits, and pushes
+- The monitor then re-polls CI
 
 #### Ask-Before-Fix (Require User Approval)
 
@@ -126,30 +101,21 @@ These failures indicate potential real issues that need human judgment:
 
 - Indicates failing unit or integration tests
 - May reflect real bugs or environment issues
-- Fix: User reviews logs, determines if test is legitimate or flaky
-- If flaky: isolate test and report
-- If legitimate: user fixes code, we re-poll
+- Fix: User reviews logs, determines if the test is legitimate or flaky
 
 **security_audit**
 
 - Indicates vulnerability scan found issues
-- CVEs need review before auto-patching
+- CVEs need review before patching
 - Fix: User reviews CVE details, approves version bump
-- Dangerous to auto-patch without understanding impact
 
 **build_failure**
 
 - Indicates compilation or bundling errors
 - Root cause may be complex or environment-dependent
 - Fix: User reviews build logs, determines if environment or code issue
-- Usually requires manual debugging
 
-When these occur, the monitor:
-
-1. Logs failure details to JSON report
-2. Prints human-readable summary
-3. Returns control to release pipeline with `--needs-approval` flag
-4. /release command prompts user for decision
+In both tiers the monitor prints a JSON result (`status: needs_fix`, with a `diagnosis`) for the release pipeline to act on. It stops with an error only on timeout or after the maximum retries.
 
 ### Configuration
 
@@ -159,35 +125,19 @@ When these occur, the monitor:
 
 ```json
 {
-  "ci_monitoring": {
-    "enabled": true,
-    "ci_poll_interval": 30,
-    "ci_timeout": 600,
-    "ci_max_retries": 3,
-    "ci_auto_fix_categories": [
-      "version_mismatch",
-      "lint_failure",
-      "changelog_format",
-      "dependency_mismatch",
-      "cache_stale"
-    ],
-    "ci_ask_before_fix": [
-      "test_failure",
-      "security_audit",
-      "build_failure"
-    ]
-  }
+  "ci_poll_interval": 30,
+  "ci_timeout": 600,
+  "ci_max_retries": 3
 }
 ```
 
 **Configuration fields:**
 
-- `enabled` (bool): Enable/disable CI monitoring
 - `ci_poll_interval` (int): Seconds between status checks
 - `ci_timeout` (int): Maximum seconds to wait for CI
-- `ci_max_retries` (int): Maximum auto-fix attempts before asking user
-- `ci_auto_fix_categories` (array): Categories to fix without asking
-- `ci_ask_before_fix` (array): Categories requiring user approval
+- `ci_max_retries` (int): Fix-and-retry rounds allowed before the monitor gives up on the next failure
+
+A key that is missing keeps its default. The command-line flags `--interval`, `--timeout`, and `--max-retries` set the same values and win over the config file. `--config` names another config file. The category lists are fixed arrays in the script, not config keys.
 
 Projects can override defaults by creating `.claude/release-config.json` in repo root.
 
@@ -195,22 +145,19 @@ Projects can override defaults by creating `.claude/release-config.json` in repo
 
 The CI monitor is called in Step 6.5 of the release pipeline:
 
-```
-Step 5: Create PR
+```text
+Step 5: Create release PR
    ↓
-Step 6: Run pre-merge checks
-   6.1: Lint & format
-   6.2: Run test suite
-   6.3: Update CHANGELOG
-   6.4: Commit & push
-   6.5: [CI MONITORING] Poll CI status ← You are here
-         ├─ Success → continue to Step 7
-         ├─ Auto-fixable → apply fix, re-poll, continue to Step 7
-         └─ Needs approval → return to user with options
+Step 6: Monitor CI on the PR
+   ↓
+Step 6.5: CI monitoring loop ← You are here
+   ├─ Success → continue to Step 7
+   ├─ Auto-fixable → release skill applies the fix, pushes, re-polls
+   └─ Needs approval → ask the user
    ↓
 Step 7: Merge PR
    ↓
-Step 8: Tag release
+Step 8: Create GitHub release
 ```
 
 Flow control:
@@ -230,8 +177,8 @@ sequenceDiagram
     participant GitHub as GitHub Actions
     participant Repo as Repository
 
-    User->>Release: /release --new-version v2.18.0
-    Release->>Repo: Create PR on dev
+    User->>Release: "release v2.18.0"
+    Release->>Repo: Create PR (dev to main)
     Release->>Monitor: Start CI monitoring
 
     Monitor->>GitHub: Poll gh run list
@@ -239,41 +186,33 @@ sequenceDiagram
     Monitor->>Monitor: Wait 30s
 
     Monitor->>GitHub: Poll gh run list
-    GitHub-->>Monitor: failure (lint_failure)
-    Monitor->>Monitor: Diagnose failure
-    Monitor->>Monitor: In auto-fix list? Yes
+    GitHub-->>Monitor: failure
+    Monitor->>GitHub: gh run view --log-failed
+    Monitor-->>Release: needs_fix (lint_failure)
 
-    Monitor->>Repo: Run lint --fix
-    Repo-->>Monitor: Linting complete
-    Monitor->>Repo: Commit + Push
+    Release->>Repo: Run lint fix, commit, push
 
     Monitor->>GitHub: Poll gh run list (new run)
-    GitHub-->>Monitor: in_progress
-    Monitor->>Monitor: Wait 30s
-
-    Monitor->>GitHub: Poll gh run list
     GitHub-->>Monitor: success
     Monitor-->>Release: CI passed
 
     Release->>Repo: Merge PR
-    Release->>Repo: Tag v2.18.0
+    Release->>GitHub: Create GitHub release v2.18.0
     Release-->>User: Release complete
 ```
 
 ## Known Failure Patterns
 
+"Auto-fix" means the release skill applies the fix without asking.
+
 | Failure | Root Cause | Detection | Auto-fix | Fix Strategy |
 |---------|-----------|-----------|----------|--------------|
-| Version mismatch | CHANGELOG/package.json doesn't match tag | grep `version.*mismatch` | Yes | Run version-sync.sh |
+| Version mismatch | Version files disagree | grep `version.*mismatch` | Yes | Run `version-sync.sh --fix`, update the listed files |
 | ESLint errors | Formatting inconsistencies | grep `eslint.*error` | Yes | npm run lint -- --fix |
 | Python ruff errors | Formatting inconsistencies | grep `ruff.*error` | Yes | ruff check --fix |
-| CHANGELOG format | Schema validation failed | grep `changelog.*invalid` | Yes | Reformat and validate |
-| Missing dependencies | npm/pip install didn't complete | grep `dependency.*not.*found` | Yes | npm install / pip install |
-| Test timeout | CI runner OOM or slow tests | grep `timeout\|TIMEOUT` | No | User reviews & optimizes |
-| CVE found | Security vulnerability | grep `CVE-[0-9]` | No | User approves patch |
-| Compilation error | Type errors or syntax | grep `error TS[0-9]\|SyntaxError` | No | User fixes code |
-| Build cache stale | Build artifacts corrupted | grep `cache.*invalid` | Yes | Clear cache directory |
-| Permission denied | File permissions issue | grep `permission denied` | No | User checks branch guard |
+| CHANGELOG format | Entry missing or malformed | grep `changelog.*invalid` | Yes | Edit CHANGELOG.md |
+| CVE found | Security vulnerability | grep `CVE-` | No | User approves patch |
+| Compilation error | Type errors or syntax | grep `TypeError\|SyntaxError` | No | User fixes code |
 
 ## Security Considerations
 
@@ -289,12 +228,6 @@ sequenceDiagram
 - If write access needed (pushing fixes), use personal token with narrowest scope
 - Token rotation recommended quarterly
 
-**Audit trail:**
-
-- All auto-fixes logged to `.ci-monitor-log.json` with timestamp and diagnosis
-- User decisions logged with rationale
-- Merge override (`--admin`) recorded for compliance review
-
 **Destructive operations:**
 
 - Never auto-fix test failures (might mask real bugs)
@@ -307,78 +240,19 @@ To add support for new failure categories:
 
 ### 1. Add Pattern to Diagnosis
 
-Edit `scripts/ci-monitor.sh`, function `diagnose_failure()`:
+Edit `scripts/ci-monitor.sh`, function `diagnose_failure()`. Add an `elif` branch that greps the log for your pattern and sets the category and summary. Order matters: the first match wins.
 
-```bash
-diagnose_failure() {
-    local log_file=$1
+### 2. Add the Category to a List
 
-    if grep -q "your_pattern_here" "$log_file"; then
-        echo "your_new_category"
-        return 0
-    fi
-}
-```
+Add the category name to the `CI_AUTO_FIX` or `CI_ASK_BEFORE_FIX` array in the same script.
 
-### 2. Add to Configuration
+### 3. Tell the Caller How to Fix It
 
-Add to `.claude/release-config.json`:
+The monitor only reports. Add the fix for the new category to the release skill (`skills/release/references/pipeline-steps.md`).
 
-```json
-{
-  "ci_auto_fix_categories": [
-    "your_new_category"
-  ]
-}
-```
+### 4. Document Failure Pattern
 
-Or `ci_ask_before_fix` if it requires user review.
-
-### 3. Implement Fix Strategy
-
-Add function to `scripts/ci-monitor.sh`:
-
-```bash
-fix_your_new_category() {
-    local repo=$1
-
-    # Your fix logic here
-    # Commands to remediate issue
-
-    git add .
-    git commit -m "chore: fix your_new_category"
-    git push
-    return $?
-}
-```
-
-### 4. Wire Into Retry Loop
-
-In `scripts/ci-monitor.sh`, main polling loop:
-
-```bash
-case "$failure_category" in
-    "your_new_category")
-        fix_your_new_category "$repo"
-        ;;
-esac
-```
-
-### 5. Add Unit Test
-
-Create test in `tests/test_ci_monitor.sh`:
-
-```bash
-test_diagnose_your_new_category() {
-    echo "your_pattern_here" > test_log.txt
-    local result=$(diagnose_failure test_log.txt)
-    assert_equals "$result" "your_new_category"
-}
-```
-
-### 6. Document Failure Pattern
-
-Update the known failures table in this document with detection logic and fix strategy.
+Update the tables in this document with detection logic and fix strategy.
 
 ## Performance Tuning
 
@@ -394,10 +268,9 @@ Update the known failures table in this document with detection logic and fix st
 - GitHub Actions API allows 5000 requests/hour per user
 - For multiple releases: space them 2+ minutes apart
 
-**Retry backoff:**
+**Retry interval:**
 
-- Linear retry currently: wait 30s between polls always
-- For long-running tests: consider exponential backoff or jitter
+- The wait between polls is fixed at `ci_poll_interval`; there is no backoff
 - Configure max retries to prevent infinite loops
 
 ## Troubleshooting
@@ -413,6 +286,5 @@ Update the known failures table in this document with detection logic and fix st
 ## Related Documentation
 
 - `/release` skill: `skills/release/SKILL.md`
-- Branch guard: `docs/architecture/branch-guard.md`
-- Release pipeline: `ORCHESTRATE-release-pipeline.md`
+- Branch guard: `docs/guide/branch-guard-smart-mode.md`
 - Configuration: `.claude/release-config.json` schema

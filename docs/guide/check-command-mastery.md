@@ -58,7 +58,7 @@ Task: Preparing a release
 | **Before creating PR** | `/craft:check --for pr` | Comprehensive, matches what CI will run |
 | **Before releasing** | `/craft:check thorough --for release` | Full audit including security, docs, version sync |
 | **Before deploying** | `/craft:check thorough --for deploy` | Release checks + environment validation |
-| **CI simulation** | `/craft:ci:local` | Exact CI environment replication |
+| **CI simulation** | `/craft:ci:local` | Runs the local equivalents of your CI checks |
 
 ---
 
@@ -140,8 +140,8 @@ Pre-flight Check Plan:
 
 ? Run these pre-flight checks?
   › Yes - Run all (Recommended)
-    Skip security (faster)
-    Skip type check (faster)
+    Skip lint (faster)
+    Skip external links (faster)
     Dry run (show commands only)
 ```
 
@@ -245,9 +245,7 @@ Pre-flight Check Plan:
 
 [9/12] Version sync audit...
   ✓ CLAUDE.md: v2.9.0
-  ✓ .STATUS: v2.9.0
-  ✓ docs/index.md: v2.9.0
-  ✓ mkdocs.yml: v2.9.0
+  ✓ pyproject.toml: v2.9.0
   All 47 version references match ✓
 
 [10/12] Changelog entry...
@@ -282,27 +280,24 @@ Next steps:
 **Workflow:**
 
 ```bash
-# Want to replicate exact CI environment locally
+# Want to run your CI checks locally
 /craft:ci:local
 ```
 
-This runs the EXACT commands from `.github/workflows/ci.yml` in the same order, with the same flags.
+This detects your CI configuration (for example `.github/workflows/ci.yml`) and runs the equivalent checks locally: lint, types, tests, coverage, security, and docs.
 
 **What it does differently from `/craft:check`:**
 
 | Aspect | `/craft:check thorough --for pr` | `/craft:ci:local` |
 |--------|--------------------------------|----------------------|
-| Environment | Local env | CI-like (isolated) |
-| Commands | Optimized for speed | Exact CI commands |
-| Dependencies | Use local installs | Fresh install (optional) |
-| Cache | Uses local cache | Simulates CI cache |
-| Output | Formatted summaries | Raw CI output |
+| Check set | Chosen by context (`--for`) and mode | Based on your CI configuration |
+| Commands | Craft's validators plus your lint and test tools | Local equivalents of the CI checks |
+| Extra options | `--dry-run`, `--context`, `--orch` | `--quick`, `--fix`, `--verbose`, `--only <check>`, `--dry-run` |
 
 **When to use CI simulation:**
 
 - CI is failing but local checks pass
-- Dependency version mismatch suspected
-- Debugging flaky tests in CI
+- You want to run one CI check on its own (`--only tests`)
 - Validating CI workflow changes
 
 ---
@@ -319,31 +314,24 @@ Rather than requiring you to name a canonical version file, `version-sync.sh` us
 
 ```
 SOT resolution order:
-  1. pyproject.toml → [project] version
-  2. package.json  → version field
-  3. .STATUS       → "Current Version:" line
-  4. CHANGELOG.md  → Most recent ## [x.y.z] heading
+  1. .claude-plugin/plugin.json → version field
+  2. plugin.json                → version field
+  3. package.json               → version field
+  4. pyproject.toml             → version line
+  5. DESCRIPTION                → Version: line
+  6. Cargo.toml                 → version line
 ```
 
 Once the SOT version is established, it cross-checks four layers:
 
 | Layer | What is checked |
 |-------|-----------------|
-| Plugin manifest | `.claude-plugin/plugin.json` `version` field |
-| CLAUDE.md | `**Current Version:**` line |
-| Source constants | `__version__` in Python, `VERSION` in shell scripts |
-| Test expectations | Hardcoded version strings in test files |
+| Other manifests | `version` in any manifest above that is not the SOT |
+| CLAUDE.md | `Current Version:` line |
+| Source constants | `__version__` or `VERSION` in Python, TypeScript, JavaScript, and Ruby files |
+| Test expectations | Version constants such as `expected_version` in test files |
 
-**Belt-and-suspenders enforcement — three layers run in order:**
-
-```
-1. Branch guard hook    → Blocks commits on version-only file edits that
-                          don't propagate to other SOT locations
-2. Pre-commit hook      → Warns if version in CLAUDE.md does not match SOT
-3. /craft:check         → Comprehensive cross-file audit at PR/release time
-```
-
-Each layer catches a different failure mode. The hook catches accidental single-file bumps immediately. The pre-commit catches drift introduced during a session. The check audit catches propagation gaps that slipped through both.
+**Where it runs:** `/craft:check --for commit` runs a basic version check, and `--for release` runs the full audit. You can also run `./scripts/version-sync.sh` directly, or `./scripts/version-sync.sh --quiet` in a git hook when you only need the exit code.
 
 ### Stale Reference Scan (`scripts/stale-ref-scan.sh`)
 
@@ -356,13 +344,13 @@ When files are renamed or moved, documentation that references the old path sile
 git diff --name-status origin/dev...HEAD \
   | grep '^R' \
   | while read status old_name new_name; do
-      grep -rl "$old_name" docs/ scripts/ *.md
+      grep -rnE "($old_name|$old_basename_without_extension)" docs/ README.md CLAUDE.md
     done
 ```
 
 **Why it matters for `--for pr` context:**
 
-A rename inside a PR is the highest-risk moment for stale references — the rename is visible in the diff but doc updates are easy to forget. The scan runs with heightened sensitivity in `--for pr` context, checking a wider set of patterns including partial path matches (e.g., if `scripts/check.sh` becomes `scripts/preflight.sh`, it also checks for `check.sh` alone).
+A rename inside a PR is the highest-risk moment for stale references — the rename is visible in the diff but doc updates are easy to forget. The scan matches both the full old path and the bare file name without its extension (e.g., if `scripts/version-check.sh` becomes `scripts/version-sync.sh`, it also finds `version-check` alone).
 
 **Example output when stale references are found:**
 
@@ -372,7 +360,7 @@ A rename inside a PR is the highest-risk moment for stale references — the ren
     docs/guide/check-command-mastery.md:312  (scripts/version-check.sh)
     docs/reference/REFCARD-INTERACTIVE-COMMANDS.md:47  (version-check.sh)
 
-  Fix: Update 2 references or run /craft:docs:update --stale-refs
+  Fix: Update the 2 references by hand
 ```
 
 ### Hook Conflict Audit (`scripts/hook-conflict-audit.sh`)
@@ -390,18 +378,18 @@ Locations scanned:
   .git/hooks/      ← Directly installed (may be stale or overridden)
 ```
 
-**Context-aware detection — what each context checks:**
+**What it looks for:**
 
-| Context | Additional patterns checked |
-|---------|----------------------------|
-| `--for pr` | Duplicate `pre-push` handlers, conflicting lint rules across hook sources |
-| `--for release` | All `--for pr` checks plus: conflicting `post-merge` hooks, strict linting hooks that block tag operations |
+| Hook | Pattern reported |
+|------|------------------|
+| Any hook | Branch protection rules |
+| `pre-commit` | Strict linting that may reject auto-generated changes |
+| `pre-push` | A test suite that may slow down or block the push |
+| `commit-msg` | Commit message format enforcement |
 
-**Specific patterns it detects:**
+It also reports Husky configuration in `package.json` and lint-staged config files.
 
-- Branch guard registered in `.githooks/pre-push` but `.git/hooks/pre-push` contains an older version (symlink drift)
-- Husky `pre-push` that runs a full test suite, conflicting with Craft's branch guard `pre-push` which also runs tests
-- `.githooks/pre-commit` that enforces lint, plus a `.husky/pre-commit` with different lint rules
+With `--for pr` or `--for release`, a branch protection hook that blocks pushes counts as a conflict and the audit fails. Everything else is a warning.
 
 ### CLAUDE.md Health (`scripts/claude-md-health.sh`)
 
@@ -411,14 +399,10 @@ Locations scanned:
 
 | Test | Threshold | Why it matters |
 |------|-----------|----------------|
-| Line count | Warning at > 200 lines | Large CLAUDE.md degrades context quality; use progressive disclosure |
-| Version presence | Must contain current version string | Sessions otherwise operate with wrong version assumptions |
-| Count accuracy | Command/skill/agent counts must match actual | Stale counts mislead Claude about project scope |
-| Staleness detection | Compares key sections to source files | Detects when commands change but CLAUDE.md Quick Commands table does not update |
-
-**Staleness detection detail:**
-
-The staleness check does not do a full diff. It extracts fingerprints from key sections — the Quick Commands table, the Project Structure block, and the Agents table — and compares them against the actual files they describe. If a command's description in CLAUDE.md differs from the command's frontmatter `description` field, it is flagged.
+| Line count | Warning at > 200 lines | A long CLAUDE.md may be truncated in the system prompt |
+| Version presence | Must contain a version reference | Sessions otherwise operate with wrong version assumptions |
+| Count accuracy | Command count must match the files in `commands/` | Stale counts mislead Claude about project scope |
+| Staleness detection | Warning when CLAUDE.md is more than 30 days older than the latest commit | Old instructions drift from the code |
 
 ---
 
@@ -480,8 +464,7 @@ Pre-flight Check Plan:
 [8/12] Coverage... 91% (target: 80%) ✓
 
 [9/12] Version consistency...
-  SOT: .STATUS → v2.22.0
-  ✓ .claude-plugin/plugin.json: v2.22.0
+  SOT: .claude-plugin/plugin.json → v2.22.0
   ✓ CLAUDE.md: v2.22.0
   ✓ utils/version.py __version__: v2.22.0
   ⚠ tests/test_craft_plugin.py: found hardcoded "v2.22.0" at line 847
@@ -497,24 +480,24 @@ Pre-flight Check Plan:
 
 [11/12] Hook conflict audit...
   Scanning .githooks/, .husky/, .git/hooks/...
-  ✓ No conflicts detected (branch guard is sole pre-push handler)
+  ✓ No hook conflicts detected
 
 [12/12] CLAUDE.md health...
   ✓ Line count: 187 lines (under 200 limit)
   ✓ Version present: v2.22.0
-  ⚠ Count accuracy: CLAUDE.md shows "48 commands" — actual count is 107
-  ✓ Staleness: Quick Commands table matches command frontmatter
+  ⚠ Count accuracy: CLAUDE.md claims 47, found 48
+  ✓ Staleness: updated within 1 day of latest commit
 
-Results: 10/12 checks passed, 3 warnings, 1 failure
+Results: 9/12 checks passed, 2 with warnings, 1 failure
 Time: 31.4s
 
 Issues requiring attention:
   ❌ [stale-ref] 2 doc files reference renamed script (scripts/version-check.sh)
   ⚠ [version] tests/test_craft_plugin.py has hardcoded v2.22.0 at line 847
-  ⚠ [claude-md] Command count (107) matches actual (107)
+  ⚠ [claude-md] Command count (47) does not match actual (48)
 
 Suggested fixes:
-  1. Update stale refs: /craft:docs:update --stale-refs
+  1. Update the 2 references by hand
   2. Update test expectation: tests/test_craft_plugin.py line 847
   3. Sync CLAUDE.md counts: ask "sync CLAUDE.md" (claude-md-lifecycle skill)
 
@@ -618,21 +601,11 @@ Total: 24s
 Total: 15s (39% faster)
 ```
 
-**Current workaround** — Run checks manually in parallel terminals:
+**Current workaround** — Run the checks in separate Claude Code sessions, one per terminal:
 
-```bash
-# Terminal 1
-/craft:code:lint &
-
-# Terminal 2
-/craft:test &
-
-# Terminal 3
-mypy . &
-
-# Wait for all
-wait
-```
+- Session 1: `/craft:code:lint`
+- Session 2: `/craft:test`
+- A plain terminal: your type checker, for example `mypy .`
 
 ---
 
@@ -642,14 +615,14 @@ wait
 
 #### Pre-Commit Hook
 
-```bash
-# .git/hooks/pre-commit
+Have the hook call your project's own lint and test commands. Do not wrap `/craft:check` in a hook: the exit code of `claude -p` does not reflect the check results, so it cannot block a commit.
 
+```bash
 #!/bin/bash
+# .git/hooks/pre-commit (example for a Python project)
 echo "Running pre-commit checks..."
 
-# Run craft check
-if ! claude-code run "/craft:check --for commit"; then
+if ! ruff check . || ! pytest -x -q; then
   echo "❌ Pre-commit checks failed. Commit aborted."
   echo "Fix issues or use 'git commit --no-verify' to skip."
   exit 1
@@ -661,7 +634,7 @@ exit 0
 
 #### Mermaid Pre-Commit Hook
 
-In addition to `/craft:check`, a dedicated mermaid pre-commit hook validates diagram syntax in staged `.md` files:
+Craft's repository also has a dedicated mermaid pre-commit hook that validates diagram syntax in staged `.md` files:
 
 ```bash
 # Configured in .pre-commit-config.yaml
@@ -675,23 +648,11 @@ This catches broken diagrams before they ship. See [Mermaid Authoring Guide](mer
 #### Pre-Push Hook
 
 ```bash
-# .git/hooks/pre-push
-
 #!/bin/bash
+# .git/hooks/pre-push (example for a Python project)
 echo "Running pre-push checks..."
 
-# Determine target branch
-current_branch=$(git branch --show-current)
-
-if [[ "$current_branch" == "main" || "$current_branch" == "dev" ]]; then
-  # Full validation for protected branches
-  claude-code run "/craft:check thorough --for pr"
-else
-  # Quick validation for feature branches
-  claude-code run "/craft:check --for pr"
-fi
-
-if [ $? -ne 0 ]; then
+if ! ruff check . || ! mypy . || ! pytest; then
   echo "❌ Pre-push checks failed. Push aborted."
   exit 1
 fi
@@ -699,6 +660,8 @@ fi
 echo "✅ Pre-push checks passed."
 exit 0
 ```
+
+Run `/craft:check --for pr` in Claude Code before you push for the full set of checks.
 
 ### CI/CD Pipeline Equivalents
 
@@ -708,10 +671,10 @@ Map local checks to CI jobs:
 |--------------|---------------------------|
 | `/craft:check --for commit` | `lint` and `test` jobs |
 | `/craft:check --for pr` | Full `ci.yml` workflow |
-| `/craft:check thorough --for release` | `release-validation.yml` |
-| `/craft:ci:local` | Exact `ci.yml` replication |
+| `/craft:check thorough --for release` | `ci.yml` (in craft's own repository, plus `scripts/pre-release-check.sh` run locally) |
+| `/craft:ci:local` | Local equivalents of the `ci.yml` checks |
 
-**Example workflow integration:**
+**Example workflow:** CI runs your project's own tools, not `/craft:check`.
 
 ```yaml
 # .github/workflows/ci.yml
@@ -724,10 +687,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install craft
-        run: pip install craft-plugin
-      - name: Run checks
-        run: craft check --for pr
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install ruff pytest
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: pytest
 ```
 
 ### Pre-Push Validation Workflow
@@ -742,7 +710,7 @@ claude
 # Midday: Commit work in progress
 git add .
 git commit -m "wip: auth implementation"
-# Pre-commit hook runs: /craft:check --for commit (15s)
+# Pre-commit hook runs your lint and tests
 
 # Afternoon: More commits
 git add .
@@ -751,7 +719,7 @@ git commit -m "feat: complete OAuth flow"
 
 # End of day: Push to remote
 git push origin feature-auth
-# Pre-push hook runs: /craft:check --for pr (25s)
+# Pre-push hook runs your full checks
 ```
 
 **Benefit:** Every push is validated. CI rarely fails.
@@ -805,18 +773,17 @@ Auto-fixing lint issues...
 **Solution:**
 
 ```bash
-# Run tests with verbose output
-/craft:test --verbose tests/test_auth.py::test_login_success
+# Run one test with verbose output
+/craft:test debug --filter="test_login_success"
 
-# Or use debug mode for full output
-/craft:check debug
+# Or run the full set of checks
+/craft:check thorough
 ```
 
-**Debug mode shows:**
+**Debug output shows:**
 
 ```
-[3/3] Tests (debug mode)...
-  Running: pytest -vv tests/test_auth.py::test_login_success
+  Running: python3 -m pytest tests/ -v --tb=long --capture=no -k test_login_success
 
   ============================= test session starts ==============================
   collected 1 item
@@ -875,9 +842,8 @@ Targets: `docs/specs/*.md`
 
 ```
 [9/12] Version sync... ❌ FAILED
-  docs/index.md: v2.8.1 (expected: v2.9.0)
   CLAUDE.md: v2.8.1 (expected: v2.9.0)
-  mkdocs.yml: v2.8.1 (expected: v2.9.0)
+  pyproject.toml: v2.8.1 (expected: v2.9.0)
 ```
 
 **Solution:**
@@ -897,85 +863,23 @@ Targets: `docs/specs/*.md`
 
 ## Advanced Usage
 
-### Custom Check Profiles
-
-Create project-specific check configurations:
-
-**File:** `.craft/check-config.yml`
-
-```yaml
-# Custom check profile for this project
-profiles:
-  quick:
-    mode: default
-    skip:
-      - security  # Skip for speed
-      - external-links
-
-  pr-ready:
-    mode: thorough
-    for: pr
-    require:
-      - lint
-      - tests
-      - types
-      - coverage: 85%  # Higher than default 80%
-
-  release:
-    mode: thorough
-    for: release
-    require:
-      - all  # All checks must pass
-    fail-on-warning: true
-```
-
-**Usage:**
-
-```bash
-# Load custom profile
-/craft:check --profile quick
-
-# Load PR profile
-/craft:check --profile pr-ready
-```
-
-### Project-Specific Overrides
-
-**File:** `.craft/overrides.yml`
-
-```yaml
-# Override default check behavior
-checks:
-  lint:
-    # Use different linter
-    python: flake8  # instead of ruff
-    rules:
-      - E501  # Enable line length check
-      - F401  # Enable unused import check
-
-  tests:
-    # Custom test command
-    command: "pytest -n auto"  # Parallel execution
-    coverage-threshold: 90  # Higher than default 80%
-
-  security:
-    # Skip specific advisories
-    ignore:
-      - CVE-2023-12345  # Known false positive
-```
-
 ### Multi-Project Workflows
 
 **Scenario:** Monorepo with multiple projects
 
 ```bash
-# Check all projects in parallel
+# Check all projects in parallel, one Claude session each
 for project in frontend backend services/*; do
-  (cd "$project" && /craft:check --for pr) &
+  (cd "$project" && claude -p "/craft:check --for pr") &
 done
 wait
+```
 
-# Or use craft orchestrator
+Read each session's output for the results; the exit code does not reflect them.
+
+Or use the craft orchestrator from one session:
+
+```bash
 /craft:orch "run checks across all projects" optimize
 ```
 
@@ -990,7 +894,7 @@ wait
 3. **Use `/craft:check --for pr`** before creating PRs (25s)
 4. **Use `/craft:check thorough --for release`** before releases (90s)
 5. **Integrate with git hooks** for automatic validation
-6. **Match CI commands** with `/craft:ci:local` for debugging
+6. **Match your CI checks** with `/craft:ci:local` for debugging
 7. **Auto-fix lint** with `/craft:code:lint --fix`
 8. **Debug failures** with verbose test output
 

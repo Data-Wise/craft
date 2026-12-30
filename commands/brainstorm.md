@@ -68,7 +68,7 @@ AFTER the topic is captured.
 ## When invoked
 
 1. **Load the canonical procedure:** read
-   `${CLAUDE_PLUGIN_ROOT:-.}/skills/workflow/brainstorm/SKILL.md`
+   `${CLAUDE_PLUGIN_ROOT}/skills/workflow/brainstorm/SKILL.md`
    and follow it exactly — parse args, pick depth+focus, context scan,
    expert questions, one follow-up offer, generate output, optional spec
    capture, optional `--orch` handoff.
@@ -86,7 +86,7 @@ deprecated-commands audit. This redesign:
   BRAINSTORM/SPEC) and session-facet friction analysis
   (`~/.claude/usage-data/facets/` → report). Insights now lives alone at
   `skills/workflow/brainstorm-insights/` (directory name kept for path
-  stability — tests and `commands/workflow/insights.md` reference it).
+  stability — tests reference it).
   Brainstorm moved to its own `skills/workflow/brainstorm/`.
 - **Cut decision points from four to two.** The old flow had separate depth
   and focus menus, a per-depth "ask more?" escape hatch with different

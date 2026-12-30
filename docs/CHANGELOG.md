@@ -9,6 +9,173 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.9.0] - 2026-12-29
+
+### Added
+
+- `/craft:restore`, `/craft:finish` and git sync now report leftover stashes, which exist only on one
+  machine and showed up in no other check. The git recap and sync also say `No upstream` when a branch
+  is not linked to a remote branch, instead of leaving ahead/behind blank.
+- `/craft:finish` checks `CLAUDE.md`, `AGENTS.md` and memory, and updates `.STATUS` and the
+  roadmap, in whichever repo it runs. A new report-only script,
+  `skills/workflow/adhd-workflow/scripts/project_files_check.py`, finds the mechanical
+  faults. Versions, counts and moved paths are fixed directly; anything else is asked once.
+  `SKIP_PROJECT_FILES_CHECK=1` turns it off.
+- `repo-triage` branch verdicts (#374): `verdict_candidates` derives a report-only
+  `DELETE-SAFE`, `BACKUP-THEN-DECIDE`, `KEEP` or `UNKNOWN` verdict, with an evidence
+  string, for every branch. `verdict_command_blocks` prints one block per class
+  (delete commands only for `DELETE-SAFE`, push commands only for
+  `BACKUP-THEN-DECIDE`, no remote deletes), and `revalidate_verdicts` downgrades any
+  branch whose evidence changed between a scan and a re-scan to `UNKNOWN`.
+- `branch_cleanup_dry_run` emits typed evidence: `pr_open`, `pr_head_match`,
+  `pr_merge_in_base`, `upstream_status`, `remote_copy`, `worktree_status` and
+  `owner_hint`. Tool-branch prefixes come from `CRAFT_TRIAGE_TOOL_PREFIXES`
+  (default `codex/ dependabot/`).
+
+### Changed
+
+- `/craft:finish` memory audit: follows `CLAUDE_CONFIG_DIR`, no longer offers to put notes from an
+  indexed `ARCHIVE*.md` back into the index, and asks together with the other project files.
+- `repo-triage` offers only `DELETE-SAFE` branches for deletion. This is stricter
+  than before: a squash-merged branch with no merged-PR evidence is no longer
+  offered. A merged PR alone is not enough either; its merge commit must be in
+  base and the content still present, so a reverted PR is not offered.
+- `ancestor_result` reads `unknown` when `git merge-base --is-ancestor` fails with
+  anything other than "not an ancestor"; the PR lookup covers open and merged PRs,
+  ignores fork PRs, and reports `unknown` (never "none") on failure or truncation.
+- The `UNKNOWN` verdict applies only when an unknown evidence field affects the outcome, so
+  a `gh` outage no longer turns every branch into `UNKNOWN`: an ancestor branch is still
+  `DELETE-SAFE` (the evidence notes that the open-PR check was unavailable) and a live
+  worktree or an unmerged, pushed branch is still `KEEP`, while a squash-merged branch
+  whose PR lookup failed stays `UNKNOWN`.
+
+### Fixed
+
+- 28 of craft's 41 skills never loaded. Claude Code finds only `skills/<name>/`, and these are one
+  folder deeper, so commands such as `/craft:restore` could not load the skills they rely on.
+  `plugin.json` now lists them. `brainstorm` and `grill` stay unlisted: the commands with the same
+  names win.
+- Dependabot PRs are merged only after CI passed on their exact commit. `gh pr merge --auto` waits
+  only for required checks, and `dev` has none, so patch and minor devDependency bumps were merged
+  within seconds, before CI had finished. The workflow now waits for Craft CI and every other
+  workflow that ran on the commit, and leaves the PR open if one fails or does not finish in time.
+- 35 branch-guard tests ran only on a push to `dev` and were skipped on every pull request, where CI
+  has no branch checked out. They now use a throwaway clone on `dev` and run everywhere.
+- The test suite runs `command-audit.sh` and `docs-staleness-check.sh` once per set of arguments on
+  the real tree and shares the result, instead of 14 runs for the same 4 outputs.
+- `repo-triage` no longer offers to delete work it cannot prove landed (two findings from the
+  adversarial review of #374). `is_squash_merged` confirmed a `git cherry` match against history
+  only, so a squash merge that was later reverted read as landed and the only copy of the work got
+  a `git branch -D`; it now also requires that merging the branch into base changes nothing (a
+  conflict reads `NOT_MERGED`, a git older than 2.38 reads `UNKNOWN`). The printed delete command
+  was bound to the branch name only, so a tip moved after the scan was deleted unreviewed;
+  `branch_cleanup_dry_run` now records `tip`, `revalidate_verdicts` treats a moved tip as changed
+  evidence, a `DELETE-SAFE` item without a valid `tip` reads `UNKNOWN`, and the printed delete is a
+  single `git update-ref --no-deref -d refs/heads/<branch> <tip>` (git compares the tip and deletes under the ref
+  lock, so even a move a moment before the delete is refused) behind a check that no worktree has the
+  branch checked out or is rebasing or bisecting it, followed by removing the branch's config section.
+  Three more findings from the same review: a backup push now uses fully qualified
+  `refs/heads/<branch>:refs/heads/<branch>` (a branch named `+topic` was read as a forced push of
+  `topic`); a remote-tracking ref no longer counts as content proof for a reverted PR (it is cached and
+  can outlive a deleted remote branch, so that branch reads `KEEP`; recorded as Decision 18 of the
+  verdicts spec); and `branch_cleanup_dry_run` and `worktree_clean_dry_run` match merged branch names
+  literally, so a merged `release-1` no longer makes `release.1` read as merged.
+- Four more ways in which `repo-triage` could offer to delete unlanded work or run text from a branch
+  name, found by the review of this release. A base that is not a branch (`dev~0`, a commit) listed
+  `dev` itself as `DELETE-SAFE`; it is now refused with a message. A branch or base was looked up by
+  its short name, so a tag called `dev`, or a branch named like an object id, was judged by the wrong
+  commit; each branch is now judged by its own tip. An open PR was ignored when the PR list reached
+  its limit of 100; an open PR that the list shows now keeps the branch. And the lines that
+  describe the branches could run part of a branch name when the whole report was pasted into a
+  terminal; they are now comments with the name quoted.
+- `repo-triage` never lists `dev`, `develop` or `draft` as branches, as it already did not list `main`
+  and `master`. With base `main`, a `dev` that had just been released read as `DELETE-SAFE`.
+- Branch cleanup compares the content of a branch with its base by tree id. It used the text of
+  `git diff`, which an external diff tool, `diff.relative` or a diff attribute can leave empty, so
+  a branch whose merged PR was later reverted could read as merged.
+- `repo-triage` works in any repo. Its commands were written for the craft repo itself (`source lib/…`,
+  `python3 utils/…`, a fixed `Data-Wise/craft`, shared `/tmp` files); they now use the plugin's own
+  folder, the current repo and a temporary folder, and run the same in bash and zsh.
+- `repo-triage` issue checks no longer guess when the repo's file list cannot be read. `gh api -f` sent
+  the lookup as a POST, so it always failed, and an issue that cites a command file was then called
+  `valid`. The lookup is now a GET, and a failed or truncated one gives `unclear` plus an entry in `errors`.
+  When the issue list itself cannot be read, the reason is also printed on stderr and reported.
+- `branch_cleanup_dry_run` never lists `master` or a branch name that is only an alias of another branch,
+  and the base branch is also left out when it is given by another name, such as an alias or `origin/dev`.
+- `/craft:finish` never rebases, and pushes only when the session's commit is the only one going out or the
+  branch is new on the remote. Otherwise it keeps the commit on your machine, lists the differences and asks,
+  so a commit that somebody removed from the remote does not come back. **Earlier unpushed commits are
+  therefore no longer pushed without asking.** It also does not create a deleted branch again.
+- `/craft:finish` commits only the files that it lists, not others that were already staged. It skips `master`
+  as well as `main`, in any letter case, and waits while a merge or similar step is not finished. The commit
+  message can no longer run as shell code, and no tags or submodule commits are pushed.
+- `repo-triage` fetches the base branch by name, so a clone set up for a single branch no longer compares with
+  an old copy and calls a branch safe to delete when its work was reverted.
+- The guard steps of the `git` skill run craft's own scripts from any folder, not only inside the craft repo.
+- `bump-version.sh --verify` reports a JSON file that it cannot read, instead of stopping silently.
+- `docs-lint.sh` accepts `--dry-run` and `-n` for `--dry`, and refuses an unknown option instead of ignoring it.
+- The `/craft:dist:surfaces` report marks an outdated brew or Claude Code copy as `MISMATCH (warn only)`; only
+  Cowork is shown as a manual step.
+- `utils.badge_syncer` and `utils.ci_badge_validator` can be imported the way the badge guide shows.
+- `worktree_clean_dry_run` reports worktree paths that contain spaces or tabs in full, and no longer lists a
+  worktree without a branch as a branch named `unlocked`.
+- Six commands (`brainstorm`, `finish`, `grill`, `refine`, `code:command-audit`, `code:skill-standards`)
+  find their instructions outside the craft repo. They wrote the plugin folder as
+  `${CLAUDE_PLUGIN_ROOT:-.}`, which Claude Code does not fill in, so it pointed at the current folder.
+- `/craft:finish` finds the project's memory from a worktree or a subfolder: it looks under the main
+  checkout's folder name first, then under this folder's. All its memory steps now use the same folder.
+- `/craft:finish` (`done.md`) now works outside the craft repo. Steps 1.7 and 1.10 run
+  `utils/claude_md_sync.py` only where it exists and otherwise skip quietly; Step 1.6 no longer sources a detector library that is not
+  installed and lists generic checks to do by hand. The memory-folder lookup in Steps 1.11
+  and 1.12 encoded the project path with `_`, but Claude Code uses `-` (as Step 1.10.5
+  already did), so memory capture and the audit never found the project's memory.
+  Step 1.7 now only previews (it ran `--fix` before Step 1.10 could check `SKIP_CLAUDE_MD_SYNC`), and the
+  memory lookups in Steps 1.11 and 1.12 match the project's exact folder instead of a substring (Step 1.11's
+  `find -maxdepth 2` was also too shallow to see it), so a
+  project and a similarly named worktree cannot select each other's index.
+  Covered by `tests/test_finish_portability.py`.
+- `merge_candidates` passes every collector field through; it previously rebuilt
+  each item from four named fields and silently dropped any later evidence.
+- `is_squash_merged` no longer returns a false SAFE for a large unmerged branch under
+  `pipefail`: the `echo | grep -q` pipe took SIGPIPE on early match (#375).
+- `version-sync.sh` no longer flags frozen fixture constants: a source-constant line
+  carrying `# version-sync: ignore` is skipped (applied to the `FIXTURE_VERSION` in
+  `tests/test_docs_staleness_prose.py`); unmarked stale constants are still flagged.
+- Eight bash test suites no longer leak temp directories. `make_tmpdir` ran in a
+  `$(...)` subshell, so its cleanup registration never reached the `EXIT` trap; each run
+  now creates one unique root in the parent shell and removes it on exit. Guarded by
+  `tests/test_tmpdir_cleanup.sh`, which runs each suite with an isolated `TMPDIR`.
+- Four stale bash suites pass again (#377): assertions now follow relocated content
+  (`references/homebrew.md`, `references/pipeline-steps.md`), the renamed `orch.md`, the
+  7-subcommand table and the GitHub App setup docs. The homebrew suite no longer flakes:
+  its `echo | grep -q` checks took SIGPIPE on an early match under `pipefail` (the #375
+  pattern) and now use here-strings.
+- The step in `/craft:finish` that must not commit on `main` or `master` now stops there. Its check printed
+  the skip message and then went on to commit and push. `SKIP_GIT_SYNC=1` was ignored in the same way. A
+  failed commit is no longer followed by a push, and a branch named `+topic` is no longer pushed to `topic`.
+- `repo-triage` checks branches against the current base on the remote. It used the last fetched copy, so
+  work that had been reverted on the remote, or a merge that was never pushed, could read as
+  `DELETE-SAFE`. It now fetches first, and stops with `not checked: …` when that is not possible. After a
+  delete it reports any branch that is still there.
+- The version check that runs before a release could never report a mismatch, so it always passed. It now
+  compares the files that `bump-version.sh` manages, and that script also updates `package-lock.json`.
+- The Homebrew release workflow stops when the release archive cannot be downloaded. It used to hash the
+  error page. It also drops an old formula revision when the version changes.
+- `/craft:ci:watch` tells pull requests and runs apart: a bare number is a run id, and a pull request needs
+  `#`. It passed run ids and commit ids to the pull request lookup.
+- `verify-surfaces.sh` only warns about an outdated copy installed on this machine, which cannot be updated
+  before the release is out.
+- `ci-monitor.sh` accepts only whole numbers for its timeout, interval and retry settings. Other text in a
+  repo's `release-config.json` could run as a command.
+- `ci-monitor.sh` command-line options win over the config file. `docs-lint.sh` finds its folder when an
+  option comes first, and `--fix --dry` changes nothing. `repair-tools.sh` counts its repairs and returns
+  the right exit code, and the patch from `release-watch.py` applies with `git apply`.
+- The `CLAUDE.md` generator leaves out the test count, coverage, progress and release date that it used to
+  make up.
+- Commands, skills, validators and their pages no longer name commands, options and paths that do not exist.
+- `scripts/pre-release-check.sh` numbers its checks `[1/10]` to `[10/10]`; nine of them
+  said `/9`.
+
 ## [4.8.2] - 2026-10-31
 
 ### Changed
@@ -168,7 +335,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Two prose-staleness checks in `docs-staleness-check.sh` Phase 7**
-  ([SPEC](specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md),
+  ([SPEC](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md),
   [ADR-007](adr/ADR-007-pattern-scoped-prose-staleness-gating.md),
   [#334](https://github.com/Data-Wise/craft/pull/334),
   [#335](https://github.com/Data-Wise/craft/pull/335)) — a release-date check and a count-prose
@@ -412,7 +579,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cross-plugin `/restore` dispatcher (routing to `savant:restore` for
   research projects) was investigated and explicitly descoped — craft's
   `/do`/`/hub` routers cannot dispatch into another plugin's namespace.
-  See [`docs/specs/SPEC-craft-restore-2026-07-17.md`](specs/SPEC-craft-restore-2026-07-17.md)
+  See [`docs/specs/SPEC-craft-restore-2026-07-17.md`](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-craft-restore-2026-07-17.md)
   and [`docs/architecture/craft-restore-pipeline.md`](architecture/craft-restore-pipeline.md).
 
 ### Fixed

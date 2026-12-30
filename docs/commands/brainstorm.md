@@ -1,76 +1,65 @@
 # /craft:brainstorm
 
-> **ADHD-friendly brainstorming with smart detection, time budgets, and spec capture for implementation. v2.4.0 adds question control with colon notation and categories!**
+> **ADHD-friendly brainstorming with smart detection, time budgets, and spec capture for implementation.**
 
 ---
 
 ## Synopsis
 
 ```bash
-/brainstorm [depth:count] [focus] [action] [-C|--categories "cat1,cat2"] "topic"
+/brainstorm [depth] [focus] [action] [-C|--categories "cat1,cat2"] "topic"
 ```
 
-**Quick examples (v2.4.0):**
+**Quick examples:**
 
 ```bash
 # Minimal
 /brainstorm "auth"              # Default everything
 
-# Colon notation for custom question counts
-/brainstorm d:5 "auth"          # Deep with exactly 5 questions
-/brainstorm m:12 "api"          # Max with 12 questions
-/brainstorm q:0 "quick"         # Quick with 0 questions (straight to brainstorming)
+# Pick a depth
+/brainstorm q "auth"            # Quick: no expert questions
+/brainstorm d "auth"            # Deep: 6 expert questions
 
-# Categories flag to filter question types
-/brainstorm d:5 "auth" -C req,tech          # 5 questions from requirements + technical
-/brainstorm m:10 f "api" --categories req,usr,tech,exist
+# Filter question types
+/brainstorm d "auth" -C req,tech
 
-# Power user - full control
-/brainstorm d:15 f s -C req,tech,success "auth"   # 15 questions, feature, spec, filtered categories
+# Depth, focus, spec capture, and categories together
+/brainstorm d f s "auth" -C req,tech,success
 ```
 
 ---
 
 ## Description
 
-Enhanced brainstorming with smart mode detection, time budgets, agent delegation, and spec capture for implementation. Designed to be ADHD-friendly with escape hatches at every step.
+Enhanced brainstorming with smart mode detection, time budgets, and spec capture for implementation. Designed to be ADHD-friendly, with only two decision points per session.
 
-> **`--refine` flag:** Add `--refine` to sharpen your prompt via the `prompt-refiner` skill before acting. See [the --refine flag guide](../help/refine-flag.md).
-
-**v2.4.0 Features:**
-
-- **Colon notation** - `d:5`, `m:12`, `q:3` for custom question counts
-- **Categories flag** - Filter questions by type (`-C req,tech,success`)
-- **Unlimited questions** - Milestone prompts every 8 questions
-- **8-category question bank** - 16 questions total
+> **`--refine` flag:** The `prompt-refiner` skill sharpens your prompt by default before brainstorming starts. Pass `--no-refine` to skip it. See [the --refine flag guide](../help/refine-flag.md).
 
 **Features:**
 
 - **Smart detection** - Auto-detects topic from context
-- **Time budgets** - Guaranteed completion times
+- **Time budgets** - A target time for each depth
 - **Three-layer arguments** - Depth + Focus + Action
 - **Spec capture** - Save brainstorms as implementation specs
-- **Question control** - Custom counts and categories (v2.4.0)
+- **Question categories** - Filter questions by type (`-C req,tech,success`)
 
 ---
 
 ## Arguments
 
-### Depth Layer (v2.4.0 - Colon Notation)
+### Depth Layer
 
-| Full | Short | Count | Time | Description |
-|------|-------|-------|------|-------------|
-| (default) | - | 2 | < 5 min | Balanced, 2 questions + "ask more?" |
-| quick:N | q:N | N | < 1 min | Quick with N questions |
-| deep:N | d:N | N | < 10 min | Deep with N questions |
-| max:N | m:N | N | < 30 min | Max with N questions + agents |
-| quick | quick | q | < 1 min | Fast, 0 questions + "ask more?" |
-| deep | deep | d | < 10 min | Expert questions (8), no agents |
-| max | max | m | < 30 min | Expert questions + 2 agents |
+| Full | Short | Expert questions | Time |
+|------|-------|------------------|------|
+| (default) | - | 2 | < 5 min |
+| quick | q | 0 | < 1 min |
+| deep | d | 6 | < 10 min |
+
+The counts are fixed. To add more detail, use the follow-up offer after the questions.
 
 ### Focus Layer
 
-| Full | Short | Single | What it brainstorms |
+| Area | Value | Short | What it brainstorms |
 |------|-------|--------|---------------------|
 | (auto) | - | - | Auto-detect from context |
 | feature | feat | f | User stories, MVP scope, acceptance criteria |
@@ -84,10 +73,10 @@ Enhanced brainstorming with smart mode detection, time budgets, agent delegation
 
 | Full | Short | Single | What it does |
 |------|-------|--------|--------------|
-| (none) | - | - | Output BRAINSTORM.md only |
-| save | save | s | Output SPEC.md (for implementation) |
+| (none) | - | - | Output `BRAINSTORM-<topic>-<date>.md` only |
+| save | save | s | Also output `docs/specs/SPEC-<topic>-<date>.md` (for implementation) |
 
-### Categories Layer (v2.4.0)
+### Categories Layer
 
 Filter which question categories to ask. Defaults to focus-appropriate categories if omitted.
 
@@ -95,44 +84,39 @@ Filter which question categories to ask. Defaults to focus-appropriate categorie
 |------|-------|-------------|
 | --categories | -C | Comma-separated category list |
 
-**Category Shortcuts:**
+| Category | Description |
+|----------|-------------|
+| req | Key requirements, constraints |
+| users | Primary users, problems solved |
+| scope | In/out of scope, MVP |
+| tech | Tech stack, integrations |
+| timeline | Deadlines, milestones |
+| risks | Potential risks, edge cases |
+| existing | Reusable code, dependencies |
+| success | Success metrics, acceptance criteria |
+| all | All 8 categories |
 
-| Short | Full | Description |
-|-------|------|-------------|
-| req | requirements | Key requirements, constraints |
-| usr | users | Primary users, problems solved |
-| scp | scope | In/out of scope, MVP |
-| tech | technical | Tech stack, integrations |
-| time | timeline | Deadlines, milestones |
-| risk | risks | Potential risks, edge cases |
-| exist | existing | Reusable code, dependencies |
-| ok | success | Success metrics, acceptance criteria |
-| all | all | All 8 categories |
+### Other Flags
 
----
-
-## Time Budget Guarantees (v2.4.0)
-
-| Depth | Time Budget | Questions | Agents | Output |
-|-------|-------------|-----------|--------|--------|
-| **quick (q)** | < 60s | 0 + "ask more?" | None | 5-7 ideas, quick wins |
-| **quick:N (q:N)** | < 60s | N + milestones | None | N questions with continuation prompts |
-| **default** | < 300s | 2 + "ask more?" | None | Comprehensive with options |
-| **deep (d)** | < 600s | 8 + "ask more?" | None | Expert-level analysis |
-| **deep:N (d:N)** | < 600s | N + milestones | None | N questions with continuation prompts |
-| **max (m)** | < 1800s | 8 + agent Qs | 2 per focus | Deep analysis with synthesis |
-| **max:N (m:N)** | < 1800s | N + agent Qs + milestones | 2 per focus | N questions with agents and prompts |
-
-**Milestone Behavior:**
-
-- Questions asked in batches of 8
-- Continuation prompt after each batch
-- User can: proceed, add 4, add 8, or go unlimited
-- "Keep going" mode prompts every 4 questions
+| Flag | Description |
+|------|-------------|
+| `--format` | Output format: `terminal` (default), `json`, or `markdown` |
+| `--orch` | Enable orchestration mode (delegates to `orchestrator-v2`) |
+| `--orch-mode` | Orchestration mode: `default`, `debug`, `optimize`, or `release` |
+| `--no-tests` | Skip the test-plan section (on by default) |
+| `--no-docs` | Skip the Documentation section (on by default) |
+| `--no-refine` | Skip the prompt refiner (on by default) |
 
 ---
 
-## Examples (v2.4.0)
+## Decision Points
+
+1. **Depth and focus** - asked together in one prompt, and skipped when you pass both as arguments
+2. **One follow-up offer** - "anything else before I generate this?", asked once after the expert questions
+
+---
+
+## Examples
 
 ### Quick Brainstorm
 
@@ -140,31 +124,15 @@ Filter which question categories to ask. Defaults to focus-appropriate categorie
 /brainstorm q "notification system"
 ```
 
-Generates 5-7 ideas in under 60 seconds.
+Skips the expert questions and aims to finish in under a minute.
 
-### Colon Notation (v2.4.0)
-
-```bash
-/brainstorm d:5 "auth"              # Deep with exactly 5 questions
-/brainstorm m:12 "api"              # Max with 12 questions
-/brainstorm q:0 "quick"             # Quick with 0 questions (straight to brainstorming)
-```
-
-### Categories Flag (v2.4.0)
+### Categories Flag
 
 ```bash
-/brainstorm d:5 "auth" -C req,tech              # 5 questions from requirements + technical
-/brainstorm m:10 f "api" --categories req,usr,tech,exist
-/brainstorm d:4 "caching" -C tech,risk
+/brainstorm d "auth" -C req,tech
+/brainstorm f "api" --categories req,users,tech,existing
+/brainstorm "caching" -C tech,risks
 ```
-
-### Unlimited Questions with Milestones (v2.4.0)
-
-```bash
-/brainstorm d:20 "microservices"
-```
-
-Flow: 8 questions → milestone → 8 more → milestone → 4 more → proceed
 
 ### Feature Planning with Spec
 
@@ -208,42 +176,32 @@ Runs feature-focused brainstorm and captures as spec:
 /brainstorm d a "multi-tenant SaaS"
 ```
 
-8 expert questions, detailed architecture output with Mermaid diagrams.
+6 expert questions, detailed architecture output with Mermaid diagrams.
 
 ### Deep Analysis + Orchestration
 
-There is no more `max` depth and brainstorm no longer spawns agents itself
-(the old max-depth agent delegation used names — `backend-architect`,
-`database-architect`, etc. — that were never real agents; removed). Use
-`deep` for the full question set, then `--orch` for multi-agent
-implementation planning (routes to the real `orchestrator-v2` agent):
+Brainstorm does not spawn agents itself. Use `deep` for the full question set, then `--orch` after the spec is
+captured for multi-agent implementation planning (routes to the `orchestrator-v2` agent):
 
 ```bash
 /brainstorm d a s "event-driven microservices" --orch
 ```
 
-### Power User (v2.4.0)
-
-```bash
-/brainstorm d:15 f s -C req,tech,success "payment api"
-```
-
-Deep mode with 15 questions, feature focus, spec capture, filtered categories.
-
 ---
 
-## Question Bank (v2.4.0)
+## Question Bank
 
-Comprehensive 8-category question bank with 2 questions per category.
+8 categories with 2 questions each (16 in total), plus 6 extra questions chosen by project type. Depth sets how many
+are asked.
 
 ### Categories
 
 | Category | Focus | Questions |
 |----------|-------|-----------|
-| **requirements** | Key requirements, constraints | 2 |
+| **req** | Key requirements, constraints | 2 |
 | **users** | Primary users, problems solved | 2 |
 | **scope** | In/out of scope, MVP | 2 |
-| **technical** | Tech stack, integrations | 2 |
+| **tech** | Tech stack, integrations | 2 |
 | **timeline** | Deadlines, milestones | 2 |
 | **risks** | Potential risks, edge cases | 2 |
 | **existing** | Reusable code, dependencies | 2 |
@@ -253,30 +211,12 @@ Comprehensive 8-category question bank with 2 questions per category.
 
 | Focus | Default Categories |
 |-------|-------------------|
-| `feat` | requirements, users, scope, success |
-| `arch` | technical, risks, existing, scope |
-| `api` | technical, requirements, success |
+| `feat` | req, users, scope, success |
+| `arch` | tech, risks, existing, scope |
+| `api` | tech, req, success |
 | `ux` | users, scope, success |
-| `ops` | technical, risks, timeline |
-| `auto` | requirements, users, technical, success |
-
----
-
-## "Ask More?" Feature
-
-After base questions complete, you get an escape hatch:
-
-```
-AskUserQuestion:
-  "Need more detail before brainstorming?"
-
-  ○ No - Start brainstorming (Recommended)
-  ○ Yes - 2 more questions
-  ○ Yes - Switch to deep (8 questions)
-  ○ Yes - Switch to max (8 + agents)
-```
-
-**ADHD-friendly:** Always offer escape hatch, never feel trapped.
+| `ops` | tech, risks, timeline |
+| (auto) | req, users, tech, success |
 
 ---
 
@@ -312,18 +252,6 @@ When using `save` action, generates comprehensive spec:
 /craft:do "implement user authentication"
 # → Automatically finds and uses SPEC-user-auth-*.md
 ```
-
----
-
-## Agent Delegation (Removed — Use `--orch`)
-
-There is no more `max` depth, and brainstorm no longer spawns agents
-in-skill. The table of per-focus agent names this section used to list
-(`backend-architect`, `database-architect`, `security-specialist`,
-`frontend-specialist`, `devops-engineer`, etc.) never had real backing agent
-definitions. Deep analysis needing multiple agents now goes through
-`--orch` after a spec is captured, which routes to the real `orchestrator-v2`
-agent — see "Deep Analysis + Orchestration" above.
 
 ---
 
@@ -376,13 +304,13 @@ agent — see "Deep Analysis + Orchestration" above.
 | Feature planning | `/brainstorm f "topic"` |
 | Architecture design | `/brainstorm a "topic"` |
 | Save as spec | `/brainstorm s "topic"` |
-| Full power | `/brainstorm d f s "topic"` |
+| Deep feature spec | `/brainstorm d f s "topic"` |
 
 ---
 
 ## See Also
 
 - **Smart routing:** `/craft:do` - Uses specs from brainstorming
-- **Spec review:** `/spec:review` - Review and approve specs
-- **Focus work:** ask "let me focus" (`adhd-workflow` skill, Focus Mode) - Start focused work session (renamed from `/workflow:focus`, v4)
-- **Next step:** `/craft:next` - Get next recommended action (renamed from `/workflow:next`, v4)
+- **Spec review:** ask "review my spec" (`adhd-workflow` skill) - Review and approve specs
+- **Focus work:** ask "let me focus" (`adhd-workflow` skill, Focus Mode) - Start focused work session
+- **Next step:** `/craft:next` - Get next recommended action

@@ -54,7 +54,7 @@ After detecting the current and next version, display:
 │  4. ✓ Commit: "chore: bump version to v2.18.0 for release"  │
 │  5. ✓ Push to dev                                           │
 │  6. ✓ Create PR: dev → main                                 │
-│  6.5 ✓ CI monitoring (poll → diagnose → fix → retry)        │
+│  6.5 ✓ CI monitoring (poll → diagnose; Claude fixes)        │
 │  7. ✓ Merge PR (--merge, NO --delete-branch)                │
 │  8. ✓ Create GitHub release v2.18.0 on main                 │
 │  9. ✓ mkdocs build --strict && mkdocs gh-deploy              │
@@ -118,7 +118,7 @@ Both must pass before proceeding. See pipeline-steps.md for fix guidance.
 ### Step 3: Version Bump
 
 ```bash
-./scripts/bump-version.sh <version>   # craft projects: updates 13 files atomically
+./scripts/bump-version.sh <version>   # craft projects: updates 15 files
 ./scripts/bump-version.sh --verify    # confirm consistency
 ```
 
@@ -170,9 +170,9 @@ Full polling script and escalation path in pipeline-steps.md.
 
 ### Step 6.5: CI Monitoring (NEW in v2.22.0)
 
-`bash scripts/ci-monitor.sh <pr-number>` — polls, auto-fixes safe categories
-(`version_mismatch`, `lint_failure`, `changelog_format`), asks before risky ones. Configuration
-via `.claude/release-config.json`. Full category table and output format in pipeline-steps.md.
+`bash scripts/ci-monitor.sh <pr-number>` — polls and diagnoses a failure; it changes nothing.
+Claude fixes the safe categories (`version_mismatch`, `lint_failure`, `changelog_format`) and asks
+before the others. Configuration via `.claude/release-config.json`. Full category table and output format in pipeline-steps.md.
 
 ### Step 7: Merge Release PR
 

@@ -71,7 +71,7 @@ The `/craft:test` command translates category arguments into `-m` flags for pyte
 ### Specific file
 
 ```bash
-/craft:test --path tests/test_hub.py
+/craft:test --path tests/test_hub_discovery.py
 ```
 
 ### Name pattern filter

@@ -4,11 +4,11 @@
 
 ## Overview
 
-The badge management system ensures version, CI status, and documentation coverage badges stay in sync across README.md and docs/index.md. Badge sync integrates into existing commands (`/folio:site:update`, `/craft:docs:update`) and provides CI-specific validation.
+The badge management system ensures version, CI status, and documentation coverage badges stay in sync across README.md and docs/index.md. Badge sync is a category of `/craft:docs:update`, and CI-specific validation is part of `/craft:ci:validate`.
 
 ### Key Features
 
-- **Auto-sync during site updates** - Step 3.5 in `/folio:site:update`
+- **Badge sync during docs updates** - `/craft:docs:update --category=badges`
 - **Version badge generation** - Extracts from plugin.json, package.json, pyproject.toml
 - **CI badge generation** - Scans `.github/workflows/*.yml` files
 - **Coverage badges** - Calculates from `.STATUS` file
@@ -28,61 +28,17 @@ The badge management system ensures version, CI status, and documentation covera
 
 ## Integration Points
 
-### 1. Site Update (Primary Integration)
+### 1. Docs Update (Primary Integration)
 
-Badge sync runs automatically during `/folio:site:update` as **Step 3.5**:
+Sync only the badges:
 
 ```bash
-/folio:site:update
+/craft:docs:update --category=badges
 ```
 
-#### Flow
+Preview first with `--dry-run`.
 
-```text
-Step 1: Detect Changes
-Step 2: Update Detection Matrix
-Step 3: Execute Updates
-  ├─ Update REFCARD.md
-  ├─ Update commands.md
-  ├─ Update index.md
-  └─ Update Configuration Reference
-
-Step 3.5: Synchronize Badges  ← NEW
-  ├─ Detect badge mismatches
-  ├─ Show diff (version, CI, coverage)
-  ├─ Prompt for approval
-  └─ Apply updates
-
-Step 4: Validate
-Step 5: Show Results
-```
-
-#### Output Example
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│ Step 3.5: SYNCHRONIZING BADGES                              │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│ Found 3 badge issues:                                       │
-│                                                             │
-│   README.md:                                                │
-│     • Update version badge: 2.9.1 → 2.10.0-dev              │
-│     • Fix CI badge branch: main → dev                       │
-│                                                             │
-│   docs/index.md:                                            │
-│     • Update version badge: 2.9.1 → 2.10.0-dev              │
-│                                                             │
-│ Apply these updates? [y/N]: y                               │
-│                                                             │
-│ ✓ Updated 3 badges                                          │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### 2. Docs Update (Detection Integration)
-
-Badge issues are detected as a **metadata category** alongside version_refs and command_counts:
+In a full run, badge issues are detected as a **metadata category** alongside version_refs and command_counts:
 
 ```bash
 /craft:docs:update
@@ -104,7 +60,7 @@ Documentation Update Plan:
     → Interactive - category by category (Recommended)
 ```
 
-### 3. CI Validate (Badge Checks)
+### 2. CI Validate (Badge Checks)
 
 CI badge validation checks workflow existence and branch parameters:
 
@@ -139,7 +95,7 @@ CI badge validation checks workflow existence and branch parameters:
 ╰──────────────────────────────────────────────────╯
 ```
 
-### 4. CI Generate (Badge Offer)
+### 3. CI Generate (Badge Offer)
 
 After creating a workflow, offer to add CI badge:
 
@@ -164,23 +120,18 @@ After creating a workflow, offer to add CI badge:
 
 ## Pre-Release Badge URL Validation (Check 7)
 
-The `pre-release-check.sh` script includes **Check 7: Badge URL branch validation**, which runs as part of every release pre-flight. This check scans `README.md` and `docs/index.md` for badge URLs and validates:
-
-1. **Branch parameter exists** -- CI badges must include `?branch=main` or `?branch=dev`
-2. **Both branches covered** -- The dual main+dev layout pattern requires badges for both branches
-3. **URLs resolve** -- Badge URLs point to actual workflow files in `.github/workflows/`
+The `pre-release-check.sh` script includes **Check 7: Badge URL branch validation**, which runs as part of every release pre-flight. This check scans `README.md` and `docs/index.md`. Each file needs at least one CI badge URL with `?branch=main` and one with `?branch=dev` (the dual main+dev layout pattern).
 
 ```bash
-# Run Check 7 standalone
+# Runs all checks, including Check 7
 ./scripts/pre-release-check.sh v2.32.1
-# Look for: [7/8] Badge URL branch validation
+# Look for: [7/10] Badge URL branch validation
 ```
 
 If Check 7 fails, fix the badge URLs before proceeding with the release. Common fixes:
 
 - Add missing `?branch=main` parameter to CI badge URLs
 - Add a second CI badge row for the `dev` branch
-- Remove badges pointing to deleted or renamed workflow files
 
 ---
 
@@ -232,8 +183,10 @@ print(detector.format_badge_summary(badges))
 Validate CI badges independently:
 
 ```python
-from utils.ci_badge_validator import CIBadgeValidator, format_issues_report
+from pathlib import Path
 import subprocess
+
+from utils.ci_badge_validator import CIBadgeValidator, format_issues_report
 
 validator = CIBadgeValidator(Path.cwd())
 branch = subprocess.run(['git', 'branch', '--show-current'], ...).stdout.strip()
@@ -255,7 +208,6 @@ utils/
 └── ci_badge_validator.py      # Validate CI badges
 
 commands/
-├── site/update.md             # Step 3.5: Badge sync
 ├── docs/update.md             # Badges in metadata group
 ├── ci/validate.md             # Badge URL validation
 └── ci/generate.md             # Badge generation offer
@@ -384,15 +336,15 @@ Colors:
 
 ### Non-Blocking Errors
 
-Badge sync failures don't stop site/docs updates:
+Badge sync failures don't stop docs updates:
 
 ```python
 try:
     mismatches = syncer.sync_badges(...)
 except Exception as e:
     print(f"⚠️  Badge sync failed: {e}")
-    print("Continuing with site update...")
-    # Site update continues
+    print("Continuing with docs update...")
+    # Docs update continues
 ```
 
 ### Graceful Degradation
@@ -401,7 +353,7 @@ Missing dependencies are handled gracefully:
 
 ```python
 try:
-    from badge_syncer import BadgeSyncer
+    from utils.badge_syncer import BadgeSyncer
     # ... badge sync logic
 except ImportError:
     print("⚠️  Badge utilities not available, skipping")
@@ -468,7 +420,7 @@ except OSError as e:
 
 ```bash
 # Test badge parsing
-cd ~/.git-worktrees/craft/feature-badge-management
+cd /path/to/craft   # repository root
 python3 -c "
 from utils.badge_detector import BadgeDetector
 from pathlib import Path
@@ -543,7 +495,7 @@ syncer.sync_badges(auto_confirm=True, dry_run=False)
 ```bash
 /craft:ci:validate --fix
 # Or
-/folio:site:update  # Step 3.5 will fix
+/craft:docs:update --category=badges
 ```
 
 ### Coverage Not Calculated
@@ -632,7 +584,6 @@ if issues:
 
 ✅ **Sync automatically during**:
 
-- Site updates (`/folio:site:update`)
 - Version bumps (changing plugin.json/package.json)
 - CI workflow changes (adding/modifying workflows)
 - Documentation updates (`/craft:docs:update`)
@@ -681,7 +632,7 @@ Recommended order in README.md using the **dual main+dev layout pattern**:
 > Project description
 ```
 
-The dual layout shows both production stability (main) and development progress (dev) at a glance. During pre-release checks (Check 7 in `pre-release-check.sh`), both main and dev badge URLs are validated to ensure they reference existing workflow files and use correct branch parameters.
+The dual layout shows both production stability (main) and development progress (dev) at a glance. During pre-release checks (Check 7 in `pre-release-check.sh`), the script checks that both main and dev badge URLs are present.
 
 ### Version Badge Colors
 
@@ -736,7 +687,6 @@ syncer.sync_badges(calculate_coverage=False)
 
 | Command | Badge Integration |
 | --------- | ------------------- |
-| `/folio:site:update` | Step 3.5: Badge sync |
 | `/craft:docs:update` | Badges in metadata group |
 | `/craft:ci:validate` | CI badge validation |
 | `/craft:ci:generate` | CI badge generation offer |
@@ -744,7 +694,7 @@ syncer.sync_badges(calculate_coverage=False)
 
 ## See Also
 
-- [Site Management](../commands/site.md) - Site commands including badge sync
+- [Site Management](../commands/site.md) - Site commands
 - [Docs Update Command](../commands/docs/update.md) - Interactive category workflow
 - [CI Generate Command](../commands/ci/generate.md) - CI workflow and badge generation
 - [SPEC: Badge System](https://github.com/Data-Wise/craft/blob/main/docs/specs/_archive/SPEC-badge-system-2026-01-30.md) - Implementation spec

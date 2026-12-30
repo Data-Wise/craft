@@ -14,9 +14,9 @@
 | `/craft:test:coverage` | `/craft:test --coverage` | Now a flag instead of separate command |
 | `/craft:test:debug` | `/craft:test debug` | Now a mode instead of separate command |
 | `/craft:test:watch` | `/craft:test --watch` | Now a flag instead of separate command |
-| `/craft:test:cli-gen` | `/craft:test:gen cli` | Merged into unified generator |
+| `/craft:test:cli-gen` | `/craft:code:test-gen` | Say in plain words that the project is a CLI |
 | `/craft:test:cli-run` | `/craft:test` | Merged into unified runner |
-| `/craft:test:generate` | `/craft:test:gen` | Renamed with project-type detection |
+| `/craft:test:generate` | `/craft:code:test-gen` | Describe the project and the tests you want |
 
 ---
 
@@ -35,12 +35,11 @@
 /craft:test:generate               # Generate test suite
 ```
 
-### After (3 commands)
+### After (2 commands)
 
 ```bash
 /craft:test                        # Run tests (modes, categories, flags)
-/craft:test:gen                    # Generate tests (project-type aware)
-/craft:test:template               # Manage Jinja2 templates (new)
+/craft:code:test-gen               # Generate tests from a plain-language request
 ```
 
 ---
@@ -54,9 +53,7 @@ Features that didn't exist in the old commands:
 | Category filtering | `/craft:test unit` | Filter by tier (unit/integration/e2e) |
 | Domain filtering | `/craft:test hub` | Filter by domain (hub, claude_md, etc.) |
 | Combined filters | `/craft:test "unit and hub"` | Two-dimensional filtering |
-| Project-type detection | `/craft:test:gen` | Auto-detect plugin/zsh/cli/mcp |
-| Template management | `/craft:test:template list` | Inspect and customize templates |
-| Template validation | `/craft:test:template validate` | Check Jinja2 syntax and variables |
+| Template-based generation | `python3 utils/test_generator.py <path>` | Detect plugin/zsh/cli/mcp and render a starter suite |
 
 ---
 
@@ -66,7 +63,7 @@ Features that didn't exist in the old commands:
 
 | File | Purpose |
 |------|---------|
-| `pyproject.toml` | pytest configuration with 20 marker definitions |
+| `pyproject.toml` | pytest configuration with marker definitions |
 | `tests/helpers.py` | Shared utilities extracted from 9+ test files |
 | `templates/registry.json` | Template metadata and detection rules |
 | `templates/{_base,plugin,zsh,cli,mcp}/` | Jinja2 template directories |

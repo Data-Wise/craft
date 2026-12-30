@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Test Generation Engine for /craft:test:gen
+Test Generation Engine for /craft:code:test-gen
 
 Detects project type, gathers template variables, and renders Jinja2 templates
 to produce project-specific test suites. Supports four project types:

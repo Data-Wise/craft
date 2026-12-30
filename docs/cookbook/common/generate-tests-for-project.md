@@ -1,6 +1,6 @@
 ---
 title: "Generate Tests for a Project"
-description: "Auto-detect project type and generate a full test suite with /craft:code:test-gen (renamed from /craft:test:gen in v4)"
+description: "Generate tests for your code with /craft:code:test-gen (renamed from /craft:test:gen in v4)"
 category: "cookbook"
 level: "beginner"
 time_estimate: "5 minutes"
@@ -13,43 +13,33 @@ related:
 # Generate Tests for a Project
 
 > **Note (2026-07 v4 consolidation):** renamed from `/craft:test:gen` to
-> `/craft:code:test-gen`. `/craft:test:template` (mentioned in
-> Troubleshooting below) was removed with no replacement.
+> `/craft:code:test-gen`. `/craft:test:template` was removed with no
+> replacement.
 
 ## Problem
 
-You have a project (plugin, CLI tool, ZSH plugin, or MCP server) and want a comprehensive test suite generated automatically.
+You have code with few or no tests and want Claude to write them.
 
 ## Solution
 
-### 1. Auto-detect and generate
+### 1. Ask for tests
 
 ```bash
 /craft:code:test-gen
 ```
 
-The generator detects your project type from indicator files and renders Jinja2 templates into test files.
+The command takes no flags. Describe what you want in plain language:
 
-### 2. Preview first (recommended)
+- **Code to test**: the functions or module
+- **Framework**: testthat, Jest, pytest, etc.
+- **Coverage goals**: which scenarios to cover
+- **Existing tests**: any you already have, to avoid duplicates
 
-```bash
-/craft:code:test-gen --dry-run
-```
+For example: "Generate pytest tests for `src/parser.py`, covering malformed input."
 
-Output:
+### 2. Review the test plan
 
-```text
-Test Generation Plan
-Project: my-plugin (plugin)
-Template: templates/plugin/
-Output: tests/
-
-Files to generate:
-  [new]    tests/test_structure.py     (7 tests)
-  [new]    tests/test_commands.py      (24 tests)
-  [new]    tests/test_skills.py        (5 tests)
-  [skip]   tests/conftest.py           (already exists)
-```
+The command analyzes the code, designs test cases, then writes the tests. Check that the plan covers the cases you care about.
 
 ### 3. Run generated tests
 
@@ -59,52 +49,39 @@ Files to generate:
 
 ## Explanation
 
-The generator works in 4 steps:
+The command works in 4 steps:
 
-1. **Detect** — Checks for indicator files (`.claude-plugin/plugin.json`, `*.plugin.zsh`, etc.)
-2. **Gather** — Scans the project for variables (command names, skills, entry points)
-3. **Render** — Applies Jinja2 templates with gathered variables
-4. **Write** — Creates test files in `tests/` (skips existing files unless `--force`)
+1. **Analyze** — Identifies inputs, outputs, decision points and dependencies
+2. **Design** — Plans happy path, edge case, error and boundary tests
+3. **Generate** — Writes one test per behavior, with clear names
+4. **Review coverage** — Checks for gaps and adds tests where needed
 
 ## Variations
 
-### Force a project type
-
-```bash
-/craft:code:test-gen plugin
-/craft:code:test-gen cli
-/craft:code:test-gen mcp
-```
-
 ### Generate only unit tests
 
-```bash
-/craft:code:test-gen --tier unit
-```
+Say so in the request: "Generate unit tests only for `src/parser.py`."
 
-### Overwrite existing tests
+### Generate a template-based suite
 
-```bash
-/craft:code:test-gen --force
-```
-
-### Generate to a different directory
+Craft's repository also has a template engine that detects the project type (plugin, ZSH plugin, CLI or MCP server) and renders a full suite. From a clone of the craft repository:
 
 ```bash
-/craft:code:test-gen --output my-tests/
+python3 utils/test_generator.py /path/to/project --dry-run   # preview
+python3 utils/test_generator.py /path/to/project             # write the files
 ```
+
+Existing test files are skipped, never overwritten.
 
 ## Troubleshooting
 
 | Issue | Fix |
 |-------|-----|
-| "Could not detect project type" | Use `--type` to force detection |
-| "Template render error" | `/craft:test:template` was removed (v4); no replacement command to validate templates |
-| Tests fail after generation | Generated tests check real structure — fix the issues they find |
-| `jinja2` not installed | `pip install jinja2` |
+| Tests fail after generation | Read the failing assertion first: fix the code if it found a real bug, or correct the test |
+| `utils/test_generator.py` says `jinja2` is required | `pip install jinja2` |
 
 ## Related
 
 - [Testing Quickstart](../../tutorials/testing-quickstart.md) — Full step-by-step tutorial
 - [Test Architecture](../../guide/test-architecture.md) — How the template system works
-- [Test Commands Reference](../../guide/test-commands.md) — All options and flags
+- [Test Commands Reference](../../guide/test-commands.md) — Running tests

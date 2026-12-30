@@ -4,13 +4,12 @@
 
 Version sync ensures all version references in your project match. It catches version drift before it causes CI failures or deployment issues.
 
-Three protection layers work together:
+Two layers work together:
 
-1. **PreToolUse hook** — Warns during editing when you're about to change a version file
+1. **On-demand script** — `scripts/version-sync.sh` checks the whole project when you run it
 2. **Git pre-commit hook** — Blocks commits that would introduce version mismatches
-3. **/craft:check** — On-demand validation before PRs and releases
 
-When these layers work together, version mismatches are caught early and prevent broken builds.
+When both layers are in place, version mismatches are caught early and prevent broken builds.
 
 ## Prerequisites
 
@@ -21,17 +20,27 @@ When these layers work together, version mismatches are caught early and prevent
 
 ## Step 1: Install the Version Sync Script
 
-The version sync script lives in your project at `scripts/version-sync.sh`. It uses convention-based discovery to identify your project type and find all version files automatically.
+Copy both scripts from a craft checkout into your project's `scripts/` folder:
+
+```bash
+mkdir -p scripts
+cp /path/to/craft/scripts/version-sync.sh scripts/
+cp /path/to/craft/scripts/version-sync-precommit.sh scripts/
+chmod +x scripts/version-sync.sh scripts/version-sync-precommit.sh
+```
+
+`scripts/version-sync.sh` is the on-demand check. It uses convention-based discovery to identify your project type and find all version files automatically.
 
 ### Source of Truth Priority
 
 The script checks files in this order and uses the first match as the authoritative version:
 
 1. `.claude-plugin/plugin.json` (Claude Code plugin)
-2. `package.json` (Node.js)
-3. `pyproject.toml` (Python)
-4. `DESCRIPTION` (R package)
-5. `Cargo.toml` (Rust)
+2. `plugin.json` (at the project root)
+3. `package.json` (Node.js)
+4. `pyproject.toml` (Python)
+5. `DESCRIPTION` (R package)
+6. `Cargo.toml` (Rust)
 
 ### Usage Examples
 
@@ -42,37 +51,13 @@ The script checks files in this order and uses the first match as the authoritat
 # Exit code only (useful for CI scripts)
 ./scripts/version-sync.sh --quiet
 
-# Show recommended fix commands without applying them
+# Also list the files to update (changes nothing)
 ./scripts/version-sync.sh --fix
 ```
 
 Each invocation checks all relevant files and reports mismatches with file paths and current values.
 
-## Step 2: Set Up the PreToolUse Hook
-
-The PreToolUse hook runs when you're about to edit a version file. It warns you of any existing mismatches so you know what you're fixing.
-
-**Location:** `~/.claude/hooks/version-sync-hook.sh`
-
-**Registration:** Add to `~/.claude/settings.json` under `PreToolUse` section with matcher `"Edit|Write"`
-
-Example settings entry:
-
-```json
-{
-  "PreToolUse": [
-    {
-      "matcher": "Edit|Write",
-      "hook": "version-sync-hook.sh",
-      "enabled": true
-    }
-  ]
-}
-```
-
-This hook is **warning-only** — it displays mismatches but does not block your edit. This gives you the option to fix multiple files in one commit or to proceed if the mismatch is intentional.
-
-## Step 3: Set Up the Pre-Commit Hook
+## Step 2: Set Up the Pre-Commit Hook
 
 The pre-commit hook is the enforcement layer. It blocks commits that would introduce version mismatches.
 
@@ -89,61 +74,58 @@ This hook runs automatically when you run `git commit`. If versions don't match,
 
 - Which files have mismatches
 - What the current values are
-- A suggested `--fix` command to resolve the mismatch
+- A reminder to update the listed files
 
-## Step 4: Configure /craft:check
+The hook checks staged files only, and skips the source-of-truth file itself.
 
-Version sync validation is automatically included in `/craft:check` for these scenarios:
+## Step 3: Run /craft:check
 
-- **`/craft:check --for commit`** — Validates before PR creation
-- **`/craft:check --for pr`** — Validates before PR review
-- **`/craft:check --for release`** — Validates before release (strictest mode)
+`/craft:check` also checks versions as part of its pre-flight validation:
 
-No additional configuration is needed. The version sync check runs as part of the standard pre-flight validation.
+- **`/craft:check --for commit`** — Includes a basic version check
+- **`/craft:check --for release`** — Full version check; any version drift is fatal
+
+No additional configuration is needed.
 
 ## Testing Your Setup
 
-Test each protection layer to ensure they're working:
+Test each layer to ensure it works. The examples use a project with both `package.json` (the source of truth) and `pyproject.toml`.
 
-### Test 1: PreToolUse Hook
+### Test 1: On-Demand Script
 
-1. Edit a version file with a wrong version number (e.g., change version to `99.0.0` in package.json but leave pyproject.toml at `1.0.0`)
-2. The hook should warn about the mismatch when you open the file for editing
-3. Save your changes
+1. Change the version in `pyproject.toml` to a wrong value (e.g., `99.0.0`)
+2. Run `./scripts/version-sync.sh`
+3. The script should report `pyproject.toml` as a MISMATCH against `package.json`
 
-This confirms the hook is registered and watching.
+This confirms the script finds your version files.
 
 ### Test 2: Pre-Commit Hook
 
-1. Stage the file with the intentional mismatch: `git add package.json`
+1. Stage the file with the wrong version: `git add pyproject.toml`
 2. Attempt to commit: `git commit -m "test: version mismatch"`
-3. The pre-commit hook should block the commit and show the mismatch
-4. Run the suggested `--fix` command to resolve
+3. The hook should block the commit and report the mismatch against `package.json`
+4. Update the listed file to the expected version
 
 This confirms the pre-commit hook is installed and enforcing.
 
 ### Test 3: /craft:check
 
-1. Create a version mismatch again (same as Test 1)
-2. Stage and commit it (bypassing the hook with `--no-verify` for testing only)
-3. Run `/craft:check --for commit`
-4. The validation should report the mismatch and suggest the fix command
-
-This confirms `/craft:check` is properly configured.
+1. Create the version mismatch again (same as Test 1)
+2. Run `/craft:check --for commit`
+3. The results should report the version mismatch
+4. Restore the correct version
 
 ## Project Type Configurations
 
-Version sync automatically detects your project type and checks the appropriate files:
+Version sync finds the source of truth, then compares every other version file it recognizes in the project root: `package.json`, `plugin.json`, `.claude-plugin/plugin.json`, `pyproject.toml`, `DESCRIPTION`, `Cargo.toml`, and the `Current Version:` line in `CLAUDE.md`.
+
+It also checks `VERSION = "x.y.z"` and `__version__ = "x.y.z"` constants in `.py`, `.ts`, `.js`, and `.rb` files. Add a `# version-sync: ignore` comment on the same line to skip one of those constants. In `tests/` or `test/`, it checks the versions that test files expect.
+
+The pre-commit hook is simpler: it does not use a root-level `plugin.json` as the source of truth, and it does not read the ignore comment.
 
 ### Node.js Projects
 
 **Source of truth:** `package.json` → `version` field
-
-**Files checked:**
-
-- `package.json`
-- `package-lock.json` (if present)
-- Any `package.json` files in subdirectories
 
 **Example:**
 
@@ -158,12 +140,6 @@ Version sync automatically detects your project type and checks the appropriate 
 
 **Source of truth:** `pyproject.toml` → `project.version` field
 
-**Files checked:**
-
-- `pyproject.toml`
-- `setup.py` (if present, old-style)
-- `__init__.py` files containing version strings
-
 **Example:**
 
 ```toml
@@ -176,14 +152,9 @@ version = "2.1.0"
 
 **Source of truth:** `DESCRIPTION` → `Version` field
 
-**Files checked:**
-
-- `DESCRIPTION`
-- Any `VERSION` files
-
 **Example:**
 
-```
+```text
 Package: MyPackage
 Version: 2.1.0
 ```
@@ -191,11 +162,6 @@ Version: 2.1.0
 ### Rust Projects
 
 **Source of truth:** `Cargo.toml` → `package.version` field
-
-**Files checked:**
-
-- `Cargo.toml`
-- `Cargo.lock` (if present)
 
 **Example:**
 
@@ -208,12 +174,6 @@ version = "2.1.0"
 ### Claude Code Plugins
 
 **Source of truth:** `.claude-plugin/plugin.json` → `version` field
-
-**Files checked:**
-
-- `.claude-plugin/plugin.json`
-- Associated `package.json` (if present)
-- Associated `pyproject.toml` (if present)
 
 **Example:**
 
@@ -229,7 +189,7 @@ version = "2.1.0"
 
 ### jq is Not Installed
 
-**Problem:** The version sync script fails with "jq: command not found"
+**Problem:** The version sync script stops with no output
 
 **Solution:** Install jq using your package manager:
 
@@ -243,26 +203,6 @@ sudo apt-get install jq
 # CentOS/RHEL
 sudo yum install jq
 ```
-
-### Hook Is Not Registered
-
-**Problem:** You edit a version file but don't see a warning
-
-**Solution:** Verify the hook is registered in `~/.claude/settings.json`:
-
-```json
-{
-  "PreToolUse": [
-    {
-      "matcher": "Edit|Write",
-      "hook": "version-sync-hook.sh",
-      "enabled": true
-    }
-  ]
-}
-```
-
-Then restart Claude Code for the settings to take effect.
 
 ### Pre-Commit Hook Not Installed
 
@@ -281,20 +221,7 @@ chmod +x .git/hooks/pre-commit
 
 **Problem:** Your `package.json` has a different version than `pyproject.toml`, and this is intentional (e.g., npm package versioning vs. Python package versioning)
 
-**Solution:** Use the `--ignore-files` option in the version sync script:
-
-```bash
-./scripts/version-sync.sh --ignore-files package.json
-```
-
-Or update `.claude/version-sync-config.json` to exclude specific files:
-
-```json
-{
-  "ignoredFiles": ["package.json"],
-  "strictMode": false
-}
-```
+**Solution:** `version-sync.sh` has no ignore option for these files; an intentionally different version is always reported. The pre-commit hook blocks only when the file with the different version is staged. For that commit, use `git commit --no-verify` (this skips every pre-commit hook).
 
 ### macOS grep Compatibility Issue
 
@@ -307,19 +234,16 @@ To check the script:
 ```bash
 grep -n "\-P" scripts/version-sync.sh
 # Should return no results
-
-grep -n "\-E" scripts/version-sync.sh
-# Should show matches (this is correct)
 ```
 
 ### Mismatches Across Multiple Files
 
 **Problem:** Multiple files have different versions and you're unsure what the correct version should be
 
-**Solution:** Use the `--fix` option to see recommended commands:
+**Solution:** Use the `--fix` option to list the files to update:
 
 ```bash
 ./scripts/version-sync.sh --fix
 ```
 
-The output will show which file is the source of truth and what commands to run to synchronize the others. Review these commands before running them.
+The output shows which file is the source of truth, its version, and each file that needs the same version. The script changes nothing; edit the listed files yourself.

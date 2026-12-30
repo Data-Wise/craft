@@ -96,7 +96,7 @@ Pre-flight Check Plan:
 
 | Step | What happens |
 |------|-------------|
-| Step 0 | Detection — scan what needs updating (9 categories) |
+| Step 0 | Detection — scan what needs updating (10 categories) |
 | Step 0.5 | Confirm approach — interactive/auto-apply/preview/cancel |
 | Steps 1-N | Execute per category with progress |
 | Summary | Files changed, validation results |
@@ -131,11 +131,11 @@ Each mode produces visibly different output across commands:
 
 ### Check Modes
 
-| Check | default | debug | release |
-|-------|---------|-------|---------|
-| Tests | Quick | Verbose | Full + coverage |
-| Lint | Changed files | All files | All + strict |
-| Links | Skip external | Internal only | All links |
+| Check | default | thorough | `--for release` |
+|-------|---------|----------|-----------------|
+| Scope | Fast path, fail-fast | Lint, types, security, docs sweep | Full audit |
+| Lint | Fast | Full | Strict |
+| Time budget | Under 30s | Under 180s | Under 300s |
 
 ---
 
@@ -149,7 +149,7 @@ All commands offer consistent confirmation options:
 | **Modify** | orchestrate, worktree | Change the plan before executing |
 | **Skip** | check | Skip specific checks for speed |
 | **Dry run** | check, docs:update | Show commands without executing |
-| **Cancel** | All commands | Exit without changes |
+| **Cancel** | orchestrate, docs:update, worktree | Exit without changes |
 
 ---
 
@@ -159,8 +159,8 @@ This shows the full interactive flow from brainstorm to PR, demonstrating how ea
 
 ```bash
 # Step 1: Brainstorm the feature
-/brainstorm d:8 "real-time notifications"
-# → Asks 8 questions across categories
+/craft:brainstorm d "real-time notifications"
+# → Asks 6 questions across categories
 # → Saves BRAINSTORM-notifications-2026-02-15.md
 # → Offers to capture spec
 
@@ -217,7 +217,7 @@ claude
 ## Tips
 
 - **First run:** Try each command once to see the preview format
-- **Skip confirmation:** Not currently supported — confirmation is mandatory to prevent skipped steps
+- **Skip confirmation:** Some commands have a flag: `/craft:docs:update --auto-yes`, `/craft:orch --yes`, `/craft:orch:drive --yes`, `/craft:grill --yes`
 - **Mode flags:** Use explicit mode flags (`/craft:orch "task" debug`) to skip the mode selection prompt
 - **Dry run:** Use `--dry-run` where available to preview without risk
 

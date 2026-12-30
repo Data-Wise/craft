@@ -206,9 +206,9 @@ routing cycles — see `SPEC-planning-refactor-2026-06-22.md` §4 rule 4).
    - **Score 4-7**: Route to craft commands (same category-based sequence, longer chain)
    - **Score 8-10**: Delegate to orchestrator-v2 (NEW)
    - **Skill match**: Direct skill invocation for guard-audit, insights-apply
-5. **Execute** - Run commands, or invoke orchestrator-v2 with forked context for Score 8-10
-6. **Synthesize** - Gather results and report to user
-7. **Report** - Summarize what was done
+6. **Execute** - Run commands, or invoke orchestrator-v2 with forked context for Score 8-10
+7. **Synthesize** - Gather results and report to user
+8. **Report** - Summarize what was done
 
 ## Medium-Complexity Routing (Score 4-7)
 
@@ -301,7 +301,7 @@ If orchestrator-v2 delegation fails or is denied:
 # Routes to:
 # 1. /craft:code:debug - Analyze the issue
 # 2. /craft:test - Run related tests
-# 3. /craft:git:sync - Commit fix
+# 3. dev/git skill - Commit fix (ask naturally)
 ```
 
 ### Code Quality
@@ -378,7 +378,7 @@ If orchestrator-v2 delegation fails or is denied:
 /craft:do validate worktree
 
 # Routes to:
-# 1. /craft:git:worktree validate - Verify CWD matches expected worktree
+# 1. dev/git skill - Verify CWD matches expected worktree
 ```
 
 ### Release Preparation
@@ -450,7 +450,7 @@ Available modes:
 /craft:do "redesign database layer with migrations and tests" --orch=release
 
 # Complex task automatically suggests orchestration
-# Score: 6 → orchestrator-v2 with release mode for thorough validation
+# Score: 8 → orchestrator-v2 with release mode for thorough validation
 ```
 
 ## Task Categories
@@ -463,7 +463,7 @@ mapping, not a general intent classification:
 
 | Category         | Commands Used                            |
 | ---------------- | ----------------------------------------- |
-| **Feature**      | arch:plan, code:test-gen, git:branch     |
+| **Feature**      | arch:plan, code:test-gen, dev/git skill  |
 | **Bug**          | code:debug, test, test debug             |
 | **Quality**      | code:lint, test --coverage, code:refactor|
 | **Docs**         | docs:changelog (build/lint/tutorial moved to `folio`) |
@@ -525,9 +525,9 @@ Only Score 8-10 delegates to an agent — Score 4-7 stays on command routing:
 | ---------------------- | --------------------------------------- | ----- | -------------------------------------- |
 | "lint the code"        | None                                    | 0     | → /craft:code:lint                     |
 | "fix login bug"        | Multi-step                              | 2     | → /craft:code:debug                    |
-| "add OAuth login"      | Multi-step, Planning                    | 4     | → arch:plan → test-gen → git:branch    |
+| "add OAuth login"      | Multi-step, Planning                    | 4     | → arch:plan → test-gen → dev/git skill |
 | "refactor DB layer"    | Multi-step, Planning, Multi-file        | 6     | → arch:analyze → arch:plan → refactor  |
-| "prepare v2.0 release" | Multi-step, Cross-category, Multi-file | 8     | → orchestrator-v2 agent                |
+| "prepare v2.0 release" | Multi-step, Cross-category, Planning, Multi-file | 8     | → orchestrator-v2 agent                |
 
 ## Output Format
 
@@ -750,7 +750,8 @@ for fpath in facet_files:
             facet = json.load(f)
     except (json.JSONDecodeError, KeyError, TypeError,
             FileNotFoundError, UnicodeDecodeError, OSError) as exc:
-        # Defensive parsing contract — see commands/workflow/insights.md.
+        # Defensive parsing contract — see
+        # skills/workflow/brainstorm-insights/references/insights.md.
         print(
             f"warning: skipping malformed facet {fpath}: "
             f"{type(exc).__name__}: {exc}",
@@ -837,12 +838,12 @@ if score >= 6 and category == "feature":
         # No spec exists — suggest full pipeline
         # Display:
         #   "Substantial feature detected (complexity: {score}/10)."
-        #   "Recommended: /brainstorm → spec → worktree"
+        #   "Recommended: /craft:brainstorm → spec → worktree"
         #
         # AskUserQuestion:
         #   "This looks like a substantial feature. Start with brainstorm pipeline?"
         #   Options:
-        #     - "Yes — brainstorm first" → redirect to /brainstorm f s "{task}"
+        #     - "Yes — brainstorm first" → redirect to /craft:brainstorm f s "{task}"
         #     - "No — proceed directly" → continue to Step 3
         pass
 
@@ -1001,5 +1002,5 @@ category-based command sequence Step 3 already uses for Score < 8:
 - Use domain keywords (auth, api, ui, db)
 - Add mode hint if needed: "thoroughly test the api"
 - Create specs for complex features: `/craft:brainstorm save "feature"` (or `s` for short; renamed from `/workflow:brainstorm`, v4)
-- For detailed specs: `/brainstorm d f s "feature"` (deep + feat + save)
-- Review specs before implementation: `/spec:review [topic]`
+- For detailed specs: `/craft:brainstorm d f s "feature"` (deep + feat + save)
+- Review specs before implementation: ask "review the spec for [topic]" (adhd-workflow skill)

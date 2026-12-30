@@ -38,7 +38,7 @@ Break down features into actionable tasks with estimates, dependencies, and acce
 ```bash
 /craft:plan:feature "user profile page with avatar upload"
 /craft:plan:feature "search functionality" --scope mvp
-/craft:plan:feature "payment integration" --include-tests
+/craft:plan:feature "payment integration" --no-tests
 /craft:plan:feature "notifications" --format github --output PLAN.md
 ```
 
@@ -49,7 +49,8 @@ Break down features into actionable tasks with estimates, dependencies, and acce
 | `--scope` | mvp, full, enterprise | full | Planning scope |
 | `--format` | markdown, jira, github | markdown | Output format |
 | `--output` | filename | stdout | Save to file |
-| `--include-tests` | boolean | false | Include test planning |
+| `--no-tests` | boolean | false | Skip the test-plan section (on by default) |
+| `--no-docs` | boolean | false | Skip the Documentation section (on by default) |
 
 ### What It Does
 
@@ -122,7 +123,7 @@ Effort Level: ⚡ Low-Medium
 ### Example: Full Scope
 
 ```bash
-/craft:plan:feature "user profile management" --scope full --include-tests
+/craft:plan:feature "user profile management" --scope full
 ```
 
 **Output:**
@@ -230,7 +231,7 @@ directly for the canonical procedure (options, output formats, examples).
 
 ```bash
 # Step 1: Plan the feature
-/craft:plan:feature "search functionality" --scope mvp --include-tests
+/craft:plan:feature "search functionality" --scope mvp
 
 # Step 2: Create feature branch (dev/git skill — ask naturally)
 # ask "create feature branch feature/search"
@@ -291,10 +292,7 @@ Planning commands work best with:
     Feature plans are most useful when tasks are < 4 hours each. Break down larger tasks further.
 
 !!! tip "Link Dependencies"
-    Identify blocking items early with `--include-tests` to account for testing time in estimates.
-
-!!! tip "Regular Roadmap Updates"
-    Update your roadmap monthly with `--update` as priorities change and dependencies shift.
+    Identify blocking items early, and keep the default test plan to account for testing time in estimates.
 
 !!! tip "Use Format Export"
     Export plans as GitHub issues (`--format github`) to integrate with your workflow.

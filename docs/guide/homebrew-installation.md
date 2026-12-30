@@ -132,9 +132,10 @@ After `brew upgrade craft` and restarting Claude Code:
 
 ```bash
 # Check what Claude Code loaded
-claude plugin list | grep craft
+claude plugin list | grep -A1 'craft@'
 
-# Should show: craft@local-plugins (v1.X.X)
+# Should show: craft@local-plugins
+#   Version: 4.X.X
 ```
 
 Or check the registry directly:

@@ -1,6 +1,6 @@
 # Advanced Worktree Orchestration
 
-> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. The concepts below are still accurate; replace any `/craft:git:worktree <args>` example with a natural request (e.g. "create a worktree for feature/x") and the skill runs the equivalent steps. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) for the current reference.
+> **Note:** You can also ask Claude for these steps in plain words, for example "create a worktree for feature/x". The `dev/git` skill handles it. See the [dev/git worktree reference](https://github.com/Data-Wise/craft/blob/main/skills/dev/git/references/worktree.md).
 
 > **Master complex multi-worktree scenarios** — Learn how to manage 3+ parallel worktrees, coordinate team workflows, and recover from edge cases.
 
@@ -39,7 +39,7 @@ When managing multiple worktrees, consistent naming prevents confusion:
 
 **Example directory structure:**
 
-```
+```text
 ~/.git-worktrees/craft/
 ├── feature-auth-backend/     ← Working on auth backend
 ├── feature-auth-frontend/    ← Working on auth frontend
@@ -55,18 +55,15 @@ When managing multiple worktrees, consistent naming prevents confusion:
 ```bash
 # Feature 1: Backend API
 cd ~/.git-worktrees/craft/feature-auth-backend
-git checkout -b feature/auth-backend
 # Implement /auth/login, /auth/logout endpoints
 
 # Feature 2: Frontend UI (depends on Feature 1)
 cd ~/.git-worktrees/craft/feature-auth-frontend
-git checkout -b feature/auth-frontend
 # Wait for backend endpoints to be defined
 # Then implement Login.tsx, Logout.tsx
 
 # Feature 3: Integration tests (depends on both)
 cd ~/.git-worktrees/craft/feature-auth-tests
-git checkout -b feature/auth-tests
 # Wait for both backend and frontend
 # Then write end-to-end tests
 ```
@@ -141,7 +138,7 @@ cd ~/.git-worktrees/craft/feature-auth-tests
 
 **Initial state:**
 
-```
+```text
 ~/.git-worktrees/craft/
 └── release-v2.9.0/          ← Preparing release
 ```
@@ -151,7 +148,7 @@ cd ~/.git-worktrees/craft/feature-auth-tests
 ```bash
 # Create hotfix from main (production)
 cd ~/projects/dev-tools/craft
-/craft:git:worktree create hotfix/security-patch --base main
+git worktree add ~/.git-worktrees/craft/hotfix-security-patch -b hotfix/security-patch main
 ```
 
 **Step 2: Work in parallel**
@@ -199,10 +196,11 @@ git worktree remove ~/.git-worktrees/craft/hotfix-security-patch
 **Setup:**
 
 ```bash
-# Create 3 worktrees
-/craft:git:worktree create feature/auth-backend
-/craft:git:worktree create feature/auth-frontend
-/craft:git:worktree create feature/auth-tests
+# Create 3 worktrees from dev
+cd ~/projects/dev-tools/craft
+git worktree add ~/.git-worktrees/craft/feature-auth-backend -b feature/auth-backend dev
+git worktree add ~/.git-worktrees/craft/feature-auth-frontend -b feature/auth-frontend dev
+git worktree add ~/.git-worktrees/craft/feature-auth-tests -b feature/auth-tests dev
 ```
 
 **Shared dependencies:**
@@ -243,23 +241,23 @@ npm run test:e2e
 
 ```bash
 # Merge order (reverse dependency)
-# Each `finish` runs tests, generates changelog, removes ORCHESTRATE files, creates PR
+# Finishing a worktree runs tests, generates changelog, removes ORCHESTRATE files, creates PR
 
 # 1. Backend first
 cd ~/.git-worktrees/craft/feature-auth-backend
-/craft:git:worktree finish  # Creates PR #1
+# Ask Claude: "finish this worktree" (creates PR #1)
 
 # 2. Frontend second (after backend PR merged)
 cd ~/.git-worktrees/craft/feature-auth-frontend
 git fetch origin dev
 git rebase origin/dev  # Gets backend changes
-/craft:git:worktree finish  # Creates PR #2
+# Ask Claude: "finish this worktree" (creates PR #2)
 
 # 3. Tests last (after both PRs merged)
 cd ~/.git-worktrees/craft/feature-auth-tests
 git fetch origin dev
 git rebase origin/dev  # Gets both backend and frontend changes
-/craft:git:worktree finish  # Creates PR #3
+# Ask Claude: "finish this worktree" (creates PR #3)
 ```
 
 ### Workflow 3: PR Review Without Disruption
@@ -287,11 +285,11 @@ cd ~/.git-worktrees/craft/feature-my-feature
 
 # Create PR review worktree (separate terminal)
 cd ~/projects/dev-tools/craft
-/craft:git:worktree create pr/42-review --base dev
-gh pr checkout 42 --force  # Checkout PR into worktree
+git worktree add --detach ~/.git-worktrees/craft/pr-42-review
+cd ~/.git-worktrees/craft/pr-42-review
+gh pr checkout 42  # Checkout PR into worktree
 
 # Review in isolation
-cd ~/.git-worktrees/craft/pr-42-review
 npm install  # Install their dependencies
 npm run dev  # Test their changes
 # Leave feedback on PR
@@ -494,7 +492,7 @@ export WORKTREE_DIR="/mnt/nfs/worktrees/$USER/craft"
 ```bash
 # Developer 1 creates worktree
 cd ~/projects/dev-tools/craft
-/craft:git:worktree create feature/pair-session
+git worktree add ~/.git-worktrees/craft/feature-pair-session -b feature/pair-session dev
 
 cd ~/.git-worktrees/craft/feature-pair-session
 
@@ -521,7 +519,7 @@ tmux attach-session -t pair-session
 ```bash
 # Reviewer creates PR worktree
 cd ~/projects/dev-tools/craft
-/craft:git:worktree create pr/42-review
+git worktree add --detach ~/.git-worktrees/craft/pr-42-review
 cd ~/.git-worktrees/craft/pr-42-review
 gh pr checkout 42
 
@@ -585,7 +583,8 @@ git push origin feature/complex
 ```bash
 # Create worktree for same feature
 cd ~/projects/dev-tools/craft
-/craft:git:worktree create feature/complex --use-existing
+git fetch origin
+git worktree add ~/.git-worktrees/craft/feature-complex feature/complex
 
 cd ~/.git-worktrees/craft/feature-complex
 
@@ -627,7 +626,7 @@ git worktree list
 # Should no longer show corrupted worktree
 
 # Step 3: Recreate worktree
-/craft:git:worktree create feature/auth --use-existing
+git worktree add ~/.git-worktrees/craft/feature-auth feature/auth
 
 # Step 4: Restore work (if .git-worktrees folder still exists)
 cd ~/.git-worktrees/craft/feature-auth
@@ -701,8 +700,8 @@ git worktree list
 # Should no longer show deleted worktree
 
 # If branch still needed
-git checkout -b feature/deleted abc123  # Recreate from SHA
-/craft:git:worktree create feature/deleted --use-existing
+git branch feature/deleted abc123  # Only if the branch is gone: recreate from SHA
+git worktree add ~/.git-worktrees/craft/feature-deleted feature/deleted
 ```
 
 ---
@@ -811,11 +810,9 @@ du -sh ~/.git-worktrees/craft/*
 
 1. **Remove merged worktrees promptly**
 
-```bash
-/craft:git:worktree clean  # Auto-removes merged
-```
+Ask Claude "clean up merged worktrees". The `dev/git` skill confirms each removal.
 
-2. **Use shallow clones for PR reviews**
+2. **Use one detached worktree for PR reviews**
 
 ```bash
 git worktree add --detach ~/.git-worktrees/craft/pr-review
@@ -889,13 +886,15 @@ chmod +x ~/bin/worktree-health-check.sh
 
 ### Automated Cleanup Routine
 
-**Cron job:** Clean up merged worktrees weekly
+**Cron job:** Prune stale worktree references weekly
 
 ```bash
 # Add to crontab (crontab -e)
-0 9 * * 1 cd ~/projects/dev-tools/craft && git worktree prune && /craft:git:worktree clean
+0 9 * * 1 cd ~/projects/dev-tools/craft && git worktree prune
 # Runs every Monday at 9 AM
 ```
+
+This only drops references to worktree folders that no longer exist. To remove merged worktrees, ask Claude "clean up merged worktrees".
 
 ### Security Considerations
 
@@ -943,7 +942,7 @@ For independent changes in separate repos, create standard worktrees in each rep
 
 ### Naming Convention: Same Branch in Every Repo
 
-The branch name must be **identical across all repos**. This enables the CI dashboard and PR linking to work.
+The branch name must be **identical across all repos**. The `plan-orchestrator` skill enforces this for paired worktrees, and it lets you find the matching CI runs and PRs in each repo.
 
 ```bash
 # Both repos get the same branch name
@@ -958,7 +957,7 @@ git worktree add ~/.git-worktrees/web-app/feature-oauth2 -b feature/oauth2
 
 Each repo's worktree gets its own ORCHESTRATE file, scoped to that repo's work but referencing the paired repo:
 
-```
+```text
 ~/.git-worktrees/auth-core/feature-oauth2/
   ORCHESTRATE-oauth2.md   ← describes auth-core work, refs web-app worktree
 
@@ -986,7 +985,12 @@ git push origin feature/oauth2
 
 ### Monitoring CI Across Repos
 
-Run `/craft:ci:status` from either worktree — craft reads the ORCHESTRATE file to find paired repos and aggregates their CI status into a single dashboard.
+Check CI once per repo, using the shared branch name:
+
+```bash
+gh run list --repo <owner>/auth-core --branch feature/oauth2
+gh run list --repo <owner>/web-app --branch feature/oauth2
+```
 
 ### PR Coordination
 
@@ -1029,6 +1033,6 @@ Merge library first, consumer second. See [Multi-Repo Workflow Guide](multi-repo
 
 - **Tutorial:** [Worktree Setup Tutorial](../tutorials/TUTORIAL-worktree-setup.md) — Beginner guide
 - **Quick reference:** [Worktree Refcard](../reference/REFCARD-GIT-WORKTREE.md) — Common commands
-- **Command docs:** [/craft:git:worktree](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) — Full documentation
+- **Skill docs:** [dev/git worktree reference](https://github.com/Data-Wise/craft/blob/main/skills/dev/git/references/worktree.md) — Full documentation
 - **Workflow:** [Git Feature Workflow](../workflows/git-feature-workflow.md) — Complete git workflow
 - **Cross-repo:** [Multi-Repo Workflow Guide](multi-repo-workflow.md) — Features spanning multiple repositories

@@ -8,12 +8,13 @@
 ## Install folio
 
 ```bash
-claude plugin install folio@data-wise-marketplace
+claude plugin marketplace add Data-Wise/claude-plugins
+claude plugin install folio@data-wise
 ```
 
 ## Commands moved to folio
 
-48 commands moved. Slash-command syntax unchanged except the plugin prefix
+In total, 24 of craft's old commands moved. Slash-command syntax unchanged except the plugin prefix
 (`/craft:X` → `/folio:X`) — some were consolidated into other folio commands
 or demoted to skill references along the way (destination column notes this).
 
@@ -85,6 +86,17 @@ into skill references before deletion):
 | `git:worktree` | `skills/dev/git/references/worktree.md` |
 | `git:docs:refcard` | `skills/dev/git/references/refcard.md` |
 | `workflow:insights` | `skills/workflow/brainstorm-insights/references/insights.md` |
+
+## Commands renamed in craft
+
+These commands stayed in craft under a new name:
+
+| Old command | New command |
+|---|---|
+| `/craft:done` | `/craft:finish` |
+| `/craft:orchestrate` | `/craft:orch` |
+| `/craft:orchestrate:drive` | `/craft:orch:drive` |
+| `/craft:orchestrate:workflow` | `/craft:orch:workflow` |
 
 ## Plan deviations from the original ROSTER (2026-07-09)
 

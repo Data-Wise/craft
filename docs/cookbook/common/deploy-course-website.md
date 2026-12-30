@@ -23,7 +23,8 @@ I want to safely publish course website updates to GitHub Pages without breaking
 1. **Preview changes locally**
 
    ```bash
-   /folio:site:build
+   mkdocs build --strict   # MkDocs
+   quarto render           # Quarto
    ```
 
    Why: Builds the site locally so you can review changes before publishing
@@ -31,90 +32,62 @@ I want to safely publish course website updates to GitHub Pages without breaking
 2. **Check for issues**
 
    ```bash
-   /folio:site:check
+   /folio:docs:check
    ```
 
-   Why: Validates links, images, and common issues that could break the site
+   Why: Finds broken links, stale pages, and navigation problems
 
-3. **Deploy to GitHub Pages**
+3. **Preview the deployment**
+
+   ```bash
+   /craft:site:deploy --dry-run
+   ```
+
+   Why: Shows the site type, target branch, and pre-deployment checks without pushing
+
+4. **Deploy to GitHub Pages**
 
    ```bash
    /craft:site:deploy
    ```
 
-   Why: Publishes to `gh-pages` branch with automatic backup and rollback support
+   Why: Publishes the site to GitHub Pages
 
-4. **Verify deployment**
+5. **Verify deployment**
    - Check the deployment URL (shown in output)
    - Verify all pages load correctly
    - Test navigation and links
 
 ## Explanation
 
-`/craft:site:deploy` implements a safe deployment workflow:
+`/craft:site:deploy` works in two stages:
 
 1. **Pre-deployment checks:**
-   - Validates all internal links are not broken
-   - Checks that build succeeds without errors
-   - Verifies git working directory is clean (no uncommitted changes)
+   - The site is built (the output directory exists)
+   - Git status (uncommitted changes)
+   - A git remote is configured
+   - GitHub Pages is enabled
 
-2. **Backup current state:**
-   - Creates a backup tag: `backup-gh-pages-YYYY-MM-DD-HHMMSS`
-   - Allows quick rollback if deployment fails
-
-3. **Build and deploy:**
-   - Detects site type (Quarto, MkDocs, pkgdown)
-   - Runs appropriate build command
-   - Pushes to `gh-pages` branch with force-with-lease (safe force push)
-
-4. **Post-deployment verification:**
-   - Checks that GitHub Pages build succeeds
-   - Provides deployment URL
-   - Suggests verification steps
-
-5. **Rollback on failure:**
-   - If deployment fails, automatically reverts to backup
-   - Shows rollback instructions
+2. **Build and deploy:**
+   - Detects the site type (Quarto, MkDocs, pkgdown)
+   - Runs the matching deploy command: `quarto publish gh-pages` or `mkdocs gh-deploy`; for pkgdown it pushes the `docs/` folder
+   - Shows the live site URL
 
 ## Variations
 
 - **Preview without deploying:**
 
   ```bash
-  /folio:site:build && /folio:site:check
+  /craft:site:deploy --dry-run
   ```
 
-  Use when you want to review changes but not publish yet
-
-- **Deploy with custom message:**
-
-  ```bash
-  /craft:site:deploy "Update Week 3 materials"
-  ```
-
-  Adds a descriptive commit message to `gh-pages` branch
-
-- **Skip validation (not recommended):**
-
-  ```bash
-  /craft:site:deploy --skip-checks
-  ```
-
-  Use only if you're confident the site is valid and need to deploy urgently
-
-- **Deploy to custom branch:**
-
-  ```bash
-  /craft:site:deploy --branch docs
-  ```
-
-  Use if your GitHub Pages serves from a branch other than `gh-pages`
+  Use when you want to review the deployment plan but not publish yet
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| "Broken links detected" | Run `/folio:site:check` to see which links are broken, fix them, then retry |
+| "Broken links detected" | Run `/folio:docs:check` to see which links are broken, fix them, then retry |
 | "Working directory not clean" | Commit or stash your changes before deploying |
 | "Build failed" | Check build output for errors, fix issues, then retry |
 | "Permission denied (GitHub Pages)" | Verify repository settings: Settings → Pages → Source is set to `gh-pages` branch |
@@ -123,4 +96,4 @@ I want to safely publish course website updates to GitHub Pages without breaking
 
 ## Related
 
-- [Site Commands](../../commands/site.md) — Deploy, build, check, and more
+- [Site Commands](../../commands/site.md) — Deploy

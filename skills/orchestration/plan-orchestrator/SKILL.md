@@ -33,7 +33,7 @@ Do **not** use for: routing a single task to a command (use `task-analyzer`), sa
 
 This skill consolidates four commands. The user's phrasing selects the mode:
 
-### 1. Spec → ORCHESTRATE (`orchestrate:plan`)
+### 1. Spec → ORCHESTRATE
 
 **Trigger:** spec file mentioned, or "implementation plan from SPEC".
 
@@ -41,7 +41,7 @@ This skill consolidates four commands. The user's phrasing selects the mode:
 
 1. Discover specs in `docs/specs/SPEC-*.md` (and `BRAINSTORM-*.md` lacking specs).
 2. Parse selected spec: title, phases/increments, acceptance criteria, key files, cross-repo references.
-3. Detect cross-repo work (paths under `~/projects/<other>/`); enforce same branch name across repos.
+3. Detect cross-repo work (paths under `~/projects/` that point at another repo); enforce same branch name across repos.
 4. Confirm plan with user (ORCHESTRATE+worktree / ORCHESTRATE-only / modify / cancel).
 5. Generate `ORCHESTRATE-<topic>.md` with sections: Objective, Phase Overview, Phase 1..N, Friction Prevention, Acceptance Criteria, Commit Strategy, Verification, Session Instructions.
 6. Create worktree at `~/.git-worktrees/<project>/feature-<topic>` from `dev` if selected.
@@ -165,7 +165,7 @@ option, document the choice") — not as a blanket default for `orchestrate-disp
 
 **Output:** user stories → task tree grouped by layer (backend/frontend/infra) → time estimates → dependencies → risks → acceptance criteria → total estimate.
 
-**Options:** `--scope mvp|full|enterprise`, `--format markdown|jira|github`, `--include-tests`, `--output <file>`.
+**Options:** `--scope mvp|full|enterprise`, `--format markdown|jira|github`, `--no-tests`, `--no-docs`, `--output <file>`.
 
 ### 3. Sprint Plan (`plan:sprint`)
 
@@ -240,7 +240,7 @@ commits:
 
 ## Cross-Repo Detection
 
-Scan spec for paths under `~/projects/dev-tools/<other>/`. If detected:
+Scan spec for paths under `~/projects/` that point at another repo (for example `~/projects/dev-tools/<other>/`). If detected:
 
 - Primary repo + secondary repo(s) listed.
 - Same branch name (`feature/<topic>`) enforced across all worktrees.

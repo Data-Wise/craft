@@ -2,7 +2,7 @@
 
 > **TL;DR**: 2 new skills, 4 enhanced commands, 1 safety hook — all designed to close the feedback loop between usage patterns and workflow configuration.
 
-> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. Replace any `/craft:git:worktree validate` example below with a natural request (e.g. "check my worktree health") and the skill runs the equivalent steps. See [`skills/dev/git/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/SKILL.md) for the current reference.
+> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. Ask naturally instead (e.g. "check my worktree health") and the skill runs the equivalent steps. See [`skills/dev/git/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/SKILL.md) for the current reference.
 
 ## Overview
 
@@ -98,7 +98,7 @@ flowchart TD
 
     Loop -->|No more| Apply["Step 3: Apply via Sync Pipeline"]
     Apply --> Sync{sync pipeline available?}
-    Sync -->|Yes| S1[python3 claude_md_sync.py --add-section]
+    Sync -->|Yes| S1["Ask Claude to add the section to CLAUDE.md"]
     Sync -->|No| S2[Direct append to CLAUDE.md]
 
     S1 --> Budget["Step 4: Budget Check"]
@@ -240,7 +240,7 @@ flowchart TD
 
 ### `/release --autonomous` — Unattended Release Pipeline
 
-Runs the full release pipeline with zero user prompts. Pre-validates safety (clean tree, on dev, tests pass, no blockers), then auto-confirms every checkpoint. If any step fails, it aborts and preserves state for recovery.
+Runs the full release pipeline with zero user prompts. Pre-validates safety (clean tree, on dev, no release PR already open), then auto-confirms every checkpoint. If a step fails, it retries once, then aborts with an error report.
 
 **When to use:** In CI/CD pipelines, or when you're confident the release is ready and want zero interaction.
 
@@ -255,25 +255,27 @@ flowchart TD
     S1 -->|No| Abort1["ABORTED: Uncommitted changes"]
     S1 -->|Yes| S2{On dev branch?}
     S2 -->|No| Abort2["ABORTED: Must be on dev"]
-    S2 -->|Yes| S3{All tests pass?}
-    S3 -->|No| Abort3["ABORTED: Tests failing"]
-    S3 -->|Yes| S4{No open blockers?}
-    S4 -->|No| Abort4["ABORTED: Open blockers exist"]
-    S4 -->|Yes| Pipeline[Begin Pipeline]
+    S2 -->|Yes| S3{No release PR open?}
+    S3 -->|No| Abort3["ABORTED: Release PR already open"]
+    S3 -->|Yes| Pipeline[Begin Pipeline]
 
-    Pipeline --> V["Step 1: Version bump — auto-detect"]
-    V --> CL["Step 2: Changelog — auto-generate"]
-    CL --> Commit["Step 3: Commit + tag — auto-confirm"]
-    Commit --> PR["Step 4: Create PR — auto-fill"]
-    PR --> Merge{Step 5: Merge PR}
-    Merge -->|Success| Pub["Step 6: Publish — Homebrew/PyPI"]
-    Merge -->|Fail| AbortM["ABORTED at merge\nState preserved for recovery"]
-    Pub --> Done([Done — released])
+    Pipeline --> V["Step 3: Version bump — auto-detect"]
+    V --> Docs["Step 3b: Docs update"]
+    Docs --> Commit["Step 4: Commit and push"]
+    Commit --> PR["Step 5: Create PR"]
+    PR --> CI["Step 6: Wait for CI"]
+    CI --> Merge{Step 7: Merge PR}
+    Merge -->|Success| Pub["Step 8: GitHub release (creates the tag)"]
+    Merge -->|Fail| AbortM["ABORTED at merge<br/>Error report shown"]
+    Pub --> Post["Step 9: Post-release"]
+    Post --> Brew["Step 10: Homebrew"]
+    Brew --> Sync["Step 11: Sync dev"]
+    Sync --> Verify["Steps 12-13: Verify"]
+    Verify --> Done([Done — released])
 
     Abort1 --> Failed([ABORTED])
     Abort2 --> Failed
     Abort3 --> Failed
-    Abort4 --> Failed
     AbortM --> Failed
 
     style Start fill:#4A90D9,color:#fff

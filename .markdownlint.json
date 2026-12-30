@@ -9,7 +9,7 @@
   "MD041": false,
   "MD049": false,
   "MD050": false,
-  "_note_md001_md040": "Disabled as warnings - /craft:docs:lint can detect and offer to fix",
+  "_note_md001_md040": "Disabled as warnings - /folio:docs:lint can detect and offer to fix",
 
   "_comment_list": "=== LIST FORMATTING (Critical) ===",
   "MD004": {

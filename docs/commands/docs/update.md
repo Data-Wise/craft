@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/craft:docs:update [feature] [--flags]
+/craft:docs:update [feature] [options]
 ```
 
 **Quick examples:**
@@ -18,6 +18,10 @@
 
 # Feature-specific
 /craft:docs:update "auth"             # Document the "auth" feature
+
+# Category-level prompts
+/craft:docs:update --interactive      # Prompt for each update type
+/craft:docs:update --category=version_refs  # Update one category only
 
 # Force specific doc types
 /craft:docs:update --with-tutorial    # Force tutorial generation
@@ -113,10 +117,16 @@ Scopes documentation to files matching "auth":
 |------|--------|
 | (none) | Smart detection → generate needed → check → changelog |
 | `"feature"` | Scope to specific feature |
+| `--interactive` / `-i` | Category-level prompts for each update type |
+| `--category=NAME` / `-C` | Update only one category |
+| `--auto-yes` | Apply all updates without prompts |
 | `--force` | Full cycle regardless of detection |
-| `--dry-run` | Preview plan without executing |
+| `--dry-run` / `-n` | Preview plan without executing |
 | `--no-check` | Skip validation phase |
 | `--no-changelog` | Skip changelog update |
+| `--no-guide` | Skip guide generation |
+| `--no-demo` | Skip VHS demo generation |
+| `--json` | JSON output |
 | `--post-merge` | Post-merge pipeline — auto-fix safe categories, prompt for manual (NEW) |
 | `--verbose` | Detailed output |
 
@@ -356,4 +366,4 @@ Post-Merge Documentation Update Complete:
 - **Individual commands:** `/folio:docs:guide`, `/folio:docs:tutorial`, `/folio:docs:help`
 - **Validation:** `/folio:docs:check` - Validate documentation
 - **Pre-flight:** `/craft:check` - Full project validation
-- **Navigation:** `/folio:docs:nav-update` - Update mkdocs.yml
+- **Navigation:** folio `nav-sync` skill (ask "update nav") - Update mkdocs.yml

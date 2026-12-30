@@ -109,6 +109,7 @@ def test_cache_fresh_stale_legacy_skills_and_stats(tmp_path, monkeypatch):
     cache_file = commands_dir / "_cache.json"
     monkeypatch.setattr(discovery, "COMMANDS_DIR", str(commands_dir))
     monkeypatch.setattr(discovery, "SKILLS_DIR", str(skills_dir))
+    monkeypatch.setattr(discovery, "CACHE_FILE", str(cache_file))  # else the real cache is overwritten
     rows = [{"name": "code:lint", "category": "code", "modes": ["release"],
              "arguments": [{"name": "dry-run"}]}]
     monkeypatch.setattr(discovery, "discover_commands", lambda: rows)

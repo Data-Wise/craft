@@ -100,31 +100,24 @@ echo "=== Releases ==="
 python3 -c "import json; d=json.load(open('/tmp/releases.json')); print(f'Latest: {d[\"latest_version\"]}')"
 ```
 
-Or use the integrated command:
-
-```bash
-/craft:code:sync-features
-```
+Or ask "sync features" (the `sync-features` skill), which chains both and presents a prioritized action plan.
 
 ## Recipe 7: Auto-Fix Workflow
 
-Generate and apply safe patches:
+Generate safe fixes, then apply them:
 
 ```bash
 # Generate patch
 python3 scripts/release-watch.py --auto-fix
 
 # Review what it proposes
-cat .claude/release-watch-fixes.patch
+cat ~/.claude/release-watch-fixes.patch
 
-# Dry-run the patch
-git apply --check .claude/release-watch-fixes.patch
-
-# Apply if satisfied
-git apply .claude/release-watch-fixes.patch
+# Apply it from the craft checkout root
+git apply ~/.claude/release-watch-fixes.patch
 
 # Commit
-git add -A
+git add scripts/release-watch.py
 git commit -m "fix: update MODEL_PATTERNS from release-watch auto-fix"
 ```
 

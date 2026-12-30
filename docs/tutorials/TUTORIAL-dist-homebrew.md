@@ -4,7 +4,7 @@ By the end of this tutorial you will have:
 
 - Updated a Homebrew formula to a new version
 - Audited the formula for correctness
-- Managed tap dependencies
+- Viewed tap dependencies
 
 **Prerequisites:** craft installed, `brew` on PATH, a Homebrew formula in a tap repository.
 
@@ -13,26 +13,18 @@ By the end of this tutorial you will have:
 ## Step 1: Update a Formula to a New Version
 
 ```
-/craft:dist:homebrew update --version 2.41.0
+/craft:dist:homebrew formula --version 2.41.0
 ```
 
-Fetches the release tarball, computes the SHA256, and updates the formula:
+Detects the project type, computes the SHA256 of the release tarball, and writes the formula. For a Python project:
 
 ```
-Homebrew Update — craft formula
-─────────────────────────────────
-Tap:     data-wise/tap
-Formula: Formula/craft.rb
-Version: 2.40.0 → 2.41.0
+✓ Detected: Python project (pyproject.toml)
+✓ Found version: 2.41.0 (from git tag)
+✓ Calculated SHA256: abc123...
+✓ Generated: Formula/myapp.rb
 
-Computing SHA256 for v2.41.0 tarball...
-  SHA256: 314b41fc63c795b782ddcfeda78b1a2e2ae39dc85ec6f36595d46ace4db9686e
-
-Updates applied:
-  Line 7:  url "...v2.40.0.tar.gz" → url "...v2.41.0.tar.gz"
-  Line 8:  sha256 "old" → sha256 "314b41f..."
-
-Ready to commit and push to homebrew-tap.
+Formula saved to: ./Formula/myapp.rb
 ```
 
 ---
@@ -43,36 +35,28 @@ Ready to commit and push to homebrew-tap.
 /craft:dist:homebrew audit
 ```
 
-Runs `brew audit --strict` and reports issues:
-
-```
-Homebrew Audit — craft
-───────────────────────
-brew audit --strict Formula/craft.rb
-
-✅ No issues found
-```
+Validates the formula with `brew audit` and fixes the issues it can fix safely. Add `--strict` for extra checks, or `--check-only` to report issues without fixing them.
 
 ---
 
-## Step 3: Manage Dependencies
+## Step 3: View Dependencies
 
 ```
 /craft:dist:homebrew deps
 ```
 
-Lists the formula's declared dependencies and checks for outdated pins.
+Shows the formula dependency graph. Add `--system` for the system dependency matrix.
 
 ---
 
-## Step 4: Common Subcommands
+## Step 4: Common Commands
 
 ```
-/craft:dist:homebrew update --version X.Y.Z   # Bump version + SHA256
+/craft:dist:homebrew formula --version X.Y.Z   # Write version + SHA256
 /craft:dist:homebrew audit                     # Validate formula
-/craft:dist:homebrew install                   # Local test install
-/craft:dist:homebrew test                      # Run formula test block
-/craft:dist:homebrew deps                      # Dependency management
+/craft:dist:homebrew deps                      # Show dependencies
+brew install data-wise/tap/craft               # Local test install
+brew test craft                                # Run formula test block
 ```
 
 ---
@@ -80,13 +64,13 @@ Lists the formula's declared dependencies and checks for outdated pins.
 ## Step 5: Specify a Different Tap
 
 ```
-/craft:dist:homebrew update --tap my-org/homebrew-tools --version 1.2.0
+/craft:dist:homebrew formula --tap my-org/homebrew-tools --version 1.2.0
 ```
 
 ---
 
 ## What's Next
 
-- Use `/craft:dist:homebrew update` as Step 10 of the release pipeline
+- Use `/craft:dist:homebrew formula` when you update a formula by hand; `/release` does it for you at Step 10
 - After updating, run `brew install data-wise/tap/craft` to verify locally
 - See [release pipeline tutorial](TUTORIAL-release-pipeline.md) for the full release flow

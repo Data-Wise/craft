@@ -28,7 +28,14 @@ related:
 Make sure the Craft plugin is installed:
 
 ```bash
-claude plugin install craft@local-plugins
+claude plugin marketplace add Data-Wise/claude-plugins
+claude plugin install craft@data-wise
+```
+
+Or with Homebrew:
+
+```bash
+brew tap data-wise/tap && brew install craft
 ```
 
 Open any project directory in Claude Code. Craft auto-detects your project type (Python, Node, R, Quarto, MkDocs, or generic).
@@ -41,16 +48,16 @@ Open any project directory in Claude Code. Craft auto-detects your project type 
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│  CRAFT - Full Stack Developer Toolkit v2.22.0            │
+│  CRAFT - Full Stack Developer Toolkit v4.9.0             │
 │  my-project (Python Package) on main                     │
-│  107 Commands | 25 Skills | 8 Agents | 4 Modes          │
+│  48 commands | 41 skills | 2 agents                      │
 ├──────────────────────────────────────────────────────────┤
 │ SMART COMMANDS (Start Here):                             │
-│    /craft:do <task>     AI routes to best workflow        │
-│    /craft:check         Pre-flight validation             │
+│    /craft:do <task>     AI routes to best workflow       │
+│    /craft:check         Pre-flight validation            │
 ├──────────────────────────────────────────────────────────┤
-│ CODE (12)  TEST (10)  DOCS (25)  GIT (8)                 │
-│ SITE (16)  ARCH (12)  CI (6)     WORKFLOW (7)  ...       │
+│ CODE (13)  ARCH (4)  TEST (1)  PLAN (1)  DIST (2)        │
+│ CI (8)     DOCS (2)  SITE (1)  ...                       │
 └──────────────────────────────────────────────────────────┘
 ```
 
@@ -63,15 +70,16 @@ Open any project directory in Claude Code. Craft auto-detects your project type 
 **Expected output:**
 
 ```
-╭─ Pre-Flight Validation Plan ──────────────╮
-│ Mode: default | Time: 5-10 seconds        │
-├───────────────────────────────────────────┤
-│  1. Validate project structure             │
-│  2. Check for lint errors                  │
-│  3. Run fast test suite                    │
-│  4. Verify documentation links             │
-╰───────────────────────────────────────────╯
-Proceed? (Y/n)
+Pre-flight Check Plan:
+  Project: my-project (Python Package)
+  Mode: default
+  Branch: main
+  Context: general
+
+  Checks to run:
+  1. Lint (ruff)
+  2. Tests (pytest)
+  ...
 ```
 
 After confirming, you see green checkmarks for passing checks and warnings for anything that needs attention.
@@ -97,9 +105,9 @@ Craft scores your task on a 0-10 complexity scale and routes it automatically:
 
 | Score | Route | Example |
 |-------|-------|---------|
-| 0-3 | Direct command | "lint my code" |
-| 4-7 | Single agent | "refactor the auth module" |
-| 8-10 | Orchestrator | "add a full test suite with CI" |
+| 0-3 | Craft commands | "lint my code" |
+| 4-7 | Longer command sequence, no agent | "refactor the auth module" |
+| 8-10 | `orchestrator-v2` agent | "add a full test suite with CI" |
 
 **Why it matters:** `/craft:do` is the universal entry point. Describe the task and Craft figures out the rest.
 
@@ -112,9 +120,9 @@ The hub uses 3-layer progressive disclosure. Start broad and drill down.
 **Layer 2** -- Pick a category when prompted, e.g., "Code & Testing":
 
 ```
-CODE & TESTING (48 commands)
-────────────────────────────
-  /craft:code:lint [mode]     Lint code with auto-fix
+CODE & TESTING
+──────────────
+  /craft:code:lint [mode]     Code style and quality checks
   /craft:code:debug           Debug with traces
   /craft:code:refactor        AI-assisted refactoring
   /craft:test [mode]          Run test suite
@@ -150,9 +158,16 @@ Linting project...
 ```
 
 !!! tip "Execution modes"
-    Every command supports four modes: `default` (quick), `debug` (verbose), `optimize` (performance), and `release` (thorough). Append the mode name, e.g., `/craft:code:lint release`.
+    Some commands (for example `/craft:code:lint`, `/craft:test` and `/craft:arch:analyze`) support four modes: `default` (quick), `debug` (verbose), `optimize` (performance), and `release` (thorough). Append the mode name, e.g., `/craft:code:lint release`.
 
 ## Step 6: Check Documentation Health
+
+This step requires the separate folio plugin:
+
+```bash
+claude plugin marketplace add Data-Wise/claude-plugins
+claude plugin install folio@data-wise
+```
 
 **Run:** `/folio:docs:check`
 

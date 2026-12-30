@@ -152,7 +152,7 @@ for fpath in facet_files:
         )
         continue
 
-# Format: "/craft:do (3x) · /craft:check (2x) · /done (2x)"
+# Format: "/craft:do (3x) · /craft:check (2x) · /craft:finish (2x)"
 # Show top 3-5 commands by frequency, with recency tiebreaker
 recent_usage_line = " · ".join(
     f"{cmd} ({count}x)" for cmd, count in recent_commands.most_common(5)
@@ -171,7 +171,7 @@ Display template:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│  CRAFT - Full Stack Developer Toolkit v4.8.2                          │
+│  CRAFT - Full Stack Developer Toolkit v4.9.0                          │
 │  [PROJECT_NAME] ([PROJECT_TYPE]) on [GIT_BRANCH]                       │
 │  {stats['total']} commands | {skill_count} skills | {agent_count} agents | {test_count} tests passing │
 ├─────────────────────────────────────────────────────────────────────────┤
@@ -201,7 +201,7 @@ Display template:
 │   /craft:code:refactor             /craft:arch:review                   │
 │   /craft:code:test-gen             /craft:arch:diagram                  │
 │   /craft:code:deps-audit                                                │
-│   /craft:code:deps-check         TEST (0)                               │
+│   /craft:code:deps-check         TEST (1)                               │
 │   /craft:code:docs-check           /craft:test [mode]                   │
 │   /craft:code:demo                                                      │
 │   /craft:code:release            PLAN (1)                               │
@@ -227,8 +227,8 @@ Display template:
 │   protect/unprotect/status/      WORKFLOW (6, root-level)               │
 │   clean/branch/guard: ask          /brainstorm [depth|focus] "topic"     │
 │   dev/git skill                    /brief                               │
-│                                     /done                                │
-│                                     /next                                │
+│                                     /craft:finish                        │
+│                                     /craft:next                          │
 │                                     /grill                              │
 │                                     /refine                             │
 │                                                                         │
@@ -240,7 +240,7 @@ Display template:
 │    ask "sync with remote"       ask "show session insights"              │
 │                                                                         │
 │  Recently Used: [if facets data exists — omit section if no data]       │
-│    /craft:do (3x) · /craft:check (2x) · /done (2x)                    │
+│    /craft:do (3x) · /craft:check (2x) · /craft:finish (2x)            │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -337,8 +337,8 @@ Display:
 ```
 Intelligently routes your task to the right workflow:
 
- /craft:do initialize project    -> git:init (interactive wizard)
- /craft:do add authentication    -> arch:plan + code:test-gen + git:branch
+ /craft:do initialize project    -> dev/git skill (initialize repository)
+ /craft:do add authentication    -> arch:plan + code:test-gen + dev/git skill (branch)
  /craft:do fix login bug         -> code:debug + test + test debug
  /craft:do improve quality       -> code:lint + test --coverage + code:refactor
  /craft:do prepare release       -> deps-audit + test release + code:release
@@ -398,11 +398,8 @@ CODE COMMANDS (13) - Code Quality & Development
 Command                  | Description                    | Modes
 ─────────────────────────┼────────────────────────────────┼─────────────
 /craft:code:lint         | Code style & quality checks    | yes
-/craft:test --coverage     | Test coverage report           | yes
 /craft:code:deps-check   | Check dependency health        | -
 /craft:code:deps-audit   | Security vulnerability scan    | -
-/craft:ci:local     | Run CI checks locally          | -
-/craft:ci:fix       | Fix CI failures                | -
 /craft:code:debug        | Systematic debugging           | -
 /craft:code:demo         | Create demonstrations          | -
 /craft:code:test-gen     | Generate test files            | -
@@ -411,13 +408,15 @@ Command                  | Description                    | Modes
 /craft:code:docs-check   | Pre-flight doc check           | -
 /craft:code:command-audit| Audit command frontmatter      | -
 /craft:code:release-watch| Track Claude Code/Desktop rels | -
+/craft:code:skill-standards | Audit skills against standards | -
+/craft:code:fewer-prompts | Install read-only Bash allowlist | -
 ─────────────────────────────────────────────────────────────────────────
 ```
 
 ### `/craft:hub test`
 
 ```
-TEST COMMANDS (0) - Unified Testing
+TEST COMMANDS (1) - Unified Testing
 ─────────────────────────────────────────────────────────────────────────
 Command                  | Description                    | Modes
 ─────────────────────────┼────────────────────────────────┼─────────────
@@ -467,8 +466,10 @@ Reference Files (.claude/reference/):
 ### `/craft:hub git`
 
 ```
-GIT COMMANDS (0: all folded into the dev/git skill, 2026-07 v4 consolidation)
+GIT COMMANDS (1) - the rest folded into the dev/git skill, 2026-07 v4 consolidation
 ────────────────────────────────────────────────────────────────────────
+/craft:git:issue-check   | Check that a GitHub issue still applies
+
 Worktree, sync, recap, init, branch protection, unprotect, status,
 cleanup, quick-branch, and guard management: ask naturally or see
 skills/dev/git/SKILL.md.
@@ -504,11 +505,10 @@ Brainstorming:
 Convergent counterpart:
   /grill [target]                    | Interrogate a spec/plan one question at a time
 
-Session Management (adhd-workflow skill — /done and /next are
-deprecated shim commands that redirect to the skill; ask naturally
-for "focus"/"stuck", which have no dedicated command at all):
-  /done                              | Complete session + capture context (deprecated shim)
-  /next                              | Get next step (deprecated shim)
+Session Management (ask naturally for "focus"/"stuck", which have
+no dedicated command):
+  /craft:finish                      | Complete session + capture context
+  /craft:next                        | Get next step
   ask "start a focused work session" | Focus mode
   ask "I'm stuck"                    | Unstuck help
   ask "review specs" / "approve X"   | Spec management
@@ -605,7 +605,7 @@ ORCHESTRATE COMMANDS (2) - Multi-Agent Coordination
 /craft:orch "task" [mode]     | Launch orchestrator (free-form, fan-out)
 /craft:orch:drive [spec]      | Spec-driven autonomous /goal loop → verified green
 /craft:orch:workflow [file]   | Coded, deterministic workflow (fixed waves, schema-gated)
-/craft:orch:plan              | (deprecated → plan-orchestrator skill)
+ask "generate an ORCHESTRATE file" | plan-orchestrator skill
 
 Modes:
   default   — 2 agents max, quick tasks
@@ -622,37 +622,32 @@ Quick orchestration (--orch flag on any command):
 
 ---
 
-## Skills (39 Auto-Activated)
+## Skills (41 Auto-Activated)
 
 Skills activate automatically from conversation context — no command needed.
 Full catalog with trigger phrases: **[Skills & Agents](../docs/skills-agents.md)**.
 
 | Category | Count | Notable skills |
 |----------|-------|----------------|
-| Documentation | 8 | doc-classifier, mermaid-linter, changelog-automation, openapi-spec |
-| Distribution | 6 | homebrew-formula/workflow/multi-formula/setup, pypi, marketplace |
-| Orchestration | 4 | **drive-engine** (NEW), plan-orchestrator, task-analyzer, session-state |
-| Workflow | 5 | **prompt-refiner** (default-on for brainstorm/do/plan/grill; `--no-refine` to skip), adhd-workflow, **brainstorm** (test plan + Documentation section default-on; `--no-tests`/`--no-docs` to skip), **brainstorm-insights** (session friction reports, split from brainstorm), task-management (background task lifecycle) |
+| Documentation | 3 | claude-md-lifecycle, changelog-automation, architecture-decision-records |
+| Distribution | 6 | homebrew-formula/workflow/multi-formula/setup, distribution-strategist, dist-extras (PyPI, curl installer, marketplace) |
+| Orchestration | 6 | **drive-engine**, plan-orchestrator, task-analyzer, session-state, workflow-engine, repo-triage |
+| Workflow | 6 | **prompt-refiner** (default-on for brainstorm/do/plan/grill; `--no-refine` to skip), adhd-workflow, **brainstorm** (test plan + Documentation section default-on; `--no-tests`/`--no-docs` to skip), **brainstorm-insights** (session friction reports, split from brainstorm), background-task-manager, grill |
 | Design | 3 | backend / frontend / devops designers |
-| Code · Testing · Guard&Insights | 2 each | lint/refactor, test-strategist/generator, guard-audit/insights-apply |
-| Architecture · Check · CI · Dev · Modes · Planning · Release | 1 each | architecture, preflight-check, project-detector, git-workflow, mode-controller, project-planner, release |
+| Code | 4 | sync-features, audit-router, command-skill-token-efficiency, plugin-audit |
+| Testing | 2 | test-strategist, test-generator |
+| Architecture · Check · CI · Dev · Guard · Hooks · Insights · Modes · Planning · Release · Resilience | 1 each | system-architect, preflight-check, project-detector, git-workflow, guard-audit, hooks, insights-apply, mode-controller, project-planner, release, orchestrator-resilience |
 
 > Newest: `drive-engine` (powers `/craft:orch:drive`) and `prompt-refiner`
 > (runs **by default** on brainstorm/do/plan/grill; `--no-refine` to skip, `--yes` to auto-accept).
-> Spec-producers (`brainstorm`/`plan:feature`/`grill`) also scaffold a **tier-inferred test plan** + **doc-scorer Documentation section** by default (`--no-tests`/`--no-docs` to opt out). `arch:plan`/`spec-review` opt in via `--tests`/`--docs`.
+> Spec-producers (`brainstorm`/`plan:feature`/`grill`) also scaffold a **tier-inferred test plan** + **doc-scorer Documentation section** by default (`--no-tests`/`--no-docs` to opt out). `arch:plan` opts in via `--tests`/`--docs`.
 
-## Agents (8 Specialized)
+## Agents (2)
 
 | Agent | Specialty | Triggers |
 |-------|-----------|----------|
 | `orchestrator-v2` | Complex multi-step tasks with parallel execution | `/craft:orch` |
 | `orchestrator` | Legacy orchestrator | Direct invocation |
-| `docs-architect` | Technical documentation, architecture guides | Docs requests |
-| `api-documenter` | OpenAPI specs, developer portals | API documentation |
-| `reference-builder` | Exhaustive technical references | Reference docs |
-| `tutorial-engineer` | Step-by-step tutorials | Tutorial creation |
-| `demo-engineer` | Interactive demos | Demo creation |
-| `mermaid-expert` | Flowcharts, diagrams, MCP validation + rendering | Diagram requests |
 
 ---
 
@@ -667,7 +662,7 @@ Pipeline: pre-flight -> bump -> commit -> PR -> merge ->
           GitHub release -> Homebrew tap -> docs deploy -> sync dev ->
           verify CI on main -> downstream verification
 
-Version bump: bump-version.sh syncs version across 13 files atomically
+Version bump: bump-version.sh syncs version across 15 files atomically
 ```
 
 ---

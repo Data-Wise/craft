@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting: Worktree Won't Create"
-description: "Fix errors when /craft:git:worktree fails to create a new worktree"
+description: "Fix errors when creating a new Git worktree fails"
 category: "cookbook"
 level: "beginner"
 time_estimate: "3 minutes"
@@ -11,16 +11,16 @@ related:
 
 # Troubleshooting: Worktree Won't Create
 
-> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. Replace any `/craft:git:worktree <args>` example below with a natural request (e.g. "create a worktree for feature/x") and the skill runs the equivalent steps. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md).
+> **Note (2026-07 v4 consolidation):** `/craft:git:worktree` was folded into the `dev/git` skill — the command itself no longer exists. Ask in plain words instead (e.g. "create a worktree for feature/x"), or run `git worktree` yourself as shown below. See [`skills/dev/git/references/worktree.md`](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md).
 
 **Level:** Beginner
 
 ## Problem
 
-Running `/craft:git:worktree feature/<name>` fails instead of creating a new worktree:
+Asking Claude to "create a worktree for `feature/<name>`", or running `git worktree add`, fails instead of creating a new worktree:
 
 ```
-fatal: 'feature/docs-revamp' already exists
+fatal: a branch named 'feature/docs-revamp' already exists
 ```
 
 or
@@ -39,11 +39,16 @@ fatal: '/Users/you/.git-worktrees/craft/feature-docs-revamp' already exists
 
 ```bash
 git branch --list 'feature/*'
+
+# Option 1: use the existing branch (no -b)
+git worktree add ~/.git-worktrees/craft/feature-docs-revamp feature/docs-revamp
+
+# Option 2: delete the old branch and start fresh
 git branch -d feature/docs-revamp   # safe if already merged
-/craft:git:worktree feature/docs-revamp
+git worktree add ~/.git-worktrees/craft/feature-docs-revamp -b feature/docs-revamp dev
 ```
 
-**Why:** Git refuses to create a worktree for a branch that already exists locally.
+**Why:** `-b` creates a new branch, and Git refuses when a branch with that name already exists.
 
 ### 2. Directory Path Conflict
 
@@ -54,37 +59,23 @@ git branch -d feature/docs-revamp   # safe if already merged
 ```bash
 rm -rf ~/.git-worktrees/craft/feature-docs-revamp
 git worktree prune
-/craft:git:worktree feature/docs-revamp
+git worktree add ~/.git-worktrees/craft/feature-docs-revamp -b feature/docs-revamp dev
 ```
 
 **Why:** `git worktree prune` cleans internal references but does not delete orphaned directories.
 
-### 3. Not on the `dev` Branch
+### 3. Wrong or Outdated Base Branch
 
-**Issue:** Worktrees must be created from `dev` to branch from the correct base.
+**Issue:** The worktree was created from `main` or from an outdated `dev`.
 
-**Solution:**
+**Solution:** Refresh `dev`, then name it as the base. You don't need to check it out:
 
 ```bash
-git branch --show-current        # check current branch
-git checkout dev && git pull origin dev
-/craft:git:worktree feature/docs-revamp
+git fetch origin
+git worktree add ~/.git-worktrees/craft/feature-docs-revamp -b feature/docs-revamp origin/dev
 ```
 
 **Why:** Craft requires `main <- dev <- feature/*`. Branching from `main` or another feature branch breaks the integration flow.
-
-### 4. Uncommitted Changes
-
-**Issue:** A dirty working tree blocks the branch operation.
-
-**Solution:**
-
-```bash
-git stash push -m "stash before worktree"
-/craft:git:worktree feature/docs-revamp
-```
-
-**Why:** Worktree creation involves checkout operations that conflict with uncommitted changes.
 
 ## Verification Steps
 
@@ -97,6 +88,6 @@ git branch --show-current
 
 ## Related
 
-- [Worktree Command Reference](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) -- Full command documentation
+- [Worktree Reference](https://github.com/Data-Wise/craft/blob/dev/skills/dev/git/references/worktree.md) -- Full documentation
 - [Worktree Advanced Patterns](../../guide/worktree-advanced-patterns.md) -- Multi-worktree management
 - [Git Worktree Quick Reference](../../reference/REFCARD-GIT-WORKTREE.md) -- Cheat sheet

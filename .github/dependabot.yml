@@ -13,9 +13,9 @@
 # flow through the normal integration path.
 #
 # Updates are GROUPED (one PR per directory per dependency-type) to avoid PR spam.
-# PATCH + MINOR devDependency bumps auto-merge on green CI via
-# .github/workflows/dependabot-auto-merge.yml; prod deps and MAJOR bumps are
-# left for manual review.
+# PATCH + MINOR devDependency bumps are merged by
+# .github/workflows/dependabot-auto-merge.yml, which waits for CI to pass on the
+# PR's commit first; prod deps and MAJOR bumps are left for manual review.
 version: 2
 updates:
   # ── Root: docs-tooling devDependencies ───────────────────────────────

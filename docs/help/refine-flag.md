@@ -24,7 +24,7 @@ Turn a vague one-liner into a sharp, context-aware prompt before the command act
   │ command load. Report before/after timings.           │
   └─────────────────────────────────────────────────────┘
 
-  Accept (Recommended) / Edit / Use original?
+  Execute now (Recommended) / Copy for elsewhere / Edit first / Skip
 ```
 
 ## What `--refine` does
@@ -43,19 +43,22 @@ context a command needs to do good work — e.g. `"add auth"`,
 you can skip refinement by passing `--no-refine` (on default-on commands) or
 simply omitting the `--refine` flag (on opt-in commands).
 
-## The Accept / Edit / Use-original flow
+## The confirm step
 
 After the before/after box appears you choose one of:
 
-- **Accept** *(Recommended)* — run on the refined prompt.
-- **Edit** — tweak the refined text inline, then run on your edited version.
-- **Use original** — discard the refinement and run on your original argument.
+- **Execute now**: accept the refined prompt and act on it in this session.
+- **Copy for elsewhere**: accept the refined prompt, but run nothing here.
+- **Edit first**: change the refined text inline, then answer the same question again.
+- **Skip**: go ahead with your original text.
+
+A short prompt that is already clear, such as "commit and push", skips the rewrite and this question.
 
 ## `--yes` / auto auto-accepts
 
-There is exactly one no-confirm path: passing **`--yes`** (or running in an
+For a prompt that does get rewritten, passing **`--yes`** (or running in an
 **auto / unattended** context) **auto-accepts the refined prompt** and skips
-the prompt entirely. Use it for scripted or hands-off runs where you trust the
+the question. Use it for scripted or hands-off runs where you trust the
 refinement.
 
 ## Which commands support it

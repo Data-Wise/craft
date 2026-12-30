@@ -714,6 +714,16 @@ class TestLabeledRowFalsePositives(unittest.TestCase):
         self.assertEqual(docs_badges[0].type, BadgeType.DOCS_COVERAGE)
 
 
+@pytest.mark.parametrize("module", ["badge_syncer", "ci_badge_validator"])
+@pytest.mark.parametrize("prefix, folder", [("utils.", "."), ("", "utils")], ids=["package", "folder"])
+def test_badge_modules_import_both_ways(module, prefix, folder):
+    """The guide imports them as utils.*; the commands put utils/ on the path."""
+    root = Path(__file__).parent.parent
+    r = subprocess.run([sys.executable, "-c", f"import {prefix}{module}"], cwd=root / folder,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+
+
 if __name__ == '__main__':
     # Import subprocess for tests
     import subprocess

@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 #
-# install-guards.sh — Install both branch-guard and no-switch-guard hooks for Claude Code
+# install-guards.sh — Install the branch-guard, no-switch-guard and reference-scope-guard
+#                      hooks for Claude Code
 #
-# Copies scripts/branch-guard.sh and scripts/no-switch-guard.sh to ~/.claude/hooks/
-# and registers them in ~/.claude/settings.json as PreToolUse hooks.
+# Copies scripts/branch-guard.sh, scripts/no-switch-guard.sh and
+# scripts/reference-scope-guard.sh to ~/.claude/hooks/ and registers them in
+# ~/.claude/settings.json as PreToolUse hooks.
 #
 # Usage:
 #   ./scripts/install-guards.sh          # from repo root
@@ -239,7 +241,7 @@ echo -e "${B}Guards installed.${N}"
 echo ""
 echo "  branch-guard.sh — branch protection:"
 echo "    • main/master — all edits and commits blocked"
-echo "    • dev/develop  — new code files blocked (edits allowed)"
+echo "    • dev/develop  — edits allowed, new code files get a note, risky git commands ask first"
 echo "    • feature/*    — unrestricted"
 echo ""
 echo "  no-switch-guard.sh — switch/worktree gating:"

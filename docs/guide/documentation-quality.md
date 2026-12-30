@@ -3,14 +3,13 @@
 > **TL;DR** (2 minutes)
 >
 > - **Step 1**: Run `/folio:docs:lint --fix` to auto-fix markdown issues
-> - **Step 2**: Run `/folio:docs:check-links` to validate all links
+> - **Step 2**: Run `/folio:docs:check` to validate all links
 > - **Goal**: Zero broken links and consistent markdown quality
 
-Complete tutorial for using Craft's documentation quality automation system.
+Complete tutorial for checking documentation quality with the folio plugin's docs commands and Craft.
 
 !!! info "Related Documentation"
     - **[API Reference](../reference/documentation-quality.md)** - Technical details of quality checks and validation rules
-    - **[Development Guide](documentation-quality-development.md)** - Contributing to the quality system
 
 ## What You'll Learn
 
@@ -31,6 +30,7 @@ By the end of this guide, you'll know how to:
 ### Required
 
 - Craft plugin installed and configured
+- The folio plugin, which provides the `/folio:docs:*` commands
 - Documentation in `docs/` directory
 - Node.js 16+ (for markdown tooling)
 
@@ -46,8 +46,8 @@ npm install --save-dev markdownlint-cli2
 # Link checking uses Lychee (same tool as CI) — install via Homebrew
 brew install lychee
 
-# Or let Craft install markdownlint when first used
-/folio:docs:lint  # Auto-installs if missing
+# Or just run the lint command: it falls back to npx if markdownlint-cli2 is missing
+/folio:docs:lint
 ```
 
 ### Check Installation
@@ -75,36 +75,22 @@ Let's start by checking the current state of your documentation.
 **What to expect:**
 
 - List of markdown quality issues
-- Error locations (file:line:col format)
-- Suggestions for fixes
-
-**Example output:**
-
-```
-docs/guide/tutorial.md:23:1: MD032 - Blank lines around lists required
-docs/commands/git.md:67:1: MD040 - Code fence missing language tag
-Found 12 issues (8 auto-fixable)
-```
+- The file, line and rule for each issue
+- How many issues can be fixed automatically
 
 #### Run Initial Link Check
 
 ```bash
-/folio:docs:check-links
+/folio:docs:check
 ```
 
 **What to expect:**
 
-- Validation of all internal links
+- Validation of internal and external links
+- Stale-page, navigation and Mermaid checks
+- Safe fixes applied automatically
 - List of broken links (if any)
 - File and line numbers for errors
-
-**Example output:**
-
-```
-Checking docs/guide/tutorial.md...
-Checking docs/commands/git.md...
-✅ Link validation passed (47 links checked)
-```
 
 ---
 
@@ -123,37 +109,14 @@ Many markdown quality issues can be fixed automatically:
 - ✅ Trailing spaces removed
 - ✅ Hard tabs converted to spaces
 - ✅ Multiple blank lines reduced
-- ✅ Code fence language tags added (with smart detection)
-- ✅ Indentation normalized
+- ✅ Blank lines added around lists and code fences
 - ✅ **List spacing normalized to 1 space after markers** (MD030)
 - ✅ **List markers changed to dash consistently** (MD004)
 
-**Example output:**
-
-```
-Fixing docs/guide/tutorial.md...
-  → Removed 4 trailing spaces
-  → Added language tag to 2 code blocks (detected: bash, python)
-
-Fixing docs/commands/git.md...
-  → Converted 1 hard tab to spaces
-
-✅ Auto-fixed 7 issues across 2 files
-```
-
 ### Preview Before Fixing
 
-Want to see what would be changed without actually modifying files?
-
-```bash
-/folio:docs:lint --fix --dry-run
-```
-
-**Output shows:**
-
-- Files that would be modified
-- Specific changes that would be made
-- Issues requiring manual intervention
+`/folio:docs:lint --fix` shows the files and changes first, then asks before it
+applies them.
 
 ---
 
@@ -161,7 +124,7 @@ Want to see what would be changed without actually modifying files?
 
 ### Step 3: Address Remaining Issues
 
-Some issues require manual fixes because they depend on context:
+Some issues need a manual fix because they depend on context. Others are fixed by `--fix`, but it helps to know them:
 
 #### MD032: Blank Lines Around Lists
 
@@ -192,6 +155,8 @@ Here's what you need:
 
 Then do this...
 ```
+
+**Auto-fix:** Run `/folio:docs:lint --fix`.
 
 #### MD011: Reversed Link Syntax
 
@@ -299,10 +264,10 @@ docs/guide/tutorial.md:67:1: MD004 - Unordered list style
 
 ### Step 4: Check All Links
 
-Ensure all internal documentation links work:
+Ensure all documentation links work:
 
 ```bash
-/folio:docs:check-links
+/folio:docs:check
 ```
 
 #### Understanding Link Validation
@@ -312,18 +277,7 @@ Ensure all internal documentation links work:
 - ✅ Relative paths: `./other.md`, `../parent.md`
 - ✅ Absolute paths: `/docs/commands/git.md`
 - ✅ File existence
-- ❌ External URLs (skipped by default)
-
-**Example output:**
-
-```
-Checking docs/guide/tutorial.md... ✓
-  → 12 links valid
-Checking docs/commands/git.md... ✓
-  → 8 links valid
-
-✅ All links valid (47 links checked across 15 files)
-```
+- ✅ External URLs
 
 ### Fixing Broken Links
 
@@ -343,7 +297,7 @@ docs/guide/tutorial.md:15:1: Broken link → ../commands/old-name.md
 
 ```bash
 # After fixing
-/folio:docs:check-links docs/guide/tutorial.md
+/folio:docs:check
 ```
 
 #### Scenario 2: Broken Anchor
@@ -368,19 +322,10 @@ docs/commands/git.md:42:3: Broken anchor → tutorial.md#getting-started
 ### Step 1: Install        →  #step-1-install
 ```
 
-### Comprehensive Link Check (Before Release)
+### Anchor Checks
 
-Include anchor validation:
-
-```bash
-/folio:docs:check-links release
-```
-
-**Additional checks:**
-
-- ✅ Anchor validation (header existence)
-- ✅ Case-sensitive matching
-- ✅ Fragment-only links (`#section`)
+`/folio:docs:check` also validates anchors, both across files
+(`file.md#heading`) and within one page (`#heading`).
 
 ---
 
@@ -388,21 +333,10 @@ Include anchor validation:
 
 ### Step 5: Integrate with /craft:check
 
-The `/craft:check` command automatically runs documentation validation when docs change:
+The `/craft:check` command includes documentation checks when docs change:
 
 ```bash
 /craft:check
-```
-
-**When docs/ files are modified:**
-
-```
-📚 Docs changed, running validation...
-  → Checking markdown quality...
-  ✅ No issues found
-
-  → Checking links...
-  ✅ All links valid (32 links checked)
 ```
 
 **Benefits:**
@@ -423,7 +357,7 @@ vim docs/guide/tutorial.md
 /folio:docs:lint --fix
 
 # 3. Validate links
-/folio:docs:check-links
+/folio:docs:check
 
 # 4. Commit changes
 git add docs/
@@ -436,47 +370,25 @@ git commit -m "docs: update tutorial guide"
 
 ### How Pre-commit Hooks Work
 
-**When you commit:**
+Craft's own repository ships a `.pre-commit-config.yaml` you can copy from.
+On changed Markdown files it runs:
+
+- `markdownlint-cli2 --fix` with `.markdownlint.json`
+- An emoji-attribute spacing check
+- Mermaid diagram validation
+
+It does not check links. Run `/folio:docs:check` for that.
+
+Turn the hooks on once per clone:
 
 ```bash
-git commit -m "docs: add new guide"
+pip install pre-commit && pre-commit install
 ```
 
-**Hook automatically runs:**
+### If the Hook Stops Your Commit
 
-```
-📚 Checking documentation quality...
-
-  → Running markdown lint...
-  ✅ Auto-fixed 3 issues (trailing spaces)
-
-  → Checking links...
-  ✅ All links valid
-
-✅ Documentation quality checks passed!
-[main a1b2c3d] docs: add new guide
- 1 file changed, 45 insertions(+)
-```
-
-### If Errors Are Found
-
-**Hook blocks commit:**
-
-```
-📚 Checking documentation quality...
-
-  → Running markdown lint...
-  ❌ Found 2 issues requiring manual fix:
-     docs/guide/tutorial.md:23:1: MD032 - Blank lines around lists
-
-  → Checking links...
-  ❌ Broken link found:
-     docs/guide/tutorial.md:15:1 → ../missing.md
-
-❌ Commit blocked. Fix issues and try again.
-```
-
-**Fix issues and retry:**
+The commit stops when a hook changes a file or finds an issue it cannot fix.
+Fix anything reported, stage the files again, and retry:
 
 ```bash
 # Fix the issues
@@ -503,7 +415,7 @@ git commit --no-verify -m "docs: emergency fix"
 
 ## CI/CD Integration
 
-### Step 7: Add GitHub Actions Workflow
+### Step 6: Add GitHub Actions Workflow
 
 Validate documentation in pull requests automatically.
 
@@ -580,94 +492,10 @@ jobs:
 /folio:docs:lint docs/guide/tutorial.md
 
 # Directory
-/folio:docs:check-links docs/commands/
-
-# Multiple files with glob
-/folio:docs:lint docs/**/*.md
+/folio:docs:lint docs/guide/
 ```
 
-### Debug Mode
-
-Get detailed information about checks:
-
-```bash
-/folio:docs:lint debug docs/guide/tutorial.md
-/folio:docs:check-links debug
-```
-
-**Output includes:**
-
-- Verbose logging
-- Rule explanations
-- Fix suggestions
-- Processing traces
-
-### Optimize Mode (CI/CD)
-
-Fast validation for automated pipelines:
-
-```bash
-/folio:docs:lint optimize --fix
-/folio:docs:check-links optimize
-```
-
-**Features:**
-
-- Parallel processing
-- Minimal output
-- Optimized performance
-
-### Release Mode (Comprehensive)
-
-Thorough validation before releases:
-
-```bash
-/folio:docs:lint release
-/folio:docs:check-links release
-```
-
-**Additional checks:**
-
-- Style rules
-- Accessibility
-- Anchor validation
-- Best practices
-
----
-
-## Testing Your Setup
-
-### Step 8: Test with Violations File
-
-Craft includes a test file with known violations:
-
-```bash
-# View test file
-cat docs/test-violations.md
-
-# Test lint detection
-/folio:docs:lint docs/test-violations.md
-
-# Test link detection
-/folio:docs:check-links docs/test-violations.md
-```
-
-**Expected output:**
-
-```
-docs/test-violations.md:15:1: MD040 - Code fence missing language
-docs/test-violations.md:23:1: Broken link → ./missing-file.md
-docs/test-violations.md:27:3: Broken anchor → commands.md#invalid-section
-```
-
-### Verify Auto-fix
-
-```bash
-# Test auto-fix on violations file
-/folio:docs:lint docs/test-violations.md --fix --dry-run
-
-# Should show what would be fixed
-```
+`/folio:docs:check` always scans the whole `docs/` tree.
 
 ---
 
@@ -705,7 +533,7 @@ npm ci  # Install from lockfile (recommended)
 **Solution:** Read error message and fix manually:
 
 ```bash
-/folio:docs:lint debug docs/file.md  # Get detailed explanation
+/folio:docs:lint docs/file.md  # Show the remaining issues
 ```
 
 #### "Pre-commit hook blocking all commits"
@@ -737,15 +565,15 @@ chmod +x .git/hooks/pre-commit  # Re-enable
 /folio:docs:lint --fix  # Run frequently
 
 # Before committing
-/folio:docs:check-links
+/folio:docs:check
 ```
 
 ### Before Pull Requests
 
 ```bash
 # Comprehensive check
-/folio:docs:lint release
-/folio:docs:check-links release
+/folio:docs:lint
+/folio:docs:check
 
 # If all passes, create PR
 gh pr create
@@ -758,13 +586,6 @@ gh pr create
 3. **Document conventions** in CONTRIBUTING.md
 4. **Review docs changes** in PRs carefully
 
-### Performance Tips
-
-- Use `default` mode during development (fast)
-- Use `release` mode before PRs (thorough)
-- Use `optimize` mode in CI (efficient)
-- Enable pre-commit hooks (catch early)
-
 ---
 
 ## Quick Reference Card
@@ -773,13 +594,9 @@ gh pr create
 |------|---------|
 | Quick lint check | `/folio:docs:lint` |
 | Auto-fix safe issues | `/folio:docs:lint --fix` |
-| Check all links | `/folio:docs:check-links` |
-| Comprehensive check | `/folio:docs:lint release && /folio:docs:check-links release` |
-| Test with violations | `/folio:docs:lint docs/test-violations.md` |
-| Debug specific file | `/folio:docs:lint debug docs/file.md` |
-| Preview auto-fixes | `/folio:docs:lint --fix --dry-run` |
-| Check specific directory | `/folio:docs:check-links docs/commands/` |
-| Integrated validation | `/craft:check` (auto-runs when docs change) |
+| Check all links | `/folio:docs:check` |
+| Lint one file or directory | `/folio:docs:lint docs/guide/` |
+| Integrated validation | `/craft:check` (includes docs checks when docs change) |
 
 ---
 
@@ -788,18 +605,12 @@ gh pr create
 ### Learn More
 
 - [API Reference](../reference/documentation-quality.md) - Complete command reference
-- [Developer Guide](./documentation-quality-development.md) - Extend the system
 
 ### Get Help
 
-```bash
-# View command help
-/folio:docs:lint --help
-/folio:docs:check-links --help
-
-# Check command documentation
-claude "Read commands/docs/lint.md"
-```
+Command documentation lives in the
+[folio repository](https://github.com/Data-Wise/folio): see
+`commands/docs/lint.md` and `commands/docs/check.md`.
 
 ### Provide Feedback
 
@@ -817,7 +628,7 @@ You've learned how to:
 
 ✅ **Validate markdown quality** with `/folio:docs:lint`
 ✅ **Auto-fix common issues** with `--fix` flag
-✅ **Check internal links** with `/folio:docs:check-links`
+✅ **Check internal links** with `/folio:docs:check`
 ✅ **Set up pre-commit hooks** for automatic validation
 ✅ **Integrate with CI/CD** for PR validation
 ✅ **Troubleshoot common issues** effectively

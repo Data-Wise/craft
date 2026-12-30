@@ -3,14 +3,14 @@
 By the end of this tutorial you will have:
 
 - Run a lint check on your codebase
-- Used mode flags to control depth
+- Used modes to control depth
 - Scoped the check to a subdirectory
 
 **Prerequisites:** craft installed, project with a linter configured (ESLint, Ruff, RuboCop, etc.).
 
 ---
 
-## Step 1: Run a Full Lint Check
+## Step 1: Run a Lint Check
 
 ```
 /craft:code:lint
@@ -44,13 +44,13 @@ Results:
 ## Step 3: Use Execution Modes
 
 ```
-/craft:code:lint             # Default: full check
-/craft:code:lint debug       # Verbose output with rule details
-/craft:code:lint optimize    # Fast, errors-only (warnings suppressed)
-/craft:code:lint release     # Strict: treat warnings as errors
+/craft:code:lint             # Default: quick style check (<10s)
+/craft:code:lint debug       # All rules plus fix suggestions (<120s)
+/craft:code:lint optimize    # Performance-focused rules (<180s)
+/craft:code:lint release     # Comprehensive and strict (<300s)
 ```
 
-**Release mode** is the right choice before cutting a version — zero tolerance for warnings.
+**Release mode** is the right choice before cutting a version: it adds type and security checks.
 
 ---
 
@@ -66,7 +66,7 @@ Shows which linter command would run and which files would be checked.
 
 ## Step 5: Auto-Fix
 
-Lint auto-fix is handled via `/craft:ci:local --fix` which applies `eslint --fix` (or equivalent) across the whole project. For targeted fixes, run the linter's fix mode directly.
+Pass `--fix` to `/craft:code:lint` to auto-fix issues where possible. `/craft:ci:local --fix` also applies `eslint --fix` (or equivalent) across the whole project. For targeted fixes, run the linter's fix mode directly.
 
 ---
 

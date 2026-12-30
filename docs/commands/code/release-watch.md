@@ -7,7 +7,7 @@
 ## Synopsis
 
 ```bash
-/craft:code:release-watch [--count N] [--since vX.Y.Z] [--format fmt]
+/craft:code:release-watch [--count N] [--since vX.Y.Z] [--format fmt] [--product all|code|desktop] [--refresh] [--no-cache] [--auto-fix]
 ```
 
 **Quick examples:**
@@ -24,13 +24,16 @@
 
 # JSON output for CI
 /craft:code:release-watch --format json
+
+# Claude Desktop only
+/craft:code:release-watch --product desktop
 ```
 
 ---
 
 ## Description
 
-Fetches releases from `anthropics/claude-code` via the GitHub API, scans release notes for plugin-relevant keywords, categorizes findings, cross-references craft state, and generates action items.
+Fetches Claude Code releases from `anthropics/claude-code` via the GitHub API and Claude Desktop notes from the Anthropic support docs, scans release notes for plugin-relevant keywords, categorizes findings, cross-references craft state, and generates action items.
 
 ---
 
@@ -44,9 +47,13 @@ Fetches releases from `anthropics/claude-code` via the GitHub API, scans release
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `--count` | Number of releases to check | 3 |
+| `--count` | Number of Code releases to check | 3 |
 | `--since` | Only show releases after this version | - |
 | `--format` | Output format (terminal\|json\|markdown) | terminal |
+| `--product` | Product to track (all\|code\|desktop) | all |
+| `--refresh` | Force refresh all cached data | false |
+| `--no-cache` | Skip cache entirely | false |
+| `--auto-fix` | Generate a `.patch` for safe fixes | false |
 
 ---
 
@@ -67,9 +74,16 @@ Fetches releases from `anthropics/claude-code` via the GitHub API, scans release
 
 ```json
 {
+  "version": 2,
+  "product": "all",
   "releases_checked": 3,
-  "latest_version": "v1.0.30",
+  "latest_version": "v2.1.59",
   "findings": { "new": [], "deprecated": [], "breaking": [], "fixed": [] },
+  "desktop": {
+    "entries_checked": 20,
+    "latest_date": "February 25, 2026",
+    "findings": { "new": [], "deprecated": [], "breaking": [], "fixed": [] }
+  },
   "craft_state": { "hardcoded_models": [], "agent_features": {}, "hook_events": [] },
   "action_items": []
 }

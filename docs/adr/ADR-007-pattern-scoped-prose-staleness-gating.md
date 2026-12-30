@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-08-15
-**Implements:** [`SPEC-doc-staleness-prose-gaps-2026-08-07.md`](../specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md)
+**Implements:** [`SPEC-doc-staleness-prose-gaps-2026-08-07.md`](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-doc-staleness-prose-gaps-2026-08-07.md)
 **Related:** ADR-003 (release drift is advisory, not a hard gate) — the severity
 posture below follows its gentle-ramp precedent.
 

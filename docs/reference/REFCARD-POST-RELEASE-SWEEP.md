@@ -55,7 +55,7 @@ Just finished a release?
 
 | Tier | What It Catches | Fix Mode | Phase |
 |------|----------------|----------|-------|
-| 1 | Core file drift (13 files managed by `bump-version.sh`) | Delegates to `bump-version.sh --verify` | Phase 1 |
+| 1 | Core file drift (15 files managed by `bump-version.sh`) | Delegates to `bump-version.sh --verify` | Phase 1 |
 | 2 | Stale version refs in secondary docs (guides, refcards) | `--fix` auto-corrects via sed | Phase 2 |
 | 2 | Stale test/command counts in docs | Manual review (reported) | Phase 3 |
 | 3 | Content staleness (CHANGELOG vs index.md, README features) | Manual review (never auto-fixed) | Phase 4 |
@@ -78,7 +78,7 @@ These files are NOT managed by `bump-version.sh` but commonly contain version re
 | `docs/guide/homebrew-installation.md` | Install command version refs |
 | `docs/guide/getting-started.md` | Quickstart version references |
 | `docs/guide/marketplace-distribution.md` | Marketplace version examples |
-| `docs/testing-quickstart.md` | Test count and version strings |
+| `docs/testing-quickstart.md` | Test count and version strings. The page now lives in `docs/tutorials/`, so the script skips this entry |
 
 **Excluded:** `docs/VERSION-HISTORY.md` — legitimately lists all past versions.
 
@@ -110,7 +110,7 @@ These files are NOT managed by `bump-version.sh` but commonly contain version re
 ```json
 {
   "version": "2.28.0",
-  "previous_version": "2.26.0",
+  "previous_version": "2.27.0",
   "mode": "dry-run",
   "tier1_issues": 0,
   "tier2_issues": 2,
@@ -121,7 +121,7 @@ These files are NOT managed by `bump-version.sh` but commonly contain version re
     {
       "tier": 2,
       "file": "docs/guide/homebrew-automation.md",
-      "detail": "2 stale v2.26.0 ref(s)",
+      "detail": "2 stale v2.27.0 ref(s)",
       "fixable": "auto"
     }
   ],
@@ -133,14 +133,14 @@ These files are NOT managed by `bump-version.sh` but commonly contain version re
 
 ## Previous Version Derivation
 
-The script automatically derives the previous version to search for:
+The script searches for the newest release in `CHANGELOG.md` that is older than the checked version. If the changelog lists none, it falls back to counting down:
 
-| Current Version | Derived Previous | Logic |
+| Current Version | Fallback | Logic |
 |----------------|-----------------|-------|
-| `2.28.0` | `2.26.0` | Decrement patch |
-| `2.1.0` | `2.0.0` | Decrement patch |
-| `3.0.0` | `2.0.0` | Patch=0, decrement minor... minor=0, decrement major |
-| `1.0.0` | (empty) | Cannot derive — Tier 2 scan skipped |
+| `2.28.3` | `2.28.2` | Decrement patch |
+| `2.28.0` | `2.27.0` | Patch is 0, decrement minor |
+| `2.1.0` | `2.0.0` | Patch is 0, decrement minor |
+| `3.0.0`, `1.0.0` | (empty) | Cannot derive — Tier 2 scan skipped |
 
 Override with `--version` if the automatic derivation doesn't match your actual previous release.
 
@@ -200,7 +200,7 @@ These two scripts form a complementary pair:
 
 ## Platform Note
 
-Uses BSD `sed -i ''` (macOS) for `--fix` mode. For GNU/Linux, change to `sed -i` (no empty string argument).
+`--fix` mode works with both BSD `sed` (macOS) and GNU `sed` (Linux).
 
 ---
 

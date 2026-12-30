@@ -14,7 +14,7 @@
 What do you need to do?
 │
 ├─ Write new code file on dev?
-│   └─ MEDIUM: Guard will [CONFIRM] — approve or use worktree
+│   └─ LOW: Allowed (note on first encounter); a worktree is still the convention
 │
 ├─ Edit existing file on dev?
 │   └─ LOW: Always allowed (note on first encounter)
@@ -32,7 +32,7 @@ What do you need to do?
 │   └─ No restrictions — guard is inactive
 │
 └─ Anything on main?
-    └─ BLOCKED — use PR workflow
+    └─ Edits, writes, commits, and pushes are BLOCKED — use PR workflow
 ```
 
 ---
@@ -43,7 +43,7 @@ What do you need to do?
 |------|------|----------|-------------|
 | **LOW** | `[guard]` | Note once, then silent | Auto-allowed |
 | **MEDIUM** | `[CONFIRM]` | Teaching box → confirm | Yes (one-shot) |
-| **HIGH** | `CATASTROPHIC` | Hard block | No (remove hook) |
+| **HIGH** | `BRANCH PROTECTION` | Hard block on `main` | No approval prompt |
 
 ---
 
@@ -58,28 +58,33 @@ What do you need to do?
 | Write extensionless | `.STATUS`, `Makefile`, `Dockerfile`, `LICENSE` |
 | Write in `tests/` | Any file under tests directory |
 | Overwrite file | File already exists |
+| New code file | `.py`, `.sh`, `.js`, `.ts`, `.json`, `.yml` (and more) via Write |
+| Bash write-through | `echo > new.py`, `tee new.py`, `cp x new.py` |
 
 ### MEDIUM (Confirm)
 
 | Action | Trigger |
 |--------|---------|
-| New code file | `.py`, `.sh`, `.js`, `.ts`, `.json`, `.yml` (and more) via Write |
-| Bash write-through | `echo > new.py`, `tee new.py`, `cp x new.py` |
 | Force push | `git push --force` or `--force-with-lease` |
+| Remote branch deletion | `git push --delete <branch>` or `git push origin :<branch>` |
 | Reset hard | `git reset --hard` |
-| Checkout discard | `git checkout -- <file>` |
-| Restore | `git restore <file>` (not `--staged`) |
 | Clean force | `git clean -f`, `-fd`, `-fx` |
 | Branch force-delete | `git branch -D` (all branches) |
 | Critical files | `.env*`, `*.pem`, `*.key`, `*.secret`, `branch-guard.json` |
-| Repository deletion | `rm -rf .git` (universal catastrophic check, all branches — moved out of hard_deny 2026-07-14, see below) |
+| Repository deletion | `rm -rf .git` (all branches — moved out of hard_deny 2026-07-14, see below) |
+
+`no-switch-guard.sh` handles `git checkout -- <file>` and `git restore <file>`, not this hook.
 
 ### HIGH (Hard Block)
 
-branch-guard.sh currently defines a hard-block helper but does not call it
-for any live rule — the previously-documented `rm -rf .git` row belongs in
-MEDIUM below; it has always used `_confirm` (ASK tier), not a hard block,
-in the actual hook code.
+On `main`, the guard blocks these actions with no approval prompt:
+
+| Action | Trigger |
+|--------|---------|
+| Edit or write | Any file in the repository |
+| Commit or push | `git commit`, or any `git push` whose refspec does not clearly avoid `main` (a bare `git push` counts) |
+
+`rm -rf .git` is not in this tier. It asks for confirmation on every branch (see MEDIUM above).
 
 ---
 
@@ -146,7 +151,7 @@ profile / Claude env) by the user, per issue #281 — see `skills/dev/git/SKILL.
 # Enable bypass
 ask "unprotect for maintenance" (dev/git skill)
 
-# Do your work (all guards disabled)
+# Do your work (branch rules off; rm -rf .git and git branch -D still ask)
 # ...
 
 # Re-enable
@@ -172,7 +177,7 @@ Resets after **8 hours** of inactivity.
 | Branch | Protection | Write New Code | Edit Existing | Commit/Push |
 |--------|-----------|---------------|--------------|-------------|
 | `main` | `block-all` | Blocked | Blocked | Blocked |
-| `dev` | `smart` | MEDIUM confirm | LOW allow | Allowed |
+| `dev` | `smart` | LOW allow | LOW allow | Allowed |
 | `feature/*` | None | Allowed | Allowed | Allowed |
 | `fix/*` | None | Allowed | Allowed | Allowed |
 
@@ -234,11 +239,9 @@ ask 'protect-baseline --check "test" --strict' (dev/git skill) # With status che
 ### "I need to add a new Python file on dev"
 
 ```text
-→ Guard: MEDIUM [CONFIRM]
-→ Options:
-  a) Approve the confirm prompt (one-shot)
-  b) ask "create a worktree for feature/<name>" (dev/git skill, recommended)
-  c) ask "unprotect for maintenance" (dev/git skill) (bulk bypass)
+→ Guard: LOW (allowed, brief note first time)
+→ Convention: new code goes on a feature branch —
+  ask "create a worktree for feature/<name>" (dev/git skill)
 ```
 
 ### "I'm resolving merge conflicts on dev"
@@ -289,7 +292,7 @@ Only listed branches are protected. Unlisted = unrestricted.
 | `.claude/allow-once` | One-shot approval marker |
 | `.claude/guard-session-counts` | Verbosity fade counter |
 | `.claude/branch-guard-dryrun` | Dry-run mode (log only) |
-| `--classify` flag / `GUARD_DRY_RUN=1` env var | Ground-truth classification sweep (no-op mode) |
+| `--classify` flag / `GUARD_DRY_RUN=1` env var | Classify one operation, read as JSON on stdin, without blocking it |
 
 ---
 
@@ -305,10 +308,10 @@ Only listed branches are protected. Unlisted = unrestricted.
 | ask "protect --reset" (dev/git skill) | Reset session counters |
 | ask "unprotect" (dev/git skill) | Session-wide bypass |
 | ask "git status" (dev/git skill) | Shows guard indicator |
-| ask "guard status" (dev/git skill) | Guard Suite status (both hooks + registry) |
-| ask "guard test" (dev/git skill) | Coverage audit against known operation taxonomy |
-| ask "guard explain branch-guard" (dev/git skill) | Classification table for current branch |
-| `GUARD_DRY_RUN=1 bash scripts/branch-guard.sh` | Ground-truth classification (no-op sweep) |
+| ask "guard status" (dev/git skill) | Guard Suite status (every guard in `guards.json`) |
+| ask "guard test" (dev/git skill) | Run both guards' test scripts and report pass/fail |
+| ask "guard explain `git push`" (dev/git skill) | Show how the guards classify that command |
+| `GUARD_DRY_RUN=1 bash scripts/branch-guard.sh` | Classify one operation, read as JSON on stdin |
 
 ### GitHub-side
 
@@ -323,13 +326,15 @@ Only listed branches are protected. Unlisted = unrestricted.
 
 ---
 
-## Code Extensions (Trigger MEDIUM on New File)
+## Code Extensions (LOW Note on New File)
+
+Any extension not on the safe list counts as code, for example:
 
 ```text
 py sh js ts jsx tsx json yml yaml toml cfg ini r R zsh
 ```
 
-Everything else (`.txt`, `.csv`, `.html`, `.md`) — allowed without confirm.
+Safe types (`.md`, `.txt`, `.csv`, `.html`, images, archives) are allowed without the code note.
 
 ---
 

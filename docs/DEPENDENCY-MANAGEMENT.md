@@ -41,7 +41,7 @@ before using them. Without an override, the legacy command path is used; a
 missing or invalid spec fails rather than reporting an empty successful check.
 
 ```bash
-CRAFT_DEMO_SPEC=/absolute/path/to/folio/commands/docs/demo.md \
+CRAFT_DEMO_SPEC=/absolute/path/to/spec-with-dependencies.md \
   bash scripts/dependency-manager.sh display_status_json asciinema
 
 # Test the retained helper interface with a deterministic, test-only spec:
@@ -90,7 +90,7 @@ Moving or retiring the remaining helper subsystem is a separate decision.
 | `--convert ... --force` | Overwrite existing GIF | `/folio:docs:demo --convert demo.cast --force` |
 | `--batch` | Convert all .cast files | `/folio:docs:demo --batch` |
 | `--batch --dry-run` | Preview batch conversion | `/folio:docs:demo --batch --dry-run` |
-| `--batch --method <method>` | Batch convert with specific method | `/folio:docs:demo --batch --method asciinema` |
+| `--batch --force` | Overwrite existing GIFs | `/folio:docs:demo --batch --force` |
 
 ## Methods
 
@@ -167,15 +167,13 @@ gifsicle -O3 demo.gif -o demo.gif
 
 ### Installation Methods
 
-The dependency manager supports multiple installation strategies with fallback:
+The installer tries these strategies in order, and uses only the ones listed in the tool's
+specification:
 
-| Tool | Method 1 | Method 2 | Method 3 |
-|------|----------|----------|----------|
-| asciinema | brew install | apt install | Binary download |
-| agg | cargo install | Binary download | - |
-| gifsicle | brew install | apt install | - |
-| vhs | brew install | Binary download | - |
-| fswatch | brew install | apt install | - |
+1. Homebrew (`brew`)
+2. Cargo from a Git repository (`cargo_git`)
+3. Cargo crate (`cargo`)
+4. Binary download (`binary`)
 
 ### Version Requirements
 
@@ -209,8 +207,8 @@ The project includes a pre-configured GitHub Actions workflow for dependency val
 
 **Triggers:**
 
-- Push to main, dev, or feature/* branches
-- Pull requests to main or dev
+- Push to main, dev, or `feature/**` branches, when a dependency script, spec, or test changes
+- Pull requests to main or dev that change the same files
 - Manual workflow dispatch
 
 **What it does:**
@@ -232,13 +230,13 @@ The project includes a pre-configured GitHub Actions workflow for dependency val
 
 ### Auto-Installation in CI
 
-To automatically install dependencies in your CI pipeline:
+`/folio:docs:demo --fix` asks before each install, so install the tools directly in CI:
 
 ```yaml
 - name: Install demo dependencies
   run: |
-    # Install with auto-confirmation
-    yes | /folio:docs:demo --fix --method asciinema
+    brew install asciinema gifsicle
+    cargo install --git https://github.com/asciinema/agg
 ```
 
 ### JSON Output Format
@@ -286,14 +284,15 @@ When using `--check --json`, the output follows this structure:
 
 - `0` - All dependencies OK
 - `1` - Missing required dependencies or health check failed
-- `2` - File exists (batch conversion, use --force)
+- `2` - Output file exists (single-file conversion, use --force)
 - `3` - Missing required scripts
 
 ### Using JSON Output in Scripts
 
 ```bash
 # Check and parse JSON output
-/folio:docs:demo --check --json > deps.json
+# (CRAFT_DEMO_SPEC points to a spec with a dependencies mapping)
+./scripts/dependency-manager.sh display_status_json asciinema > deps.json
 
 # Extract status
 status=$(jq -r '.status' deps.json)
@@ -360,17 +359,13 @@ brew uninstall asciinema
 
 ```bash
 # Check version requirements
-./scripts/version-check.sh check asciinema
+./scripts/dependency-manager.sh display_status_table asciinema
 
 # Update via package manager
 brew upgrade asciinema
 
 # Or use repair tool
 ./scripts/repair-tools.sh repair asciinema asciinema
-
-# Force installation of specific version
-brew uninstall asciinema
-brew install asciinema@2.3.0
 ```
 
 #### 4. Permission Denied During Installation
@@ -380,10 +375,7 @@ brew install asciinema@2.3.0
 **Solutions:**
 
 ```bash
-# Use sudo for system-wide installation
-sudo /folio:docs:demo --fix
-
-# Or install to user directory
+# Install to a user directory
 cargo install --root ~/.local agg
 
 # Check /usr/local/bin permissions
@@ -435,42 +427,32 @@ gifsicle -O2 --colors 256 output.gif -o output.gif
 ### Debugging Tools
 
 ```bash
-# Enable debug mode
-DEBUG=1 /folio:docs:demo --check
+# Tell the scripts where the tool requirements are
+export CRAFT_DEMO_SPEC=/absolute/path/to/spec-with-dependencies.md
+
+# Enable debug output
+DEBUG=1 ./scripts/dependency-manager.sh display_status_table asciinema
 
 # Check individual components
 ./scripts/dependency-manager.sh parse_frontmatter
-./scripts/tool-detector.sh detect asciinema asciinema
-./scripts/health-check.sh check agg
-./scripts/version-check.sh check asciinema
+./scripts/health-check.sh agg
+./scripts/health-check.sh validate asciinema
 
 # Repair specific tool
 ./scripts/repair-tools.sh repair agg asciinema
 
 # Detect repair candidates
 ./scripts/repair-tools.sh detect asciinema
-
-# Test health checks manually
-./scripts/health-check.sh test_health_check asciinema asciinema
-
-# Verbose output
-./scripts/dependency-manager.sh check_dependencies asciinema --verbose
 ```
 
 ### Getting Help
 
 ```bash
-# View command help
-/folio:docs:demo --help
-
-# Check specific script help
+# List the commands of a script
 ./scripts/dependency-manager.sh help
 
-# Test dependencies with verbose output
-/folio:docs:demo --check --verbose
-
-# Generate diagnostic report
-./scripts/dependency-manager.sh diagnose
+# Generate a health report
+./scripts/health-check.sh report
 ```
 
 ## Architecture
@@ -487,15 +469,14 @@ DEBUG=1 /folio:docs:demo --check
     │   └─ session-cache.sh          - Performance caching
     │
     ├─ Phase 2: Auto-Installation
-    │   ├─ installer.sh              - Installation framework
-    │   ├─ brew-installer.sh         - Homebrew installer
-    │   ├─ cargo-installer.sh        - Rust/cargo installer
-    │   └─ binary-installer.sh       - Binary downloader
+    │   ├─ dependency-installer.sh   - Installation framework
+    │   ├─ installers/brew-installer.sh         - Homebrew installer
+    │   ├─ installers/cargo-installer.sh        - Rust/cargo installer
+    │   └─ installers/binary-installer.sh       - Binary downloader
     │
     ├─ Phase 3: Batch Conversion
     │   ├─ convert-cast.sh           - Single .cast file converter
-    │   ├─ batch-convert.sh          - Bulk .cast processor
-    │   └─ dry-run-output.sh         - Dry-run preview
+    │   └─ batch-convert.sh          - Bulk .cast processor
     │
     └─ Phase 4: Advanced Features
         ├─ health-check.sh           - Tool health validation
@@ -545,16 +526,16 @@ vhs method:
 | Script | Purpose | Usage |
 |--------|---------|-------|
 | `dependency-manager.sh` | Main orchestrator | Called by /folio:docs:demo |
-| `tool-detector.sh` | Find installed tools | `detect asciinema asciinema` |
-| `health-check.sh` | Validate tool health | `check asciinema` |
-| `version-check.sh` | Check tool versions | `check asciinema` |
-| `installer.sh` | Framework for installation | Called by --fix |
-| `brew-installer.sh` | Homebrew installation | Auto-selected on macOS |
-| `cargo-installer.sh` | Cargo/Rust installation | Auto-selected for agg |
-| `binary-installer.sh` | Binary download/install | Fallback method |
+| `tool-detector.sh` | Find installed tools | Sourced by `dependency-manager.sh` |
+| `health-check.sh` | Validate tool health | `health-check.sh asciinema` |
+| `version-check.sh` | Check tool versions | Source it, then call its functions |
+| `dependency-installer.sh` | Framework for installation | Called by --fix |
+| `installers/brew-installer.sh` | Homebrew installation | First choice when `brew` is available |
+| `installers/cargo-installer.sh` | Cargo/Rust installation | Used when the tool lists a Cargo strategy |
+| `installers/binary-installer.sh` | Binary download/install | Fallback method |
 | `convert-cast.sh` | Single file conversion | `--convert demo.cast` |
 | `batch-convert.sh` | Bulk conversion | `--batch` |
-| `repair-tools.sh` | Tool repair | Called by diagnostics |
+| `repair-tools.sh` | Tool repair | `repair-tools.sh repair agg asciinema` |
 
 ### Exit Codes
 
@@ -562,7 +543,7 @@ vhs method:
 |------|---------|------|
 | 0 | Success | All dependencies OK, conversions complete |
 | 1 | Dependency issues | Missing required dependencies or health check failed |
-| 2 | File exists | Batch conversion with existing output, use --force |
+| 2 | File exists | Single-file conversion with existing output, use --force |
 | 3 | Missing scripts | Required supporting scripts not found |
 | 127 | Command not found | Tool not installed or not in PATH |
 
@@ -570,16 +551,13 @@ vhs method:
 
 **Session Caching:**
 
-- Dependency checks cached per shell session (5-minute TTL)
+- Tool checks are cached per session (60-second TTL)
 - Reduces repeated checks during rapid-fire commands
-- Cache invalidated on /folio:docs:demo --check with --force
-- Cache stored in `$TMPDIR/.craft-demo-cache-*`
+- Cache stored in `/tmp/craft-deps-*`
 
-**Parallel Operations:**
+**Batch Conversion:**
 
-- Multiple tools checked concurrently where possible
-- Batch conversions processed in parallel
-- Installation from multiple sources in parallel
+- Files are converted one at a time
 
 ## Examples
 
@@ -688,24 +666,9 @@ Visual architecture with 13 Mermaid diagrams:
 - **Data Flow**: Dependency check and installation flows
 - **Decision Trees**: Status determination, strategy selection
 - **Integration**: CI/CD and command routing
-- **Performance**: Caching strategy, parallel processing
+- **Performance**: Caching strategy, batch processing
 
 **Includes**: Color-coded components, clear data flow visualization
-
-### 👨‍💻 [Developer Guide](DEVELOPER-GUIDE.md)
-
-Complete guide for contributors and maintainers:
-
-- **Getting Started**: Setup, directory structure, quick start
-- **Code Structure**: Patterns, naming conventions, error handling
-- **Adding Features**: Step-by-step guides for new tools, strategies, checks
-- **Testing**: Unit, validation, and E2E test patterns
-- **Best Practices**: DOs, DON'Ts, common pitfalls
-- **Common Tasks**: Debugging, profiling, documentation updates
-- **Code Review**: 11-point checklist
-- **Release Process**: Version bumps, tagging, deployment
-
-**Includes**: 50+ code examples, test templates, troubleshooting guides
 
 ### 🧪 [Test Suite](https://github.com/Data-Wise/craft/blob/main/tests/test_dependency_management.sh)
 
@@ -733,4 +696,4 @@ Run tests:
 **Version**: 1.26.0 (Phase 4 Complete)
 **Status**: Production Ready
 **Test Coverage**: 100% (79/79 passing)
-**Documentation**: Complete (API, Architecture, Developer Guide)
+**Documentation**: Complete (API, Architecture)

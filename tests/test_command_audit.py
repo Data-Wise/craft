@@ -54,17 +54,17 @@ def _run_isolated_audit(script, *args, timeout=60):
 class TestCommandAudit:
     """Tests for the command-audit.sh script."""
 
-    def test_audit_runs_without_error(self):
+    def test_audit_runs_without_error(self, command_audit_run):
         """command-audit.sh runs without a bash error (exit 0, 1, or 2 are acceptable)."""
-        result = _run_audit()
+        result = command_audit_run
         assert result.returncode in (0, 1, 2), (
             f"Unexpected exit code {result.returncode}:\n"
             f"stdout: {result.stdout[:500]}\nstderr: {result.stderr[:500]}"
         )
 
-    def test_audit_json_output_valid(self):
+    def test_audit_json_output_valid(self, command_audit_json_run):
         """--format json produces valid JSON with expected keys."""
-        result = _run_audit("--format", "json")
+        result = command_audit_json_run
         assert result.returncode in (0, 1, 2), (
             f"Unexpected exit code {result.returncode}:\nstderr: {result.stderr[:500]}"
         )
@@ -74,16 +74,16 @@ class TestCommandAudit:
         missing = required_keys - set(data.keys())
         assert not missing, f"Missing keys in JSON output: {missing}"
 
-    def test_audit_health_score_range(self):
+    def test_audit_health_score_range(self, command_audit_json_run):
         """Health score is between 0 and 100."""
-        result = _run_audit("--format", "json")
+        result = command_audit_json_run
         data = json.loads(result.stdout)
         score = data["health_score"]
         assert 0 <= score <= 100, f"Health score {score} is out of range [0, 100]"
 
-    def test_audit_produces_consistent_counts(self):
+    def test_audit_produces_consistent_counts(self, command_audit_json_run):
         """Error and warning counts match the length of their arrays."""
-        result = _run_audit("--format", "json")
+        result = command_audit_json_run
         data = json.loads(result.stdout)
         assert data["error_count"] == len(data["errors"]), (
             f"error_count ({data['error_count']}) != len(errors) ({len(data['errors'])})"
@@ -167,9 +167,9 @@ class TestCommandAudit:
         assert "deprecated: true" in text, "--fix stripped 'deprecated: true'"
         assert "replaced-by:" in text, "--fix stripped 'replaced-by'"
 
-    def test_audit_scans_all_directories(self):
+    def test_audit_scans_all_directories(self, command_audit_json_run):
         """Audit scans a reasonable number of files (commands + skills + agents)."""
-        result = _run_audit("--format", "json")
+        result = command_audit_json_run
         data = json.loads(result.stdout)
         assert data["files_scanned"] > 50, (
             f"Expected > 50 files scanned, got {data['files_scanned']}. "

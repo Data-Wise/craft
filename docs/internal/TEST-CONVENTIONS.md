@@ -1,6 +1,6 @@
 # Test Conventions
 
-Patterns used across Craft's test suite (1432 tests, 13+ test files).
+Conventions for the pytest and shell suites under `tests/`.
 
 ## The `_check_*` + `test_*` Pattern
 

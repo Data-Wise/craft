@@ -26,7 +26,7 @@ arguments:
     required: false
     default: false
   - name: version
-    description: "Run version sync validator only (Tier 1 files: plugin.json + 12 mechanically-synced refs). Use mode=thorough for Tier 2 sweep, mode=release for fatal-on-drift (NEW in v2.33.0)"
+    description: "Run version sync validator only (Tier 1 files: plugin.json + 14 mechanically-synced refs). Drift is a warning; with --for release or --for deploy it fails the check (NEW in v2.33.0)"
     required: false
     default: false
 deprecated: true
@@ -260,10 +260,11 @@ from the active context and **export it on each validator invocation**:
 | Active context | Exported `CRAFT_MODE` | Effect on release-gated validators (version-check, skill-standards) |
 |----------------|-----------------------|----------------------------------------------------------------------|
 | `--for commit`, `--for pr`, default | `default` (or the explicit mode arg) | advisory / warn-only |
-| `--for release`, `--for deploy`, `release` mode | `release` | **blocking** — validator propagates its exit code |
+| `--for release`, `--for deploy` | `release` | **blocking** — validator propagates its exit code |
 
-Concretely: `/craft:check --for release` MUST invoke each validator as
-`CRAFT_MODE=release bash <validator>.md`. Omitting this export silently
+Concretely: `/craft:check --for release` MUST run the bash block from each
+validator's `## Implementation` section with `CRAFT_MODE=release` exported (the
+`.md` file itself is not a runnable script). Omitting this export silently
 downgrades every release-tier gate to advisory.
 
 ## Doc Surfaces Warning (non-blocking)
@@ -309,7 +310,7 @@ Works with:
 - `/craft:code:lint` - Detailed code lint results
 - `/craft:test` - Detailed test results
 - `/folio:docs:lint` - Markdown quality validation (moved to folio)
-- `/folio:docs:check-links` - Documentation link validation (moved to folio)
+- `/folio:docs:check` - Documentation link validation (moved to folio)
 - `/craft:ci:fix` - Auto-fix issues
 - `/craft:ci:local` - Full CI simulation
 - Scaffold a new custom validator: see `skills/preflight-check/SKILL.md`'s "Validator Generation" section (folded into the skill in the v4 consolidation)

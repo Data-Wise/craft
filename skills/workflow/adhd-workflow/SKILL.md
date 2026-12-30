@@ -44,7 +44,7 @@ Capture progress before context evaporates — typically the highest-leverage mo
 1. Gather session activity — uncommitted changes, recent commits, files modified.
 2. Summarize what was accomplished in 3–5 bullets, plain language.
 3. Update `.STATUS` file: "✅ Just Completed", "🎯 Next Action", "🔴 Blockers".
-4. Sync CLAUDE.md, audit settings drift, capture + optimize memory, write the insights facet (see reference for the exact steps).
+4. Check CLAUDE.md, AGENTS.md and memory, update the roadmap, audit settings drift, capture learnings, write the insights facet (see reference for the exact steps).
 5. Suggest a conventional-commits message; surface follow-ups (open PRs, failing tests, half-written specs).
 
 **Producer role:** This is the upstream data producer for `/recap`, `/next`, and `/craft:hub` — make `.STATUS` writes accurate and complete.
@@ -167,7 +167,7 @@ This skill replaces the seven `commands/workflow/*.md` commands during the v2.34
 - `/spec-review` → operation 6 (Spec Review)
 - `/refine` → operation 7 (Prompt Refinement)
 
-Both invocation paths work during the deprecation cycle. The skill auto-fires on natural-language match; explicit slash paths continue to function until v3.0.0 — `/craft:finish` (renamed from `/craft:done`, ADR-006), `/craft:next`, and `/craft:refine` are now root commands (promoted from `workflow:`), while `/craft:workflow:recap`, `/craft:workflow:focus`, and `/craft:workflow:spec-review` remain nested.
+Both invocation paths work during the deprecation cycle. The skill auto-fires on natural-language match; explicit slash paths continue to function until v3.0.0 — `/craft:finish` (renamed from `/craft:done`, ADR-006), `/craft:next`, and `/craft:refine` are now root commands (promoted from `workflow:`), while recap, focus, stuck, and spec review have no command of their own: ask naturally (`/craft:restore` also restores context).
 
 For ADHD-friendly workflow strategy prose (not an operation, no behavior), see [`references/adhd-guide.md`](references/adhd-guide.md).
 

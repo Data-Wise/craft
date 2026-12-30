@@ -1,6 +1,6 @@
 # Quick Reference: Interactive Commands
 
-**All 4 commands now show plans before executing and ask before proceeding.**
+**These commands show plans before executing and ask before proceeding.**
 
 ## The Pattern (All Commands)
 
@@ -103,23 +103,23 @@ Step N+1: Summary + next steps
 
 | Check | commit | pr | release | deploy |
 |-------|--------|-----|---------|--------|
-| Git status | Clean | Ahead | Tag exists | Clean + tag |
+| Git status | Clean | Ahead | Clean | Clean + tag |
 | Lint | Changed | All | All + strict | All + strict |
 | Tests | Fail-fast | Full | Full + coverage | Full + coverage |
 | Type check | Skip | Run | Run | Run |
-| Security | Skip | Advisory | Full audit | Full audit |
+| Security | Secrets scan | Advisory | Full audit | Full audit |
 | Links | Skip | Internal | All | All |
-| Version sync | Skip | Check | Full audit | Full audit |
+| Version sync | Basic | Check | Full audit | Full audit |
 | Coverage | Skip | 80% | 90% | 90% |
 
 ### Mode-Specific Depth
 
-| Check | default | debug | release |
-|-------|---------|-------|---------|
-| Tests | Quick | Verbose | Full + coverage |
-| Lint | Changed files | All files | All + strict |
-| Links | Skip external | Internal only | All links |
-| Version sync | Basic | Show all refs | Full audit |
+| Mode | Time budget | What runs |
+|------|-------------|-----------|
+| `default` | < 30s | Fast path: fail-fast, summary output |
+| `thorough` | < 180s | Full lint, type checks, security scan, docs sweep |
+
+For release-level checks, use `--for release`.
 
 ---
 

@@ -101,7 +101,7 @@ get_tool_spec() {
     # Parse frontmatter and extract spec for this tool
     source "$DEPENDENCY_MANAGER"
     local all_deps
-    all_deps=$(parse_frontmatter 2>/dev/null || echo "{}")
+    all_deps=$(parse_frontmatter || echo "{}")
 
     # Extract specific tool spec from JSON
     echo "$all_deps" | python3 -c "
@@ -225,21 +225,15 @@ detect_repair_candidates() {
     # Parse all tools
     source "$DEPENDENCY_MANAGER"
     local all_deps
-    all_deps=$(parse_frontmatter 2>/dev/null || echo "{}")
+    if ! all_deps=$(parse_frontmatter); then
+        echo -e "${RED}Error: could not read the dependency spec${NC}" >&2
+        return 3
+    fi
 
-    local candidates_json="[]"
     local has_candidates=0
 
-    # Iterate through all tools
-    echo "$all_deps" | python3 -c "
-import sys, json
-try:
-    all_deps = json.load(sys.stdin)
-    tools = list(all_deps.keys())
-    print('\n'.join(tools))
-except:
-    pass
-" | while read -r tool_name; do
+    # Iterate through all tools (no pipe into the loop, so has_candidates survives)
+    while read -r tool_name <&3; do
         [ -z "$tool_name" ] && continue
 
         # Get tool spec
@@ -294,7 +288,15 @@ except:
         fi
 
         debug_log "$tool_name is healthy"
-    done
+    done 3< <(echo "$all_deps" | python3 -c "
+import sys, json
+try:
+    all_deps = json.load(sys.stdin)
+    tools = list(all_deps.keys())
+    print('\n'.join(tools))
+except:
+    pass
+")
 
     if [ "$has_candidates" = "0" ] && [ "$json_mode" = "0" ]; then
         echo -e "${GREEN}✓ No repair candidates found${NC}"
@@ -484,24 +486,14 @@ repair_all() {
     fi
 
     local candidates
-    candidates=$(detect_repair_candidates "$method" 1)
+    candidates=$(detect_repair_candidates "$method" 1) || return $?
 
     # Parse candidates and repair
     local failed_count=0
     local success_count=0
-    local results_json="[]"
 
-    echo "$candidates" | python3 -c "
-import sys, json
-candidates_json = sys.stdin.read().strip()
-if candidates_json:
-    for line in candidates_json.strip().split('\n'):
-        if line:
-            try:
-                print(json.dumps(json.loads(line)))
-            except:
-                pass
-" | while read -r candidate_json; do
+    # Read on fd 3 so the counts survive and the prompt below still reads the keyboard
+    while read -r candidate_json <&3; do
         [ -z "$candidate_json" ] && continue
 
         local tool_name
@@ -518,7 +510,7 @@ except:
 
         if [ "$json_mode" = "0" ] && [ "$auto_confirm" = "0" ]; then
             echo -e "${YELLOW}Candidate: $tool_name${NC}"
-            read -p "Repair this tool? (y/n) " -n 1 -r
+            read -p "Repair this tool? (y/n) " -n 1 -r || REPLY=""
             echo
             if [[ ! $REPLY =~ ^[Yy]$ ]]; then
                 debug_log "Skipping $tool_name (user declined)"
@@ -528,11 +520,21 @@ except:
 
         # Repair the tool
         if repair_tool "$tool_name" "$method" "$json_mode"; then
-            ((success_count++))
+            success_count=$((success_count + 1))
         else
-            ((failed_count++))
+            failed_count=$((failed_count + 1))
         fi
-    done
+    done 3< <(echo "$candidates" | python3 -c "
+import sys, json
+candidates_json = sys.stdin.read().strip()
+if candidates_json:
+    for line in candidates_json.strip().split('\n'):
+        if line:
+            try:
+                print(json.dumps(json.loads(line)))
+            except:
+                pass
+")
 
     # Report results
     if [ "$json_mode" = "0" ]; then
@@ -542,13 +544,11 @@ except:
         if [ "$failed_count" -gt 0 ]; then
             echo -e "  ${RED}✗ Failed: $failed_count${NC}"
         fi
-
-        if [ "$failed_count" -gt 0 ]; then
-            return 1
-        fi
     fi
 
-    return 0
+    [ "$failed_count" -eq 0 ] && return 0
+    [ "$success_count" -eq 0 ] && return 2
+    return 1
 }
 
 # ============================================================================

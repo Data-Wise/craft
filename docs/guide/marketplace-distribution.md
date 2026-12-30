@@ -7,7 +7,7 @@
 > - **What:** Distribute your Claude Code plugin via the official marketplace
 > - **Why:** One-command install for users on all platforms — no Homebrew, no manual cloning
 > - **How:** Create `marketplace.json`, validate with `claude plugin validate .`, publish via git push
-> - **Next:** Run `/craft:dist:marketplace validate` to check your listing
+> - **Next:** Run `claude plugin validate .` to check your listing
 
 ---
 
@@ -31,33 +31,27 @@ skills use a separate plugin manifest and CLI workflow; see
 
 ### 1. Initialize marketplace.json
 
-```bash
-/craft:dist:marketplace init
-```
+Ask Claude: "create marketplace.json" (the `dist-extras` skill handles it).
 
 This generates `.claude-plugin/marketplace.json` from your existing `plugin.json`, extracting name, version, description, and author fields.
 
 ### 2. Validate
 
 ```bash
-/craft:dist:marketplace validate
+claude plugin validate .
 ```
 
-Checks: file structure, `claude plugin validate .`, version consistency, owner fields, description length.
+This checks the plugin and marketplace manifests. `scripts/pre-release-check.sh` checks version consistency.
 
 ### 3. Test Locally
 
-```bash
-/craft:dist:marketplace test
-```
+Ask Claude: "test the marketplace install locally".
 
 Runs a full install → verify → uninstall cycle using local paths.
 
 ### 4. Publish
 
-```bash
-/craft:dist:marketplace publish
-```
+Ask Claude: "publish to the Claude Code marketplace".
 
 Validates, checks git state, confirms, and pushes to make the plugin available.
 
@@ -145,7 +139,8 @@ When you run `/release`, marketplace distribution is handled automatically:
 |------|--------|-------------|
 | **2c** | Marketplace Validation | Runs `claude plugin validate .` and checks version consistency |
 | **3** | Version Bump | Updates `metadata.version` and `plugins[0].version` in marketplace.json |
-| **8.5** | Tap Auto-Update | Updates Homebrew tap formula with new version and SHA256 |
+| **8** | GitHub Release | Creates the release and its tag |
+| **10** | Update Homebrew Tap | Updates the tap formula with the new version and SHA256 |
 
 ### Pre-Release Checks
 
@@ -155,7 +150,7 @@ The `pre-release-check.sh` script includes marketplace validation:
 ./scripts/pre-release-check.sh 2.18.0
 ```
 
-Check 5 of 6 validates:
+Check 5 of 10 validates:
 
 - marketplace.json `metadata.version` matches target version
 - marketplace.json `plugins[0].version` matches target version
@@ -230,7 +225,7 @@ jq '.plugins[0].version' .claude-plugin/marketplace.json
 
 ## See Also
 
-- [Distribution Commands](../commands/dist.md) — All 4 distribution commands
+- [Distribution Commands](../commands/dist.md) — Both distribution commands (homebrew, surfaces)
 - [Homebrew Installation Guide](homebrew-installation.md) — Homebrew-specific distribution
 - [Release Pipeline Reference](../reference/REFCARD-RELEASE.md) — Full release workflow
 - [Release Workflow](../workflows/release-workflow.md) — Step-by-step release process

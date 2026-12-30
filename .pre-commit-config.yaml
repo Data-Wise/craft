@@ -17,7 +17,8 @@ repos:
         exclude: |
           (?x)^(
             docs/brainstorm/.*|
-            tests/fixtures/.*
+            tests/fixtures/.*|
+            templates/claude-md/plugin-template\.md
           )$
 
   # YAML validation

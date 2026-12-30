@@ -14,10 +14,11 @@
 # Convention-based discovery: detects project type automatically.
 # Source of truth priority:
 #   1. .claude-plugin/plugin.json (Claude Code plugin)
-#   2. package.json (Node.js)
-#   3. pyproject.toml (Python)
-#   4. DESCRIPTION (R package)
-#   5. Cargo.toml (Rust)
+#   2. plugin.json (root-level)
+#   3. package.json (Node.js)
+#   4. pyproject.toml (Python)
+#   5. DESCRIPTION (R package)
+#   6. Cargo.toml (Rust)
 
 set -euo pipefail
 
@@ -126,6 +127,10 @@ check_file() {
         *.toml)
             version=$(grep -m1 '^version' "$file" 2>/dev/null | sed 's/.*"\(.*\)"/\1/' || true)
             ;;
+        .STATUS)
+            # Only the version: field; the prose below it names old releases
+            version=$(grep -m1 -E '^version:' "$file" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
+            ;;
     esac
 
     # Skip if no version found (file doesn't contain version info)
@@ -157,6 +162,10 @@ check_source_constants() {
 
         # Skip the SOT file itself
         [[ "$file" == "$SOT_FILE" ]] && continue
+
+        # Frozen fixture constants opt out with a `# version-sync: ignore` comment
+        # on the same line (pure-bash match; no pipe, so no SIGPIPE under pipefail).
+        [[ "$match" == *"version-sync: ignore"* ]] && continue
 
         [[ -z "$version" ]] && continue
         CHECKED=$((CHECKED + 1))

@@ -25,7 +25,7 @@ Analyze a project directory to detect its type, build tools, test framework, and
 ```bash
 /craft:ci:detect              # Analyze current directory
 /craft:ci:detect ./my-project # Analyze specific directory
-/craft:ci:detect --json       # Output as JSON for automation
+/craft:ci:detect --output json # Output as JSON for automation
 
 # Preview detection plan
 /craft:ci:detect --dry-run
@@ -140,7 +140,7 @@ Projects are detected in priority order (first match wins):
 ## JSON Output
 
 ```bash
-/craft:ci:detect --json
+/craft:ci:detect --output json
 ```
 
 ```json
@@ -267,7 +267,7 @@ Works with:
 
 - `/craft:ci:generate` - Generate workflow from detection
 - `/craft:ci:validate` - Validate existing CI configuration
-- `/craft:check ci` - Quick CI pre-flight check
+- `/craft:check` - Quick pre-flight check
 - `/craft:do "setup ci"` - Let orchestrator handle CI setup
 
 ## CI Templates

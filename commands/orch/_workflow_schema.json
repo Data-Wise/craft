@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Craft Workflow Definition Schema (constrained dialect, v1)",
-  "description": "Reference dialect for WORKFLOW-*.yaml definitions consumed by /craft:orchestrate:workflow. Documented for reference only; enforcement is the deterministic stdlib structural validator in scripts/workflow_parse.py (D2). v1 dialect is DELIBERATELY constrained — required keys, primitive types, and homogeneous arrays only. NO oneOf, regex pattern, or conditional subschemas, so the stdlib validator never needs jsonschema.",
+  "description": "Reference dialect for WORKFLOW-*.yaml definitions consumed by /craft:orch:workflow. Documented for reference only; enforcement is the deterministic stdlib structural validator in scripts/workflow_parse.py (D2). v1 dialect is DELIBERATELY constrained — required keys, primitive types, and homogeneous arrays only. NO oneOf, regex pattern, or conditional subschemas, so the stdlib validator never needs jsonschema.",
   "type": "object",
   "required": ["name", "stages"],
   "properties": {

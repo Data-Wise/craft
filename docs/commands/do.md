@@ -57,7 +57,7 @@ Analyzes your natural language task description and automatically routes to the 
 
 **Memory + Insights aware (v2.31.0):** Before routing, checks MEMORY.md for relevant learnings and recent session facets for friction patterns. Both are advisory notes — they inform routing but never override user intent. Zero overhead when no data exists.
 
-**Pipeline suggestion (v2.31.0):** For complex features (score >= 6) with no existing spec, suggests the full pipeline: `/brainstorm` → spec → worktree. If a matching spec exists, offers to create a worktree with ORCHESTRATE plan. Suggestions are advisory — user can always decline.
+**Pipeline suggestion (v2.31.0):** For complex features (score >= 6) with no existing spec, suggests the full pipeline: `/craft:brainstorm` → spec → worktree. If a matching spec exists, offers to create a worktree with ORCHESTRATE plan. Suggestions are advisory — user can always decline.
 
 ---
 
@@ -65,10 +65,10 @@ Analyzes your natural language task description and automatically routes to the 
 
 | Category | Keywords | Commands Used |
 |----------|----------|---------------|
-| **Feature** | add, create, implement, build | arch:plan, code:test-gen, git:branch |
+| **Feature** | add, create, implement, build | arch:plan, code:test-gen, dev/git skill |
 | **Bug** | fix, debug, issue, error | code:debug, test, test debug |
 | **Quality** | lint, quality, clean, improve | code:lint, test --coverage, code:refactor |
-| **Docs** | document, update docs, readme | docs:sync, docs:validate, docs:changelog |
+| **Docs** | document, update docs, readme | docs:changelog (docs building, linting and tutorials are in `folio`) |
 | **Test** | test, coverage, verify | test, test --coverage, test debug |
 | **Release** | release, deploy, publish | deps-audit, lint, test release, code:release |
 | **Architecture** | design, refactor, restructure | arch:analyze, arch:plan, arch:diagram |
@@ -105,7 +105,7 @@ Task Analysis:
 # Routes to:
 # 1. /craft:arch:plan - Design the feature
 # 2. /craft:code:test-gen - Generate tests
-# 3. dev/git skill - Create feature branch (folded from /craft:git:branch, 2026-07 v4)
+# 3. dev/git skill - Create feature branch
 ```
 
 **Output:**
@@ -209,7 +209,7 @@ Note: No spec found for "user authentication"
 | Be specific | "add OAuth2 login" vs "add auth" |
 | Use domain keywords | auth, api, ui, db |
 | Add mode hint if needed | "thoroughly test the api" |
-| Create specs for complex features | `/brainstorm f s "feature"` |
+| Create specs for complex features | `/craft:brainstorm f s "feature"` |
 
 ---
 
@@ -218,7 +218,7 @@ Note: No spec found for "user authentication"
 | Issue | Solution |
 |-------|----------|
 | Wrong commands selected | Be more specific in task description |
-| Spec not found | Create one with `/brainstorm save "topic"` |
+| Spec not found | Create one with `/craft:brainstorm save "topic"` |
 | Commands failing | Run individual commands for detailed errors |
 | Missing dependencies | Run `/craft:check` first |
 

@@ -1,69 +1,69 @@
 # Quick Reference: CLAUDE.md Commands
 
-> **Fast lookup** for claude-md command syntax and common workflows.
+> **Fast lookup** for creating, syncing, and editing `CLAUDE.md`.
 
-> **Note (2026-07 v4 consolidation):** `/craft:docs:claude-md:init`, `:sync`, and `:edit` were folded into the `claude-md-lifecycle` skill — none of the `/craft:docs:claude-md:*` commands below exist anymore. Replace any example on this page with a natural request (e.g. "create CLAUDE.md", "sync CLAUDE.md", "edit the CLAUDE.md testing section") and the skill runs the equivalent steps. The concepts and pipeline stages below are still accurate. See [`skills/docs/claude-md/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/docs/claude-md/SKILL.md) for the current reference.
+> **Note (2026-07 v4 consolidation):** `/craft:docs:claude-md:init`, `:sync`, and `:edit` were folded into the `claude-md-lifecycle` skill, so there are no slash commands. Ask in plain words ("create a CLAUDE.md", "sync CLAUDE.md", "edit CLAUDE.md"). See [`skills/docs/claude-md/SKILL.md`](https://github.com/Data-Wise/craft/blob/dev/skills/docs/claude-md/SKILL.md) for the full reference.
 
-**3 Commands** · **3 Templates** · **Show Steps First Pattern**
-
-> **Note (v2.12.0):** Commands consolidated. `scaffold` -> `init`, `update`/`audit`/`fix` -> `sync`. Old names work as aliases until v2.13.0.
+**3 Phases** · **3 Templates** · **Show Steps First Pattern**
 
 ---
 
-## Command Summary
+## Summary
 
-| Command | Purpose | Interactive | Time |
-|---------|---------|-------------|------|
-| `init` | Create from template | Yes | ~2 min |
-| `sync` | Unified sync pipeline (validate + update + fix) | Yes | ~1 min |
-| `edit` | Section editing | Yes | ~2 min |
+| Ask | Purpose | Options |
+|-----|---------|---------|
+| "create a CLAUDE.md" | Create from a template | `--type`, `--force`, `--dry-run`, `--global` |
+| "sync CLAUDE.md" | Update metrics, audit, fix, optimize | `--fix`, `--optimize`, `--section`, `--dry-run`, `--global` |
+| "edit CLAUDE.md" | Edit sections in your editor | `--section`, `--editor`, `--optimize`, `--no-hints`, `--no-validate`, `--global` |
+
+Add an option to the request, for example "sync CLAUDE.md --fix".
 
 ---
 
 ## Quick Start
 
-```bash
+```text
 # New project - create CLAUDE.md
-/craft:docs:claude-md:init
+"create a CLAUDE.md"
 
-# Existing project - sync and validate
-/craft:docs:claude-md:sync
+# Existing project - update metrics and audit
+"sync CLAUDE.md"
 
 # Sync with auto-fix
-/craft:docs:claude-md:sync --fix
+"sync CLAUDE.md --fix"
 ```
 
 ---
 
 ## init - Create from Template
 
-> Renamed from `scaffold` in v2.12.0. The `scaffold` alias works until v2.13.0.
-
 ### Basic Usage
 
-```bash
+```text
 # Auto-detect project type
-/craft:docs:claude-md:init
+"create a CLAUDE.md"
 
-# Force specific template
-/craft:docs:claude-md:init --template=plugin
-/craft:docs:claude-md:init --template=teaching
-/craft:docs:claude-md:init --template=r-package
+# Force a specific project type
+"create a CLAUDE.md --type plugin"
+"create a CLAUDE.md --type teaching"
+"create a CLAUDE.md --type r-package"
 
 # Overwrite existing
-/craft:docs:claude-md:init --force
+"create a CLAUDE.md --force"
 
 # Preview without creating
-/craft:docs:claude-md:init --dry-run
+"create a CLAUDE.md --dry-run"
 ```
+
+If `CLAUDE.md` already exists and `--force` is not set, the skill points you to sync instead.
 
 ### Templates
 
-| Template | For | Auto-Detected When |
-|----------|-----|---------------------|
+| Type | For | Auto-Detected When |
+|------|-----|---------------------|
 | `plugin` | Craft plugins | `.claude-plugin/plugin.json` exists |
 | `teaching` | Quarto course sites | `_quarto.yml` + `course.yml` exist |
-| `r-package` | R packages | `DESCRIPTION` + `NAMESPACE` exist |
+| `r-package` | R packages | `DESCRIPTION` exists |
 
 ### Auto-Populated Variables
 
@@ -74,13 +74,13 @@
 - Repository URL from git remote
 - Documentation URL from `plugin.json`
 
-**Teaching template (12 variables):**
+**Teaching template (21 variables):**
 
 - Course name/code from `course.yml`
 - Semester, instructor from `course.yml`
 - Week/assignment/exam counts from filesystem
 
-**R package template (15 variables):**
+**R package template (14 variables):**
 
 - Package metadata from `DESCRIPTION`
 - Function/test/vignette counts from directories
@@ -90,175 +90,65 @@
 
 ## sync - Unified Sync Pipeline
 
-> Replaces `update`, `audit`, and `fix` (v2.12.0). Old names work as aliases until v2.13.0.
-
 ### Basic Usage
 
-```bash
-# Full sync (validate + update all sections)
-/craft:docs:claude-md:sync
+```text
+# Update metrics and audit all sections
+"sync CLAUDE.md"
 
 # Specific section only
-/craft:docs:claude-md:sync status
-/craft:docs:claude-md:sync commands
-/craft:docs:claude-md:sync architecture
+"sync CLAUDE.md --section status"
+"sync CLAUDE.md --section commands"
+"sync CLAUDE.md --section testing"
+
+# Sync + auto-fix
+"sync CLAUDE.md --fix"
 
 # Sync + optimize
-/craft:docs:claude-md:sync --optimize
+"sync CLAUDE.md --optimize"
 
 # Preview without applying
-/craft:docs:claude-md:sync --dry-run
-
-# Interactive section selection
-/craft:docs:claude-md:sync --interactive
+"sync CLAUDE.md --dry-run"
 ```
 
-### What Gets Updated
+### Phases
 
-**All project types:**
-
-- Version (from plugin.json/package.json/pyproject.toml/DESCRIPTION)
-- Status and progress (from .STATUS file)
-
-**Craft plugins:**
-
-- Command count and list
-- Skill count and list
-- Agent count and list
-- Test count
-
-**Teaching sites:**
-
-- Week count
-- Assignment count
-- Course metadata
-
-**R packages:**
-
-- Function count
-- Test count
-- Vignette count
-- Dependencies
-
----
-
-## Validation (part of sync)
-
-> The standalone `audit` command has been folded into `sync`. The `audit` alias works until v2.13.0.
-
-### Basic Usage
-
-```bash
-# Validate CLAUDE.md (runs as part of sync)
-/craft:docs:claude-md:sync
-
-# Strict mode (exit 1 on errors)
-/craft:docs:claude-md:sync --strict
-
-# Specific scope
-/craft:docs:claude-md:sync errors
-/craft:docs:claude-md:sync warnings
-/craft:docs:claude-md:sync all
-```
+| Phase | What | Runs |
+|-------|------|------|
+| Detect | Project type, version source | Always |
+| Update Metrics | Version, counts, tests, docs% | Always |
+| Audit | Checks below + anti-patterns + line budget | Always |
+| Fix | Auto-fix fixable issues | With `--fix` |
+| Optimize | Enforce the line budget, move detail to other files | With `--optimize` |
 
 ### Checks Performed
 
-| Check | Severity | Description |
-|-------|----------|-------------|
-| Version mismatch | Warning | CLAUDE.md version vs source |
-| Stale commands | Error | Commands that no longer exist |
-| Broken links | Error | Dead internal/external links |
-| Missing sections | Warning | Required sections absent |
-| Progress drift | Warning | Progress vs .STATUS mismatch |
+| Check | Severity | Auto-fix | Description |
+|-------|----------|----------|-------------|
+| Version sync | Warning | Updated in the metrics phase, no `--fix` needed | CLAUDE.md version vs source |
+| Stale commands | Error | Yes | Commands that no longer exist |
+| Undocumented commands | Info | No | Commands missing from CLAUDE.md |
+| Broken links | Error | Yes | Dead internal links |
+| Missing sections | Warning | No | Required sections absent |
+| Status alignment | Warning | Only with `--scope warnings` | Progress vs `.STATUS` |
+
+`--fix` repairs errors only. To repair warnings too, run the script: `PYTHONPATH=. python3 utils/claude_md_sync.py --fix --scope warnings`.
 
 ### Output Format
 
 ```text
-AUDIT RESULTS
+Phase 1: Detect
+  Project type: craft-plugin
+  Version source: .claude-plugin/plugin.json
 
-File: CLAUDE.md (242 lines)
-Last modified: 2 weeks ago
+Phase 2: Update Metrics
+  Version: v2.11.0 → v2.12.0
 
-ERRORS (2):
-  Line 45: Command /craft:old-command no longer exists
-  Line 78: Broken link to docs/removed.md
+Phase 3: Audit
+  ❌ 2 stale command references (fixable)
 
-WARNINGS (3):
-  Version mismatch: v1.0.0 vs v1.2.0
-  Progress drift: 60% vs 85%
-  Missing: 3 new commands not documented
-
-INFO (1):
-  Optimization available (file length: 242 lines)
-
-Status: FAILED (2 errors)
-```
-
----
-
-## Auto-Fix (part of sync --fix)
-
-> The standalone `fix` command has been folded into `sync --fix`. The `fix` alias works until v2.13.0.
-
-### Basic Usage
-
-```bash
-# Fix errors only
-/craft:docs:claude-md:sync --fix
-
-# Fix errors + warnings
-/craft:docs:claude-md:sync --fix warnings
-
-# Fix everything auto-fixable
-/craft:docs:claude-md:sync --fix all
-
-# Preview without applying
-/craft:docs:claude-md:sync --fix --dry-run
-
-# Interactive confirmation
-/craft:docs:claude-md:sync --fix --interactive
-```
-
-### Auto-Fixable Issues
-
-| Issue | Fix Action |
-|-------|------------|
-| Stale command reference | Remove from table |
-| Broken link | Remove link reference |
-| Version mismatch | Update to source version |
-| Progress drift | Sync from .STATUS |
-
-### Manual-Only Issues
-
-- Missing sections (need content)
-- New commands (use `update` instead)
-- Template restructuring
-- Custom content updates
-
-### Output Format
-
-```text
-Auto-fixing issues...
-
-Fix 1/4: Remove stale command
-  Line 45: /craft:old-command
-  Status: FIXED
-
-Fix 2/4: Update version
-  v1.0.0 → v1.2.0
-  Status: FIXED
-
-Fix 3/4: Sync progress
-  60% → 85%
-  Status: FIXED
-
-Fix 4/4: Add new commands (MANUAL)
-  Missing: 3 commands
-  Status: SKIPPED
-
-Summary:
-  3 fixed automatically
-  1 requires manual action
+Phase 4: Fix
+  ✅ Removed 2 stale command references
 ```
 
 ---
@@ -267,137 +157,91 @@ Summary:
 
 ### Basic Usage
 
-```bash
+```text
 # Interactive section selection
-/craft:docs:claude-md:edit
+"edit CLAUDE.md"
 
-# Edit specific section by name
-/craft:docs:claude-md:edit "Quick Commands"
-/craft:docs:claude-md:edit troubleshooting
+# Edit a specific section by name
+"edit CLAUDE.md --section testing"
 
-# Replace entire section
-/craft:docs:claude-md:edit "Testing" --replace
-
-# Delete section
-/craft:docs:claude-md:edit "Deprecated" --delete
+# Skip the TODO hints
+"edit CLAUDE.md --no-hints"
 ```
-
-### Section Operations
-
-| Operation | Command | Description |
-|-----------|---------|-------------|
-| **Edit** | `/craft:docs:claude-md:edit` | Modify section content |
-| **Replace** | `--replace` | Replace entire section |
-| **Delete** | `--delete` | Remove section |
-| **Preview** | (automatic) | Show diff before applying |
 
 ### Interactive Flow
 
 ```text
-1. List sections
-2. Select section (1-8, all, cancel)
-3. Open in editor (iA Writer default)
-4. Make changes and save
-5. Preview diff with change stats
-6. Confirm (apply/edit more/discard/cancel)
-7. Apply changes
-8. Auto-backup created
+1. List sections with line ranges
+2. Pick a section (number, all, or cancel)
+3. Insert TODO hints (unless --no-hints)
+4. Open in editor (iA Writer default)
+5. Make changes, save, and say "done"
+6. Strip TODO hints and run the audit (unless --no-validate)
+7. Preview the diff and confirm
 ```
+
+### Editors
+
+| `--editor` / `-e` | Opens |
+|-------------------|-------|
+| `ia` (default) | iA Writer |
+| `code` | VS Code |
+| `sublime` | Sublime Text |
+| `cursor` | Cursor |
 
 ---
 
 ## Common Workflows
 
-### New Project Setup (5 min)
+### New Project Setup
 
-```bash
-cd ~/projects/my-project
-/craft:docs:claude-md:init
-/craft:docs:claude-md:edit      # Customize
-/craft:docs:claude-md:sync      # Validate
-git add CLAUDE.md
-git commit -m "docs: add CLAUDE.md"
+```text
+1. "create a CLAUDE.md"
+2. "edit CLAUDE.md"          # Customize
+3. "sync CLAUDE.md"          # Validate
+4. git add CLAUDE.md && git commit -m "docs: add CLAUDE.md"
 ```
 
-### Weekly Maintenance (3 min)
+### Weekly Maintenance
 
-```bash
-/craft:docs:claude-md:sync --fix  # Validate + auto-fix
-git add CLAUDE.md
-git commit -m "docs: update CLAUDE.md"
+```text
+1. "sync CLAUDE.md --fix"
+2. git add CLAUDE.md && git commit -m "docs: update CLAUDE.md"
 ```
 
-### Pre-Release Validation (2 min)
+### Pre-Release
 
-```bash
-/craft:docs:claude-md:sync --optimize
-/craft:docs:claude-md:sync --strict
-/craft:docs:claude-md:sync --fix all
-git add CLAUDE.md
-git commit -m "docs: prepare CLAUDE.md for release"
-```
-
-### Quick Section Update (2 min)
-
-```bash
-/craft:docs:claude-md:edit       # Select section
-# Edit in iA Writer
-# Review diff
-# Confirm and apply
-git add CLAUDE.md
-git commit -m "docs: update troubleshooting section"
+```text
+1. "sync CLAUDE.md --fix"
+2. "sync CLAUDE.md --optimize"
+3. git add CLAUDE.md && git commit -m "docs: prepare CLAUDE.md for release"
 ```
 
 ---
 
-## Flags & Options
+## Options
 
-### Common Flags
-
-| Flag | Short | Commands | Purpose |
-|------|-------|----------|---------|
-| `--dry-run` | `-n` | sync, init | Preview without applying |
-| `--interactive` | `-i` | sync | Prompt for each change |
-| `--optimize` | `-o` | sync | Condense verbose sections |
-| `--fix` | - | sync | Enable auto-fix mode |
-| `--force` | `-f` | init | Overwrite existing file |
-| `--strict` | - | sync | Exit 1 on errors (CI) |
-
-### Template Selection
-
-| Flag | Value | Purpose |
-|------|-------|---------|
-| `--template` | `plugin` | Force plugin template |
-| `--template` | `teaching` | Force teaching template |
-| `--template` | `r-package` | Force R package template |
-
-### Section Scope
-
-| Argument | Commands | Purpose |
-|----------|----------|---------|
-| `status` | sync | Update version/progress only |
-| `commands` | sync | Update command list only |
-| `architecture` | sync | Update structure only |
-| `errors` | sync | Check errors only |
-| `warnings` | sync | Check warnings only |
-| `all` | sync | All checks/fixes |
+| Option | Short | Phases | Purpose |
+|--------|-------|--------|---------|
+| `--dry-run` | `-n` (sync) | init, sync | Preview without applying |
+| `--global` | `-g` | all | Target `~/.claude/CLAUDE.md` |
+| `--type` | - | init | Set the project type |
+| `--force` | - | init | Overwrite existing file |
+| `--fix` | - | sync | Auto-fix fixable issues |
+| `--optimize` | `-o` (sync) | sync, edit | Condense to the line budget |
+| `--section` | `-s` (sync) | sync, edit | Sync: `status`, `commands`, `testing`, `all`. Edit: section name |
+| `--editor` | `-e` | edit | Choose the editor |
+| `--no-hints` | - | edit | Skip the TODO hints |
+| `--no-validate` | - | edit | Skip the audit after editing |
 
 ---
 
 ## Project Type Detection
 
-### Detection Priority
+If several project types match, the skill uses the one with the highest confidence. Override it with `--type`:
 
-1. **Craft Plugin** - `.claude-plugin/plugin.json` exists
-2. **Teaching Site** - `_quarto.yml` + `course.yml` exist
-3. **R Package** - `DESCRIPTION` + `NAMESPACE` exist
-4. **Generic** - Fallback if no specific indicators
-
-### Override Detection
-
-```bash
-# Force template even if wrong type detected
-/craft:docs:claude-md:init --template=plugin
+```text
+"create a CLAUDE.md --type r-package"
 ```
 
 ---
@@ -427,7 +271,7 @@ CLAUDE.md uses a layered system to minimize per-session token cost.
 The `scripts/claude-md-budget-check.sh` script (also runs as a pre-commit hook) enforces:
 
 - CLAUDE.md stays under the configured line budget (default: 150 lines)
-- Budget reads from `.claude-plugin/config.json` > `package.json` > default 150
+- Budget reads from `.claude-plugin/config.json`, then the default of 150. The sync also reads `package.json`
 
 ### Generate Reference Files
 
@@ -440,41 +284,35 @@ Creates/refreshes `.claude/reference/` with current agent inventory, test file c
 
 ### Session-End Auto-Sync
 
-`/workflow:done` automatically:
+`/craft:finish` automatically:
 
-1. Checks CLAUDE.md count accuracy (Step 1.7)
-2. Auto-fixes stale counts in-place
-3. Refreshes .STATUS timestamps (Step 1.8)
+1. Checks CLAUDE.md for stale counts, in the craft repo only (Step 1.7)
+2. Updates `.STATUS` (Step 1.8)
+3. Syncs CLAUDE.md before it commits, never on `main` or `master` (Step 1.10)
 
 ---
 
 ## Integration Points
 
-### With craft:check
+### With /craft:check
 
 ```bash
-# Includes CLAUDE.md validation
-/craft:check
+# Includes the CLAUDE.md health check
+/craft:check --for pr
 ```
 
-### With craft:git:worktree
+### With worktrees
 
 ```bash
-# After creating worktree
 git worktree add ~/.git-worktrees/project/feature-xyz -b feature/xyz dev
 cd ~/.git-worktrees/project/feature-xyz
 
-# Init if missing
-/craft:docs:claude-md:init
+# If CLAUDE.md is missing, ask: "create a CLAUDE.md"
 ```
 
-### With craft:docs:update
+### With /craft:docs:update
 
-```bash
-# Coordinate documentation updates
-/craft:docs:update
-/craft:docs:claude-md:sync
-```
+Run `/craft:docs:update`, then ask "sync CLAUDE.md".
 
 ---
 
@@ -482,50 +320,22 @@ cd ~/.git-worktrees/project/feature-xyz
 
 | Issue | Quick Fix |
 |-------|-----------|
-| "Could not detect project type" | Use `--template=<type>` flag |
-| "Version mismatch" | Run `/craft:docs:claude-md:sync --fix` |
-| "Stale commands" | Run `/craft:docs:claude-md:sync --fix` |
-| "File too long" | Run `/craft:docs:claude-md:sync --optimize` |
-| "Template not detected" | Check indicator files exist |
-| "Section not found" | Use `/craft:docs:claude-md:edit` to list |
-| "Changes not applying" | Check file permissions |
-
----
-
-## Keyboard Shortcuts
-
-### In iA Writer (Default Editor)
-
-| Key | Action |
-|-----|--------|
-| `⌘S` | Save file |
-| `⌘W` | Close file |
-| `⌘Q` | Quit iA Writer |
-
-### Alternative Editors
-
-```bash
-# VS Code
-/craft:docs:claude-md:edit -e code
-
-# Sublime Text
-/craft:docs:claude-md:edit -e sublime
-
-# Cursor
-/craft:docs:claude-md:edit -e cursor
-```
+| "Could not detect project type" | Ask "create a CLAUDE.md --type plugin" (or `teaching`, `r-package`) |
+| Version mismatch | Ask "sync CLAUDE.md" |
+| Stale commands | Ask "sync CLAUDE.md --fix" |
+| File over the line budget | Ask "sync CLAUDE.md --optimize" |
+| Section not found | Ask "edit CLAUDE.md" to list the sections |
+| Changes not applying | Check file permissions |
 
 ---
 
 ## Tips & Best Practices
 
-1. **Preview First** - Always use `--dry-run` before applying changes
-2. **Frequent Syncs** - Run `sync` after major changes
-3. **Validate Before Release** - Use `sync --strict` in CI
-4. **Keep Concise** - Use `--optimize` flag to condense
-5. **Section Editing** - Edit specific sections instead of entire file
-6. **Template Customization** - Create org-specific templates
-7. **Git Integration** - Commit CLAUDE.md changes separately
+1. **Preview First** - Add `--dry-run` before applying changes
+2. **Frequent Syncs** - Sync after major changes
+3. **Keep Concise** - Use `--optimize` to stay within the line budget
+4. **Section Editing** - Edit one section instead of the entire file
+5. **Git Integration** - Commit CLAUDE.md changes separately
 
 ---
 

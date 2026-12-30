@@ -6,7 +6,7 @@
 # Usage:
 #   ./scripts/docs-lint.sh              # Check markdown files
 #   ./scripts/docs-lint.sh --fix        # Auto-fix issues
-#   ./scripts/docs-lint.sh --fix --dry  # Preview fixes without applying
+#   ./scripts/docs-lint.sh --fix --dry  # Preview fixes without applying (also --dry-run, -n)
 #
 # Environment:
 #   CLAUDE_PLUGIN_ROOT: Root of craft plugin (auto-detected)
@@ -20,7 +20,7 @@ cd "$PROJECT_ROOT"
 
 # Configuration
 CONFIG_FILE="${MARKDOWNLINT_CONFIG:-.markdownlint.json}"
-TARGET_PATH="${1:-.}"
+TARGET_PATH=""
 DRY_RUN=false
 FIX_MODE=false
 
@@ -30,11 +30,19 @@ for arg in "$@"; do
         --fix)
             FIX_MODE=true
             ;;
-        --dry)
+        --dry|--dry-run|-n)
             DRY_RUN=true
+            ;;
+        -*)
+            echo "Unknown option: $arg (use --fix, --dry)" >&2
+            exit 2
+            ;;
+        *)
+            TARGET_PATH="${TARGET_PATH:-$arg}"
             ;;
     esac
 done
+TARGET_PATH="${TARGET_PATH:-.}"
 
 # Detect markdownlint-cli2 installation
 detect_linter() {
@@ -124,13 +132,13 @@ LINT_ARGS=()
 LINT_ARGS+=("$TARGET_PATH")
 LINT_ARGS+=("--config" "$CONFIG_FILE")
 
-if [ "$FIX_MODE" = true ]; then
+if [ "$FIX_MODE" = true ] && [ "$DRY_RUN" = false ]; then
     LINT_ARGS+=("--fix")
 fi
 
 mdl_exit=0
 if [ "$DRY_RUN" = true ] && [ "$FIX_MODE" = true ]; then
-    echo "📋 Preview: Files that would be modified" >&2
+    echo "📋 Preview: issues found, no files are modified" >&2
     echo "" >&2
     $LINT_CMD "${LINT_ARGS[@]}" || mdl_exit=$?
 else

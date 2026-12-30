@@ -1064,8 +1064,8 @@ dates:
       end: "2026-03-13"
 
 instructor:
-  name: "Dr. Davood Tofighi"
-  email: "dtofighi@example.edu"
+  name: "Dr. Jane Smith"
+  email: "jsmith@example.edu"
   office_hours: "MWF 2-3pm or by appointment"
 
 deployment:

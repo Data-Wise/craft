@@ -678,10 +678,10 @@ def get_command_stats() -> dict:
     Returns:
         Dictionary with stats:
         {
-            "total": 97,
-            "categories": {"code": 11, "test": 7, ...},
-            "with_modes": 29,
-            "with_dry_run": 29,
+            "total": 48,
+            "categories": {"code": 13, "ci": 8, ...},
+            "with_modes": 5,
+            "with_dry_run": 16,
             "generated": "2026-01-17T12:00:00Z"
         }
     """
@@ -781,11 +781,10 @@ def get_category_info(category: str) -> dict:
         'plan': '📋',
         'ci': '🚀',
         'dist': '📦',
-        'workflow': '🔄',
         'hub': '🛠️',
         'check': '✅',
         'do': '🎯',
-        'orchestrate': '🎯',
+        'orch': '🎯',
         'smart-help': '💡',
         'utils': '🔧'
     }

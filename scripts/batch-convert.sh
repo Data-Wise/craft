@@ -40,7 +40,6 @@ START_TIME=$(date +%s)
 SEARCH_PATHS=("docs/")
 FORCE_OVERWRITE=false
 DRY_RUN=false
-PARALLEL_JOBS=1
 VERBOSE=false
 
 #
@@ -62,7 +61,7 @@ parse_args() {
                 shift
                 ;;
             --parallel)
-                PARALLEL_JOBS="$2"
+                # Accepted for compatibility; files are converted one at a time
                 shift 2
                 ;;
             --verbose|-v)
@@ -96,7 +95,7 @@ ${BOLD}OPTIONS:${NC}
   --search-path <path>   Directory to search for .cast files (default: docs/)
   --force                Overwrite existing .gif files
   --dry-run              Show what would be converted without actual conversion
-  --parallel <N>         Number of parallel conversions (default: 1)
+  --parallel <N>         Accepted but ignored; files are converted one at a time
   --verbose, -v          Show detailed progress information
   --help, -h             Display this help message
 
@@ -104,8 +103,8 @@ ${BOLD}EXAMPLES:${NC}
   # Convert all .cast files in docs/ directory
   batch-convert.sh
 
-  # Search multiple directories
-  batch-convert.sh --search-path docs/demos --search-path docs/gifs
+  # Search another directory (if repeated, the last --search-path is used)
+  batch-convert.sh --search-path docs/demos
 
   # Overwrite existing GIFs and show details
   batch-convert.sh --force --verbose
@@ -114,9 +113,9 @@ ${BOLD}EXAMPLES:${NC}
   batch-convert.sh --dry-run
 
 ${BOLD}EXIT CODES:${NC}
-  0  All conversions successful
+  0  All conversions successful, or no files found
   1  Some conversions failed
-  2  All conversions failed or no files found
+  2  All conversions failed
   3  Missing convert-cast.sh script
 
 EOF

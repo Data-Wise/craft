@@ -38,19 +38,23 @@ Ready to release?
 | 2b | `pre-release-check.sh` | Read-only (metadata, badge URLs, formula desc) |
 | 2c | Marketplace validation | Read-only |
 | 3 | Bump version | Modifies files |
+| 3b | Semantic doc updates | Modifies files (changelog, release text) |
+| 3b.5 | Staleness gate (`docs-staleness-check.sh`) | Read-only |
 | 4 | Commit and push | Creates commit, pushes |
 | 5 | Create release PR | Creates PR (dev to main) |
-| 6 | Merge PR | Merges to main |
-| 7 | CI monitoring loop | Polls, diagnoses, retries (v2.22.0) |
+| 6 | Monitor CI on the PR | Read-only (polls) |
+| 6.5 | CI monitoring loop | Polls, diagnoses, fixes, retries |
+| 7 | Merge PR | Merges to main |
 | 8 | Create GitHub release | Creates tag and release |
-| 9 | Post-release | Deploys docs, syncs dev |
+| 9 | Post-release docs | Deploys docs (if applicable) |
 | 10a | Update Homebrew formula | Modifies tap formula (CLI tools) |
 | 10b | Build + publish cask | Multi-arch DMGs + cask update (Tauri desktop apps) |
-| 11 | Verify downstream CI (main) | Read-only (polls main branch workflows) |
-| 12 | Verify downstream CI (docs) | Read-only (polls docs deploy workflow) |
-| 13 | Verify downstream CI (Homebrew) | Read-only (polls tap CI) |
+| 11 | Sync dev with main | Updates dev |
+| 12 | Verify CI on main | Read-only (polls main branch workflows) |
+| 13 | Verify downstream workflows | Read-only (polls docs deploy and Homebrew workflows) |
+| 13.4 | Doc coverage gate | Checks that new commands are documented |
 | 13.5 | Post-release sweep | Auto-fixes Tier 2 drift, reports Tier 3 |
-| 13.6 | Verify surfaces | Asserts one version across all surfaces — **blocks** on craft-leg drift, **warns** Desktop (`--skip-surfaces` to bypass). Use `--report-only` for never-blocking drift inspection, `--version <X>` to check a specific version. |
+| 13.6 | Verify surfaces | Asserts one version across all surfaces — **blocks** on craft-leg drift, **warns** Desktop (`--skip-surfaces` to bypass). To inspect drift on its own, run `/craft:dist:surfaces`. |
 | 13.7 | Prune version cache | GC stale `local-plugins` dirs, keep current + 2 (maintenance, never blocks) |
 
 ### Release Pipeline Flow
@@ -72,14 +76,14 @@ flowchart TD
     D -->|Yes| F["Version Bump"]
     F --> G["Commit & Push"]
     G --> H["Create PR dev → main"]
-    H --> I["Merge PR"]
-    I --> J["CI Monitoring Loop"]
+    H --> J["CI Monitoring Loop"]
     J --> K{CI Green?}
     K -->|No| L{"Auto-fixable?"}
-    L -->|Yes| M["Auto-fix & Retry"]
+    L -->|Yes| M["Fix & Retry"]
     M --> J
     L -->|No| N["Ask User"]
-    K -->|Yes| O["Create GitHub Release"]
+    K -->|Yes| I["Merge PR"]
+    I --> O["Create GitHub Release"]
     O --> P["Deploy Docs"]
     P --> Q["Update Homebrew Tap"]
     Q --> R["Sync dev with main"]
@@ -143,13 +147,13 @@ The release pipeline automatically handles marketplace distribution:
 |------|--------|-------------|
 | 2c | `claude plugin validate .` | Validates marketplace.json if present |
 | 3 | Version bump | Updates `metadata.version` and `plugins[0].version` |
-| 8.5 | Tap auto-update | Updates Homebrew formula with new SHA256 |
+| 10 | Tap auto-update | Updates Homebrew formula with new SHA256 |
 
 **Step 3 uses `bump-version.sh`** (single command replaces manual edits):
 
 ```bash
 ./scripts/bump-version.sh <version>
-# Updates all 13 files atomically: 3 JSON + 10 text
+# Updates all version files atomically
 # See: docs/reference/REFCARD-BUMP-VERSION.md
 ```
 
@@ -168,12 +172,14 @@ The release pipeline automatically handles marketplace distribution:
 | `docs/reference/configuration.md` | `bump-version.sh X.Y.Z` example, file count |
 | `mkdocs.yml` | Version + counts in site_description |
 | `.STATUS` | Version line, count string |
+| `commands/hub.md`, `docs/commands/hub.md` | Banner version, counts |
+| `docs/skills-agents.md` | Skill counts |
 
 ---
 
 ## CI Monitoring Loop (NEW v2.22.0)
 
-After merge (Step 6.5), the release pipeline automatically monitors CI:
+Before merge (Steps 6 and 6.5), the release pipeline automatically monitors CI:
 
 ```text
 Poll → Diagnose → Fix/Ask → Retry (up to 3x)
@@ -192,13 +198,11 @@ Poll → Diagnose → Fix/Ask → Retry (up to 3x)
 {
   "ci_timeout": 600,
   "ci_max_retries": 3,
-  "ci_poll_interval": 30,
-  "ci_auto_fix_categories": ["version_mismatch", "lint_failure", "changelog_format"],
-  "ci_ask_before_fix": ["test_failure", "security_audit", "build_failure"]
+  "ci_poll_interval": 30
 }
 ```
 
-**Script:** `scripts/ci-monitor.sh` — Returns structured JSON on stdout, progress on stderr.
+**Script:** `scripts/ci-monitor.sh` — Returns structured JSON on stdout, progress on stderr. It polls and diagnoses; the release skill applies the fixes.
 
 ---
 
@@ -208,8 +212,7 @@ Poll → Diagnose → Fix/Ask → Retry (up to 3x)
 |------|--------|
 | `--dry-run` / `-n` | Preview only, no execution |
 | `--skip-surfaces` | Skip Step 13.6 multi-surface version assertion |
-| `--report-only` | Never-blocking surface drift inspection (Step 13.6) |
-| `--version <X>` | Check a specific expected version (Step 13.6) |
+| `--autonomous` / `--auto` | Run without user prompts |
 | `v2.18.0` | Use this specific version |
 | (no args) | Auto-detect and suggest version |
 

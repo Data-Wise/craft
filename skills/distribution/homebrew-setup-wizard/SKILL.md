@@ -18,7 +18,7 @@ Step-by-step implementation guide for `/craft:dist:homebrew setup`.
 The setup wizard automates complete Homebrew formula automation in one command:
 
 ```
-detect → generate formula → validate → create workflow → check token → commit
+detect → find source → generate formula → validate → create workflow → check auth → commit
 ```
 
 ## Implementation Steps
@@ -224,7 +224,10 @@ jobs:
         id: sha256
         run: |
           TARBALL_URL="https://github.com/${{ github.repository }}/archive/refs/tags/v${{ steps.version.outputs.version }}.tar.gz"
-          SHA256=$(curl -sL "$TARBALL_URL" | shasum -a 256 | cut -d' ' -f1)
+          TARBALL="$RUNNER_TEMP/release.tar.gz"
+          curl -fsSL --retry 3 -o "$TARBALL" "$TARBALL_URL"
+          tar -tzf "$TARBALL" >/dev/null
+          SHA256=$(shasum -a 256 "$TARBALL" | cut -d' ' -f1)
           echo "sha256=$SHA256" >> $GITHUB_OUTPUT
           echo "SHA256: $SHA256"
 

@@ -8,7 +8,7 @@
 
 ## Overview
 
-When you run `/done` at the end of a session, two new steps now run automatically:
+When you run `/craft:finish` at the end of a session, two extra steps run automatically:
 
 1. **Step 1.10.5 — Claude Settings Sync**: detects drift between your global `~/.claude/settings.json` and the project's `.claude/settings.json`, and flags rules files that changed since the last session.
 
@@ -18,13 +18,13 @@ When you run `/done` at the end of a session, two new steps now run automaticall
 
 ## Step-by-step
 
-### 1. Run `/done` as usual
+### 1. Run `/craft:finish` as usual
 
 ```
-/done
+/craft:finish
 ```
 
-The existing steps run first (CLAUDE.md sync, memory capture, insights). Then you'll see the new output.
+The earlier steps run first (CLAUDE.md check, `.STATUS`, doc drift). Then you'll see the new output.
 
 ### 2. Settings Sync output (Step 1.10.5)
 
@@ -34,7 +34,7 @@ If drift is found between your global and project settings, you'll see:
 ⚙️  SETTINGS CHECK:
   Allowlist: 3 entries in global not in project settings
   Rules updated since last session: response-style.md
-  → Ask "sync CLAUDE.md" (claude-md-lifecycle skill) to pull in updated rules
+  → Ask Claude to sync CLAUDE.md (docs/claude-md skill) to pull in updated rules
 ```
 
 **No output = no drift.** The step is silent when everything is in sync.
@@ -51,35 +51,34 @@ After memory capture, the audit runs:
   Ghosts:  1  (index entries pointing to missing files)
   Stale:   2  (type=project, >90 days since last edit)
   Dupes:   0  suspected pairs
-
-  A) Rebuild index + remove ghosts  (Recommended if orphans > 0)
-  B) Report only
-  C) Skip
 ```
 
 **No output = clean.** The step is silent when 0 issues are found.
 
-### 4. Choose an action for the memory audit
+### 4. Accept or leave the memory fixes
 
-| Option | Effect |
+The audit does not ask by itself. After the summary, one question lists every change to the
+project files that needs your yes, the memory index among them:
+
+| Choice | Effect |
 |--------|--------|
-| **A) Rebuild** | Writes a new MEMORY.md (sorted by type: feedback → user → project → reference). Removes ghost entries. Adds orphaned files to the index using their `description:` frontmatter. **Never deletes files.** |
-| **B) Report only** | Shows the list without changing anything. You can fix manually. |
-| **C) Skip** | Skips the interactive prompt entirely this session. |
+| **Accept the index fixes** | Writes a new MEMORY.md (sorted by type: feedback → user → project → reference). Removes ghost entries. Adds orphaned files to the index using their `description:` frontmatter. Archived entries stay in their `ARCHIVE*.md`. **Never deletes files.** |
+| **Leave them out** | Nothing changes. You can fix the list by hand. |
 
 ### 5. Index rebuild safety
 
-The rebuild writes to a temp file first, validates the entry count, then atomically renames it over the existing `MEMORY.md`. If the sanity check fails (the new count diverges by more than 3 entries), the original file is left untouched and you'll see an error.
+The rebuild writes to a temp file first, validates the entry count, then atomically renames it over the existing `MEMORY.md`. If the sanity check fails (the new count is not exactly the expected count), the original file is left untouched and you'll see an error.
 
 ---
 
 ## Opt-out
 
-Both new steps respect opt-out env vars if you need to skip them:
+Both steps respect opt-out environment variables. Set these before starting Claude Code:
 
 ```bash
-SKIP_SETTINGS_SYNC=1 /done      # skip settings drift check
-SKIP_MEMORY_OPTIMIZE=1 /done    # skip memory audit
+export SKIP_MEMORY_OPTIMIZE=1   # skip memory optimization
+export SKIP_SETTINGS_SYNC=1     # skip settings sync
+claude
 ```
 
 ---
@@ -87,7 +86,7 @@ SKIP_MEMORY_OPTIMIZE=1 /done    # skip memory audit
 ## Common questions
 
 **Why do I have orphaned memory files?**  
-Orphans happen when you write a memory file but forget to add it to `MEMORY.md`, or when `MEMORY.md` is synced between sessions and the new files haven't been indexed yet. The rebuild (Option A) fixes this automatically.
+Orphans happen when you write a memory file but forget to add it to `MEMORY.md`, or when `MEMORY.md` is synced between sessions and the new files haven't been indexed yet. Accepting the index fixes adds them.
 
 **Why does the settings drift check exist?**  
 The global `~/.claude/settings.json` accumulates allowlist entries as you add permissions across projects. These don't automatically propagate to project-level settings files. The check surfaces the gap so you can decide whether to sync them.

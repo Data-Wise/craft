@@ -277,10 +277,10 @@ Run the auto-fix command:
 - Adds missing blank lines
 - Preserves content (only fixes formatting)
 
-**Preview first:**
+**Preview first (reports issues, changes nothing):**
 
 ```bash
-/folio:docs:lint --fix --dry-run
+/folio:docs:lint
 ```
 
 ### Manual Fixes
@@ -533,7 +533,7 @@ This is details.
 # Verify it's markdown
 ls -la docs/guide/tutorial.md
 
-# Run auto-fix with verbose output
+# Run auto-fix
 /folio:docs:lint --fix docs/guide/tutorial.md
 ```
 
@@ -562,14 +562,13 @@ ls -la docs/guide/tutorial.md
 
 **Example:**
 
-```markdown
+````markdown
 ```bash
 # This is fine
 - ls -la
 * grep "pattern"
 ```
-
-```
+````
 
 ---
 
@@ -632,7 +631,7 @@ Definition lists (`:` syntax) have different rules:
 
 ### Tests
 
-- **[List Spacing Tests](https://github.com/Data-Wise/craft/blob/main/tests/README.md)** - 78 tests, 100% passing
+- **[List Spacing Tests](https://github.com/Data-Wise/craft/blob/main/tests/README.md)** - Unit, validation, and end-to-end tests
 
 ---
 
@@ -656,8 +655,8 @@ Definition lists (`:` syntax) have different rules:
 # Check specific file
 /folio:docs:lint README.md
 
-# Preview changes
-/folio:docs:lint --fix --dry-run
+# Report issues without changing files
+/folio:docs:lint
 ```
 
 ---

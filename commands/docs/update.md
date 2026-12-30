@@ -4,6 +4,7 @@ category: docs
 tags: [documentation, interactive, automation, validation]
 flags:
   - name: interactive
+    alias: -i
     description: Interactive mode with category-level prompts
     default: "false"
   - name: dry-run
@@ -11,6 +12,7 @@ flags:
     description: Preview changes without writing
     default: "false"
   - name: category
+    alias: -C
     description: Update only a specific category
   - name: auto-yes
     description: Apply all updates without prompts
@@ -18,6 +20,45 @@ flags:
   - name: post-merge
     description: Post-merge pipeline
     default: "false"
+  - name: force
+    description: Full cycle regardless of detection
+    default: "false"
+  - name: no-check
+    description: Skip validation phase
+    default: "false"
+  - name: no-changelog
+    description: Skip changelog update
+    default: "false"
+  - name: no-guide
+    description: Skip guide generation
+    default: "false"
+  - name: no-demo
+    description: Skip VHS demo generation
+    default: "false"
+  - name: verbose
+    description: Detailed output
+    default: "false"
+  - name: json
+    description: JSON output
+    default: "false"
+  - name: with-tutorial
+    description: Force tutorial generation
+    default: "false"
+  - name: with-help
+    description: Force help page generation
+    default: "false"
+  - name: with-workflow
+    description: Force workflow doc generation
+    default: "false"
+  - name: with-quickstart
+    description: Force quickstart generation
+    default: "false"
+  - name: all
+    description: Generate all doc types
+    default: "false"
+  - name: threshold
+    description: Override scoring threshold
+    default: "3"
 examples:
   - command: /craft:docs:update --interactive
     description: Interactive mode with category-level prompts
@@ -171,8 +212,6 @@ For each category, show what will change and apply (or prompt in interactive mod
 | GIF regeneration | | ✅ Manual recording |
 | Feature status | | ✅ Completion judgment |
 
-```text
-
 ## Usage
 
 ```bash
@@ -186,7 +225,7 @@ For each category, show what will change and apply (or prompt in interactive mod
 # CATEGORY-SPECIFIC: Update only specific categories
 /craft:docs:update --category=version_refs    # Only version references
 /craft:docs:update --category=broken_links    # Only fix broken links
-/craft:docs:update -C help_files              # Only help file updates
+/craft:docs:update -C missing_help            # Only help file updates
 
 # FEATURE-SPECIFIC: Full cycle scoped to a feature
 /craft:docs:update "sessions"         # Document the "sessions" feature
@@ -205,7 +244,7 @@ For each category, show what will change and apply (or prompt in interactive mod
 
 # AUTO-YES: Non-interactive mode (apply all updates)
 /craft:docs:update --auto-yes         # Auto-approve all updates (use with caution)
-```text
+```
 
 ## Interactive Mode (NEW in v2.6.0)
 
@@ -218,13 +257,16 @@ Interactive mode provides category-level control over documentation updates:
 | **badges** | Version/CI badge URLs in README & docs | 3 badges outdated (version, branch) |
 | **version_refs** | Version numbers in docs (v2.5.0 → v2.6.0) | 12 files need version update |
 | **command_counts** | "99 commands" → "101 commands" | 4 files with outdated counts |
-| **feature_status** | Feature matrix, completion % | 3 features marked complete |
 | **broken_links** | Internal links, file refs | 47 broken internal links |
-| **gif_regen** | Outdated demo GIFs | 3 GIFs with changed commands |
-| **changelog** | Release notes for new version | Add v2.6.0 changelog entry |
-| **navigation** | mkdocs.yml, table of contents | 2 new pages to add |
-| **help_files** | Command YAML frontmatter | 5 commands need help updates |
-| **tutorial_updates** | Existing tutorial files | 2 tutorials need updates |
+| **missing_help** | Command YAML frontmatter | 5 commands need help updates |
+| **outdated_status** | Status markers that no longer match the code | 3 features marked WIP but done |
+| **inconsistent_terms** | Terms written in more than one way | 6 spelling variants of one term |
+| **missing_xrefs** | Pages without links to related pages | 4 pages need a See Also link |
+| **stale_examples** | Examples that use old commands | 2 examples need updates |
+| **outdated_diagrams** | Mermaid diagrams with removed commands or old steps | 1 diagram to review |
+
+`badges` comes from the badge check; the other 9 come from `utils/docs_detector.py`. The
+`--post-merge` pipeline uses its own list of 9 (see Phase 1 below).
 
 ### Interactive Workflow
 
@@ -239,7 +281,7 @@ Interactive mode provides category-level control over documentation updates:
 │   • 12 version references (v2.5.1 → v2.6.0)                 │
 │   • 4 command count updates (99 → 101 commands)             │
 │   • 3 broken internal links                                 │
-│   • 2 GIFs with changed commands                            │
+│   • 2 examples with old commands                            │
 │   • 5 commands missing help documentation                   │
 │                                                             │
 │ ───────────────────────────────────────────────────────────│
@@ -258,7 +300,7 @@ Interactive mode provides category-level control over documentation updates:
 │ ✓ Updated 12 version references                             │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 ### Interactive Prompts
 
@@ -271,7 +313,7 @@ Each category gets a single prompt with options:
 
 ### GIF Regeneration Workflow
 
-When outdated GIFs are detected:
+When the post-merge pipeline finds outdated GIFs:
 
 ```text
 ╭─────────────────────────────────────────────────────────────╮
@@ -286,8 +328,8 @@ When outdated GIFs are detected:
 │                                                             │
 │ brainstorm-demo.gif (outdated)                              │
 │   Command changed:                                          │
-│   OLD: /craft:brainstorm d:3 m:5                   │
-│   NEW: /craft:brainstorm --categories d:3 m:5      │
+│   OLD: /craft:brainstorm --save-spec                        │
+│   NEW: /craft:brainstorm save                               │
 │   Last updated: 2026-01-18                                  │
 │                                                             │
 │ Regenerate these GIFs? [y/N/one-by-one]                     │
@@ -301,7 +343,7 @@ When outdated GIFs are detected:
 │ ✓ GIF saved: docs/demos/hub-demo.gif                        │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 ### Help File Validation
 
@@ -338,7 +380,7 @@ Comprehensive validation with per-command prompts:
 │ ✓ Updated commands/do.md                                    │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 ### Lint Integration
 
@@ -371,7 +413,7 @@ Auto-triggered after updates:
 │ Skipped README.md                                           │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 ## Post-Merge Pipeline (NEW)
 
@@ -536,7 +578,7 @@ git log --oneline -10
 
 # Classify what docs are needed
 # (uses utils/complexity_scorer.py)
-```text
+```
 
 **Interactive Mode:**
 
@@ -547,7 +589,7 @@ python3 utils/help_file_validator.py
 
 # Group results by category
 # Prepare prompts with counts and examples
-```text
+```
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
@@ -568,7 +610,7 @@ python3 utils/help_file_validator.py
 │   Mermaid needed: ✓ (score: 7) - Hook-based event system    │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
-```text
+```
 
 ### Step 2: Generate Documentation
 
@@ -600,7 +642,7 @@ For each doc type that scored >= 3:
 │ ✓ mkdocs.yml: Added 2 nav entries                           │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
-```text
+```
 
 ### Step 3: Validate & Fix (check)
 
@@ -616,7 +658,7 @@ For each doc type that scored >= 3:
 │ No manual fixes needed.                                     │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
-```text
+```
 
 ### Step 4: Update Changelog (if commits)
 
@@ -633,7 +675,7 @@ For each doc type that scored >= 3:
 │   - `ait sessions live/current/task/conflicts/history`      │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
-```text
+```
 
 ### Step 5: Summary
 
@@ -683,7 +725,7 @@ For each doc type that scored >= 3:
 │    git commit -m "docs: add session tracking documentation" │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
-```text
+```
 
 ## Feature-Specific Mode
 
@@ -691,7 +733,7 @@ When a feature name is provided, the cycle is scoped:
 
 ```bash
 /craft:docs:update "auth"
-```text
+```
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
@@ -713,7 +755,7 @@ When a feature name is provided, the cycle is scoped:
 │   • Updated 4 existing docs                                 │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
-```text
+```
 
 ## Flags Reference
 
@@ -725,7 +767,8 @@ When a feature name is provided, the cycle is scoped:
 | `--category=NAME`, `-C` | **NEW:** Update only specific category (see categories above) |
 | `--auto-yes` | **NEW:** Non-interactive, auto-approve all updates |
 | `--force` | Full cycle regardless of detection |
-| `--dry-run` | Preview plan without executing |
+| `--post-merge` | Post-merge pipeline: auto-fix safe categories, prompt for the rest |
+| `--dry-run`, `-n` | Preview plan without executing |
 | `--no-check` | Skip validation phase |
 | `--no-changelog` | Skip changelog update |
 | `--no-guide` | Skip guide generation |
@@ -752,8 +795,8 @@ Force specific doc types regardless of scoring:
 /craft:docs:update "auth" --with-tutorial    # Auth docs + forced tutorial
 /craft:docs:update --all                      # Generate everything
 /craft:docs:update --threshold 2              # Lower threshold for more docs
-/craft:docs:update --interactive --category=help_files  # Only help file prompts
-```text
+/craft:docs:update --interactive --category=missing_help  # Only help file prompts
+```
 
 ## Scoring Algorithm
 
@@ -804,7 +847,7 @@ Doc types are generated based on classification scores:
 **Replaces:**
 
 - `/craft:docs:feature` - Use `update "feature-name"` instead
-- `/craft:docs:generate` - Use `update --force` instead
+- `/craft:docs:generate` - Use `update --force` instead (single-page generation is `/folio:docs:generate`)
 
 ## ADHD-Friendly Design
 
@@ -833,7 +876,7 @@ python3 utils/docs_detector.py . v2.5.1
 
 # Run validator
 python3 utils/help_file_validator.py .
-```text
+```
 
 Or use Python API:
 
@@ -849,7 +892,7 @@ validator = HelpFileValidator('.')
 current_version = "v2.5.1"  # Get from .STATUS or args
 detection_results = detector.detect_all(current_version)
 validation_issues = validator.validate_all()
-```text
+```
 
 ### Phase 2: Group Categories
 
@@ -879,7 +922,7 @@ categories_with_issues = [
     (key, result) for key, result in detection_results.items()
     if result.found and result.count > 0
 ]
-```text
+```
 
 ### Phase 3: Interactive Prompts
 
@@ -923,7 +966,7 @@ if version_result.found:
             ]
         }]
     })
-```text
+```
 
 **Grouping Strategy:**
 
@@ -954,7 +997,7 @@ if user_selected_version_refs:
 
         # Write back
         write_file(file_path, updated)
-```text
+```
 
 **Update Strategies by Category:**
 
@@ -994,7 +1037,7 @@ Generate ADHD-friendly summary:
 │   3. Commit: git add . && git commit                        │
 │                                                             │
 ╰─────────────────────────────────────────────────────────────╯
-```text
+```
 
 ### Flags Handling
 
@@ -1020,7 +1063,7 @@ if not results:
     return
 
 # Continue with interactive prompts...
-```text
+```
 
 ### Testing
 
@@ -1035,6 +1078,6 @@ python3 utils/help_file_validator.py .
 
 # Test integration
 python3 tests/test_docs_utilities.py
-```text
+```
 
 All 7 integration tests should pass.

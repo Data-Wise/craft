@@ -168,15 +168,31 @@ Found 48 commands
 
 Categories:
   arch: 4
+  brainstorm: 1
+  brief: 1
   check: 1
-  ci: 3
-  code: 12
-  ...
+  ci: 8
+  code: 13
+  dist: 2
+  do: 1
+  docs: 2
+  finish: 1
+  git: 1
+  grill: 1
+  hub: 1
+  next: 1
+  orch: 3
+  plan: 2
+  refine: 1
+  restore: 1
+  site: 1
+  smart-help: 1
+  test: 1
 
 Statistics:
-  Total: 97
-  With modes: 11
-  With dry-run: 29
+  Total: 48
+  With modes: 5
+  With dry-run: 15
   Generated: 2026-01-17T11:24:00.383464
 
 ✓ Done!
@@ -263,7 +279,7 @@ Categories are inferred from file paths:
 
 - `commands/code/lint.md` → category: "code"
 - `commands/hub.md` → category: "hub"
-- `commands/git/docs/refcard.md` → category: "git"
+- `commands/git/issue-check.md` → category: "git"
 
 ### Missing metadata
 
@@ -284,5 +300,5 @@ If frontmatter is missing:
 
 ## See Also
 
-- [SPEC-craft-hub-v2-2026-01-15.md](../specs/_archive/SPEC-craft-hub-v2-2026-01-15.md) - Full Hub v2.0 specification
+- [SPEC-craft-hub-v2-2026-01-15.md](https://github.com/Data-Wise/craft/blob/main/docs/specs/_archive/SPEC-craft-hub-v2-2026-01-15.md) - Full Hub v2.0 specification
 - [`commands/_schema.json`](https://github.com/Data-Wise/craft/blob/dev/commands/_schema.json) - Complete metadata schema

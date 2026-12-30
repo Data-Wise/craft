@@ -60,28 +60,33 @@ If you already know the version:
 
 ## Step 3: Follow the Pipeline
 
-The release executes 13 steps sequentially:
+The release executes these steps in order:
 
 | Step | What Happens | You Need To |
 |------|-------------|-------------|
-| 1. Detect version | Reads plugin.json/package.json/git tag | Confirm version |
+| 1. Determine version | Reads plugin.json/package.json/git tag | Confirm version |
 | 2a. CI mirror | `/craft:check --for release` (full test suite) | Fix any failures |
-| 2b. Metadata check | `pre-release-check.sh` (version/counts) | Fix any mismatches |
+| 2b. Metadata check | `./scripts/pre-release-check.sh` (version/counts) | Fix any mismatches |
+| 2c. Marketplace check | `claude plugin validate .` (if `marketplace.json` exists) | Fix any errors |
 | 3. Version bump | Updates version files | Review changes |
+| 3b. Semantic doc updates | `/craft:docs:update --post-merge` | Answer the prompts |
+| 3b.5. Staleness gate | `./scripts/docs-staleness-check.sh --non-interactive` | Fix RED findings; YELLOW only warns |
 | 4. Commit and push | Creates release commit | Nothing (automatic) |
 | 5. Release PR | Creates dev to main PR | Nothing (automatic) |
-| 6. Merge PR | Merges the PR | Confirm if admin needed |
-| 7. GitHub release | Creates tag and release | Nothing (automatic) |
-| 8. Docs deploy | Publishes docs site | Nothing (automatic) |
-| 9. Dev sync | Pulls main into dev | Nothing (automatic) |
-| 10a. Update Homebrew formula | Downloads tarball, updates SHA256 in tap formula | Nothing (automatic) |
+| 6. Monitor CI on PR | MANDATORY gate: waits for CI on the PR | Fix if red |
+| 6.5. CI monitoring | `scripts/ci-monitor.sh` polls CI and diagnoses failures | Approve risky fixes |
+| 7. Merge release PR | Merges the PR | Confirm if admin needed |
+| 8. GitHub release | Creates tag and release | Nothing (automatic) |
+| 9. Post-release docs | Builds and publishes the docs site | Nothing (automatic) |
+| 10a. Update Homebrew formula | Updates the tap formula | Nothing (automatic) |
 | 10b. Build + publish cask | Tauri desktop apps: multi-arch build, upload DMGs, update cask | Nothing (automatic) |
-| 11. Dev synced with main | Confirms dev has all release changes | Nothing (automatic) |
-| 12. Verify CI on main | MANDATORY gate -- CI must be green on main | Fix if red |
-| 13. Downstream verification | Checks deploy docs, homebrew, live site, formula, badges | Investigate failures |
+| 11. Sync dev with main | Pulls main into dev and pushes dev | Nothing (automatic) |
+| 12. Verify CI on main | MANDATORY gate: CI must be green on main | Fix if red |
+| 13. Downstream verification | MANDATORY: checks docs deploy, Homebrew, live site, formula, badges | Investigate failures |
+| 13.4. Doc coverage gate | MANDATORY: `bash scripts/doc-coverage-check.sh` | Add missing REFCARD rows or nav entries |
 | 13.5. Post-release sweep | Detects stale version refs, counts, content drift | Review report, commit fixes |
-| 13.6. Verify surfaces | Asserts one version across all surfaces — blocks on craft-leg drift, warns Desktop | Fix lagging surface or use `--skip-surfaces` |
-| 13.7. Prune version cache | GC stale `local-plugins` dirs, keep current + 2 | Nothing (automatic, never blocks) |
+| 13.6. Surface registry phase | Asserts one version on every registered surface | Fix lagging surface or use `--skip-surfaces` |
+| 13.7. Prune version cache | Removes stale `local-plugins` dirs, keeps current + 2 | Nothing (never blocks) |
 
 If any step fails, the pipeline stops and reports the error.
 
@@ -107,16 +112,24 @@ git add -u && git commit -m "chore: fix post-release drift detected by sweep"
 
 See the [Post-Release Sweep Reference](../reference/REFCARD-POST-RELEASE-SWEEP.md) for the full three-tier detection model.
 
-### Step 13.6: Verify Surfaces
+### Step 13.6: Surface Registry Phase
 
-After the sweep, the pipeline asserts that every surface (Code registry, Cowork store, Desktop app, Homebrew tap, git tag) carries the same version:
+After the sweep, the pipeline checks that every registered surface carries the same version:
 
 ```bash
 # What the pipeline runs
 scripts/verify-surfaces.sh
 ```
 
-If a surface is lagging, the pipeline **blocks** (craft-controlled surfaces) or **warns** (Desktop). To inspect drift without blocking:
+What a lagging surface does:
+
+| Result | Surfaces |
+|--------|----------|
+| **BLOCK** | git tag, `marketplace.json`, tap formula, aggregator |
+| **WARN** | brew-installed, Code-registered, Cowork |
+| **INFO** | Desktop (report only) |
+
+To inspect drift without blocking:
 
 ```bash
 scripts/verify-surfaces.sh --report-only
@@ -135,11 +148,11 @@ Surfaces that fail are surfaced in the release report for manual remediation. Se
 The final step garbage-collects stale `local-plugins` version directories, keeping the current version plus two older backups:
 
 ```bash
-# What the pipeline runs
-scripts/cache-prune.sh
+scripts/cache-prune.sh           # dry run: reports what would be removed
+scripts/cache-prune.sh --prune   # deletes old versions (keeps the current one plus 2)
 ```
 
-This is a maintenance step that never blocks the release. If pruning fails (e.g., a version dir is in use), it logs a warning and continues.
+This is a maintenance step that never blocks the release.
 
 If a bad release needs manual undo steps, see the [Release Rollback Runbook](../runbooks/release-rollback.md).
 

@@ -203,33 +203,33 @@ class TestUnknownArguments:
 class TestDryRunMode:
     """Default invocation (no --fix) must not modify files and must exit 0 or 1."""
 
-    def test_dry_run_exits_with_valid_code(self):
+    def test_dry_run_exits_with_valid_code(self, docs_staleness_run):
         """Dry-run exits with 0 (GREEN) or 1 (YELLOW/RED) — never 2."""
-        result = _run_script()
+        result = docs_staleness_run
         assert result.returncode in (0, 1), (
             f"Dry-run exited with {result.returncode} — expected 0 or 1\n"
             f"stderr: {result.stderr}"
         )
 
-    def test_dry_run_prints_phase_headers(self):
+    def test_dry_run_prints_phase_headers(self, docs_staleness_run):
         """Dry-run output mentions all four phase names."""
-        result = _run_script()
+        result = docs_staleness_run
         output = result.stdout + result.stderr
         for phase_label in ("Phase 6", "Phase 7", "Phase 8", "Phase 9"):
             assert phase_label in output, (
                 f"Expected '{phase_label}' header in dry-run output"
             )
 
-    def test_dry_run_prints_status_line(self):
+    def test_dry_run_prints_status_line(self, docs_staleness_run):
         """Dry-run output contains a 'Status:' summary line."""
-        result = _run_script()
+        result = docs_staleness_run
         assert "Status:" in result.stdout, (
             "Dry-run output should contain a 'Status:' summary line"
         )
 
-    def test_dry_run_prints_version_header(self):
+    def test_dry_run_prints_version_header(self, docs_staleness_run):
         """Dry-run output contains the plugin version in the header."""
-        result = _run_script()
+        result = docs_staleness_run
         assert "Version:" in result.stdout, (
             "Dry-run output should contain a 'Version:' header line"
         )
@@ -243,9 +243,9 @@ class TestJsonOutput:
     """--json flag must emit valid, well-structured JSON."""
 
     @pytest.fixture(scope="class")
-    def json_result(self):
-        """Run with --json once and cache the parsed output."""
-        result = _run_script("--json")
+    def json_result(self, docs_staleness_json_run):
+        """Parsed output of the shared --json run."""
+        result = docs_staleness_json_run
         assert result.returncode in (0, 1), (
             f"--json exited with unexpected code {result.returncode}\n"
             f"stderr: {result.stderr}"
@@ -258,9 +258,9 @@ class TestJsonOutput:
                 f"stdout was:\n{result.stdout[:500]}"
             )
 
-    def test_json_exits_zero_or_one(self):
+    def test_json_exits_zero_or_one(self, docs_staleness_json_run):
         """--json exits with 0 or 1 (never 2)."""
-        result = _run_script("--json")
+        result = docs_staleness_json_run
         assert result.returncode in (0, 1), (
             f"--json exited with {result.returncode}, expected 0 or 1"
         )
@@ -398,9 +398,9 @@ class TestJsonOutput:
             f"total_issues ({total}) != sum of phase issues ({phase_sum})"
         )
 
-    def test_json_no_human_text_mixed_in(self):
+    def test_json_no_human_text_mixed_in(self, docs_staleness_json_run):
         """--json output is pure JSON with no ANSI escape codes or prose mixed in."""
-        result = _run_script("--json")
+        result = docs_staleness_json_run
         # Check for ANSI escape code prefix
         assert "\x1b[" not in result.stdout, (
             "--json stdout contains ANSI escape codes; output must be pure JSON"

@@ -33,7 +33,7 @@ from the former standalone commands during the v4 consolidation (Phase 3.5, 2026
 Channel concern: build sdist+wheel, publish to PyPI, automate via GitHub
 Actions, validate package metadata before release.
 
-### Subcommands (mirrors `/craft:dist:pypi`)
+### PyPI actions
 
 | Subcommand | Purpose |
 |------------|---------|
@@ -72,7 +72,7 @@ Channel concern: generate a portable `install.sh` that fetches a GitHub
 release, detects platform, and installs to `~/.local/bin` (or user-chosen
 prefix). Optionally append install instructions to README.
 
-### Modes (mirrors `/craft:dist:curl-install`)
+### Install script modes
 
 | Mode | Behavior |
 |------|----------|
@@ -111,7 +111,7 @@ Document both invocation styles in the README block.
 Channel concern: list a Claude Code plugin in a GitHub-hosted marketplace
 that users add with `claude plugin marketplace add <owner>/<repo>`.
 
-### Subcommands (mirrors `/craft:dist:marketplace`)
+### Marketplace actions
 
 | Subcommand | Purpose |
 |------------|---------|
@@ -164,7 +164,7 @@ that users add with `claude plugin marketplace add <owner>/<repo>`.
 
 ### Public vs private plugin mode
 
-By default `dist:marketplace` targets a **public** shared marketplace. Private plugins
+By default the marketplace actions target a **public** shared marketplace. Private plugins
 (closed-source, PII-carrying) must **never** appear there.
 
 **Auto-detect:** `gh repo view --json visibility -q .visibility` returns `PUBLIC` or `PRIVATE`.
@@ -255,16 +255,16 @@ claude plugin update <plugin-name>@<marketplace>      # bump local pin
 
 For private self-marketplaces, `<marketplace-name>` is `<owner>/<repo>`.
 
-**Drift doctor** (`dist:marketplace validate --drift`):
+**Drift doctor** (`marketplace validate --drift`):
 
 Compares the canonical source version in `plugin.json` against the installed pin in
-`~/.claude/installed_plugins.json` and warns on any mismatch.
+`~/.claude/plugins/installed_plugins.json` and warns on any mismatch.
 
 ```bash
 plugin_version=$(jq -r .version .claude-plugin/plugin.json)
-installed_pin=$(jq -r --arg name "<plugin-name>" \
-    '.plugins | to_entries[] | select(.value.name == $name) | .value.version' \
-    ~/.claude/installed_plugins.json 2>/dev/null)
+installed_pin=$(jq -r --arg id "<plugin-name>@<marketplace>" \
+    '.plugins[$id][0].version // empty' \
+    ~/.claude/plugins/installed_plugins.json 2>/dev/null)
 
 if [ "$plugin_version" != "$installed_pin" ]; then
   echo "WARN: source $plugin_version vs pin $installed_pin"
@@ -275,7 +275,7 @@ fi
 
 Embed this drift check in:
 
-- `dist:marketplace validate` output (add `--drift` flag)
+- `marketplace validate` output (add `--drift` flag)
 - Release pipeline Step 13.6 advisory WARN block
 - Any `fix-local-plugins.sh`-style maintenance scripts (generalize rather than per-plugin)
 

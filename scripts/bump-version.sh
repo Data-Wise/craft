@@ -98,11 +98,13 @@ _cmd_cat()   { find "commands/$1" -name "*.md" ! -name "index.md" ! -name "READM
 _skill_cat() { find "skills/$1" -name "SKILL.md" 2>/dev/null | wc -l | tr -d ' '; }
 
 CMD_CODE=$(_cmd_cat code);   CMD_TEST=$(_cmd_cat test);     CMD_ARCH=$(_cmd_cat arch)
+# The only TEST command is the root-level commands/test.md.
+if [ -f commands/test.md ]; then CMD_TEST=$((CMD_TEST + 1)); fi
 CMD_DOCS=$(_cmd_cat docs);   CMD_PLAN=$(_cmd_cat plan);     CMD_CI=$(_cmd_cat ci)
 CMD_GIT=$(_cmd_cat git);     CMD_WORKFLOW=$(_cmd_cat workflow)
 CMD_DIST=$(_cmd_cat dist);   CMD_SITE=$(_cmd_cat site);     CMD_ORCH=$(_cmd_cat orch)
 
-SKILL_ARCH=$(_skill_cat architecture); SKILL_CHECK=$(_skill_cat check);   SKILL_CI=$(_skill_cat ci)
+SKILL_ARCH=$(_skill_cat architecture); SKILL_CHECK=$(_skill_cat preflight-check); SKILL_CI=$(_skill_cat ci)
 SKILL_CODE=$(_skill_cat code);         SKILL_DESIGN=$(_skill_cat design);  SKILL_DEV=$(_skill_cat dev)
 SKILL_DIST=$(_skill_cat distribution); SKILL_DOCS=$(_skill_cat docs)
 # "Guard & Insights" is a display label composed of two skill dirs.
@@ -111,12 +113,11 @@ SKILL_MODES=$(_skill_cat modes);       SKILL_ORCH=$(_skill_cat orchestration)
 SKILL_PLAN=$(_skill_cat planning);     SKILL_RELEASE=$(_skill_cat release)
 SKILL_TEST=$(_skill_cat testing);      SKILL_WORKFLOW=$(_skill_cat workflow)
 
-AGENT_DOCS=$(find agents/docs -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
 AGENT_ROOT=$(find agents -maxdepth 1 -name "*.md" 2>/dev/null | wc -l | tr -d ' ')
 
-# Count of files this script manages (3 JSON + 10 text = 13)
+# Count of files this script manages (4 JSON + 11 text = 15)
 # Update this if you add new file handlers below
-FILE_COUNT=13
+FILE_COUNT=15
 
 # ---------------------------------------------------------------------------
 # VERIFY mode
@@ -125,6 +126,11 @@ if [ "$VERIFY_ONLY" = true ]; then
     echo -e "${CYAN}Version & Count Verification${NC}"
     echo "=============================="
     echo ""
+    # It holds the expected version: without it, every other result would be a false mismatch.
+    if [ "$CURRENT_VERSION" = "unknown" ]; then
+        echo -e "  ${RED}✗${NC} .claude-plugin/plugin.json: unreadable, nothing else was checked"
+        exit 1
+    fi
     echo -e "  Current version: ${CYAN}v${CURRENT_VERSION}${NC}"
     echo -e "  Counts: ${CMD_COUNT} commands, ${AGENT_COUNT} agents, ${SKILL_COUNT} skills"
     echo ""
@@ -133,12 +139,20 @@ if [ "$VERIFY_ONLY" = true ]; then
 
     for file in .claude-plugin/plugin.json .claude-plugin/marketplace.json package.json; do
         [ -f "$file" ] || continue
-        FILE_VER=$(python3 -c "import json; d=json.load(open('$file')); print(d.get('version', d.get('metadata',{}).get('version','')))" 2>/dev/null)
+        FILE_VER=$(python3 -c "import json; d=json.load(open('$file')); print(d.get('version', d.get('metadata',{}).get('version','')))" 2>/dev/null) || FILE_VER="unreadable"
         if [ -n "$FILE_VER" ] && [ "$FILE_VER" != "$CURRENT_VERSION" ]; then
             echo -e "  ${RED}✗${NC} $file version: $FILE_VER (expected $CURRENT_VERSION)"
             ERRORS=$((ERRORS + 1))
         fi
     done
+
+    if [ -f "package-lock.json" ]; then
+        LOCK_VERS=$(python3 -c "import json; d=json.load(open('package-lock.json')); print(d.get('version'), d.get('packages',{}).get('',{}).get('version'))" 2>/dev/null) || LOCK_VERS=""
+        if [ "$LOCK_VERS" != "$CURRENT_VERSION $CURRENT_VERSION" ]; then
+            echo -e "  ${RED}✗${NC} package-lock.json versions: ${LOCK_VERS:-unreadable} (expected $CURRENT_VERSION in both)"
+            ERRORS=$((ERRORS + 1))
+        fi
+    fi
 
     DESC=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['description'])")
     DOC_CMDS=$(echo "$DESC" | grep -o '[0-9]* commands' | head -1 | grep -o '[0-9]*' || echo "?")
@@ -265,6 +279,29 @@ echo -e "${CYAN}JSON files:${NC}"
 update_file ".claude-plugin/plugin.json"
 update_file ".claude-plugin/marketplace.json"
 update_file "package.json"
+# package-lock.json repeats the project version in its root package entry
+if [ -f "package-lock.json" ]; then
+    if [ "$DRY_RUN" = true ]; then
+        echo -e "  ${CYAN}would update${NC} package-lock.json"
+    elif [ "$COUNTS_ONLY" = true ]; then
+        echo -e "  ${YELLOW}—${NC} package-lock.json (unchanged)"
+    else
+        python3 - "$TARGET_VERSION" <<'PY'
+import json
+import sys
+
+with open('package-lock.json', encoding='utf-8') as f:
+    data = json.load(f)
+data['version'] = sys.argv[1]
+if '' in data.get('packages', {}):
+    data['packages']['']['version'] = sys.argv[1]
+with open('package-lock.json', 'w', encoding='utf-8') as f:
+    json.dump(data, f, indent=2, ensure_ascii=False)
+    f.write('\n')
+PY
+        echo -e "  ${GREEN}✓${NC} package-lock.json"; UPDATED=$((UPDATED + 1))
+    fi
+fi
 echo ""
 
 echo -e "${CYAN}Text files:${NC}"
@@ -411,7 +448,6 @@ if [ -f "docs/skills-agents.md" ]; then
         sedi "s|^### Testing ([0-9][0-9]*)|### Testing (${SKILL_TEST})|"               docs/skills-agents.md
         sedi "s|^### Workflow ([0-9][0-9]*)|### Workflow (${SKILL_WORKFLOW})|"         docs/skills-agents.md
         # Agent sub-category headers (item #7)
-        sedi "s|^### Documentation Agents ([0-9][0-9]*)|### Documentation Agents (${AGENT_DOCS})|" docs/skills-agents.md
         sedi "s|^### Orchestration Agents ([0-9][0-9]*)|### Orchestration Agents (${AGENT_ROOT})|" docs/skills-agents.md
         echo -e "  ${GREEN}✓${NC} docs/skills-agents.md"; UPDATED=$((UPDATED + 1))
     fi
@@ -423,7 +459,11 @@ if [ -f "mkdocs.yml" ]; then
         echo -e "  ${CYAN}would update${NC} mkdocs.yml"
     else
         sedi "s|[0-9][0-9]* commands, [0-9][0-9]* agents, [0-9][0-9]* skills|${CMD_COUNT} commands, ${AGENT_COUNT} agents, ${SKILL_COUNT} skills|g" mkdocs.yml
-        [ "$COUNTS_ONLY" = false ] && sedi "s|v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]* adds|v${TARGET_VERSION} adds|" mkdocs.yml
+        if [ "$COUNTS_ONLY" = false ]; then
+            sedi "s|v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]* adds|v${TARGET_VERSION} adds|" mkdocs.yml
+            # The description names the release with whatever verb fits its news
+            sedi "/^site_description:/s|v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*|v${TARGET_VERSION}|" mkdocs.yml
+        fi
         echo -e "  ${GREEN}✓${NC} mkdocs.yml"; UPDATED=$((UPDATED + 1))
     fi
 fi

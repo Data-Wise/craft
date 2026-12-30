@@ -191,8 +191,6 @@ This validator runs automatically when the guard suite is installed:
 
 ```bash
 /craft:check              # Includes guard-consistency if guards present
-/craft:check debug        # Verbose output (non-blocking)
-/craft:check release      # Strict mode (exit on any error)
 ```
 
 The validator silently skips (`exit 0`) when `~/.claude/hooks/branch-guard.sh` is absent, so it is safe on any machine regardless of whether guards are installed.

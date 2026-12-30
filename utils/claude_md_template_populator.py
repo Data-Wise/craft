@@ -11,7 +11,6 @@ Author: Craft Plugin
 import json
 from pathlib import Path
 from typing import Dict, List, Any
-from datetime import datetime
 
 
 class TemplatePopulator:
@@ -22,7 +21,8 @@ class TemplatePopulator:
 
         Args:
             project_path: Root directory of project
-            project_type: Type of project (plugin, teaching, r-package)
+            project_type: Type of project (plugin, teaching, r-package), or the
+                type CLAUDEMDDetector returns (craft-plugin, teaching-site)
         """
         self.path = project_path
         self.type = project_type
@@ -36,7 +36,7 @@ class TemplatePopulator:
         """
         if self.type in ["plugin", "craft-plugin"]:
             return self._populate_plugin()
-        elif self.type == "teaching":
+        elif self.type in ["teaching", "teaching-site"]:
             return self._populate_teaching()
         elif self.type == "r-package":
             return self._populate_r_package()
@@ -63,6 +63,8 @@ class TemplatePopulator:
 
             # Repository info
             repo = plugin_data.get("repository", {})
+            if isinstance(repo, str):
+                repo = {"url": repo}
             variables["repo_url"] = repo.get("url", "")
             variables["docs_url"] = repo.get("docs", "")
 
@@ -73,7 +75,9 @@ class TemplatePopulator:
         variables["test_count"] = self._count_tests()
 
         # Generate derived content
-        variables["command_table"] = self._generate_command_table()
+        variables["command_table"] = self._generate_command_table(
+            variables.get("plugin_name", self.path.name)
+        )
         variables["command_dirs"] = self._generate_directory_tree("commands")
         variables["skill_dirs"] = self._generate_directory_tree("skills")
         variables["agent_dirs"] = self._generate_directory_tree("agents")
@@ -82,10 +86,8 @@ class TemplatePopulator:
         variables["key_files"] = self._generate_key_files()
         variables["related_commands"] = self._generate_related_commands()
 
-        # Metadata
-        variables["release_date"] = self._get_latest_release_date()
-        variables["docs_percent"] = self._estimate_docs_completeness()
-        variables["coverage"] = self._get_test_coverage()
+        # release_date, docs_percent and coverage are not measured here, so they
+        # stay unpopulated and are reported for manual editing.
 
         return variables
 
@@ -131,9 +133,8 @@ class TemplatePopulator:
 
         # Metadata
         variables["course_type"] = "Quarto-based course website"
-        variables["current_week"] = self._get_current_week()
-        variables["progress"] = self._estimate_course_progress()
-        variables["next_task"] = self._get_next_course_task()
+        # current_week, progress and next_task are not measured here, so they
+        # stay unpopulated and are reported for manual editing.
 
         # URLs
         variables["course_url"] = ""
@@ -250,35 +251,33 @@ class TemplatePopulator:
         if not tests_dir.exists():
             return 0
 
-        # Count test files
-        test_files = list(tests_dir.glob("test_*.py"))
+        return len(list(tests_dir.glob("test_*.py")))
 
-        # Try to get count from recent test output or just return file count
-        return len(test_files) * 10  # Estimate ~10 tests per file
+    def _generate_command_table(self, plugin_name: str) -> str:
+        """Generate rows for the quick command reference table.
 
-    def _generate_command_table(self) -> str:
-        """Generate quick command reference table.
+        Args:
+            plugin_name: Prefix of the plugin's slash commands
 
         Returns:
-            Markdown table of key commands
+            Markdown table rows of key commands (the template has the header)
         """
         # Find key commands
         commands_dir = self.path / "commands"
         if not commands_dir.exists():
-            return "| Task | Command |\n|------|---------|"
+            return ""
 
         # Look for common commands
         common = ["check", "test", "build", "docs"]
         rows = []
 
         for cmd in common:
-            cmd_file = list(commands_dir.rglob(f"{cmd}.md"))
-            if cmd_file:
-                # Extract description from frontmatter
-                rows.append(f"| {cmd.title()} | `/craft:{cmd}` |")
-
-        if not rows:
-            return "| Task | Command |\n|------|---------|"
+            cmd_files = [p.relative_to(commands_dir) for p in commands_dir.rglob(f"{cmd}.md")]
+            if cmd_files:
+                # Prefer the top-level command over a nested one
+                cmd_file = min(cmd_files, key=lambda p: (len(p.parts), str(p)))
+                name = ":".join(cmd_file.with_suffix("").parts)
+                rows.append(f"| {cmd.title()} | `/{plugin_name}:{name}` |")
 
         return "\n".join(rows)
 
@@ -344,7 +343,7 @@ class TemplatePopulator:
         # Common related commands for plugins
         related = [
             ("/craft:check", "Pre-flight validation"),
-            ("/craft:test:run", "Run test suite"),
+            ("/craft:test", "Run test suite"),
             ("/craft:docs:update", "Update documentation"),
         ]
 
@@ -403,35 +402,6 @@ class TemplatePopulator:
         """Get related packages list."""
         # Would check for ecosystem membership
         return ""
-
-    def _get_latest_release_date(self) -> str:
-        """Get latest release date from git tags."""
-        # Would use git commands
-        return datetime.now().strftime("%Y-%m-%d")
-
-    def _estimate_docs_completeness(self) -> int:
-        """Estimate documentation completeness percentage."""
-        # Would analyze docs/ directory
-        return 85
-
-    def _get_test_coverage(self) -> int:
-        """Get test coverage percentage."""
-        # Would parse coverage reports
-        return 90
-
-    def _get_current_week(self) -> str:
-        """Get current week for teaching site."""
-        # Would calculate based on course calendar
-        return "Week 5"
-
-    def _estimate_course_progress(self) -> int:
-        """Estimate course progress percentage."""
-        # Would calculate based on weeks completed
-        return 33
-
-    def _get_next_course_task(self) -> str:
-        """Get next course task."""
-        return "Prepare Week 6 materials"
 
     def _get_repo_url(self) -> str:
         """Get repository URL from git remote."""

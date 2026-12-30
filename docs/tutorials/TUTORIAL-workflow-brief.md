@@ -32,7 +32,7 @@ This tutorial walks through:
 **Expected output**:
 
 ```
-Next step:     git rebase origin/dev && git push --force-with-lease feature/wasserstein-pmed
+Next step:     git rebase origin/dev && git push --force-with-lease origin feature/wasserstein-pmed
 Watch out for: push rejected (diverged) → git rebase origin/dev first, then --force-with-lease
 Connects to:   probmed feature/wasserstein-pmed
 ```
@@ -116,7 +116,7 @@ brief back up after a break.
 **Expected output**:
 
 ```
-Next step:     git rebase origin/dev && git push --force-with-lease feature/wasserstein-pmed
+Next step:     git rebase origin/dev && git push --force-with-lease origin feature/wasserstein-pmed
                → Branch is 3 commits behind dev; rebasing now avoids a squash-fold surprise later.
 
 Watch out for: push rejected (diverged) → git rebase origin/dev first, then --force-with-lease

@@ -21,8 +21,8 @@ slash shim).
   - [Step 1: Gather Session Activity](#step-1-gather-session-activity)
   - [Step 1.5: Check for Completed Specs](#step-15-check-for-completed-specs)
   - [Step 1.6: Check Documentation Health](#step-16-check-documentation-health)
-  - [Step 1.7: CLAUDE.md Staleness Check](#step-17-claudemd-staleness-check)
-  - [Step 1.8: .STATUS Auto-Refresh](#step-18-status-auto-refresh)
+  - [Step 1.7: CLAUDE.md and AGENTS.md Check](#step-17-claudemd-and-agentsmd-check)
+  - [Step 1.8: .STATUS and Roadmap](#step-18-status-and-roadmap)
   - [Step 1.9: Doc Drift Detection](#step-19-doc-drift-detection)
   - [Step 1.10: CLAUDE.md Auto-Sync](#step-110-claudemd-auto-sync)
   - [Step 1.10.5: Claude Settings Sync](#step-1105-claude-settings-sync)
@@ -49,7 +49,7 @@ slash shim).
 The "end session" procedure:
 
 - Captures what was accomplished (before forgetting)
-- Updates the `.STATUS` file automatically
+- Checks `CLAUDE.md`, `AGENTS.md` and memory, and updates `.STATUS` and the roadmap
 - Suggests a git commit with a generated message
 - Preserves context for the next session
 
@@ -58,6 +58,31 @@ The "end session" procedure:
 ---
 
 ## When invoked
+
+### Rules for project files
+
+These hold for every step that reads or changes `CLAUDE.md`, `AGENTS.md`, memory,
+`.STATUS` or the roadmap, in any repo:
+
+- **Only this repo and its own memory folder.** Never another repo, and never the
+  global `CLAUDE.md` or `AGENTS.md`, also when a file in the repo is a link to one.
+- **Only files that exist.** Never create one here. Exception: `.STATUS`, if the user
+  accepts the offer under [Special Cases](#no-status-file-exists).
+- **Steps 1.7, 1.8, 1.10 and 1.12 collect; Step 3 changes.** So "Cancel" leaves the
+  files as they are.
+- **Fix without asking: mechanical facts.** A version the manifest proves, a count the
+  files themselves prove, a path whose new place
+  git history shows (`git log --follow --name-status -- <new path>`).
+- **Ask first: everything else.** Changed wording, removed lines, merged or deleted
+  memory notes. Collect them and ask once (Step 3), never one by one.
+- **On `main` or `master`: report only.** Change no tracked file there.
+- **One fact, one place.** Project state goes in `.STATUS`, conventions in `CLAUDE.md`,
+  lasting lessons in memory, plans in the roadmap; elsewhere point to it.
+- **No change, no edit.** Never bump a date on a file where nothing else changed.
+- **Quiet when current.** No output for a clean file, otherwise one line per file.
+
+`SKIP_PROJECT_FILES_CHECK=1` skips the checker in all three steps, with the checks by
+hand and the roadmap update. The older `SKIP_*` switches still work.
 
 ### Step 1: Gather Session Activity
 
@@ -84,6 +109,18 @@ Analyze what happened this session:
    - Read current "🎯 Next Action"
    - Check "🔴 Blockers"
 
+4. **Stashes** (none of the checks above show them)
+
+   ```bash
+   stash_count=$(git stash list 2>/dev/null | wc -l | tr -d ' ')
+   if [ "$stash_count" -gt 0 ]; then
+       echo "$stash_count stash(es) on this machine only"
+   fi
+   ```
+
+   Show the count in the Step 2 summary. Worktrees share one stash list, so a stash may
+   belong to another branch or session: report it, never pop or drop it.
+
 ### Step 1.5: Check for Completed Specs
 
 Check if any specs were being implemented this session:
@@ -105,16 +142,24 @@ If implementing specs found, offer archival in summary (Step 2).
 
 ### Step 1.6: Check Documentation Health
 
-Run documentation detectors to identify gaps and staleness:
+Run documentation detectors to identify gaps and staleness. The detector library
+is optional and is not part of this plugin; when it is missing, do the generic checks
+below by hand instead of reporting a clean result:
 
 ```bash
-# Source detection library
 WORKFLOW_LIB="$HOME/.claude/commands/workflow/lib"
-source "$WORKFLOW_LIB/run-all-detectors.sh"
-
-# Run all detectors (returns formatted output)
-doc_warnings=$(run_all_detectors)
+if [ -f "$WORKFLOW_LIB/run-all-detectors.sh" ]; then
+    source "$WORKFLOW_LIB/run-all-detectors.sh"
+    doc_warnings=$(run_all_detectors)
+else
+    echo "Detector library not installed ($WORKFLOW_LIB/run-all-detectors.sh); run the generic checks by hand."
+fi
 ```
+
+**Generic checks (any repo, when the library is missing):** the project's own
+claims in `CLAUDE.md` still match the files they name; relative links in tracked
+`.md`/`.qmd` files resolve; a generated README matches its source; the changelog
+covers the commits since the last tag. Report only what you actually ran.
 
 **What gets checked:**
 
@@ -153,16 +198,16 @@ doc_warnings=$(run_all_detectors)
 - Actionable suggestions
 - Optional - can skip with environment variable: `SKIP_DOC_CHECK=1`
 
-### Step 1.7: CLAUDE.md Staleness Check
+### Step 1.7: CLAUDE.md and AGENTS.md Check
 
-Run the sync pipeline to detect and fix stale counts in CLAUDE.md:
+**In craft only**, run the sync pipeline to detect stale counts in CLAUDE.md:
 
 ```bash
-# Run staleness check (detect + report only; --dry-run writes nothing)
-PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
-
-# If stale counts found, auto-fix (a bare run only reports; --fix applies)
-PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
+# Only the craft repo ships utils/claude_md_sync.py; elsewhere there is nothing to run.
+if [ -f utils/claude_md_sync.py ]; then
+    # Run staleness check (detect + report only; --dry-run writes nothing)
+    PYTHONPATH=. python3 utils/claude_md_sync.py --dry-run 2>/dev/null
+fi
 ```
 
 **What gets checked:**
@@ -183,18 +228,45 @@ PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
   Agents:   8 ✅ (matches)
   Specs:    30 ✅ (matches)
   Tests:    ~1575 ⚠️ (CLAUDE.md says ~1504, actual ~1575)
-
-Auto-fixing stale counts...
-  ✅ Updated test count: ~1504 → ~1575
 ```
 
 **Behavior:**
 
 - Runs silently if all counts match (no output unless stale)
-- Auto-fixes stale counts in-place (no user prompt needed)
-- Reports fixes in session summary (Step 2)
+- Writes nothing: Step 3 applies the fix (Step 1.10), without asking
+- Reports stale counts in session summary (Step 2)
 
-### Step 1.8: .STATUS Auto-Refresh
+**In every repo**, check `CLAUDE.md`, `.claude/CLAUDE.md` and `AGENTS.md`:
+
+```bash
+# FINISH_DIR: absolute path of the adhd-workflow skill folder, i.e. the parent of the
+# references/ folder this file was read from.
+if [ -f "$FINISH_DIR/scripts/project_files_check.py" ]; then
+    python3 "$FINISH_DIR/scripts/project_files_check.py" instructions
+else
+    echo "project_files_check.py not found: do these checks by hand."
+fi
+```
+
+It reports links and paths that do not exist, `make` targets and `npm` scripts that do
+not exist, versions that differ from the manifest, and versions or counts on which
+`CLAUDE.md` and `AGENTS.md` differ. Findings are candidates: read the line first. A path
+named as removed, or made by a build, is not a fault. Two counts that differ may count
+different things, and neither proves the other wrong: ask before changing one. "Same name" is a hint, not proof
+that the file moved.
+
+Then judge what no script can, against what changed this session:
+
+1. **Statements this session made untrue**: a renamed command, a retired hook, a
+   changed workflow step.
+2. **Contradictions between `CLAUDE.md` and `AGENTS.md`**: the same rule stated two ways,
+   such as a different integration branch or test command. Differences that exist
+   because the readers differ (Claude or Codex paths, tools, product names) are
+   intended: leave them.
+
+`SKIP_CLAUDE_MD_SYNC=1` skips this check too.
+
+### Step 1.8: .STATUS and Roadmap
 
 Update `.STATUS` with current session data:
 
@@ -219,7 +291,31 @@ today=$(date +%Y-%m-%d)
 2. Branch status table → current branch and status
 3. `🎯 Next Action` → derived from session context (prompted in Step 2)
 
-**Note:** Full .STATUS rewrite happens in Step 3 (Option A). This step only refreshes the timestamp and branch metadata.
+**Note:** These are written in Step 3 (Option A), in the file's own format: many repos
+keep dated sections and have no `last_session` field or status table. Do not add them.
+
+**Check the version in `.STATUS` and the roadmap** (`ROADMAP.md` in the root, `docs/` or
+`docs/specs/`):
+
+```bash
+# FINISH_DIR: absolute path of the adhd-workflow skill folder, i.e. the parent of the
+# references/ folder this file was read from.
+if [ -f "$FINISH_DIR/scripts/project_files_check.py" ]; then
+    python3 "$FINISH_DIR/scripts/project_files_check.py" status roadmap
+else
+    echo "project_files_check.py not found: do these checks by hand."
+fi
+```
+
+It reports a `version:` that differs from the manifest, a last release that a roadmap
+listing releases does not mention, and open items that match a recent commit. Compare the
+other open items with this session's work yourself. Then plan these roadmap updates:
+
+1. **Items finished this session**: mark them the way the file marks others (`[x]`, ✅,
+   or moved to its "Done" section). Only with evidence: a merged PR, a commit, a passing
+   test. Partly done stays open.
+2. **Released versions**: add the missing one in the file's own table or list.
+3. **Reordering or moving items**: only if this session's work decided it, and ask first.
 
 ### Step 1.9: Doc Drift Detection
 
@@ -261,13 +357,17 @@ done
 
 ### Step 1.10: CLAUDE.md Auto-Sync
 
-Automatically sync CLAUDE.md counts and version before committing:
+Sync CLAUDE.md counts and version before committing. **Run this block in Step 3, Option A
+(item 1), not here**, so that "Cancel" changes nothing. On `main` or `master` it does nothing:
 
 **Opt-out:** Set `SKIP_CLAUDE_MD_SYNC=1` to skip this step.
 
 ```bash
-# Guard: skip if SKIP_CLAUDE_MD_SYNC is set
-if [ -z "$SKIP_CLAUDE_MD_SYNC" ]; then
+# Guard: skip if SKIP_CLAUDE_MD_SYNC is set, and on main or master
+branch=$(git branch --show-current 2>/dev/null)
+if [ -n "$SKIP_CLAUDE_MD_SYNC" ] || printf '%s\n' "$branch" | grep -qixE 'main|master'; then
+    :
+elif [ -f utils/claude_md_sync.py ]; then
     # Run sync pipeline (fix mode — updates counts in-place)
     PYTHONPATH=. python3 utils/claude_md_sync.py --fix 2>/dev/null
 fi
@@ -285,7 +385,7 @@ fi
 
 - Runs silently if all counts already match (zero output)
 - If counts were updated: include CLAUDE.md in the session commit (Step 3.5), NOT as a separate commit
-- Reports synced items in the Step 2 interactive summary under "SYNCED" section
+- Step 2's summary lists the counts Step 1.7 found under "SYNCED"
 
 **Display in Step 2 summary (only if changes made):**
 
@@ -316,7 +416,7 @@ Detect drift between global and project-level Claude settings, and flag rules fi
 
 ```python
 # Example detection logic (Python for portability)
-import json, pathlib, re, time
+import json, os, pathlib, re, subprocess, time
 
 global_settings = pathlib.Path.home() / '.claude/settings.json'
 project_settings = pathlib.Path('.claude/settings.json')
@@ -339,8 +439,21 @@ STALE_DAYS = 14
 now = time.time()
 threshold = now - STALE_DAYS * 86400
 
-memory_slug = re.sub(r'[^a-zA-Z0-9]', '-', str(pathlib.Path.cwd()))
-memory_dir = pathlib.Path.home() / '.claude/projects' / memory_slug / 'memory'
+# Claude Code names the folder after the main checkout, also in a worktree or subfolder.
+# A folder that has a MEMORY.md wins, in the order Step 1.12's script uses.
+config_dir = pathlib.Path(os.environ.get('CLAUDE_CONFIG_DIR') or pathlib.Path.home() / '.claude')
+def memory_folder(place):
+    return config_dir / 'projects' / re.sub(r'[^a-zA-Z0-9]', '-', place) / 'memory'
+
+worktrees = subprocess.run(['git', 'worktree', 'list', '--porcelain'], capture_output=True, text=True).stdout
+main_checkout = worktrees.partition('\n')[0].replace('worktree ', '', 1)
+toplevel = subprocess.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.rstrip('\n')
+cwd = str(pathlib.Path.cwd())
+# In a submodule the first entry is a folder inside .git, not a checkout
+is_checkout = main_checkout and pathlib.Path(main_checkout, '.git').exists()
+default_root = main_checkout if is_checkout else toplevel or cwd
+memory_dir = next((memory_folder(p) for p in (main_checkout, toplevel, cwd)
+                   if p and (memory_folder(p) / 'MEMORY.md').is_file()), memory_folder(default_root))
 remember_dir = pathlib.Path('.remember')
 
 candidates = []
@@ -388,8 +501,22 @@ Scan the session for learnings worth persisting to MEMORY.md:
 **Deduplication check:**
 
 ```bash
-# Read existing MEMORY.md Key Learnings section
-memory_file="$HOME/.claude/projects/$(pwd | sed 's|/|_|g')/memory/MEMORY.md"
+# Read existing MEMORY.md Key Learnings section. Claude Code names the folder after
+# the main checkout, also in a worktree or subfolder; outside git, after this folder.
+main_checkout=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p')
+toplevel=$(git rev-parse --show-toplevel 2>/dev/null)
+# In a submodule the first entry is a folder inside .git, not a checkout
+memory_root=$main_checkout
+[ -e "$main_checkout/.git" ] || memory_root=$toplevel
+# A folder that has a MEMORY.md wins, in the order Step 1.12's script uses
+for place in "$main_checkout" "$toplevel" "$(pwd -P)"; do
+    slug=$(printf '%s\n' "$place" | sed 's|[^a-zA-Z0-9]|-|g')
+    if [ -n "$slug" ] && [ -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$slug/memory/MEMORY.md" ]; then
+        memory_root=$place
+        break
+    fi
+done
+memory_file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/$(printf '%s\n' "${memory_root:-$(pwd -P)}" | sed 's|[^a-zA-Z0-9]|-|g')/memory/MEMORY.md"
 if [ -f "$memory_file" ]; then
     existing_headings=$(grep '^### ' "$memory_file" | tr '[:upper:]' '[:lower:]')
 fi
@@ -442,58 +569,34 @@ fi
 
 **If no learnings detected:** Skip silently (zero output, zero overhead).
 
-**Orphan pre-check (always runs, even if no learnings captured):**
-
-After any memory writes (or even if none were made), quickly compare file count vs. index entry count. If significantly out of sync, flag it so Step 1.12 runs its audit:
-
-```bash
-# Derive memory dir from CWD (same logic as session-facet.sh)
-cwd_encoded=$(pwd | sed 's|^/||' | sed 's|/|_|g')
-memory_base="$HOME/.claude/projects"
-memory_dir=$(find "$memory_base" -maxdepth 2 -name "MEMORY.md" 2>/dev/null \
-    | grep -m1 "$cwd_encoded" | xargs dirname 2>/dev/null)
-
-if [ -n "$memory_dir" ] && [ -f "$memory_dir/MEMORY.md" ]; then
-    file_count=$(find "$memory_dir" -name "*.md" ! -name "MEMORY.md" 2>/dev/null | wc -l | tr -d ' ')
-    index_count=$(grep -c '^\- \[' "$memory_dir/MEMORY.md" 2>/dev/null || echo 0)
-    count_delta=$((file_count - index_count))
-    if [ "$count_delta" -gt 2 ] || [ "$count_delta" -lt -2 ]; then
-        echo "⚠️  Memory index drift: $file_count files vs $index_count index entries → Step 1.12 will audit"
-    fi
-fi
-```
-
 ### Step 1.12: Memory Optimize
 
-Audit and optionally rebuild the memory index for this project. Triggered automatically if Step 1.11 orphan pre-check detected drift; also runs unconditionally unless opted out.
+Audit and optionally rebuild the memory index for this project. Runs every time, also when Step 1.11 saved nothing, unless opted out.
 
 **Opt-out:** Set `SKIP_MEMORY_OPTIMIZE=1` to skip this step.
 
-**Resolve the memory directory:**
+**Run the audit** (read-only; silent when all is well or the project has no memory):
 
-```python
-import pathlib, subprocess, re
-
-# Derive project key from CWD (mirrors session-facet.sh logic)
-cwd = pathlib.Path.cwd()
-cwd_encoded = str(cwd).lstrip('/').replace('/', '_')
-memory_base = pathlib.Path.home() / '.claude/projects'
-
-# Find the matching memory dir (fuzzy match on trailing CWD segment)
-memory_dir = None
-for candidate in memory_base.glob('*/memory'):
-    if candidate.parent.name.endswith(cwd_encoded[-30:]) or cwd_encoded[-30:] in candidate.parent.name:
-        memory_dir = candidate
-        break
-
-if not memory_dir or not (memory_dir / 'MEMORY.md').exists():
-    exit(0)  # No memory dir for this project — skip silently
+```bash
+# FINISH_DIR: absolute path of the adhd-workflow skill folder, i.e. the parent of the
+# references/ folder this file was read from.
+if [ -f "$FINISH_DIR/scripts/project_files_check.py" ]; then
+    python3 "$FINISH_DIR/scripts/project_files_check.py" memory
+else
+    echo "project_files_check.py not found: do these checks by hand."
+fi
 ```
+
+It uses the active profile's folder (`CLAUDE_CONFIG_DIR`, otherwise `~/.claude`), only
+under this project's exact name (the main checkout's, also in a linked worktree or subfolder; the
+current checkout's or folder's only if that has no memory), and prints the folder first when it finds something.
+Use that path as `memory_dir` below.
 
 **Audit checks:**
 
 1. **Index audit** — Compare filenames in dir vs. link targets in MEMORY.md
-   - Orphaned files (in dir, not referenced in index) → list them
+   - Orphaned files (in dir, not referenced in index) → list them. Notes listed in an
+     indexed `ARCHIVE*.md` were moved there on purpose and are not orphans
    - Ghost entries (referenced in index, file missing) → list them
 
 2. **Frontmatter validation** — Every `.md` must have `name:`, `description:`, `metadata.type:` fields
@@ -514,17 +617,18 @@ if not memory_dir or not (memory_dir / 'MEMORY.md').exists():
   Stale:   N  (type=project, >90 days since last edit)
   Dupes:   N  suspected pairs
 
-  A) Rebuild index + remove ghosts  (Recommended if orphans > 0)
-  B) Report only
-  C) Skip
 ```
+
+Do not ask here: fixes to the index are part of the one question in Step 3.
 
 **If no issues found (0 orphans, 0 ghosts, 0 stale, 0 dupes):** Skip silently.
 
-**Index rebuild (Option A only):**
+**Index rebuild (only after the yes in Step 3):**
 
-- Write updated MEMORY.md to a temp file first; validate it has expected entry count; then atomic rename
+- Write updated MEMORY.md to a temp file first; validate it has exactly the expected entry count; then atomic rename
 - Sort entries by type: `feedback` → `user` → `project` → `reference`
+- Keep headings, notes between entries and the link to an `ARCHIVE*.md`; never pull
+  archived entries back into the index
 - Remove ghost entries (missing files)
 - Add orphan files to index: auto-generate one-line entry from frontmatter `description:` field
 - Never auto-delete orphan files — only index them
@@ -537,8 +641,8 @@ import tempfile, os, shutil
 tmp = memory_dir / 'MEMORY.md.tmp'
 tmp.write_text(rebuilt_content)
 # Validate entry count before committing
-entry_count_after = rebuilt_content.count('\n- [')
-if abs(entry_count_after - expected_entries) > 3:
+entry_count_after = ('\n' + rebuilt_content).count('\n- [')
+if entry_count_after != expected_entries:
     tmp.unlink()
     raise RuntimeError(f"Entry count sanity check failed: {entry_count_after} vs expected {expected_entries}")
 shutil.move(str(tmp), str(memory_dir / 'MEMORY.md'))
@@ -688,6 +792,9 @@ Present findings and ask user to confirm/edit:
 │ 🔄 IN PROGRESS:                                             │
 │    • [Uncommitted changes detected]                         │
 │                                                             │
+│ 📦 STASHES: [if any, omit if none]                          │
+│    • 2 stashes on this machine only (git stash list)        │
+│                                                             │
 │ ⚠️  DOCUMENTATION WARNINGS: [if any detected]               │
 │    • 🔴 CLAUDE.md outdated (3 features since last update)   │
 │    • 🔴 7 orphaned docs not in mkdocs.yml                  │
@@ -695,6 +802,11 @@ Present findings and ask user to confirm/edit:
 │                                                             │
 │ SYNCED: [if CLAUDE.md counts changed — omit if no changes]  │
 │    • CLAUDE.md: commands 106→107, tests 109→112             │
+│                                                             │
+│ 🩺 PROJECT FILES: [one line per file — omit if all current] │
+│    • CLAUDE.md: 1 fix (version), 1 to ask (dead link)       │
+│    • AGENTS.md: 1 to ask (test command differs)             │
+│    • docs/ROADMAP.md: 1 item finished, v1.4.0 to add        │
 │                                                             │
 │ ⚙️  SETTINGS: [if drift found — omit if none]               │
 │    • 3 allowlist entries in global missing from project     │
@@ -706,7 +818,7 @@ Present findings and ask user to confirm/edit:
 │                                                               │
 │ 🧹 MEMORY AUDIT: [if issues found — omit if clean]           │
 │    • 3 orphans, 1 ghost, 2 stale, 0 duplicate suspects      │
-│    → Interactive rebuild prompt follows this summary        │
+│    → Fixes are part of the one question after this summary  │
 │                                                               │
 │ ⚠️  FRICTION: [if 3+ events — omit if fewer]                  │
 │    • wrong_approach (2), buggy_code (1), tool_limitation (1) │
@@ -766,17 +878,38 @@ Present findings and ask user to confirm/edit:
    - Add completion timestamp
    - Link to commit/PR if available
 
-1. **Update .STATUS file** (if exists)
+1. **Update the project files** (unless on `main` or `master`; see
+   [Rules for project files](#rules-for-project-files))
+
+   Apply the mechanical fixes, in craft with the block of Step 1.10. If anything needs a yes, ask once, naming each change
+   with its file and line:
+
+   ```
+   AskUserQuestion:
+     question: "Make these changes to the project files?"
+     header: "Files"
+     multiSelect: true
+     options: one per change, or one per file when there are more than four;
+              the description quotes the old and the new text
+   ```
+
+   Then update the roadmap as planned in Step 1.8. With no answer (headless), leave
+   these changes out and list them.
+
+2. **Update .STATUS file** (if exists)
 
    ```
    Move current "🎯 Next Action" → "✅ Just Completed"
    Add session accomplishments to "✅ Just Completed"
-   Update "🔄 Current Work" with in-progress items
+   Update "🔄 Current Work" with in-progress items and what is still open
    Prompt for new "🎯 Next Action" (what's next?)
    Update timestamp
    ```
 
-2. **Generate commit message**
+   A `.STATUS` without these headings keeps its own format: record what was done, what
+   is next and what is open the way its latest entries do.
+
+3. **Generate commit message**
 
    ```
    Suggest commit based on changes:
@@ -791,7 +924,7 @@ Present findings and ask user to confirm/edit:
    Next: [from updated .STATUS]"
    ```
 
-3. **Present next steps**
+4. **Present next steps**
 
    ```
    ┌─────────────────────────────────────────────────────────────┐
@@ -804,7 +937,7 @@ Present findings and ask user to confirm/edit:
    │    Message: [generated commit message]                     │
    │                                                             │
    │    Run this:                                                │
-   │    git add . && git commit -m "[message]"                  │
+   │    git add [files] && git commit -m "[message]"            │
    │                                                             │
    │ 📋 NEXT SESSION:                                            │
    │    Start with: /craft:restore                             │
@@ -819,48 +952,106 @@ After Option A completes (summary confirmed, .STATUS updated), automatically com
 **Safety constraints (MANDATORY):**
 
 - Never force-push (`git push` only, never `--force`)
-- Skip entirely if on `main` branch (protected)
-- Only `git add` specific changed files (never `git add -A` or `git add .`)
+- Skip entirely if on `main` or `master` in any letter case (protected), or if no branch is checked out
+- Only add and commit specific changed files (never `git add -A` or `git add .`); other files the
+  user staged earlier stay staged
 - Only push current branch (never push to other branches)
+- Never push when the commit failed
+- Push only when the new commit is the only one going out, or when the branch is new on origin. Otherwise show
+  the block's message and list, and do not push it yourself: ask the user, and push only on a clear yes
+- Never rebase, merge or pull. Skip while a merge, cherry-pick, revert or `git am` is not finished
 
 **Opt-out:** Set `SKIP_GIT_SYNC=1` to skip this step entirely.
 
+Run the block as one piece: every git write is in the last `else`, so a skip really skips.
+In the file list, write each name from the top folder of the repo, in single quotes. Give both the old
+and the new name of a renamed file, and the name of a deleted one. List `.STATUS` and the project files
+only if this session changed them (from Step 1 detection); memory lives outside the repo and is never staged.
+
 ```bash
-# Guard: skip if SKIP_GIT_SYNC is set
+(
+set -- <list-of-changed-files>
+current_branch=$(git branch --show-current 2>/dev/null)
 if [ -n "$SKIP_GIT_SYNC" ]; then
     echo "Skipping auto-git (SKIP_GIT_SYNC set)"
-    # Continue to next steps
+elif [ -z "$current_branch" ]; then
+    echo "Skipping auto-git (no branch checked out)"
+elif printf '%s\n' "$current_branch" | grep -qixE 'main|master'; then
+    echo "Skipping auto-git (on $current_branch, protected)"
+elif [ $# -eq 0 ]; then
+    echo "Skipping auto-git (no files to commit)"
+elif git rev-parse --verify --quiet MERGE_HEAD >/dev/null ||
+    git rev-parse --verify --quiet CHERRY_PICK_HEAD >/dev/null ||
+    git rev-parse --verify --quiet REVERT_HEAD >/dev/null ||
+    [ -d "$(git rev-parse --git-path rebase-apply)" ] ||
+    [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+    echo "Skipping auto-git (a merge or similar step is not finished: finish or abort it first)"
+elif ! cd "$(git rev-parse --show-toplevel)"; then
+    echo "Skipping auto-git (cannot open the top folder of the repo)"
+else
+    remote_ref="refs/remotes/origin/${current_branch}"
+    staged=yes
+    # Check every file before the first one is staged, so that a stop here changes nothing.
+    for f in "$@"; do
+        if [ -e "$f" ] && [ ! -d "$f" ] &&
+            [ -n "$(git diff --cached --name-only --diff-filter=D --no-renames -- ":(literal)$f")" ]; then
+            echo "⚠️  $f is removed from git but still on disk: commit that change yourself."
+            staged=no
+        fi
+    done
+    for f in "$@"; do
+        [ "$staged" = yes ] || break
+        # The loop reads the first list; behind it, this builds the same names as literal paths.
+        shift
+        set -- "$@" ":(literal)$f"
+        # A deleted file cannot be added; the commit below records the deletion by its name.
+        if [ -e "$f" ] || [ -L "$f" ]; then
+            git add -- ":(literal)$f" || staged=no
+        fi
+    done
+    # The quoted SESSION_MSG keeps the shell from running anything in the message.
+    if [ "$staged" = no ]; then
+        echo "⚠️  Could not stage every file. Nothing was committed or pushed."
+    elif ! git commit -F - -- "$@" <<'SESSION_MSG'
+<generated-session-summary>
+SESSION_MSG
+    then
+        echo "⚠️  No commit was made (the reason is above). Nothing was pushed."
+    else
+        # Ask the place that the push goes to; it can differ from the one that a fetch reads.
+        push_url=$(git remote get-url --push origin)
+        # 0: origin has the branch. 2: it does not. Anything else: origin did not answer.
+        git ls-remote --exit-code "$push_url" "refs/heads/${current_branch}" >/dev/null
+        on_origin=$?
+        # By name, because a plain fetch skips this branch in a single-branch clone.
+        if [ "$on_origin" -eq 0 ] &&
+            ! git fetch "$push_url" "+refs/heads/${current_branch}:${remote_ref}"; then
+            on_origin=1
+        fi
+        if [ "$on_origin" -ne 0 ] && [ "$on_origin" -ne 2 ]; then
+            echo "⚠️  Could not reach origin. The commit is saved locally, not pushed."
+        elif [ "$on_origin" -eq 2 ] && {
+            git show-ref --verify --quiet "$remote_ref" ||
+                [ "$(git config "branch.${current_branch}.merge")" = "refs/heads/${current_branch}" ]
+        }; then
+            echo "⚠️  ${current_branch} is no longer on origin, or was never pushed there."
+            echo "   The commit is saved locally, not pushed."
+        # Push only when the new commit is all that goes out. Any other commit may be one that
+        # somebody removed from origin on purpose, and git keeps no reliable record of that.
+        elif [ "$on_origin" -eq 0 ] &&
+            [ "$(git rev-parse --verify --quiet "HEAD^")" != "$(git rev-parse "$remote_ref")" ]; then
+            echo "⚠️  The commit is saved locally, not pushed: your branch and origin's differ by more than it."
+            echo "   git log --oneline --left-right HEAD...origin/${current_branch}   (< yours, > origin's)"
+            git --no-pager log --oneline --left-right -n 20 "HEAD...${remote_ref}"
+        # Full names on both sides: a branch called +topic would otherwise be a forced push of topic.
+        elif ! git push --no-follow-tags --recurse-submodules=check -u origin \
+            "refs/heads/${current_branch}:refs/heads/${current_branch}"; then
+            echo "⚠️  Push failed (the reason is above). The commit is saved locally, not pushed."
+        fi
+    fi
 fi
-
-# Guard: skip if on main
-current_branch=$(git branch --show-current 2>/dev/null)
-if [ "$current_branch" = "main" ]; then
-    echo "Skipping auto-git (on main, protected)"
-    # Continue to next steps
-fi
-
-# Stage specific changed files (from Step 1 detection)
-git add <list-of-changed-files> .STATUS
-
-# If behind remote, attempt rebase first
-behind=$(git rev-list --count HEAD..origin/$current_branch 2>/dev/null || echo 0)
-if [ "$behind" -gt 0 ]; then
-    git pull --rebase origin "$current_branch" || {
-        echo "⚠️  Rebase conflicts detected. Skipping push."
-        echo "   Resolve manually: git rebase --continue"
-        # Continue without pushing
-    }
-fi
-
-# Commit with generated session message
-git commit -m "<generated-session-summary>"
-
-# Push (set upstream if needed)
-git push origin "$current_branch" -u 2>/dev/null || {
-    echo "⚠️  Push failed. Changes are committed locally."
-    echo "   Try: git push origin $current_branch"
-    # Continue with .STATUS update regardless
-}
+)
+# Whatever happened, continue with the next step
 ```
 
 **Update Option A label:**
@@ -882,11 +1073,11 @@ A) Yes - Full auto: .STATUS + commit + push + sync
 └─────────────────────────────────────────────────────────────┘
 ```
 
-If push fails, show committed hash but note push status:
+If the push failed or was held back, show committed hash but note push status:
 
 ```
 │ Committed: feat: [session summary] (abc1234)               │
-│ Push: ⚠️  Failed (changes saved locally)                    │
+│ Push: ⚠️  Not pushed (changes saved locally)                │
 ```
 
 #### Option B: Edit Accomplishments
@@ -906,7 +1097,7 @@ Then proceed with update as in Option A.
 
 #### Option C: Skip .STATUS, Just Commit
 
-Only generate commit message suggestion, don't update .STATUS.
+Only generate commit message suggestion, don't update .STATUS or the other project files.
 
 #### Option D: Cancel
 
@@ -1160,7 +1351,7 @@ Next action: Complete auth module tests
 
 💡 SUGGESTED COMMIT:
 
-git add . && git commit -m "feat: implement user authentication
+git add .STATUS auth.py && git commit -m "feat: implement user authentication
 
 - Add login/logout functions (auth.py)
 - Add password validation with bcrypt

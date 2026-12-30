@@ -51,10 +51,14 @@ Cloning into 'protection-tutorial'...
 
 ## Step 2: Inspect current state
 
-Before applying anything, see what's there:
+Before applying anything, see what's there.
+
+In Claude Code, ask: "show baseline protection status" (dev/git skill).
+
+Or run the script from the repo you want to protect:
 
 ```bash
-ask "show baseline protection status" (dev/git skill)
+bash /path/to/craft/scripts/protect-baseline.sh --show
 ```
 
 You should see:
@@ -71,8 +75,12 @@ A brand-new repo has no protection — anyone with write access can push directl
 
 ## Step 3: Apply the GitHub-side baseline
 
+In Claude Code, ask: "apply baseline protection to this repo" (dev/git skill).
+
+Or run the script from the repo you want to protect:
+
 ```bash
-ask "apply baseline protection to this repo" (dev/git skill)
+bash /path/to/craft/scripts/protect-baseline.sh
 ```
 
 What you should see:
@@ -88,13 +96,11 @@ Action: APPLY baseline protection
 Applied successfully.
 ```
 
-**What just happened?** The script called `gh api -X PUT repos/OWNER/NAME/branches/main/protection` with the craft baseline JSON. The baseline is solo-dev friendly: PR required with **zero** required review approvals — enough to catch accidental direct pushes without forcing you to wait for a phantom reviewer.
+**What just happened?** The script called `gh api -X PUT repos/OWNER/NAME/branches/main/protection` with the craft baseline JSON. The baseline is solo-dev friendly: PR required with **zero** required review approvals — enough to block direct pushes from non-admin collaborators without forcing you to wait for a phantom reviewer.
 
 ### Verify
 
-```bash
-ask "show baseline protection status" (dev/git skill)
-```
+Ask "show baseline protection status" again, or run the script with `--show`.
 
 You should now see the full protection JSON:
 
@@ -115,35 +121,17 @@ Branch: main
 
 ---
 
-## Step 4: Test that direct pushes are blocked
+## Step 4: Know who the rule blocks
 
-Try the push that branch protection should now block:
-
-```bash
-echo "edit" >> README.md
-git add README.md
-git -c commit.gpgsign=false commit -m "test: direct push attempt"
-git push origin main
-```
-
-> **Note:** If you have craft's local hook (`branch-guard.sh`) installed, it may block the commit on `main` before you reach the push — you'll see the hook's `[CONFIRM]` prompt instead of GitHub's rejection. To exercise the GitHub-side rule specifically, ask "unprotect for maintenance" first to bypass the local hook (then re-enable by asking "protect" when done) — both are dev/git skill operations.
-
-You should see GitHub reject the push:
+The baseline leaves `enforce_admins` off. As the repo owner, your own direct push to `main` would still succeed, with a bypass notice. Non-admin collaborators get this error:
 
 ```text
 remote: error: GH006: Protected branch update failed for refs/heads/main.
-remote: error: At least 1 approving review is required by reviewers...
 ```
 
-Wait — but we set `required_approving_review_count: 0`. Why is GitHub asking for 1?
+Do not test this by pushing. In Claude Code, ask "show baseline protection status" instead.
 
-> **Gotcha:** Even with 0 required reviews, GitHub blocks **direct pushes** when `required_pull_request_reviews` is enabled. The "0 reviews" means PRs can be merged immediately; it doesn't mean direct pushes are allowed. This is exactly what we want — accidents prevented, friction minimized.
-
-Reset the local commit so we can do it properly:
-
-```bash
-git reset --soft HEAD~1
-```
+> **Note:** If craft's local hook (`branch-guard.sh`) is installed, edits, commits and pushes that Claude Code makes on `main` are blocked outright, with no `[CONFIRM]` prompt.
 
 ---
 
@@ -151,6 +139,9 @@ git reset --soft HEAD~1
 
 ```bash
 git checkout -b feature/test-protection
+echo "edit" >> README.md
+git add README.md
+git commit -m "test: validate protection workflow"
 git push -u origin feature/test-protection
 
 gh pr create --base main --title "test: validate protection workflow" \
@@ -189,18 +180,20 @@ Done — the change landed via the PR-required workflow.
 
 GitHub-side protection catches anything that reaches the remote. The **local hook** catches accidents earlier — before they leave your machine.
 
-```bash
-ask "show protection status" (dev/git skill)
-```
+In Claude Code, ask: "show protection status" (dev/git skill). It shows the branch, its protection level, and whether a bypass is active.
 
-If you see "Branch protection is already active," you're good. Otherwise, the hook is installed via the craft installer and runs as a `PreToolUse` hook in Claude Code.
+If the hook is not installed, run the installer from your craft checkout. The hook runs as a `PreToolUse` hook in Claude Code:
+
+```bash
+bash /path/to/craft/scripts/install-branch-guard.sh
+```
 
 The local hook treats branches by name:
 
 | Branch | Behavior |
 |--------|----------|
-| `main` | Hard-block all writes (BLOCKED) |
-| `dev` | Smart mode — confirm new code, allow edits to existing files |
+| `main` | Blocks all edits, commits and pushes (BLOCKED) |
+| `dev` | Smart mode — allows edits; allows new code files with a note; confirms or blocks risky commands |
 | `feature/*` | No restrictions |
 
 The two layers cover different failure modes:
@@ -208,7 +201,7 @@ The two layers cover different failure modes:
 | Layer | Catches | Misses |
 |-------|---------|--------|
 | **Local hook** | Accidental edits/writes from this machine | Pushes from other machines, web UI commits, CI bots |
-| **GitHub-side** | Direct pushes from any source | Anything before the push |
+| **GitHub-side** | Direct pushes from any machine by non-admins; force pushes and branch deletion | Anything before the push; admins can still bypass the PR rule |
 
 ---
 
@@ -219,9 +212,14 @@ If your repo has CI workflows, gate merges on them:
 ```bash
 # Find what your workflows actually emit
 gh run list --limit 5 --json name -q '.[] | .name' | sort -u
+```
 
-# Then apply with --check
-ask 'apply baseline protection with status checks "test", "lint", strict mode' (dev/git skill)
+Then, in Claude Code, ask: "apply baseline protection with status checks test and lint, strict mode" (dev/git skill).
+
+Or run the script with one `--check` per status check:
+
+```bash
+bash /path/to/craft/scripts/protect-baseline.sh --check "test" --check "lint" --strict
 ```
 
 > **Warning:** Don't add a `--check` for a workflow that doesn't exist or hasn't run yet — GitHub will block all merges since the check never reports success.
@@ -238,8 +236,12 @@ gh repo delete "$OWNER/$NAME" --yes
 
 If you want to remove protection (e.g., before reverting to a different workflow):
 
+In Claude Code, ask: "remove baseline protection from this repo" (dev/git skill).
+
+Or run the script from the repo you want to protect:
+
 ```bash
-ask "remove baseline protection from this repo" (dev/git skill)
+bash /path/to/craft/scripts/protect-baseline.sh --remove
 ```
 
 ---
@@ -247,7 +249,7 @@ ask "remove baseline protection from this repo" (dev/git skill)
 ## What you've learned
 
 - **Two complementary layers**: local hook (machine-level shield) + GitHub-side (remote-level shield)
-- **PR-required ≠ approval-required**: 0 reviews still blocks direct pushes
+- **PR-required is not approval-required**: 0 reviews still blocks direct pushes for non-admins
 - **`--show` and `--dry-run`** let you inspect and preview before changing anything
 - **Asking "unprotect" only affects the local hook** — to remove GitHub-side rules ask "remove baseline protection"
 
@@ -272,7 +274,7 @@ Install via Homebrew: `brew install gh && gh auth login`
 
 ### "Branch not found" on `--show`
 
-The repo's default branch isn't `main`. Either pass `--branch master` (or whatever) or check `gh api repos/OWNER/NAME --jq .default_branch`.
+The `--branch` value doesn't exist on GitHub. Leave `--branch` out and the script uses the repo's default branch. To see that branch, run `gh api repos/OWNER/NAME --jq .default_branch`.
 
 ### "Resource not accessible by integration"
 
@@ -286,8 +288,8 @@ Use the **repeatable** `--check` flag, not comma-separated:
 # Good
 --check "test (ubuntu-latest, 3.12)" --check "lint"
 
-# Bad — would split on the comma inside parens
---with-checks "test (ubuntu-latest, 3.12),lint"
+# Bad — read as one check name
+--check "test (ubuntu-latest, 3.12),lint"
 ```
 
 ---

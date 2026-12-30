@@ -53,20 +53,20 @@ ERROR: Command exceeded 300s budget. Aborting.
 
 ```bash
 /craft:arch:analyze optimize         # More time for large codebases
-/craft:do "analyze architecture"     # Auto-selects appropriate mode
+/craft:do "analyze architecture"     # Picks the matching commands for you
 ```
 
-**Why:** `/craft:do` uses the complexity scorer to automatically pick the right mode.
+**Why:** Larger modes have larger time budgets. `/craft:do` scores the task and routes it to commands or, for complex work, to the orchestrator.
 
 ### 3. Network Issues for Site Commands
 
-**Issue:** Site commands (`site:update`, link-check) stall on HTTP requests.
+**Issue:** Link checks and site deploys stall on HTTP requests.
 
 **Solution:**
 
 1. Check your network connection
 2. Use local-only checks if offline: `/folio:docs:lint` (moved to folio)
-3. Retry with a longer budget: `/folio:site:update optimize` (moved to folio)
+3. Retry only the docs check: `/folio:docs:check` (moved to folio)
 
 **Why:** External link validation requires HTTP requests that can be slow on poor connections.
 
@@ -83,7 +83,7 @@ ERROR: Command exceeded 300s budget. Aborting.
 ## Verification Steps
 
 ```bash
-# Quick default-mode check (should complete in <10s)
+# Quick default-mode check (should complete in under 30s)
 /craft:check
 
 # Verify mode selection works

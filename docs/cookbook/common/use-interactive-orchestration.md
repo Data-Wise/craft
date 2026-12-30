@@ -31,151 +31,78 @@ I have a complex task that requires multiple steps, different specialized agents
 
    **What happens (v2.9.0 "Show Steps First" pattern):**
 
+   ```text
+   ## TASK ANALYSIS
+
+   **Request**: Add JWT authentication with docs and tests
+   **Complexity**: complex
+   **Mode**: default (2 agents max)
+   **Estimated subtasks**: 4
+   **Delegation strategy**: hybrid
    ```
-   ╭─ Task Analysis ──────────────────────────────╮
-   │ Task: add user authentication with JWT,      │
-   │       update docs, and add tests              │
-   │ Complexity: 8/10 (high)                       │
-   │ Estimated agents: 3                           │
-   │ Estimated time: 2-4 hours                     │
-   ╰───────────────────────────────────────────────╯
-   ```
+
+   If the task is ambiguous, you first get a couple of short clarifying questions. Pass `--no-clarify` to skip them.
 
 2. **Choose orchestration mode (v2.9.0)**
 
-   You'll be asked:
+   If you did not name a mode, you'll be asked "Which orchestration mode should I use?":
 
-   ```
-   Select orchestration mode:
-
-   1. default - Sequential execution (one step at a time)
-      Best for: Simple multi-step tasks
-      Time: Moderate
-
-   2. wave - Parallel waves with checkpoints
-      Best for: Independent parallel tasks
-      Time: Faster
-
-   3. phase - Sequential phases with validation
-      Best for: Complex dependent tasks
-      Time: Comprehensive
-
-   Which mode? (1/2/3)
-   ```
-
-   **Choose based on your task:**
-   - **default** (1): For straightforward tasks, no parallelization
-   - **wave** (2): For tasks with independent steps that can run in parallel
-   - **phase** (3): For complex tasks with dependencies and validation needs
+   | Mode | Max agents | Best for |
+   |------|------------|----------|
+   | **Default (Recommended)** | 2 | Most tasks: balanced speed and oversight |
+   | **Debug** | 1 (sequential) | Troubleshooting, with verbose output |
+   | **Optimize** | 4 | Speed-critical work that runs in parallel |
+   | **Release** | 4 | Pre-release validation with a full audit trail |
 
 3. **Review execution plan**
 
    After selecting mode, you'll see:
 
-   ```
-   ╭─ Execution Plan (wave mode) ─────────────────╮
-   │                                               │
-   │ Wave 1 (parallel):                            │
-   │   • JWT implementation (general-purpose)      │
-   │   • security-specialist: Auth security review │
-   │                                               │
-   │ Wave 2 (after wave 1):                        │
-   │   • test-automator: Add auth tests            │
-   │   • docs-architect: Update auth documentation │
-   │                                               │
-   │ Checkpoints:                                  │
-   │   ✓ After wave 1: Review JWT implementation   │
-   │   ✓ After wave 2: Verify all tests pass       │
-   │                                               │
-   ╰───────────────────────────────────────────────╯
-
-   Proceed with this plan? (y/n/adjust)
+   ```text
+   | # | Task                      | Agent  | Wave | Dependencies |
+   |---|---------------------------|--------|------|--------------|
+   | 1 | Design JWT auth flow      | arch-1 | 1    | none         |
+   | 2 | Implement JWT auth        | code-1 | 2    | 1            |
+   | 3 | Add auth tests            | test-1 | 3    | 2            |
+   | 4 | Update auth documentation | doc-1  | 3    | 2            |
    ```
 
 4. **Confirm or adjust**
 
-   Options:
-   - **y** - Proceed with the plan
-   - **n** - Cancel and revise your task description
-   - **adjust** - Modify mode or agent selection
+   You're asked "Proceed with this orchestration plan?":
+   - **Yes - Start Wave 1** - Begin executing the plan
+   - **Modify steps** - Adjust the task breakdown first
+   - **Change mode** - Switch to a different execution mode
+   - **Cancel** - Stop without spawning agents
 
 5. **Monitor execution with checkpoints (v2.9.0)**
 
-   During execution:
+   Progress is shown after each wave. In default mode you're asked before each new wave starts, so you can review the results first.
 
-   ```
-   ╭─ Wave 1 Progress ────────────────────────────╮
-   │ [████████████░░░░░░░░] 60%                    │
-   │                                               │
-   │ ✓ JWT implementation done (general-purpose)   │
-   │ ⟳ security-specialist: Reviewing...           │
-   ╰───────────────────────────────────────────────╯
-   ```
-
-   After each wave:
-
-   ```
-   ╭─ Wave 1 Checkpoint ──────────────────────────╮
-   │ Both agents completed successfully            │
-   │                                               │
-   │ Results:                                      │
-   │ • src/auth/jwt.ts created (145 lines)         │
-   │ • Security review: No critical issues found   │
-   │                                               │
-   │ Continue to wave 2? (y/n/adjust)              │
-   ╰───────────────────────────────────────────────╯
-   ```
+   While it runs, you can say `status`, `timeline`, `compress`, `abort`, or `continue`.
 
 6. **Review final results**
 
-   When complete:
+   When all waves are done:
 
-   ```
-   ╭─ Orchestration Complete ─────────────────────╮
-   │ All waves completed successfully              │
-   │                                               │
-   │ Summary:                                      │
-   │ • 4 agents executed                           │
-   │ • 8 files modified                            │
-   │ • 342 lines added                             │
-   │ • 89 lines removed                            │
-   │ • All tests passing (45 new tests)            │
-   │                                               │
-   │ Next steps:                                   │
-   │ 1. Review changes in modified files           │
-   │ 2. Run /craft:check --mode=thorough           │
-   │ 3. Commit changes                             │
-   ╰───────────────────────────────────────────────╯
-   ```
+   1. Review the changed files with `git diff`
+   2. Run `/craft:check thorough`
+   3. Commit the changes
 
 ## Explanation
 
 ### Interactive Mode Selection (v2.9.0)
 
-The orchestrator now asks you to choose how to execute:
+When you don't name a mode, the orchestrator asks you to choose one. The modes differ in how many agents run at once and how often you're asked to confirm:
 
-**default mode:**
+| Mode | Max agents | Checkpoints | Agent output |
+|------|------------|-------------|--------------|
+| `default` | 2 | Per wave | Summary |
+| `debug` | 1 (sequential) | Every step | Full output |
+| `optimize` | 4 | Wave end only | Summary |
+| `release` | 4 | Every step | Full output and diffs |
 
-- Sequential execution
-- One step completes before next begins
-- Best for: Simple multi-step tasks where order matters
-- Example: "Update docs then deploy"
-
-**wave mode:**
-
-- Parallel waves with checkpoints
-- Independent tasks run simultaneously
-- Pauses between waves for review
-- Best for: Tasks with parallelizable steps
-- Example: "Update multiple documentation files" (parallel) → "Build site" (after all updates)
-
-**phase mode:**
-
-- Sequential phases with validation
-- Each phase has clear deliverables
-- Comprehensive validation at checkpoints
-- Best for: Complex projects with dependencies
-- Example: "Phase 1: Design → Phase 2: Implement → Phase 3: Test → Phase 4: Document"
+In every mode, tasks that don't depend on each other are grouped into the same wave. A wave starts only after the tasks it depends on are done.
 
 ### Wave Checkpoints (v2.9.0)
 
@@ -198,10 +125,10 @@ Benefits:
 - **Quick orchestration without mode selection:**
 
   ```bash
-  /craft:orch "simple task" --mode=default
+  /craft:orch "simple task" default
   ```
 
-  Skips mode selection, goes directly to execution
+  Skips the mode question; you still confirm the plan
 
 - **Preview plan without executing:**
 
@@ -223,82 +150,66 @@ Benefits:
 
 | Issue | Solution |
 |-------|----------|
-| "Mode selection not showing" | Update to v2.9.0+, older versions don't have interactive mode |
-| "Wave checkpoint hangs" | One agent may be waiting for input, check agent output |
-| "Want to switch modes mid-execution" | Cancel (Ctrl+C) and restart with different mode |
-| "Checkpoint shows errors" | Review agent output, fix issues, then choose "adjust" to modify plan |
-| "Too many confirmation prompts" | Use --mode flag to skip mode selection, or --yes to auto-confirm |
+| "Mode selection not showing" | It only appears when you don't pass a mode |
+| "Wave checkpoint hangs" | One agent may be waiting for input; say `status` to see the agent dashboard |
+| "Want to switch modes mid-execution" | Say `abort`, then restart with a different mode |
+| "Checkpoint shows errors" | Review the agent output and fix the issue before continuing |
+| "Too many confirmation prompts" | Pass the mode after the task (`/craft:orch "task" optimize`) to skip mode selection, or `--yes` to accept every recommended answer |
 | "Need to see what mode will do" | Use --dry-run first to preview execution plan |
 
 ## When to Use Each Mode
 
 ### Use **default** mode when
 
-- Task has 2-4 simple sequential steps
-- No parallelization possible
-- You want simplest execution
-- Example: "Lint code, run tests, commit"
+- You're not sure which mode fits
+- You want a checkpoint between waves
+- Example: "Add a feature with tests and docs"
 
-### Use **wave** mode when
+### Use **debug** mode when
 
-- Multiple independent subtasks
-- Can benefit from parallel execution
-- Want checkpoints to review progress
-- Example: "Update 5 documentation files + generate diagrams" (wave 1: parallel updates, wave 2: build site)
+- Something is failing and you want to see every step
+- You want one agent at a time with verbose output
+- Example: "Debug the login redirect loop"
 
-### Use **phase** mode when
+### Use **optimize** mode when
 
-- Complex multi-phase project
-- Strong dependencies between phases
-- Need comprehensive validation
-- Example: "Design API → Implement backend → Add tests → Update docs → Deploy" (must be sequential)
+- There are several independent subtasks
+- Speed matters more than step-by-step review
+- Example: "Update 5 documentation files"
+
+### Use **release** mode when
+
+- You're validating a release
+- You want a full audit trail and a check at every step
+- Example: "Prep the release"
 
 ## Example Workflows
 
-### Example 1: Documentation Update (wave mode)
+### Example 1: Documentation Update (optimize mode)
 
 ```bash
-/craft:orch "update all tutorials for v2.9.0 features"
+/craft:orch "update all tutorials for the new flags" optimize
 
-# Choose mode: 2 (wave)
-
-# Execution:
-# Wave 1 (parallel): Update 4 tutorial files
-# Wave 2 (parallel): Update 3 reference cards
-# Wave 3 (sequential): Rebuild docs site, validate links
-
-# Result: 7 files updated in parallel, then validated
+# Up to 4 agents update independent files in parallel
+# You're asked before each new wave
 ```
 
-### Example 2: Feature Implementation (phase mode)
+### Example 2: Feature Implementation (default mode)
 
 ```bash
 /craft:orch "add OAuth2 authentication to API"
 
-# Choose mode: 3 (phase)
-
-# Execution:
-# Phase 1: Design (security review, API design)
-# Phase 2: Implement (backend code, database)
-# Phase 3: Test (unit tests, integration tests)
-# Phase 4: Document (API docs, tutorial)
-
-# Each phase validated before next begins
+# Choose mode: Default
+# Review the plan, then choose "Yes - Start Wave 1"
+# Review the results between waves
 ```
 
-### Example 3: Quick Multi-Step (default mode)
+### Example 3: Release Prep (release mode)
 
 ```bash
-/craft:orch "fix markdown lint errors and commit"
+/craft:orch "prep release" release
 
-# Choose mode: 1 (default)
-
-# Execution: Sequential
-# 1. Run markdownlint --fix
-# 2. Stage changes
-# 3. Commit with message
-
-# Simple, fast, no parallelization needed
+# Checkpoint at every step, with full output and diffs
 ```
 
 ## Related

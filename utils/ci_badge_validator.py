@@ -19,7 +19,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Dict
 
-from badge_detector import BadgeDetector, Badge
+if __package__:  # imported as utils.*, as the docs show
+    from .badge_detector import BadgeDetector, Badge
+else:
+    from badge_detector import BadgeDetector, Badge
 
 
 @dataclass

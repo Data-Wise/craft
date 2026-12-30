@@ -7,7 +7,7 @@
 ## The 30-Second Path
 
 ```bash
-/workflow:done
+/craft:finish
 # --> Review auto-detected summary
 # --> Press A (full auto)
 # --> Done: .STATUS updated, committed, pushed
@@ -37,7 +37,7 @@ That's it. Everything else is automatic.
 
 ```bash
 # After implementing a feature...
-/workflow:done
+/craft:finish
 
 # Summary shows:
 #   COMPLETED: Implemented auth endpoints
@@ -53,7 +53,7 @@ That's it. Everything else is automatic.
 
 ```bash
 # After fixing a bug...
-/workflow:done
+/craft:finish
 
 # Summary shows:
 #   COMPLETED: Fixed login redirect loop
@@ -67,7 +67,7 @@ That's it. Everything else is automatic.
 
 ```bash
 # After writing docs...
-/workflow:done
+/craft:finish
 
 # Summary shows:
 #   COMPLETED: Updated API docs, added tutorial
@@ -80,7 +80,7 @@ That's it. Everything else is automatic.
 
 ```bash
 # Must stop NOW
-/workflow:done
+/craft:finish
 # --> A
 # 30 seconds total, context saved
 ```
@@ -99,7 +99,7 @@ SKIP_GIT_SYNC=1
 SKIP_MEMORY_UPDATE=1
 
 # Skip everything except .STATUS
-SKIP_DOC_CHECK=1 SKIP_CLAUDE_MD_SYNC=1 SKIP_INSIGHTS=1 SKIP_WORKTREE_STATUS=1
+SKIP_DOC_CHECK=1 SKIP_PROJECT_FILES_CHECK=1 SKIP_CLAUDE_MD_SYNC=1 SKIP_INSIGHTS=1 SKIP_WORKTREE_STATUS=1
 ```
 
 ---

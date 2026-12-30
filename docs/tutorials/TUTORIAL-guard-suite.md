@@ -1,49 +1,51 @@
 # Tutorial: Guard Suite
 
-A hands-on walkthrough of the two-hook Guard Suite. By the end you will have:
+A hands-on walkthrough of the Guard Suite. By the end you will have:
 
-- Installed both guards
+- Installed the three guard hooks
 - Triggered a YELLOW announcement and a RED confirmation
 - Muted a guard for 30 minutes
 - Checked guard state
 - Applied the `spec` profile for spec-only work
-- Run the coverage audit
+- Run the guard tests
 
-**Prerequisites:** craft v2.38+ installed, `jq` on your PATH.
+**Prerequisites:** a craft checkout, `jq` on your PATH. Run the scripts below from the root of the checkout.
 
 ---
 
 ## Step 1: Install the Guards
 
-The Guard Suite ships as two PreToolUse hooks. The install script registers them in your Claude Code settings and creates the registry file.
+The Guard Suite ships as three PreToolUse hooks. The install script registers them in your Claude Code settings and creates the registry file.
+
+- `branch-guard` protects `main` and asks before risky operations on `dev`.
+- `no-switch-guard` announces or asks before branch switches.
+- `reference-scope-guard` warns about file names in `~/.claude/reference/`. It never blocks.
 
 ```bash
 bash scripts/install-guards.sh
 ```
 
-Expected output:
+On a first install, the output includes these lines (with your full home path):
 
-```
-[install-guards] Registering branch-guard.sh as PreToolUse hook... done
-[install-guards] Registering no-switch-guard.sh as PreToolUse hook... done
-[install-guards] Writing ~/.claude/guards.json... done
-[install-guards] jq found at /usr/local/bin/jq
-[install-guards] Guard Suite installed. Ask "guard status" to verify.
+```text
+✓ branch-guard.sh installed to ~/.claude/hooks/
+✓ no-switch-guard.sh installed to ~/.claude/hooks/
+✓ reference-scope-guard.sh installed to ~/.claude/hooks/
+✓ Registered branch-guard in ~/.claude/settings.json
+✓ Registered no-switch-guard in ~/.claude/settings.json
+✓ Registered reference-scope-guard in ~/.claude/settings.json
+✓ Created guards.json registry at ~/.claude/guards.json
+
+Guards installed.
 ```
 
 Verify the install:
 
 Ask "guard status" (dev/git skill)
 
-You should see:
+You should see a numbered table of the guards, each marked `🛡️ enabled`, plus the registry path.
 
-```
-Guard Suite status:
-  🛡️  branch-guard     enabled    (mute_window: 30m)
-  🛡️  no-switch-guard  enabled    (mute_window: 30m)
-```
-
-Both guards active. You are protected.
+All guards active. You are protected.
 
 ---
 
@@ -59,21 +61,15 @@ switch to dev
 
 Claude will run `git switch dev`. Before the switch executes, no-switch-guard fires and emits a YELLOW announcement:
 
-```
-[no-switch-guard] Switching to branch 'dev' (clean tree — proceeding)
+```text
+🔀 no-switch-guard: switching to 'dev' (clean tree, existing branch) — allowed. Heads-up so your next command isn't on the wrong branch.
 ```
 
 The switch proceeds without confirmation. YELLOW operations are just noted, not blocked. You see the announcement in the model's response and the branch changes normally.
 
 ### Trigger a RED confirmation
 
-Now make a small change to any file (so the tree is dirty):
-
-```bash
-echo "# temp" >> /tmp/scratch.txt
-```
-
-Then ask Claude to switch to `main`:
+Switching onto `main` always asks, even with a clean tree. Ask Claude to switch to `main`:
 
 ```
 switch to main
@@ -81,40 +77,25 @@ switch to main
 
 Claude will attempt `git switch main`. No-switch-guard fires and emits a RED permission prompt:
 
-```
-[no-switch-guard] RED: git switch main with dirty working tree.
+```text
+Switch ONTO 'main' detected. main/master is protected — approve only if you intend to be on it (no edits/commits there).
 
-Reason: switching to a protected branch (main) with uncommitted changes.
-This could discard your work or create a confusing stash state.
-
-Allow this operation? (y/N)
+To mute this guard: ask "disable no-switch-guard" (dev/git skill)
 ```
 
-The switch does not proceed until you answer. Type `N` to cancel. The working tree is unchanged.
+The switch does not proceed until you answer. Decline to cancel. The working tree is unchanged.
 
 ---
 
 ## Step 3: Mute a Guard
 
-Sometimes you know you'll be switching branches repeatedly and don't want to approve each one. Mute `no-switch-guard` for 30 minutes:
-
-```
-ask "guard disable no-switch-guard"
-```
-
-Wait — "disable" is permanent. For a temporary bypass, use muting via a profile:
+Sometimes you know you'll be switching branches repeatedly and don't want to approve each one. Asking "guard disable no-switch-guard" turns the guard off until you enable it again. For a temporary bypass, mute the guards with a profile:
 
 ```
 ask "guard profile yolo"
 ```
 
-This mutes both guards for 30 minutes:
-
-```
-[guard] Profile 'yolo' applied: all guards muted for 30m.
-  ⚠️  branch-guard     muted 30m
-  ⚠️  no-switch-guard  muted 30m
-```
+This mutes all guards for 30 minutes.
 
 Now switch to `main`:
 
@@ -136,21 +117,7 @@ At any point, check what is active:
 ask "guard status"
 ```
 
-Mid-mute output:
-
-```
-Guard Suite status:
-  ⚠️  branch-guard     muted 22m  (profile: yolo)
-  ⚠️  no-switch-guard  muted 22m  (profile: yolo)
-```
-
-After expiry:
-
-```
-Guard Suite status:
-  🛡️  branch-guard     enabled
-  🛡️  no-switch-guard  enabled
-```
+During a mute, each muted guard shows `⚠️ muted (Nm)`, where N is the minutes left. After expiry, it shows `🛡️ enabled` again. A guard you turned off shows `⛔ disabled`.
 
 To re-enable guards immediately without waiting for expiry:
 
@@ -170,15 +137,9 @@ Set the spec profile:
 ask "guard profile spec"
 ```
 
-Output:
+This keeps `branch-guard` enabled and mutes `no-switch-guard` for 30 minutes.
 
-```
-[guard] Profile 'spec' applied.
-  🛡️  branch-guard     enabled
-  ⚠️  no-switch-guard  muted 30m
-```
-
-`branch-guard` stays active — you are still protected from accidentally committing new code to `dev`. But `no-switch-guard` is muted, so reading `feature/*` branches, checking out old commits, and running `git restore --staged` all proceed without confirmation prompts.
+`branch-guard` stays active — `main` is still blocked, and risky operations on `dev` still ask. But `no-switch-guard` is muted, so reading `feature/*` branches, checking out old commits, and running `git restore --staged` all proceed without confirmation prompts.
 
 When you are done with spec work, return to full protection:
 
@@ -190,30 +151,15 @@ ask "guard profile focus"
 
 ## Step 6: Audit Guard Coverage
 
-The `test` action runs a dry-run coverage sweep — it checks that the installed guards correctly handle all known GREEN/YELLOW/RED operations without actually executing them.
+The `test` action runs `tests/test_branch_guard.sh` and `tests/test_no_switch_guard.sh`, if they are present in the repository.
 
 ```
 ask "guard test"
 ```
 
-Expected output:
+It reports pass, fail or missing for each script. This is useful after upgrading craft or modifying hook scripts.
 
-```
-Guard coverage test:
-  branch-guard:
-    GREEN ops: 5/5 pass
-    RED ops: 4/4 pass (block)
-  no-switch-guard:
-    GREEN ops: 8/8 pass
-    YELLOW ops: 3/3 pass
-    RED ops: 6/6 pass (4 ask, 2 block)
-
-All guards: 26/26 operations correctly handled.
-```
-
-If any operation fails the expected classification, the output shows which command produced an unexpected tier and what the guard emitted. This is useful after upgrading craft or modifying hook scripts.
-
-For a deeper audit that includes guard-suite consistency across the full hook registry, ask
+To find false positives and get proposed `branch-guard.json` changes, ask
 naturally (`guard-audit` skill):
 
 ```
@@ -224,8 +170,8 @@ ask "audit guard"
 
 ## Step 7: Classify Operations with Dry-Run Mode
 
-Both guards support a `--classify` flag (or `GUARD_DRY_RUN=1` env var) that runs a ground-truth
-classification sweep — labeling every operation GREEN/YELLOW/RED without executing anything.
+`branch-guard.sh` and `no-switch-guard.sh` support a `--classify` flag (or `GUARD_DRY_RUN=1` env var).
+In this mode the hook reads one operation as JSON on stdin and prints the tier it would get, without executing anything.
 
 This is useful for:
 
@@ -237,29 +183,25 @@ Run it on either hook directly:
 
 ```bash
 # Via env var
-GUARD_DRY_RUN=1 bash scripts/branch-guard.sh
+echo '{"tool_name":"Write","tool_input":{"file_path":"test.py"},"cwd":"'"$(pwd)"'"}' | \
+  GUARD_DRY_RUN=1 bash scripts/branch-guard.sh
 
 # Via --classify flag (equivalent)
-bash scripts/branch-guard.sh --classify
+echo '{"tool_name":"Write","tool_input":{"file_path":"test.py"},"cwd":"'"$(pwd)"'"}' | \
+  bash scripts/branch-guard.sh --classify
 ```
 
-Expected output:
+Each command prints one line for that operation. For a new `test.py`, it starts with `ALLOW: New .py file on dev: test.py` on `dev` and with `BLOCK:` on `main`.
 
-```
-[branch-guard] DRY-RUN — classifying operations:
-  edit existing file on dev         → LOW    (auto-allow)
-  write new .py on dev              → MEDIUM (would confirm)
-  force push to dev                 → MEDIUM (would confirm)
-  anything on main                  → HIGH   (would block)
-```
+- `branch-guard` prints `ALLOW`, `ASK` or `BLOCK`.
+- `no-switch-guard` prints `ALLOW`, `YELLOW` or `ASK`.
+- A muted or disabled `no-switch-guard` prints `SKIP`. A muted or disabled `branch-guard` prints nothing.
 
-Or via the guard command:
+Or ask for a command to be explained. This runs it through both hooks and shows the two results in one table:
 
+```text
+ask "guard explain git switch main"
 ```
-ask "guard explain branch-guard"
-```
-
-This shows the full classification table for the selected guard — what tier each operation on the current branch would trigger, without actually running the operation.
 
 ---
 
@@ -272,10 +214,10 @@ This shows the full classification table for the selected guard — what tier ea
 | Spec mode | `ask "guard profile spec"` |
 | Re-enable one | `ask "guard enable no-switch-guard"` |
 | Disable one | `ask "guard disable no-switch-guard"` |
-| Explain a guard | `ask "guard explain no-switch-guard"` |
-| Classify (env var) | `GUARD_DRY_RUN=1 bash scripts/branch-guard.sh` |
-| Classify (flag) | `bash scripts/branch-guard.sh --classify` |
-| Run coverage test | `ask "guard test"` |
+| Explain a command | `ask "guard explain git switch main"` |
+| Classify (env var) | `GUARD_DRY_RUN=1`, with JSON on stdin (see Step 7) |
+| Classify (flag) | `--classify`, with JSON on stdin (see Step 7) |
+| Run guard tests | `ask "guard test"` |
 
 ---
 
@@ -300,7 +242,7 @@ brew install jq       # macOS
 apt install jq        # Debian/Ubuntu
 ```
 
-Without jq, the guards fail open (allow all operations). Install jq to get full protection.
+Without jq, `no-switch-guard` allows everything and the installer skips the `settings.json` registration. `branch-guard` falls back to Python. Install jq to get full protection.
 
 **Registry unreadable warning**
 
@@ -310,10 +252,11 @@ Check for JSON syntax errors:
 jq . ~/.claude/guards.json
 ```
 
-If jq reports an error, the file is corrupt. Reset it:
+If jq reports an error, the file is corrupt. Move it away and run the installer again. The installer creates the registry when it is missing:
 
 ```bash
-bash scripts/install-guards.sh --reset-registry
+mv ~/.claude/guards.json ~/.claude/guards.json.bad
+bash scripts/install-guards.sh
 ```
 
 ---

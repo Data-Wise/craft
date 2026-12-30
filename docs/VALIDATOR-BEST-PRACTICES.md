@@ -429,14 +429,14 @@ mytool --config "$CONFIG"
 
 ```bash
 # Test in all modes
-CRAFT_MODE=debug bash commands/my-validator.md
-CRAFT_MODE=default bash commands/my-validator.md
-CRAFT_MODE=optimize bash commands/my-validator.md
-CRAFT_MODE=release bash commands/my-validator.md
+CRAFT_MODE=debug bash .claude-plugin/skills/validation/my-validator.md
+CRAFT_MODE=default bash .claude-plugin/skills/validation/my-validator.md
+CRAFT_MODE=optimize bash .claude-plugin/skills/validation/my-validator.md
+CRAFT_MODE=release bash .claude-plugin/skills/validation/my-validator.md
 
 # Test with missing tools
 mv $(which mytool) $(which mytool).bak
-bash commands/my-validator.md
+bash .claude-plugin/skills/validation/my-validator.md
 mv $(which mytool).bak $(which mytool)
 
 # Test with different project types
@@ -449,13 +449,12 @@ bash /path/to/my-validator.md
 
 ### Integration Testing
 
-```bash
-# Test with /craft:check
-/craft:check --dry-run  # Should discover validator
-/craft:check            # Should run validator
+In Claude Code, run `/craft:check --dry-run` and look for `my-validator` in the list. Then run `/craft:check` to execute it.
 
-# Verify output format
-/craft:check 2>&1 | grep "my-validator"
+From a shell:
+
+```bash
+claude -p "/craft:check --dry-run" | grep my-validator
 ```
 
 ### CI Testing
@@ -519,7 +518,7 @@ my-craft-validator/
 ## Installation
 
 ```bash
-curl -o commands/my-validator.md \
+curl -o .claude-plugin/skills/validation/my-validator.md \
   https://raw.githubusercontent.com/user/repo/main/validator.md
 ```
 
@@ -536,11 +535,10 @@ curl -o commands/my-validator.md \
 
 ```bash
 # Test the validator
-CRAFT_MODE=default bash commands/my-validator.md
-
-# Use with /craft:check
-/craft:check
+CRAFT_MODE=default bash .claude-plugin/skills/validation/my-validator.md
 ```
+
+In Claude Code, `/craft:check` discovers and runs the validator.
 
 ## Configuration
 

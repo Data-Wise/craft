@@ -46,7 +46,7 @@ reads and reports. There is no `--sync` flag.
 The session-state portion (`.STATUS`/adhd-workflow side) has no mode support —
 its output is single-verbosity regardless of the mode argument. This was
 verified against `skills/workflow/adhd-workflow/SKILL.md` before implementation
-(see [`SPEC-craft-restore-2026-07-17.md`](../specs/SPEC-craft-restore-2026-07-17.md));
+(see [`SPEC-craft-restore-2026-07-17.md`](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-craft-restore-2026-07-17.md));
 adding modes there is an explicit open question, not shipped today.
 
 ---
@@ -96,4 +96,4 @@ scope here — see the spec's Open Questions.
 
 - **Session completion:** `/craft:finish` - Save context, produces the `.STATUS` this reads
 - **Decision support:** `/craft:next` - What to do next
-- **Spec:** [`docs/specs/SPEC-craft-restore-2026-07-17.md`](../specs/SPEC-craft-restore-2026-07-17.md)
+- **Spec:** [`docs/specs/SPEC-craft-restore-2026-07-17.md`](https://github.com/Data-Wise/craft/blob/main/docs/specs/SPEC-craft-restore-2026-07-17.md)

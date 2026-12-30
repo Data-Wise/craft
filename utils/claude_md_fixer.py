@@ -174,6 +174,14 @@ class CLAUDEMDFixer:
 
         command = cmd_match.group(1)
 
+        # An earlier fix may have removed the line this command was on
+        if command not in self.content and command in self.auditor.content:
+            return FixResult(
+                success=True,
+                issue=issue,
+                description=f"Removed stale command: {command} (its line was already removed)"
+            )
+
         # Remove lines containing the command
         lines_changed = 0
         new_lines = []

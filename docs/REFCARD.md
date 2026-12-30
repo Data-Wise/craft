@@ -4,11 +4,11 @@
 ┌─────────────────────────────────────────────────────────────┐
 │  CRAFT PLUGIN QUICK REFERENCE                               │
 ├─────────────────────────────────────────────────────────────┤
-│  Version: 4.8.2 (released 2026-10-31)                       │
+│  Version: 4.9.0 (released 2026-12-29)                       │
 │  Commands: 48 | Agents: 2 | Skills: 41                      │
 │  Tests: python3 -m pytest tests/                            │
 │  Docs: https://data-wise.github.io/craft/                   │
-│  v4.8.2: restore guidance + dependency checks             │
+│  v4.9.0: nested skills load + safer branch cleanup          │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -28,22 +28,22 @@
 6. Pipeline suggestion — for features score >= 6, suggests brainstorm→spec→worktree (v2.31.0)
 7. Routes to appropriate handler:
    - Simple (0-3): Direct command execution
-   - Medium (4-7): Single specialized agent
-   - Complex (8-10): Multi-agent orchestration
+   - Medium (4-7): Longer craft command sequence (no agent)
+   - Complex (8-10): `orchestrator-v2` agent
 8. Auto-loads matching spec from `docs/specs/` as agent context (v2.31.0)
 
 **Examples:**
 
 ```bash
-# Simple task (score: 2) → Direct command
-/craft:do "lint markdown files"
-# Routes to: /folio:docs:lint
+# Simple task (score: 0) → Direct command
+/craft:do "lint the code"
+# Routes to: /craft:code:lint
 
-# Medium task (score: 6) → Command sequence
+# Medium task (score: 4) → Command sequence
 /craft:do "add user authentication with JWT"
 # Routes to: /craft:arch:plan, /craft:code:test-gen, dev/git skill (create branch) (no agent dispatch)
 
-# Complex task (score: 9) → Orchestrator
+# Complex task (score: 8) → Orchestrator
 /craft:do "prepare v2.0 release with tests, docs, and changelog"
 # Routes to: orchestrator-v2 with release mode
 
@@ -90,21 +90,13 @@
 # Shows: Complete checklist for selected mode
 # No actual validation runs
 
-# Skip specific checks
-/craft:check --skip=tests
-# Useful when: tests are slow, already ran separately
-
-# Run only specific checks
-/craft:check --only=lint,docs
-# Faster: focused validation
-
-# Auto-fix safe issues
-/craft:check --fix
-# Fixes: formatting, markdown violations, safe updates
+# Check for a specific context
+/craft:check --for release
+# Contexts: commit, pr, release, deploy
 
 # Context-only mode (v2.18.0)
 /craft:check --context
-# Detects: dev phase (planning/implementing/testing/integrating)
+# Detects: dev phase (implementation/testing/pr-prep/release)
 # Shows: relevant context without running validators
 ```
 
@@ -130,7 +122,7 @@
 
 # Help for specific command
 /craft:smart-help check
-# Shows: All check subcommands, flags, examples
+# Shows: Modes, flags, and examples for /craft:check
 
 # Help in specific context
 # (in a Git repository with uncommitted changes)
@@ -187,7 +179,7 @@
 
 **Categories:**
 
-- Smart Commands (do, check, orchestrate, hub — root-level)
+- Smart Commands (do, check, orch, hub — root-level)
 - Documentation (2 commands; most doc-authoring commands moved to the `folio` plugin)
 - Site Management (1 command; site-authoring moved to `folio`)
 - Code & Testing (13 commands)
@@ -195,13 +187,14 @@
 - CI (8 commands)
 - Architecture (4 commands)
 - Distribution (2 commands)
+- Orchestration (2 commands: orch:drive, orch:workflow)
 - Planning (1 command; brainstorm/task/spec capture moved to the `workflow` skill family)
 
 ## Global Flags
 
 | Flag | Description |
 | ---- | ----------- |
-| --refine | Refine the prompt before running (brainstorm/do/orchestrate/plan:feature/arch:plan) |
+| --refine | Refine the prompt before running (brainstorm/do/orch/plan:feature/arch:plan) |
 
 ## Interactive Command Behavior
 
@@ -282,7 +275,7 @@ plan-orchestrator; all three exist → project-planner. Never phrase-based class
 ```
 
 **Scope:** router only — never re-implements the four tiers' logic, never invokes `/craft:do` or
-`/craft:orch` directly (one-directional seam: `plan` produces, `do`/`orchestrate` consume
+`/craft:orch` directly (one-directional seam: `plan` produces, `do`/`orch` consume
 later).
 
 ### /craft:plan:feature `<feature_description>`
@@ -299,47 +292,6 @@ for the topic.
 ## Smart Documentation (2 commands)
 
 ### Core Documentation Commands
-
-#### /folio:docs:lint
-
-**Purpose:** Markdown linting with 24 rules + auto-fix (NEW v2.8.0). Moved to folio.
-
-**Examples:**
-
-```bash
-# Check all markdown files
-/folio:docs:lint
-# Checks: 24 rules (lists, headings, code blocks, links, whitespace)
-# Reports: Violations with line numbers
-
-# Auto-fix violations
-/folio:docs:lint --fix
-# Fixes: Blank lines, list markers, trailing whitespace
-# Safe: Only applies non-destructive fixes
-
-# Check specific directory
-/folio:docs:lint docs/guide/
-# Faster: Focused on subset of files
-
-# Check specific file
-/folio:docs:lint docs/REFCARD.md
-# Useful: Before committing individual file
-
-# Strict mode (exit on warnings)
-/folio:docs:lint --strict
-# For CI: Fails build on any violation
-```
-
-**Rules checked (24 total):**
-
-- Lists: MD004, MD005, MD007, MD029, MD030, MD031, MD032
-- Headings: MD003, MD022, MD023, MD025, MD036
-- Code: MD040, MD046, MD048
-- Links: MD042, MD045, MD052, MD056
-- Whitespace: MD009, MD010, MD012
-- Inline: MD034, MD049, MD050
-
-**Integration:** Pre-commit hook auto-runs `--fix` on staged markdown files
 
 #### /craft:docs:update
 
@@ -390,359 +342,35 @@ for the topic.
 | `missing_xrefs`    | Missing cross-references       | ❌ No     | No "See also" sections      |
 | `outdated_diagrams`| Stale Mermaid diagrams         | ❌ No     | Architecture changed        |
 
-**Real-world example:**
+**See:** [REFCARD-DOCS-UPDATE.md](reference/REFCARD-DOCS-UPDATE.md) for complete reference | [Tutorial](tutorials/interactive-docs-update-tutorial.md)
+
+#### /craft:docs:changelog
+
+**Purpose:** Update CHANGELOG.md from git commits.
 
 ```bash
-# After adding 3 new commands
-/craft:docs:update --interactive
-
-# Output shows:
-# ✓ Version references: 12 files need updating
-# ✓ Command counts: 4 files (99 → 102)
-# ✓ Missing help: 3 new commands
-#
-# Prompts:
-# "Update version references? (19 files)"
-# → Yes
-#
-# "Update command counts? (4 files)"
-# → Yes
-#
-# "Generate help for 3 new commands?"
-# → Yes (uses AI to generate descriptions)
-#
-# Result: 22 files updated in ~35 seconds
+/craft:docs:changelog                  # Commits since the last tag
+/craft:docs:changelog --since v4.8.0   # Commits since a given tag
+/craft:docs:changelog --dry-run        # Preview without writing
 ```
 
-**See:** [REFCARD-DOCS-UPDATE.md](reference/REFCARD-DOCS-UPDATE.md) for complete reference
+### Documentation Commands in folio
 
-#### /folio:docs:sync
+Linting, link checks, drift detection, Mermaid diagrams, and the doc generators moved to the
+`folio` plugin (`/folio:docs:lint`, `/folio:docs:check`, `/folio:docs:sync`,
+`/folio:docs:mermaid`, `/folio:docs:generate`). See [MIGRATION-v4.md](MIGRATION-v4.md) for the
+full list and install steps.
 
-**Purpose:** Detect code changes and classify documentation impact. Moved to folio.
-
-**Examples:**
-
-```bash
-# Detect stale documentation
-/folio:docs:sync
-# Analyzes: git diff since last commit
-# Reports: Which docs need updating
-# Categories: Stale, missing, broken links
-
-# Full project scan
-/folio:docs:sync --full
-# Scans: Entire codebase vs docs
-# Time: ~30 seconds for medium projects
-
-# Report-only mode (for CI)
-/folio:docs:sync --report-only
-# No modifications, just report
-# Exit code: 1 if stale docs found
-```
-
-**Detection logic:**
-
-1. Scans git diff for:
-   - New functions/classes
-   - Changed signatures
-   - Moved/deleted files
-   - New commands
-
-2. Checks documentation for:
-   - References to changed code
-   - Examples using old syntax
-   - Links to moved files
-   - Missing entries
-
-3. Reports impact:
-   - High: Core functionality changed
-   - Medium: Examples outdated
-   - Low: Links need updating
-
-**Headless Mode (NEW in v2.22.0):**
-
-```bash
-# Non-interactive (for CI/automation)
-/folio:docs:sync --headless
-# Auto-approves all changes, commits with standard message
-
-# Preview what would change
-/folio:docs:sync --headless --dry-run
-
-# CI automation via GitHub Actions
-# See: .github/workflows/docs-sync.yml
-```
-
-**Three-Layer Doc Sync:**
-
-```text
-Layer 1: /craft:finish        → catches drift at session end
-Layer 2: --headless         → on-demand bulk sync
-Layer 3: GitHub Actions     → safety net after merge to main
-```
-
-**Doc-impact rubric (8 types, tiered thresholds):**
-
-```text
-Cheap, in-context (threshold >=3):     Guide, Refcard, Demo, Mermaid
-Heavy, agent-authored (threshold >=5   Tutorial, API, Cookbook,
-  OR "new user-facing surface"):       Architecture-doc
-```
-
-Architecture-doc subtracts the Mermaid factor's "architecture change" contribution before applying
-its own threshold, so one arch change can't double-fire both a Mermaid diagram and an
-Architecture-doc write-up off the same signal. Full rubric table + subtraction-rule details live in
-`commands/docs/sync.md` (single source of truth — `plan-orchestrator` and the scaffold template
-read it rather than duplicating the type list).
-
-A companion **Site Consistency** checklist (mkdocs nav / index / `site:update`+
-`docs-staleness-check.sh`) is advisory, not part of the numeric score — see
-`skills/workflow/brainstorm-insights/references/scaffold-templates.md`.
-
-#### /folio:docs:check
-
-**Purpose:** Comprehensive documentation validation. Moved to folio.
-
-**Examples:**
-
-```bash
-# Full validation
-/folio:docs:check
-# Checks: Links, nav structure, frontmatter
-# Time: ~10 seconds
-
-# With auto-fix
-/folio:docs:check --fix
-# Fixes: Broken internal links, nav structure
-
-# Report-only (CI mode)
-/folio:docs:check --report-only
-# Exit: 1 if issues found
-# Output: Machine-readable report
-
-# Specific checks
-/folio:docs:check --only=links
-# Faster: Only link validation
-```
-
-**Validation categories:**
-
-- Broken links (internal + external)
-- Navigation structure (max 7 top-level)
-- Required frontmatter (description, category)
-- Cross-references consistency
-- Code block syntax highlighting
-- **Mermaid diagram validation** (Phase 5) — regex pre-checks + health score
-
-#### /folio:docs:mermaid
-
-**Purpose:** Mermaid diagrams — templates, NL creation, MCP validation, live preview. Moved to folio.
-
-**Examples:**
-
-```bash
-# Template selection
-/folio:docs:mermaid workflow
-/folio:docs:mermaid sequence
-
-# NL creation (NEW)
-/folio:docs:mermaid "show release pipeline from dev to main"
-/folio:docs:mermaid "auth flow with OAuth2" --validate --preview
-
-# Validation scripts
-python3 scripts/mermaid-validate.py docs/ --health-score
-python3 scripts/mermaid-validate.py docs/ --gate          # Release gate (>= 80)
-python3 scripts/mermaid-autofix.py docs/ --fix             # Auto-fix safe patterns
-```
-
-**Mermaid health score:** `syntax*0.5 + practices*0.3 + rendering*0.2` (>= 80 to pass gate)
-
-**Diagram types:**
-
-1. **Flowchart** - Decision flows, process diagrams
-2. **Sequence** - API interactions, message flows
-3. **ER** - Database schemas, relationships
-4. **Class** - Object-oriented design
-5. **Gantt** - Project timelines, milestones
-6. **State** - State machines, workflows
-
-**Markdown Linting Execution Layer**
-
-- Auto-detect `markdownlint-cli2` globally or use `npx` fallback
-- Check markdown: `/folio:docs:lint` (30+ rules configured)
-- Auto-fix: `/folio:docs:lint --fix` (apply safe fixes)
-- Path targeting: `/folio:docs:lint docs/guide/` (check specific directories)
-- Pre-commit integration: Auto-fix on staged markdown
-- [Release Notes](RELEASE-v2.8.0.md) | [Docs Command Reference](commands/docs.md)
-
-**Interactive Documentation Update**
-
-- 9-category detection (version refs, command counts, broken links, etc.)
-- Category-level prompts for precise control
-- 1,331 real issues detected in craft project
-- Production-ready error handling (29/29 tests passing)
-- Dry-run preview mode
-- [Tutorial](tutorials/interactive-docs-update-tutorial.md) | [Reference](reference/REFCARD-DOCS-UPDATE.md)
+Craft's planning tiers score documentation impact with the rubric in
+`skills/orchestration/references/doc-impact-rubric.md`.
 
 ## Site Commands (1 command; site authoring/build moved to `folio`)
 
 ### Core Site Commands
 
-#### /folio:site:build
-
-**Purpose:** Build documentation site (MkDocs, Quarto, pkgdown). Moved to folio.
-
-**Teaching-aware:** Auto-detects teaching mode from `.flow/teach-config.yml`
-
-**Examples:**
-
-```bash
-# Standard build
-/folio:site:build
-# Detects: Project type (MkDocs/Quarto/pkgdown)
-# Builds: To site/ directory
-# Time: ~5 seconds
-
-# Clean build (from scratch)
-/folio:site:build --clean
-# Removes: Previous build artifacts
-# Slower: Full rebuild
-# When: After major changes
-
-# Watch mode (auto-rebuild)
-/folio:site:build --watch
-# Watches: Source files for changes
-# Rebuilds: Automatically on save
-# Useful: During active editing
-
-# Strict mode (fail on warnings)
-/folio:site:build --strict
-# For CI: Fails on any warning
-# Quality: Ensures no issues
-
-# Teaching mode (auto-detected)
-# If .flow/teach-config.yml exists:
-/folio:site:build
-# Shows: Semester progress
-# Validates: Required content (syllabus, schedule)
-# Warns: Missing weeks, incomplete assignments
-```
-
-**Build outputs:**
-
-- MkDocs: `site/` directory
-- Quarto: `_site/` directory
-- pkgdown: `docs/` directory
-
-#### /folio:site:publish (Teaching Mode)
-
-**Purpose:** Safe publication workflow - Preview → Validate → Deploy. Moved to folio.
-
-**Teaching mode workflow:**
-
-```bash
-# Full publishing workflow
-/folio:site:publish
-
-# Step-by-step what happens:
-# 1. Check current branch (must be on 'dev' for preview)
-# 2. Build preview version
-# 3. Validate content:
-#    - Syllabus exists and complete
-#    - Schedule has all weeks
-#    - Assignments defined
-#    - Links not broken
-# 4. Prompt: "Ready to publish to main?"
-# 5. If yes:
-#    - Switch to main branch
-#    - Merge changes from dev
-#    - Build production version
-#    - Deploy to GitHub Pages
-#    - Switch back to dev
-# 6. Confirm: "Published to https://..."
-
-# Validate only (don't deploy)
-/folio:site:publish --validate-only
-# Runs: All validation checks
-# Skips: Actual deployment
-# Useful: Before committing
-
-# Dry-run (show what would happen)
-/folio:site:publish --dry-run
-# Shows: Complete workflow plan
-# Safe: No changes made
-
-# Force publish (skip validation)
-/folio:site:publish --force
-# Dangerous: Skips safety checks
-# Use: Only for urgent fixes
-```
-
-**Validation checks:**
-
-- ✓ Syllabus file exists
-- ✓ Schedule covers all weeks
-- ✓ Current week ≤ total weeks
-- ✓ All required pages present
-- ✓ No broken internal links
-- ✓ Git repo is clean (no uncommitted changes)
-
-**Branch workflow:**
-
-```
-dev (preview branch)
-  ↓ make changes
-  ↓ test with /folio:site:build
-  ↓ validate with /folio:site:publish --validate-only
-  ↓ publish with /folio:site:publish
-  ↓
-main (production branch)
-  ↓ auto-merged from dev
-  ↓ deployed to GitHub Pages
-```
-
-#### /folio:site:progress (Teaching Mode)
-
-**Purpose:** Semester progress dashboard. Moved to folio.
-
-**Examples:**
-
-```bash
-# Show progress dashboard
-/folio:site:progress
-
-# Output shows:
-# ╭─ Semester Progress ─────────────────────────────╮
-# │ Course: STAT 440 - Fall 2024                    │
-# │ Week: 8 of 16 (50% complete)                    │
-# │ Days remaining: 56                              │
-# ├─────────────────────────────────────────────────┤
-# │ Content Status:                                 │
-# │   ✓ Weeks 1-7: Published                        │
-# │   ✓ Week 8: Draft (current)                     │
-# │   ⊘ Weeks 9-16: Not started                     │
-# │                                                 │
-# │ Assignments:                                    │
-# │   ✓ HW1-HW4: Published                          │
-# │   ! HW5: Due in 3 days (not published)          │
-# │   ⊘ HW6-HW8: Not assigned                       │
-# │                                                 │
-# │ Exams:                                          │
-# │   ✓ Midterm: Published (Week 8)                 │
-# │   ⊘ Final: Not scheduled                        │
-# ╰─────────────────────────────────────────────────╯
-
-# Compact format (for quick check)
-/folio:site:progress --compact
-# Shows: One-line summary
-# Example: "Week 8/16 (50%) • 3 assignments due soon"
-
-# JSON output (for scripts)
-/folio:site:progress --json
-# Returns: Machine-readable progress data
-```
-
-**Requires:** `.flow/teach-config.yml` with semester configuration
+Building, checking, status and publishing sites moved to folio's `site-lifecycle` skill. With folio
+installed, ask for it in words ("build the docs site", "publish the site"). Craft keeps only
+`/craft:site:deploy`.
 
 #### /craft:site:deploy
 
@@ -751,24 +379,8 @@ main (production branch)
 **Examples:**
 
 ```bash
-# Deploy current build
-/craft:site:deploy
-# Pushes: site/ to gh-pages branch
-# Time: ~10 seconds
-
-# Build and deploy
-/craft:site:deploy --build
-# Runs: /folio:site:build first
-# Then: Deploys result
-
-# Deploy with custom message
-/craft:site:deploy --message "Week 8 updates"
-# Git commit message: Custom message
-
-# Force push (overwrite remote)
-/craft:site:deploy --force
-# Dangerous: Overwrites remote history
-# Use: After accidental bad push
+/craft:site:deploy              # Build and deploy with pre-deploy checks
+/craft:site:deploy --dry-run    # Preview without deploying (alias: -n)
 ```
 
 **GitHub Pages setup:**
@@ -787,7 +399,7 @@ main (production branch)
 /craft:check --mode=default     # Quick checks (<10s)
 /craft:check --mode=thorough    # Comprehensive checks (<300s)
 /craft:check --dry-run          # Preview steps without running
-/craft:check --skip=tests       # Skip specific checks
+/craft:check --for pr           # Context: commit, pr, release, deploy
 /craft:check --context          # Context-only mode (no validators)
 ```
 
@@ -798,16 +410,16 @@ main (production branch)
 | `default`  | Lint, quick tests, basic validation                      | <10s  |
 | `thorough` | Full test suite, coverage, links, docs, dependencies      | <300s |
 
-**Flags & modes** (`/craft:check` is one command — no subcommands except `check:gen-validator`):
+**Flags & modes** (`/craft:check` is one command with no subcommands):
 
 | Flag / mode            | Description                       |
 | ---------------------- | -------------------------------- |
-| `default` / `release`  | quick (<10s) vs full audit       |
-| `--for pr` / `--for release` | context-specific checks    |
-| `--only lint,docs`     | run only specific checks         |
-| `--skip tests`         | skip specific checks             |
-| `--fix`                | auto-fix safe issues             |
+| `default` / `thorough` | quick (<10s) vs full audit       |
+| `--for commit\|pr\|release\|deploy` | context-specific checks |
 | `--dry-run`            | preview the checklist, run nothing |
+| `--context`            | show the detected dev phase, run nothing |
+
+For one kind of check, run `/craft:code:lint` or `/craft:test`.
 
 **Friction Detection (NEW in v2.22.0):**
 
@@ -845,7 +457,7 @@ Layer 3: /craft:check     → catches anything that slipped through
 
 | Command                  | Modes | Description                 |
 | ------------------------ | ----- | --------------------------- |
-| `/craft:code:lint`       | all   | Linting with auto-fix       |
+| `/craft:code:lint`       | all   | Style and quality checks    |
 | `/craft:test`            | all   | Test runner with categories |
 | `/craft:code:debug`      | ----- | Systematic debugging        |
 | `/craft:code:refactor`   | ----- | Refactoring guidance        |
@@ -854,7 +466,7 @@ Layer 3: /craft:check     → catches anything that slipped through
 | `/craft:ci:local`       | ----- | Run CI checks locally       |
 | `/craft:ci:fix`         | ----- | Diagnose and fix CI failures |
 | `/craft:code:fewer-prompts`    | ----- | Install read-only Bash allowlist (--dry-run, --global, --reset) |
-| `/craft:code:skill-standards`  | ----- | Audit plugin skills against Anthropic Skill Standards (--fix, --json, --refresh-standards) |
+| `/craft:code:skill-standards`  | ----- | Audit plugin skills against Anthropic Skill Standards (--format, --fix, --refresh-standards) |
 | `/craft:code:demo`             | ----- | Create working code demonstrations and examples |
 
 **Test Commands:**
@@ -869,7 +481,7 @@ Layer 3: /craft:check     → catches anything that slipped through
 **Quick examples:**
 
 ```bash
-/craft:code:lint optimize       # Parallel, fast
+/craft:code:lint optimize       # Performance-focused rules
 /craft:test debug               # Verbose with suggestions
 /craft:test release --coverage  # Full coverage analysis
 ```
@@ -917,7 +529,7 @@ attention here") or see
 **Quick examples:**
 
 ```bash
-/craft:arch:analyze optimize     # Fast architecture analysis
+/craft:arch:analyze optimize     # Performance hotspots
 /craft:arch:diagram             # Generate Mermaid diagrams
 /craft:arch:plan                # Plan an architecture change
 ```
@@ -993,12 +605,11 @@ claude plugin update <name>@local-plugins
 # Interactive mode (v2.9.0) - Shows mode selection, wave plan, checkpoints
 /craft:orch "add auth"           # Interactive: pick mode + confirm plan
 /craft:orch "add auth" optimize  # Direct mode selection
-/craft:orch "large task" --swarm # Unlimited parallel agents (v2.18.0)
+/craft:orch "large task" --swarm # Isolated worktree per agent (v2.18.0)
 
 # Orchestrate specific commands with --orch flag (v2.5.0)
 /craft:do "add auth" --orch=optimize      # Quick orchestration
 /craft:check --orch=release               # Orchestrated validation
-/folio:docs:sync --orch=default           # Orchestrated docs sync
 /craft:ci:generate --orch=optimize        # Orchestrated CI generation
 
 # Session management
@@ -1016,13 +627,12 @@ claude plugin update <name>@local-plugins
 
 **Modes:**
 
-| Mode         | Waves | Parallelism | Use Case                   |
-| ------------ | ----- | ----------- | -------------------------- |
-| `default`    | 2-3   | Medium      | Standard tasks             |
-| `debug`      | 3-4   | Low         | Troubleshooting            |
-| `optimize`   | 2     | High        | Fast parallel execution    |
-| `release`    | 4-5   | Low         | Thorough audit             |
-| `phase`      | N     | Sequential  | Phased implementation      |
+| Mode         | Max agents     | Use Case                   |
+| ------------ | -------------- | -------------------------- |
+| `default`    | 2              | Standard tasks             |
+| `debug`      | 1 (sequential) | Troubleshooting            |
+| `optimize`   | 4              | Fast parallel execution    |
+| `release`    | 4              | Thorough audit             |
 
 **NEW v2.9.0 Features:**
 
@@ -1034,7 +644,7 @@ claude plugin update <name>@local-plugins
 
 **Features:**
 
-- Mode-aware execution (default/debug/optimize/release/phase)
+- Mode-aware execution (default/debug/optimize/release)
 - Subagent monitoring with progress tracking
 - Chat compression for long sessions
 - ADHD-optimized status tracking
@@ -1061,7 +671,7 @@ flowchart LR
 
 | Step | Command | Output |
 |------|---------|--------|
-| 1. Brainstorm | `/brainstorm d:8 "feature"` | `BRAINSTORM-feature.md` |
+| 1. Brainstorm | `/brainstorm d "feature"` | `BRAINSTORM-feature.md` |
 | 2. Capture spec | Brainstorm Step 5 (auto) | `docs/specs/SPEC-feature.md` |
 | 3. Create orchestration | `/craft:plan` | `ORCHESTRATE-feature.md` + worktree |
 | 4. Implement | Work in worktree | Commits on `feature/*` branch |
@@ -1091,226 +701,48 @@ flowchart LR
 
 ### /brainstorm (ADHD-Friendly Planning)
 
-**Purpose:** Structured brainstorming with question control and automatic file saving.
+**Purpose:** Structured brainstorming with a fixed number of expert questions per depth and automatic file saving.
 
-**Question Control (v2.4.0):**
+| Depth | Short | Expert questions |
+|-------|-------|------------------|
+| (default) | - | 2 |
+| `quick` | `q` | 0 |
+| `deep` | `d` | 6 |
 
-The colon notation `mode:count` gives precise control over questions:
-
-**Modes:**
-
-- `q` (quick): Minimal questions, fast start
-- `d` (deep): Thorough exploration
-- `m` (max): Maximum context gathering
+The counts are fixed. After the questions, one follow-up offer lets you add more detail.
 
 **Examples:**
 
 ```bash
-# Quick start (0-2 questions)
-/brainstorm q:0 "add user authentication"
-# Questions: None, straight to brainstorming
-# Time: ~2 minutes
-# Use: When you know exactly what you want
+# No expert questions
+/brainstorm q "fix login timeout issue"
 
-/brainstorm q:2 "refactor database"
-# Questions: 2 quick clarifying questions
-# Time: ~3 minutes
-# Use: Small tweaks to direction
+# 6 expert questions
+/brainstorm d "oauth integration"
 
-# Balanced (5-8 questions)
-/brainstorm d:5 "design payment system"
-# Questions: 5 carefully selected questions
-# Time: ~10 minutes
-# Use: Standard features, moderate complexity
+# Limit the questions to some categories
+/brainstorm d "caching layer" -C tech,risks
 
-/brainstorm d:8 "oauth integration"
-# Questions: 8 questions covering all aspects
-# Time: ~15 minutes
-# Use: Complex features needing thorough planning
-
-# Maximum context (12-20 questions)
-/brainstorm m:12 "rewrite authentication"
-# Questions: 12 comprehensive questions
-# Time: ~20 minutes
-# Use: Major architectural changes
-
-/brainstorm d:20 "microservices migration"
-# Questions: Unlimited mode (prompts every 4 questions)
-# Time: ~30+ minutes
-# Use: Project-level planning
-
-# Category filtering (-C flag)
-/brainstorm d:5 "caching layer" -C tech,risk
-# Questions: Only technical + risk questions
-# Categories available:
-#   req (requirements), usr (users), scope,
-#   tech (technical), timeline, risk (risks),
-#   exist (existing), success (success criteria)
-
-/brainstorm m:10 f "payment api" --categories req,tech,exist
-# Flags:
-#   f = feature (generates feature spec)
-#   Categories: requirements, technical, existing systems
-
-# Combined flags for full control
-/brainstorm d:15 f s -C req,tech,success "user analytics"
-# Flags:
-#   d:15 = deep mode, 15 questions
-#   f = feature spec output
-#   s = spec document format
-#   -C = filter to 3 categories
-# Output: Feature spec + technical spec
+# Deep, feature focus, and save a spec
+/brainstorm d f s "user analytics" -C req,tech,success
 ```
 
-**Question Categories (8 total):**
+**Question Categories (`-C` / `--categories`):**
 
-| Category       | Asks About                    | Example Questions                              |
-| -------------- | ----------------------------- | ---------------------------------------------- |
-| `req`          | Requirements                  | "What are the core requirements?"              |
-| `usr`          | Users                         | "Who will use this feature?"                   |
-| `scope`        | Scope                         | "What's in scope? What's explicitly out?"      |
-| `tech`         | Technical                     | "Any technical constraints?"                   |
-| `timeline`     | Timeline                      | "What's the timeline?"                         |
-| `risk`         | Risks                         | "What are the main risks?"                     |
-| `exist`        | Existing Systems              | "What existing code/systems are affected?"     |
-| `success`      | Success Criteria              | "How will we measure success?"                 |
+| Category | Covers |
+|----------|--------|
+| `req` | Requirements |
+| `users` | Target users |
+| `scope` | What is in and out of scope |
+| `tech` | Technical approach |
+| `timeline` | Sequencing and milestones |
+| `risks` | Risks and edge cases |
+| `existing` | Existing code to reuse or replace |
+| `success` | Success criteria |
 
-**Milestone Prompts:**
+**Output:** `BRAINSTORM-<topic>-<date>.md`. With the save action (`s`), also `docs/specs/SPEC-<topic>-<date>.md`.
 
-When asking many questions, brainstorm batches them:
-
-```
-After 8 questions:
-╭─ Questions Complete ────────────────────────────╮
-│ 8 of 12 questions answered                      │
-│                                                 │
-│ Continue with:                                  │
-│   [D] Done - Start brainstorming now            │
-│   [+4] Ask 4 more questions                     │
-│   [+8] Ask all remaining questions              │
-│   [K] Keep going mode (prompt every 4)          │
-╰─────────────────────────────────────────────────╯
-```
-
-**Output Formats:**
-
-```bash
-# Default: Saved markdown file
-/brainstorm d:5 "feature"
-# Creates: BRAINSTORM-feature-2026-01-29.md
-# Location: Current directory or ~/
-# Opens: iA Writer (macOS) for review
-
-# Feature spec format
-/brainstorm d:8 f "oauth"
-# Output: Feature specification structure
-# Includes: Requirements, user stories, acceptance criteria
-
-# Technical spec format
-/brainstorm m:10 s "caching"
-# Output: Technical specification structure
-# Includes: Architecture, data flow, API design
-```
-
-**Real-World Examples:**
-
-**Example 1: Quick Bug Fix Planning**
-
-```bash
-/brainstorm q:0 "fix login timeout issue"
-# No questions, goes straight to brainstorming
-# Generates: Problem analysis, potential causes, solutions
-# Time: 2 minutes
-# File: BRAINSTORM-fix-login-timeout-2026-01-29.md
-```
-
-**Example 2: New Feature Planning**
-
-```bash
-/brainstorm d:8 f "two-factor authentication"
-
-# Asks 8 questions:
-# 1. [requirements] What are the core requirements?
-#    → SMS and app-based TOTP
-# 2. [users] Who will use this?
-#    → All users, optional for regular accounts, mandatory for admin
-# 3. [scope] What's in scope?
-#    → Setup flow, verification, backup codes
-# 4. [technical] Technical constraints?
-#    → Must support existing session system
-# 5. [timeline] Timeline?
-#    → 2 weeks for MVP
-# 6. [risks] Main risks?
-#    → SMS delivery reliability, user confusion
-# 7. [existing] Affected systems?
-#    → Login flow, user settings, database schema
-# 8. [success] Success criteria?
-#    → >80% adoption, <1% support tickets
-
-# Generates feature spec:
-# - User stories
-# - Acceptance criteria
-# - Technical approach (3 options)
-# - Implementation phases
-# - Testing strategy
-
-# Saves to: BRAINSTORM-two-factor-auth-2026-01-29.md
-# Opens in: iA Writer for review
-```
-
-**Example 3: Architecture Planning**
-
-```bash
-/brainstorm m:12 s "microservices migration" -C tech,exist,risk
-
-# Filters to 3 categories, asks 12 questions:
-# Technical (4 questions):
-# - Current monolith size?
-# - Performance requirements?
-# - Technology stack preferences?
-# - Infrastructure constraints?
-
-# Existing (4 questions):
-# - Current dependencies?
-# - Team expertise?
-# - Existing deployment pipeline?
-# - Monitoring/observability setup?
-
-# Risks (4 questions):
-# - Data consistency concerns?
-# - Migration strategy?
-# - Rollback plan?
-# - Timeline constraints?
-
-# Generates technical spec:
-# - Architecture diagrams (Mermaid)
-# - Service boundaries
-# - Data flow
-# - Migration phases
-# - Risk mitigation strategies
-
-# Saves to: SPEC-microservices-migration-2026-01-29.md
-```
-
-**Auto-Open Behavior (macOS):**
-
-After generating, brainstorm uses AppleScript to open files:
-
-```bash
-# Default: iA Writer (DT's preference)
-osascript -e 'tell application "iA Writer"
-    activate
-    open POSIX file "/path/to/BRAINSTORM-feature.md"
-end tell'
-
-# Alternative editors can be configured
-# Set in ~/.claude/settings.json:
-{
-  "brainstorm": {
-    "editor": "code"  # VS Code, Cursor, Sublime, etc.
-  }
-}
-```
+**See:** [/craft:brainstorm](commands/brainstorm.md)
 
 **Insights (skill-routed, not a slash command):**
 
@@ -1367,6 +799,8 @@ flowchart LR
 #   Memory capture: saves learnings to MEMORY.md (SKIP_MEMORY_UPDATE=1)
 #   Insights capture: writes facet JSON for friction analysis (SKIP_INSIGHTS=1)
 #   SKIP_GIT_SYNC=1 / SKIP_CLAUDE_MD_SYNC=1 to opt out
+# Project files, in any repo: checks CLAUDE.md, AGENTS.md and memory, updates
+#   .STATUS and the roadmap (SKIP_PROJECT_FILES_CHECK=1)
 ```
 
 **Scaffold defaults (v2.52.0):** emits a tier-inferred test plan + Documentation section by default.
@@ -1403,10 +837,8 @@ Auto-triggered expertise:
 | `project-planner`         | Feature planning                                    |
 | `distribution-strategist` | Homebrew, PyPI, packaging                           |
 | `homebrew-formula-expert` | Homebrew formulas                                   |
-| `doc-classifier`          | Documentation type detection                        |
-| `mermaid-linter`          | Mermaid diagram validation                          |
 | `session-state`           | Orchestrator state tracking                         |
-| ...and 23 more            | See [Skills & Agents Guide](skills-agents.md) |
+| ...and 27 more            | See [Skills & Agents Guide](skills-agents.md) |
 
 ## Agents (2 specialized)
 
@@ -1414,12 +846,8 @@ Auto-triggered expertise:
 | ------------------- | -------------------------------- |
 | `orchestrator-v2`   | Mode-aware execution, monitoring |
 | `orchestrator`      | Legacy multi-step coordination   |
-| `docs-architect`    | Technical documentation          |
-| `api-documenter`    | OpenAPI, developer portals       |
-| `tutorial-engineer` | Step-by-step tutorials           |
-| `mermaid-expert`    | Diagram creation                 |
-| `reference-builder` | API reference documentation      |
-| `demo-engineer`     | VHS demo creation                |
+
+Docs agents and skills moved to folio, see [MIGRATION-v4.md](MIGRATION-v4.md).
 
 ## Configuration
 
@@ -1464,7 +892,7 @@ Comprehensive guides and references:
 | **[Worktree Advanced Patterns](guide/worktree-advanced-patterns.md)**     | --------- | Multi-worktree management, complex workflows, recovery (575 lines)                           |
 | **[Insights-Driven Improvements](guide/insights-improvements-guide.md)** | 7 Mermaid | Guard audit, insights apply, --context, --swarm, --autonomous, workflows (v2.18.0)           |
 
-**Tutorials** (23 total — [full index](tutorials/index.md)):
+**Tutorials** (selection — [full index](tutorials/index.md)):
 
 | Tutorial | Content |
 | --- | --- |
@@ -1485,7 +913,7 @@ Comprehensive guides and references:
 | **[Homebrew Setup](tutorials/TUTORIAL-homebrew-setup.md)** | Automated Homebrew distribution setup |
 | **[Post-Merge Pipeline](tutorials/TUTORIAL-post-merge-pipeline.md)** | 5-phase auto-fix workflow after PR merge |
 
-**Reference Cards** (13 total):
+**Reference Cards** (selection):
 
 | Reference Card | Focus |
 | --- | --- |
@@ -1503,8 +931,6 @@ Comprehensive guides and references:
 | **[Formatting](reference/REFCARD-FORMATTING.md)** | Formatting library reference (161 lines) |
 | **[Homebrew](reference/REFCARD-HOMEBREW.md)** | Homebrew distribution (108 lines) |
 
-**Total:** 17+ Mermaid diagrams, 6 comprehensive guides, 23 step-by-step tutorials, 14 quick reference cards
-
 ## Additional Commands Quick Reference
 
 ### Code Commands
@@ -1518,7 +944,7 @@ Comprehensive guides and references:
 | `/craft:code:refactor` | Refactoring guidance — improve code structure without changing behavior |
 | `/craft:code:release` | Guide through the package/project release process |
 | `/craft:code:release-watch` | Track Claude Code + Desktop releases and identify plugin-relevant changes |
-| `/craft:code:skill-standards` | Audit plugin skills against Anthropic Skill Standards — checks description length, trigger presence, example count (--fix, --json, --refresh-standards) |
+| `/craft:code:skill-standards` | Audit plugin skills against Anthropic Skill Standards — checks description length, trigger presence, example count (--format, --fix, --refresh-standards) |
 | `/craft:code:test-gen` | Generate comprehensive test cases for code |
 
 ### Documentation Commands
@@ -1530,7 +956,6 @@ Most of these moved to the `folio` plugin (`/craft:docs:changelog` stays in craf
 | `/folio:docs:generate` | Unified router across all 9 doc generators (api, guide, help, prompt, quickstart, site, tutorial, website, workflow) |
 | `/folio:docs:api` | Generate OpenAPI 3.1 specifications and interactive documentation |
 | `/craft:docs:changelog` | Auto-update CHANGELOG.md based on git commits |
-| `/folio:docs:check-links` | Internal link validation for documentation |
 | `/folio:docs:demo` | Terminal recording & GIF generator with dependency management |
 | `/folio:docs:guide` | Orchestrated guide generator — complete feature docs with mermaid, GIFs, refcards |
 | `/folio:docs:help` | Generate comprehensive help documentation for commands |

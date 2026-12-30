@@ -460,9 +460,9 @@ The orchestrator tracks context usage with heuristics:
 - Claude system warning about context
 - User says "getting long"
 
-## Orchestrating Brainstorm Sessions (v2.4.0)
+## Orchestrating Brainstorm Sessions
 
-The orchestrator can coordinate complex brainstorming workflows using `/brainstorm` with question control:
+The orchestrator can coordinate complex brainstorming workflows using `/brainstorm` with depth and category control:
 
 ### Example: Orchestrate Feature Planning
 
@@ -472,7 +472,7 @@ The orchestrator can coordinate complex brainstorming workflows using `/brainsto
 
 The orchestrator will:
 
-1. Launch `/brainstorm d:8 "authentication" -C req,users,scope,success` for context
+1. Launch `/brainstorm deep "authentication" -C req,users,scope,success` for context
 2. Spawn a subagent (`general-purpose`, description: "design auth flow")
 3. Spawn a subagent (`general-purpose`, description: "login UI design")
 4. Coordinate test strategy
@@ -483,23 +483,22 @@ The orchestrator will:
 ```bash
 # Pattern 1: Quick context then implement
 /craft:orch "add payment integration"
-# → Brainstorm q:2 → subagent (general-purpose) → code implementation
+# → Brainstorm quick → subagent (general-purpose) → code implementation
 
 # Pattern 2: Deep context with multiple agents
 /craft:orch "design microservices architecture" optimize
-# → Brainstorm d:8 -C tech,risk,existing → arch-1, arch-2 in parallel
+# → Brainstorm deep -C tech,risks,existing → arch-1, arch-2 in parallel
 
 # Pattern 3: Feature with full lifecycle
 /craft:orch "implement user management" release
-# → Brainstorm d:10 -C req,tech,success → arch + code + test + docs agents
+# → Brainstorm deep -C req,tech,success → arch + code + test + docs agents
 ```
 
 ### Benefits of Brainstorm Integration
 
 1. **Structured Context** - Question bank ensures comprehensive requirements
 2. **Focused Agents** - Agents receive filtered context based on categories
-3. **Milestone Progress** - Unlimited questions with prompts for complex features
-4. **Spec Capture** - Brainstorm → orchestrator → SPEC.md automatically
+3. **Spec Capture** - Brainstorm → orchestrator → SPEC.md automatically
 
 ## Integration
 
@@ -507,9 +506,9 @@ Works with all craft commands:
 
 - Routes to `/craft:arch:*` for design tasks
 - Routes to `/craft:code:*` for implementation
-- Routes to `/craft:test:*` for testing
+- Routes to `/craft:test` for testing
 - Routes to `/craft:docs:changelog` for documentation (docs building/linting/tutorials moved to `/folio:docs:*`)
-- Routes to `/brainstorm` (v2.4.0) for context gathering
+- Routes to `/brainstorm` for context gathering
 
 ## Performance Tips
 
@@ -524,8 +523,8 @@ Works with all craft commands:
 
 ### Reduce Context Usage
 
-1. **Use focused categories**: `/brainstorm d:5 -C req,tech`
-2. **Limit question count**: `d:5` instead of `d:20`
+1. **Use focused categories**: `/brainstorm deep -C req,tech`
+2. **Use a lighter depth**: `quick` instead of `deep`
 3. **Compress early**: Run `compress` at 60% context
 4. **Archive completed**: Let auto-save handle checkpoints
 

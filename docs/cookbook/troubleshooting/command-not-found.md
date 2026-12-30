@@ -38,7 +38,7 @@ craft:check: command not found
 
 ```bash
 craft:check          # Shell format (won't work)
-/craft:check         # Missing colon separator
+/craft check         # Missing colon separator
 craft check          # Missing prefix
 ```
 
@@ -123,10 +123,10 @@ If this works, the plugin is installed correctly.
 
 ```bash
 # In Claude Code conversation
-/hub
+/craft:hub
 ```
 
-This shows all available commands across all plugins.
+This shows all available craft commands.
 
 ### Validate Plugin Functionality
 

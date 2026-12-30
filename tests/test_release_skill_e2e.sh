@@ -64,9 +64,14 @@ fi
 # Helpers
 # ============================================================================
 
+# One unique root per run, created in the parent shell: make_tmpdir runs in a
+# $(...) subshell, so appending to CLEANUP_DIRS there never reaches the EXIT trap.
+RUN_TMP=$(mktemp -d "${TMPDIR:-/tmp}/release-skill-e2e-run.XXXXXX")
+CLEANUP_DIRS+=("$RUN_TMP")
+
 make_tmpdir() {
     local dir
-    dir=$(mktemp -d "${TMPDIR:-/tmp}/release-skill-e2e.XXXXXX")
+    dir=$(mktemp -d "${RUN_TMP}/d.XXXXXX")
     CLEANUP_DIRS+=("$dir")
     echo "$dir"
 }
@@ -417,7 +422,8 @@ else
 fi
 
 # Test: Skill documents semver rules
-if grep -q "patch.*fix.*chore\|fix.*chore.*patch" "$SKILL_FILE" 2>/dev/null || grep -q "patch.*x\.y\.Z" "$SKILL_FILE"; then
+# The rule's detail lives in references/pipeline-steps.md; SKILL.md only summarizes.
+if grep -q "patch.*fix.*chore\|fix.*chore.*patch" "$SKILL_FILE" "$REFS_DIR/pipeline-steps.md" 2>/dev/null || grep -q "patch.*x\.y\.Z" "$SKILL_FILE" "$REFS_DIR/pipeline-steps.md" 2>/dev/null; then
     assert_pass "skill_documents_semver_rules"
 else
     assert_fail "skill_documents_semver_rules" "Should document semver decision rules"
