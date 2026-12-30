@@ -6,8 +6,11 @@ green on main; the Homebrew Release, Craft MCP Release and Aggregator Sync workf
 Verified: tap formula at 4.9.0 with a matching tarball sha256 (homebrew-tap #272), the
 aggregator at 4.9.0 (claude-plugins #102), `craft-mcp-v0.1.0.mcpb` attached, live site
 `version-4.9.0`, 28 nested skills in the released `plugin.json`. `verify-surfaces.sh`
-reports ALIGNED (Cowork not readable). Not run: a real `brew install` of 4.9.0. Full list of
-changes: `CHANGELOG.md`.
+reports ALIGNED (Cowork not readable). Full list of changes: `CHANGELOG.md`.
+
+Installed on this Mac 2026-12-30: 4.9.0 through Homebrew and as `craft@data-wise`; the Homebrew
+copy has all 41 skills and the hooks folder. `brew upgrade craft` fails, because Homebrew takes
+`craft` for a cask; use `brew upgrade --formula data-wise/tap/craft`.
 
 Before the release, homebrew-tap #271 made the formula's `plugin.json` cleanup work and keep
 `skills` and `hooks`.
@@ -28,7 +31,7 @@ Open PR: #393 (MCP SDK 1.32.2 to 1.32.3). Open issues: #374, #376, #377, #387 an
 Worktrees of merged branches still on this Mac: `feature-ci-gaps`, `feature-stash-warning`,
 `feature-load-nested-skills`, `feature-release-review-fixes`, `feature-triage-safety`,
 `feature-website-audit`, `feature-review-findings`. `backup/stash-check` is a local backup branch.
-Next: update the installed copies of craft on this Mac (still 4.8.2), then fix the known gaps.
+Next: restart Claude Code and check that craft's skills load, then fix the known gaps.
 
 ## v4.8.2 shipped — 2026-10-31
 
